@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiếng Trung từ số 0</title>
+<meta name="claude:search" content="Trang học tiếng Trung miễn phí cho người Việt chưa biết gì. Người học đi theo một con phố bài học: bốn bài làm quen với pinyin và thanh điệu, mười bài giao tiếp, có nghe phát âm, xem nét viết, trắc nghiệm và ôn từ theo lịch. Learn Chinese, Mandarin, HSK 1, flashcards.">
+<meta name="description" content="Học tiếng Trung từ con số 0 bằng tiếng Việt: pinyin, thanh điệu, 10 bài giao tiếp, có âm thanh, nét viết và lịch ôn từ. Miễn phí, không cần đăng ký.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c3202f'/%3E%3Cpath d='M16 5v22M7 11h18v9H7z' fill='none' stroke='%23ffd23f' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Phudu:wght@600;800&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#man-hinh" data-act="skip">Tới nội dung chính</a>
+<header class="top">
+  <a class="brand" href="#trang-chu"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#c3202f"/><path d="M16 5v22M7 11h18v9H7z" fill="none" stroke="#ffd23f" stroke-width="3.4"/></svg><span>Tiếng Trung từ số 0</span></a>
+  <nav aria-label="Chính">
+    <a href="#trang-chu" data-nav="home">Lộ trình</a>
+    <a href="#on-tap" data-nav="review">Ôn từ<b id="dem-on" hidden></b></a>
+  </nav>
+</header>
+<p id="bao-luu" class="notice" hidden>Trình duyệt này đang chặn lưu dữ liệu. Bạn vẫn học bình thường, nhưng đóng trang là mất tiến độ.</p>
+<main id="man-hinh" tabindex="-1"><noscript><p class="band">Trang này cần JavaScript để chạy. Hãy bật JavaScript rồi tải lại.</p></noscript></main>
+<footer class="band foot">
+  <div>
+    <h2>Tiến độ của bạn</h2>
+    <p>Được lưu ngay trên trình duyệt này. Đổi máy hoặc xóa dữ liệu trình duyệt thì sẽ mất.</p>
+    <button class="btn quiet" data-act="ask-reset">Xóa tiến độ</button>
+  </div>
+  <div>
+    <h2>Nguồn</h2>
+    <p>Giọng đọc từ và âm tiết: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez; đã cắt khoảng lặng và chỉnh âm lượng. Câu và một số từ đọc bằng máy, dùng <a href="https://github.com/hexgrad/kokoro">Kokoro</a>. Nét chữ: <a href="https://hanziwriter.org">Hanzi Writer</a>, dữ liệu Arphic (<a href="vendor/ARPHICPL.txt">giấy phép</a>).</p>
+  </div>
+</footer>
+<dialog id="net-chu" aria-labelledby="net-ten"></dialog>
+<dialog id="hoi" aria-labelledby="hoi-ten">
+  <h2 id="hoi-ten">Xóa toàn bộ tiến độ?</h2>
+  <p>Các bài đã xong và lịch ôn từ sẽ mất, không lấy lại được.</p>
+  <div class="row"><button class="btn quiet" data-act="close">Giữ lại</button><button class="btn" data-act="reset">Xóa tiến độ</button></div>
+</dialog>
+<div id="nghia" class="tip" hidden></div>
+<div id="loi" class="toast" role="status" hidden></div>
+<script src="js/content.js"></script>
+<script src="js/strokes.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="vendor/hanzi-writer.min.js"></script>
+<script src="js/street.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

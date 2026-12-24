@@ -1,0 +1,16 @@
+{
+  "name": "tieng-trung-tu-so-0",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trang web dạy tiếng Trung cho người Việt, từ con số 0",
+  "scripts": {
+    "start": "npx --yes http-server . -p 8080 -c-1",
+    "test": "node --test tests/content.test.js tests/core.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "strokes": "node tools/build-strokes.js"
+  },
+  "devDependencies": {
+    "hanzi-writer-data": "2.0.1",
+    "pinyin-pro": "3.29.5"
+  }
+}

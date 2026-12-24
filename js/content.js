@@ -1,0 +1,581 @@
+/* Toàn bộ nội dung bài học. Muốn sửa hoặc thêm bài, chỉ cần sửa file này.
+ *
+ * Quy ước: trong câu, các từ cách nhau bằng dấu cách, và số từ phải bằng số cụm pinyin:
+ *   '你 叫 什么 名字？'  ↔  'nǐ jiào shénme míngzi'
+ * 不 và 一 được ghi theo cách đọc thật (bú shì, yí gè). Hai thanh 3 đi liền vẫn ghi thanh 3 (nǐ hǎo).
+ */
+{
+  const TT = (globalThis.TT = globalThis.TT || {});
+
+  // chữ, pinyin, âm Hán Việt ('' nếu không thông dụng), nghĩa, câu ví dụ, pinyin câu, nghĩa câu
+  const w = (zh, py, hv, vi, ...ex) => ({ zh, py, hv, vi, ex });
+
+  TT.LESSONS = [
+    {
+      id: 'bai-1', title: 'Chào hỏi', sign: '你好',
+      goal: 'Chào, hỏi thăm sức khỏe, cảm ơn và tạm biệt.',
+      words: [
+        w('你', 'nǐ', 'nhĩ', 'bạn, anh, chị, em', '你 好！', 'nǐ hǎo', 'Chào bạn!'),
+        w('好', 'hǎo', 'hảo', 'tốt, khỏe', '我 很 好。', 'wǒ hěn hǎo', 'Tôi rất khỏe.'),
+        w('您', 'nín', '', 'ông, bà, ngài (lịch sự)', '您 好！', 'nín hǎo', 'Chào ông, chào bà!'),
+        w('我', 'wǒ', 'ngã', 'tôi', '我 也 很 好。', 'wǒ yě hěn hǎo', 'Tôi cũng rất khỏe.'),
+        w('很', 'hěn', '', 'rất', '你 很 好。', 'nǐ hěn hǎo', 'Bạn rất tốt.'),
+        w('吗', 'ma', '', '… không? (từ để hỏi)', '你 好 吗？', 'nǐ hǎo ma', 'Bạn có khỏe không?'),
+        w('也', 'yě', 'dã', 'cũng', '你 也 好 吗？', 'nǐ yě hǎo ma', 'Bạn cũng khỏe chứ?'),
+        w('谢谢', 'xièxie', 'tạ tạ', 'cảm ơn', '谢谢 您！', 'xièxie nín', 'Cảm ơn ông, cảm ơn bà!'),
+        w('不客气', 'bú kèqi', 'bất khách khí', 'không có gì, đừng khách sáo', '不客气！', 'búkèqi', 'Không có gì!'),
+        w('再见', 'zàijiàn', 'tái kiến', 'tạm biệt', '再见！', 'zàijiàn', 'Tạm biệt!'),
+      ],
+      dialog: {
+        scene: 'Hai người quen gặp nhau trên phố.',
+        lines: [
+          ['A', '你 好！', 'nǐ hǎo', 'Chào bạn!'],
+          ['B', '你 好！ 你 好 吗？', 'nǐ hǎo nǐ hǎo ma', 'Chào bạn! Bạn có khỏe không?'],
+          ['A', '我 很 好， 谢谢。 你 呢？', 'wǒ hěn hǎo xièxie nǐ ne', 'Tôi rất khỏe, cảm ơn. Còn bạn?'],
+          ['B', '我 也 很 好。', 'wǒ yě hěn hǎo', 'Tôi cũng rất khỏe.'],
+          ['A', '再见！', 'zàijiàn', 'Tạm biệt!'],
+          ['B', '再见！', 'zàijiàn', 'Tạm biệt!'],
+        ],
+      },
+      grammar: [{
+        title: 'Đặt câu hỏi với 吗',
+        pattern: 'Câu kể + 吗？',
+        body: 'Thêm 吗 vào cuối câu kể là thành câu hỏi “có … không?”. Các từ còn lại giữ nguyên vị trí.',
+        ex: [
+          ['你 好。', 'nǐ hǎo', 'Bạn khỏe.'],
+          ['你 好 吗？', 'nǐ hǎo ma', 'Bạn có khỏe không?'],
+        ],
+        note: 'Khi hai thanh 3 đi liền, chữ trước đọc thành thanh 2: viết nǐ hǎo, đọc “ní hǎo”.',
+      }],
+    },
+    {
+      id: 'bai-2', title: 'Tên và giới thiệu', sign: '名字',
+      goal: 'Hỏi tên, nói tên mình và giới thiệu người khác.',
+      words: [
+        w('叫', 'jiào', 'khiếu', 'tên là, gọi là', '我 叫 李华。', 'wǒ jiào LǐHuá', 'Tôi tên là Lý Hoa.'),
+        w('什么', 'shénme', '', 'gì, cái gì', '你 叫 什么？', 'nǐ jiào shénme', 'Bạn tên là gì?'),
+        w('名字', 'míngzi', 'danh tự', 'tên', '你 叫 什么 名字？', 'nǐ jiào shénme míngzi', 'Bạn tên là gì?'),
+        w('是', 'shì', 'thị', 'là', '我 是 学生。', 'wǒ shì xuésheng', 'Tôi là học sinh.'),
+        w('他', 'tā', 'tha', 'anh ấy, ông ấy', '他 是 老师。', 'tā shì lǎoshī', 'Anh ấy là giáo viên.'),
+        w('她', 'tā', '', 'cô ấy, bà ấy', '她 叫 什么 名字？', 'tā jiào shénme míngzi', 'Cô ấy tên là gì?'),
+        w('老师', 'lǎoshī', 'lão sư', 'giáo viên, thầy cô', '老师， 您 好！', 'lǎoshī nín hǎo', 'Em chào thầy, em chào cô ạ!'),
+        w('学生', 'xuésheng', 'học sinh', 'học sinh, sinh viên', '她 也 是 学生。', 'tā yě shì xuésheng', 'Cô ấy cũng là học sinh.'),
+        w('认识', 'rènshi', 'nhận thức', 'quen, biết (ai đó)', '我 认识 他。', 'wǒ rènshi tā', 'Tôi quen anh ấy.'),
+        w('高兴', 'gāoxìng', 'cao hứng', 'vui', '我 很 高兴。', 'wǒ hěn gāoxìng', 'Tôi rất vui.'),
+      ],
+      dialog: {
+        scene: 'Buổi học đầu tiên. Minh làm quen với bạn cùng lớp.',
+        lines: [
+          ['A', '你 好！ 你 叫 什么 名字？', 'nǐ hǎo nǐ jiào shénme míngzi', 'Chào bạn! Bạn tên là gì?'],
+          ['B', '我 叫 阮明。 你 呢？', 'wǒ jiào RuǎnMíng nǐ ne', 'Tôi tên là Nguyễn Minh. Còn bạn?'],
+          ['A', '我 叫 李华。 认识 你 很 高兴。', 'wǒ jiào LǐHuá rènshi nǐ hěn gāoxìng', 'Tôi tên là Lý Hoa. Rất vui được quen bạn.'],
+          ['B', '认识 你 我 也 很 高兴。', 'rènshi nǐ wǒ yě hěn gāoxìng', 'Tôi cũng rất vui được quen bạn.'],
+          ['A', '她 是 老师 吗？', 'tā shì lǎoshī ma', 'Cô ấy là giáo viên à?'],
+          ['B', '是， 她 是 老师。', 'shì tā shì lǎoshī', 'Vâng, cô ấy là giáo viên.'],
+        ],
+      },
+      grammar: [{
+        title: 'Nói tên với 叫, nói “là” với 是',
+        pattern: 'A + 叫 + tên   /   A + 是 + B',
+        body: 'Trật tự giống hệt tiếng Việt: “tôi tên là…”, “tôi là…”. Từ để hỏi 什么 đứng ngay chỗ của câu trả lời.',
+        ex: [
+          ['我 叫 阮明。', 'wǒ jiào RuǎnMíng', 'Tôi tên là Nguyễn Minh.'],
+          ['我 是 学生。', 'wǒ shì xuésheng', 'Tôi là học sinh.'],
+        ],
+        note: '他 và 她 đọc giống hệt nhau, chỉ khác chữ viết: 他 là nam, 她 là nữ.',
+      }],
+    },
+    {
+      id: 'bai-3', title: 'Quốc tịch và nghề nghiệp', sign: '工作',
+      goal: 'Nói mình là người nước nào, làm nghề gì, và nói “không”.',
+      words: [
+        w('越南', 'Yuènán', 'Việt Nam', 'Việt Nam', '我 是 越南 人。', 'wǒ shì Yuènán rén', 'Tôi là người Việt Nam.'),
+        w('中国', 'Zhōngguó', 'Trung Quốc', 'Trung Quốc', '她 是 中国 人。', 'tā shì Zhōngguó rén', 'Cô ấy là người Trung Quốc.'),
+        w('人', 'rén', 'nhân', 'người', '他 是 什么 人？', 'tā shì shénme rén', 'Anh ấy là người thế nào?'),
+        w('哪', 'nǎ', '', 'nào', '你 是 哪 国 人？', 'nǐ shì nǎ guó rén', 'Bạn là người nước nào?'),
+        w('不', 'bù', 'bất', 'không', '我 不 是 老师。', 'wǒ bú shì lǎoshī', 'Tôi không phải là giáo viên.'),
+        w('医生', 'yīshēng', 'y sinh', 'bác sĩ', '他 是 医生。', 'tā shì yīshēng', 'Anh ấy là bác sĩ.'),
+        w('做', 'zuò', '', 'làm', '你 做 什么？', 'nǐ zuò shénme', 'Bạn làm gì?'),
+        w('工作', 'gōngzuò', 'công tác', 'công việc, làm việc', '你 做 什么 工作？', 'nǐ zuò shénme gōngzuò', 'Bạn làm nghề gì?'),
+        w('说', 'shuō', 'thuyết', 'nói', '老师 说 汉语。', 'lǎoshī shuō Hànyǔ', 'Thầy cô nói tiếng Trung.'),
+        w('汉语', 'Hànyǔ', 'Hán ngữ', 'tiếng Trung', '我 会 说 汉语。', 'wǒ huì shuō Hànyǔ', 'Tôi biết nói tiếng Trung.'),
+      ],
+      dialog: {
+        scene: 'Hai người ngồi cạnh nhau trên chuyến bay.',
+        lines: [
+          ['A', '你 是 哪 国 人？', 'nǐ shì nǎ guó rén', 'Bạn là người nước nào?'],
+          ['B', '我 是 越南 人。 你 呢？', 'wǒ shì Yuènán rén nǐ ne', 'Tôi là người Việt Nam. Còn bạn?'],
+          ['A', '我 是 中国 人。 你 做 什么 工作？', 'wǒ shì Zhōngguó rén nǐ zuò shénme gōngzuò', 'Tôi là người Trung Quốc. Bạn làm nghề gì?'],
+          ['B', '我 是 医生。 你 也 是 医生 吗？', 'wǒ shì yīshēng nǐ yě shì yīshēng ma', 'Tôi là bác sĩ. Bạn cũng là bác sĩ à?'],
+          ['A', '我 不 是 医生， 我 是 老师。', 'wǒ bú shì yīshēng wǒ shì lǎoshī', 'Tôi không phải bác sĩ, tôi là giáo viên.'],
+        ],
+      },
+      grammar: [{
+        title: 'Nói “không” với 不',
+        pattern: '不 + động từ hoặc tính từ',
+        body: 'Đặt 不 ngay trước từ cần phủ định, giống chữ “không” trong tiếng Việt.',
+        ex: [
+          ['他 不 说 汉语。', 'tā bù shuō Hànyǔ', 'Anh ấy không nói tiếng Trung.'],
+          ['我 不 是 学生。', 'wǒ bú shì xuésheng', 'Tôi không phải là học sinh.'],
+        ],
+        note: '不 vốn là bù. Đứng trước một chữ thanh 4 thì đọc thành bú: bú shì, bú kèqi.',
+      }],
+    },
+    {
+      id: 'bai-4', title: 'Số đếm và tuổi', sign: '一二三',
+      goal: 'Đếm từ 1 đến 99, hỏi tuổi và nói tuổi.',
+      words: [
+        w('一', 'yī', 'nhất', 'một', '一 个 人', 'yí gè rén', 'một người'),
+        w('二', 'èr', 'nhị', 'hai', '二 月', 'èr yuè', 'tháng Hai'),
+        w('三', 'sān', 'tam', 'ba', '三 个 学生', 'sān gè xuésheng', 'ba học sinh'),
+        w('四', 'sì', 'tứ', 'bốn', '四 个 人', 'sì gè rén', 'bốn người'),
+        w('五', 'wǔ', 'ngũ', 'năm', '五 个 老师', 'wǔ gè lǎoshī', 'năm giáo viên'),
+        w('六', 'liù', 'lục', 'sáu', '六 岁', 'liù suì', 'sáu tuổi'),
+        w('七', 'qī', 'thất', 'bảy', '七 个 人', 'qī gè rén', 'bảy người'),
+        w('八', 'bā', 'bát', 'tám', '八 岁', 'bā suì', 'tám tuổi'),
+        w('九', 'jiǔ', 'cửu', 'chín', '九 个 学生', 'jiǔ gè xuésheng', 'chín học sinh'),
+        w('十', 'shí', 'thập', 'mười', '十 个 人', 'shí gè rén', 'mười người'),
+        w('几', 'jǐ', 'kỷ', 'mấy', '她 几 岁？', 'tā jǐ suì', 'Cô bé mấy tuổi?'),
+        w('岁', 'suì', 'tuế', 'tuổi', '我 二十 岁。', 'wǒ èrshí suì', 'Tôi hai mươi tuổi.'),
+        w('多大', 'duō dà', 'đa đại', 'bao nhiêu tuổi', '你 多大？', 'nǐ duōdà', 'Bạn bao nhiêu tuổi?'),
+      ],
+      dialog: {
+        scene: 'Hai người bạn xem ảnh gia đình.',
+        lines: [
+          ['A', '你 多大？', 'nǐ duōdà', 'Bạn bao nhiêu tuổi?'],
+          ['B', '我 二十 岁。 你 呢？', 'wǒ èrshí suì nǐ ne', 'Tôi hai mươi tuổi. Còn bạn?'],
+          ['A', '我 二十一 岁。 她 几 岁？', 'wǒ èrshíyī suì tā jǐ suì', 'Tôi hai mươi mốt tuổi. Cô bé này mấy tuổi?'],
+          ['B', '她 八 岁。', 'tā bā suì', 'Cô bé tám tuổi.'],
+          ['A', '她 是 学生 吗？', 'tā shì xuésheng ma', 'Cô bé là học sinh à?'],
+          ['B', '是， 她 是 学生。', 'shì tā shì xuésheng', 'Ừ, cô bé là học sinh.'],
+        ],
+      },
+      grammar: [
+        {
+          title: 'Ghép số từ 11 đến 99',
+          pattern: '(số hàng chục) + 十 + (số lẻ)',
+          body: 'Ghép y như tiếng Việt: 11 là “mười một”, 20 là “hai mươi”, 21 là “hai mươi mốt”.',
+          ex: [
+            ['十一', 'shíyī', '11'],
+            ['二十', 'èrshí', '20'],
+            ['九十九', 'jiǔshíjiǔ', '99'],
+          ],
+          note: '一 đứng một mình đọc yī. Trước thanh 4 đọc yí (yí gè), trước các thanh 1, 2, 3 đọc yì (yì běn).',
+        },
+        {
+          title: 'Hỏi tuổi: 几岁 hay 多大',
+          pattern: 'A + 几岁？   /   A + 多大？',
+          body: 'Hỏi trẻ em khoảng dưới 10 tuổi thì dùng 几岁. Hỏi thanh niên và người lớn thì dùng 多大. Câu trả lời không cần 是.',
+          ex: [
+            ['他 几 岁？', 'tā jǐ suì', 'Cậu bé mấy tuổi?'],
+            ['您 多大？', 'nín duōdà', 'Anh, chị bao nhiêu tuổi?'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bai-5', title: 'Gia đình', sign: '家',
+      goal: 'Kể nhà có mấy người và giới thiệu từng người.',
+      words: [
+        w('家', 'jiā', 'gia', 'nhà, gia đình', '我 家', 'wǒ jiā', 'nhà tôi'),
+        w('爸爸', 'bàba', '', 'bố', '我 爸爸 是 医生。', 'wǒ bàba shì yīshēng', 'Bố tôi là bác sĩ.'),
+        w('妈妈', 'māma', '', 'mẹ', '我 妈妈 是 老师。', 'wǒ māma shì lǎoshī', 'Mẹ tôi là giáo viên.'),
+        w('哥哥', 'gēge', 'ca ca', 'anh trai', '他 是 我 哥哥。', 'tā shì wǒ gēge', 'Anh ấy là anh trai tôi.'),
+        w('姐姐', 'jiějie', '', 'chị gái', '我 姐姐 很 高兴。', 'wǒ jiějie hěn gāoxìng', 'Chị gái tôi rất vui.'),
+        w('弟弟', 'dìdi', 'đệ đệ', 'em trai', '我 弟弟 八 岁。', 'wǒ dìdi bā suì', 'Em trai tôi tám tuổi.'),
+        w('妹妹', 'mèimei', 'muội muội', 'em gái', '你 妹妹 几 岁？', 'nǐ mèimei jǐ suì', 'Em gái bạn mấy tuổi?'),
+        w('有', 'yǒu', 'hữu', 'có', '我 有 一 个 姐姐。', 'wǒ yǒu yí gè jiějie', 'Tôi có một chị gái.'),
+        w('没有', 'méiyǒu', '', 'không có', '我 没有 弟弟。', 'wǒ méiyǒu dìdi', 'Tôi không có em trai.'),
+        w('的', 'de', '', 'của', '他 是 我 的 老师。', 'tā shì wǒ de lǎoshī', 'Thầy ấy là giáo viên của tôi.'),
+        w('个', 'gè', '', 'cái, người (từ dùng để đếm)', '两 个 妹妹', 'liǎng gè mèimei', 'hai em gái'),
+        w('口', 'kǒu', 'khẩu', 'miệng; người (đếm người trong nhà)', '我 家 有 五 口 人。', 'wǒ jiā yǒu wǔ kǒu rén', 'Nhà tôi có năm người.'),
+      ],
+      dialog: {
+        scene: 'Minh và Hoa kể về gia đình mình.',
+        lines: [
+          ['A', '你 家 有 几 口 人？', 'nǐ jiā yǒu jǐ kǒu rén', 'Nhà bạn có mấy người?'],
+          ['B', '四 口 人： 爸爸、 妈妈、 姐姐 和 我。', 'sì kǒu rén bàba māma jiějie hé wǒ', 'Bốn người: bố, mẹ, chị gái và tôi.'],
+          ['A', '你 有 哥哥 吗？', 'nǐ yǒu gēge ma', 'Bạn có anh trai không?'],
+          ['B', '没有。 你 呢？', 'méiyǒu nǐ ne', 'Không có. Còn bạn?'],
+          ['A', '我 有 一 个 弟弟。', 'wǒ yǒu yí gè dìdi', 'Tôi có một em trai.'],
+          ['B', '你 弟弟 几 岁？', 'nǐ dìdi jǐ suì', 'Em trai bạn mấy tuổi?'],
+          ['A', '他 九 岁。', 'tā jiǔ suì', 'Em ấy chín tuổi.'],
+        ],
+      },
+      grammar: [
+        {
+          title: 'Có và không có: 有 / 没有',
+          pattern: 'A + 有 + B   /   A + 没有 + B',
+          body: 'Riêng 有 phủ định bằng 没, không dùng 不.',
+          ex: [
+            ['我 有 妹妹。', 'wǒ yǒu mèimei', 'Tôi có em gái.'],
+            ['我 没有 妹妹。', 'wǒ méiyǒu mèimei', 'Tôi không có em gái.'],
+          ],
+          note: 'Khi đếm đồ vật hay người, “hai” là 两 (liǎng), không phải 二: 两个人.',
+        },
+        {
+          title: 'Của ai: 的',
+          pattern: 'Người có + 的 + thứ được có',
+          body: 'Thứ tự ngược với tiếng Việt: “giáo viên của tôi” nói là “tôi 的 giáo viên”. Với người thân, thường bỏ 的.',
+          ex: [
+            ['我 的 名字', 'wǒ de míngzi', 'tên của tôi'],
+            ['我 妈妈', 'wǒ māma', 'mẹ tôi'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bai-6', title: 'Ngày và giờ', sign: '今天',
+      goal: 'Hỏi và nói ngày, thứ, giờ.',
+      words: [
+        w('今天', 'jīntiān', 'kim thiên', 'hôm nay', '今天 几 号？', 'jīntiān jǐ hào', 'Hôm nay ngày mấy?'),
+        w('明天', 'míngtiān', 'minh thiên', 'ngày mai', '明天 见！', 'míngtiān jiàn', 'Mai gặp nhé!'),
+        w('昨天', 'zuótiān', 'tạc thiên', 'hôm qua', '昨天 是 六 号。', 'zuótiān shì liù hào', 'Hôm qua là mùng sáu.'),
+        w('现在', 'xiànzài', 'hiện tại', 'bây giờ', '现在 几 点？', 'xiànzài jǐ diǎn', 'Bây giờ là mấy giờ?'),
+        w('点', 'diǎn', 'điểm', 'giờ (trên đồng hồ)', '现在 八 点。', 'xiànzài bā diǎn', 'Bây giờ là tám giờ.'),
+        w('分', 'fēn', 'phân', 'phút', '八 点 十 分', 'bā diǎn shí fēn', 'tám giờ mười phút'),
+        w('月', 'yuè', 'nguyệt', 'tháng', '五 月', 'wǔ yuè', 'tháng Năm'),
+        w('号', 'hào', 'hiệu', 'ngày (trong tháng)', '五 月 七 号', 'wǔ yuè qī hào', 'ngày 7 tháng 5'),
+        w('星期', 'xīngqī', 'tinh kỳ', 'tuần, thứ', '今天 星期 几？', 'jīntiān xīngqī jǐ', 'Hôm nay thứ mấy?'),
+        w('上午', 'shàngwǔ', 'thượng ngọ', 'buổi sáng', '上午 九 点', 'shàngwǔ jiǔ diǎn', 'chín giờ sáng'),
+        w('下午', 'xiàwǔ', 'hạ ngọ', 'buổi chiều', '下午 三 点', 'xiàwǔ sān diǎn', 'ba giờ chiều'),
+      ],
+      dialog: {
+        scene: 'Hai đồng nghiệp xem lịch làm việc.',
+        lines: [
+          ['A', '今天 几 月 几 号？', 'jīntiān jǐ yuè jǐ hào', 'Hôm nay ngày mấy tháng mấy?'],
+          ['B', '今天 五 月 七 号， 星期三。', 'jīntiān wǔ yuè qī hào xīngqīsān', 'Hôm nay là mùng bảy tháng Năm, thứ Tư.'],
+          ['A', '现在 几 点？', 'xiànzài jǐ diǎn', 'Bây giờ là mấy giờ?'],
+          ['B', '现在 下午 三 点 十 分。', 'xiànzài xiàwǔ sān diǎn shí fēn', 'Bây giờ là ba giờ mười phút chiều.'],
+          ['A', '你 明天 工作 吗？', 'nǐ míngtiān gōngzuò ma', 'Ngày mai bạn có làm việc không?'],
+          ['B', '我 明天 上午 工作。', 'wǒ míngtiān shàngwǔ gōngzuò', 'Sáng mai tôi làm việc.'],
+        ],
+      },
+      grammar: [{
+        title: 'Thời gian đứng trước động từ',
+        pattern: 'A + thời gian + động từ',
+        body: 'Tiếng Việt nói “tôi làm việc ngày mai” được, tiếng Trung thì không: thời gian luôn đứng trước động từ. Nói từ lớn đến nhỏ: tháng, ngày, buổi, giờ, phút.',
+        ex: [
+          ['我 明天 工作。', 'wǒ míngtiān gōngzuò', 'Ngày mai tôi làm việc.'],
+          ['五 月 七 号 下午 三 点', 'wǔ yuè qī hào xiàwǔ sān diǎn', '3 giờ chiều ngày 7 tháng 5'],
+        ],
+        note: 'Thứ trong tuần lệch một số so với tiếng Việt: thứ Hai là 星期一, thứ Ba là 星期二 … thứ Bảy là 星期六. Chủ nhật là 星期天.',
+      }],
+    },
+    {
+      id: 'bai-7', title: 'Ăn uống', sign: '饭店',
+      goal: 'Gọi món, nói mình muốn ăn gì, uống gì.',
+      words: [
+        w('吃', 'chī', '', 'ăn', '你 吃 什么？', 'nǐ chī shénme', 'Bạn ăn gì?'),
+        w('喝', 'hē', '', 'uống', '你 喝 什么？', 'nǐ hē shénme', 'Bạn uống gì?'),
+        w('米饭', 'mǐfàn', 'mễ phạn', 'cơm', '我 吃 米饭。', 'wǒ chī mǐfàn', 'Tôi ăn cơm.'),
+        w('菜', 'cài', 'thái', 'món ăn, rau', '中国 菜 很 好吃。', 'Zhōngguó cài hěn hǎochī', 'Món Trung Quốc rất ngon.'),
+        w('水', 'shuǐ', 'thủy', 'nước', '我 要 喝 水。', 'wǒ yào hē shuǐ', 'Tôi muốn uống nước.'),
+        w('茶', 'chá', 'trà', 'trà', '爸爸 喝 茶。', 'bàba hē chá', 'Bố uống trà.'),
+        w('水果', 'shuǐguǒ', 'thủy quả', 'hoa quả, trái cây', '我 想 吃 水果。', 'wǒ xiǎng chī shuǐguǒ', 'Tôi muốn ăn hoa quả.'),
+        w('苹果', 'píngguǒ', 'bình quả', 'quả táo', '我 有 三 个 苹果。', 'wǒ yǒu sān gè píngguǒ', 'Tôi có ba quả táo.'),
+        w('想', 'xiǎng', 'tưởng', 'muốn (mong muốn); nghĩ', '你 想 吃 什么？', 'nǐ xiǎng chī shénme', 'Bạn muốn ăn gì?'),
+        w('要', 'yào', 'yếu', 'muốn lấy, cần; sẽ', '我 要 一 个 苹果。', 'wǒ yào yí gè píngguǒ', 'Cho tôi một quả táo.'),
+        w('饭店', 'fàndiàn', 'phạn điếm', 'nhà hàng', '他 家 有 一 个 饭店。', 'tā jiā yǒu yí gè fàndiàn', 'Nhà anh ấy có một nhà hàng.'),
+        w('好吃', 'hǎochī', '', 'ngon', '很 好吃！', 'hěn hǎochī', 'Ngon lắm!'),
+      ],
+      dialog: {
+        scene: 'Hai người bạn vào quán ăn.',
+        lines: [
+          ['A', '你 想 吃 什么？', 'nǐ xiǎng chī shénme', 'Bạn muốn ăn gì?'],
+          ['B', '我 想 吃 米饭 和 中国 菜。', 'wǒ xiǎng chī mǐfàn hé Zhōngguó cài', 'Tôi muốn ăn cơm và món Trung Quốc.'],
+          ['A', '你 要 喝 茶 吗？', 'nǐ yào hē chá ma', 'Bạn có uống trà không?'],
+          ['B', '我 不 想 喝 茶， 我 要 喝 水。', 'wǒ bù xiǎng hē chá wǒ yào hē shuǐ', 'Tôi không muốn uống trà, tôi uống nước.'],
+          ['A', '这个 菜 好吃 吗？', 'zhège cài hǎochī ma', 'Món này có ngon không?'],
+          ['B', '很 好吃！', 'hěn hǎochī', 'Ngon lắm!'],
+        ],
+      },
+      grammar: [{
+        title: 'Muốn: 想 và 要',
+        pattern: 'A + 想 / 要 + động từ',
+        body: '想 nhẹ nhàng, là điều mình mong. 要 dứt khoát hơn, đã quyết rồi, nên dùng khi gọi món hay mua đồ.',
+        ex: [
+          ['我 想 吃 苹果。', 'wǒ xiǎng chī píngguǒ', 'Tôi muốn ăn táo.'],
+          ['我 要 喝 茶。', 'wǒ yào hē chá', 'Tôi uống trà.'],
+        ],
+        note: 'Nói “không muốn” thì dùng 不想. Còn 不要 thường nghĩa là “đừng” hoặc “không lấy”.',
+      }],
+    },
+    {
+      id: 'bai-8', title: 'Mua sắm', sign: '商店',
+      goal: 'Hỏi giá, chọn đồ và chê đắt.',
+      words: [
+        w('买', 'mǎi', 'mãi', 'mua', '你 买 什么？', 'nǐ mǎi shénme', 'Bạn mua gì?'),
+        w('多少', 'duōshao', 'đa thiểu', 'bao nhiêu', '多少 钱？', 'duōshao qián', 'Bao nhiêu tiền?'),
+        w('钱', 'qián', 'tiền', 'tiền', '我 没有 钱。', 'wǒ méiyǒu qián', 'Tôi không có tiền.'),
+        w('块', 'kuài', '', 'đồng, tệ (cách nói thường ngày)', '十 块 钱', 'shí kuài qián', 'mười tệ'),
+        w('这', 'zhè', '', 'này, đây', '这 是 什么？', 'zhè shì shénme', 'Đây là cái gì?'),
+        w('那', 'nà', '', 'kia, đó', '那 是 我 的 书。', 'nà shì wǒ de shū', 'Kia là sách của tôi.'),
+        w('本', 'běn', 'bản', 'quyển (đếm sách vở)', '一 本 书', 'yì běn shū', 'một quyển sách'),
+        w('书', 'shū', 'thư', 'sách', '我 想 买 书。', 'wǒ xiǎng mǎi shū', 'Tôi muốn mua sách.'),
+        w('衣服', 'yīfu', 'y phục', 'quần áo', '妈妈 买 衣服。', 'māma mǎi yīfu', 'Mẹ mua quần áo.'),
+        w('太', 'tài', 'thái', 'quá, lắm', '太 好 了！', 'tài hǎo le', 'Tốt quá!'),
+        w('贵', 'guì', 'quý', 'đắt', '衣服 很 贵。', 'yīfu hěn guì', 'Quần áo rất đắt.'),
+      ],
+      dialog: {
+        scene: 'Trong cửa hàng.',
+        lines: [
+          ['A', '您 想 买 什么？', 'nín xiǎng mǎi shénme', 'Anh, chị muốn mua gì?'],
+          ['B', '我 想 买 这 本 书。 多少 钱？', 'wǒ xiǎng mǎi zhè běn shū duōshao qián', 'Tôi muốn mua quyển sách này. Bao nhiêu tiền?'],
+          ['A', '三十 块。', 'sānshí kuài', 'Ba mươi tệ.'],
+          ['B', '那 件 衣服 多少 钱？', 'nà jiàn yīfu duōshao qián', 'Cái áo kia bao nhiêu tiền?'],
+          ['A', '九百 块。', 'jiǔbǎi kuài', 'Chín trăm tệ.'],
+          ['B', '太 贵 了！ 我 买 书。', 'tài guì le wǒ mǎi shū', 'Đắt quá! Tôi mua sách thôi.'],
+        ],
+      },
+      grammar: [{
+        title: 'Lượng từ: từ dùng để đếm',
+        pattern: 'Số / 这 / 那 + lượng từ + danh từ',
+        body: 'Giống “quyển sách”, “cái áo”, “con mèo” trong tiếng Việt. Khác một điểm: tiếng Trung nói “này quyển sách”, 这 và 那 đứng đầu.',
+        ex: [
+          ['三 本 书', 'sān běn shū', 'ba quyển sách'],
+          ['这 件 衣服', 'zhè jiàn yīfu', 'cái áo này'],
+          ['那 个 人', 'nà gè rén', 'người kia'],
+        ],
+        note: 'Chưa nhớ lượng từ nào thì dùng tạm 个, người nghe vẫn hiểu.',
+      }],
+    },
+    {
+      id: 'bai-9', title: 'Địa điểm và đi lại', sign: '火车站',
+      goal: 'Hỏi đường, nói mình đi đâu và đi bằng gì.',
+      words: [
+        w('在', 'zài', 'tại', 'ở', '我 在 家。', 'wǒ zài jiā', 'Tôi ở nhà.'),
+        w('去', 'qù', 'khứ', 'đi, đi đến', '我 去 学校。', 'wǒ qù xuéxiào', 'Tôi đi đến trường.'),
+        w('哪儿', 'nǎr', '', 'đâu, ở đâu', '你 在 哪儿？', 'nǐ zài nǎr', 'Bạn đang ở đâu?'),
+        w('学校', 'xuéxiào', 'học hiệu', 'trường học', '学校 在 哪儿？', 'xuéxiào zài nǎr', 'Trường học ở đâu?'),
+        w('医院', 'yīyuàn', 'y viện', 'bệnh viện', '医生 在 医院。', 'yīshēng zài yīyuàn', 'Bác sĩ ở bệnh viện.'),
+        w('商店', 'shāngdiàn', 'thương điếm', 'cửa hàng', '妈妈 去 商店。', 'māma qù shāngdiàn', 'Mẹ đi cửa hàng.'),
+        w('火车站', 'huǒchēzhàn', 'hỏa xa trạm', 'ga tàu hỏa', '火车站 在 前面。', 'huǒchēzhàn zài qiánmiàn', 'Ga tàu ở phía trước.'),
+        w('坐', 'zuò', 'tọa', 'ngồi; đi (bằng xe, tàu)', '我 坐 火车。', 'wǒ zuò huǒchē', 'Tôi đi tàu hỏa.'),
+        w('出租车', 'chūzūchē', '', 'taxi', '他 坐 出租车。', 'tā zuò chūzūchē', 'Anh ấy đi taxi.'),
+        w('怎么', 'zěnme', '', 'thế nào, bằng cách nào', '你 怎么 去？', 'nǐ zěnme qù', 'Bạn đi bằng gì?'),
+        w('前面', 'qiánmiàn', 'tiền diện', 'phía trước', '他 在 前面。', 'tā zài qiánmiàn', 'Anh ấy ở phía trước.'),
+      ],
+      dialog: {
+        scene: 'Hai người bạn gặp nhau ở cổng trường.',
+        lines: [
+          ['A', '你 去 哪儿？', 'nǐ qù nǎr', 'Bạn đi đâu đấy?'],
+          ['B', '我 去 火车站。', 'wǒ qù huǒchēzhàn', 'Tôi ra ga tàu.'],
+          ['A', '你 怎么 去？', 'nǐ zěnme qù', 'Bạn đi bằng gì?'],
+          ['B', '我 坐 出租车 去。 你 呢？', 'wǒ zuò chūzūchē qù nǐ ne', 'Tôi đi taxi. Còn bạn?'],
+          ['A', '我 去 商店。', 'wǒ qù shāngdiàn', 'Tôi đi cửa hàng.'],
+          ['B', '商店 在 哪儿？', 'shāngdiàn zài nǎr', 'Cửa hàng ở đâu?'],
+          ['A', '在 学校 前面。', 'zài xuéxiào qiánmiàn', 'Ở phía trước trường.'],
+        ],
+      },
+      grammar: [{
+        title: 'Ở đâu, đi đâu',
+        pattern: 'A + 在 + nơi chốn   /   A + 去 + nơi chốn',
+        body: 'Muốn hỏi thì thay nơi chốn bằng 哪儿, không cần thêm 吗. Phương tiện đứng trước 去: “ngồi taxi đi”.',
+        ex: [
+          ['医院 在 哪儿？', 'yīyuàn zài nǎr', 'Bệnh viện ở đâu?'],
+          ['我 坐 火车 去 中国。', 'wǒ zuò huǒchē qù Zhōngguó', 'Tôi đi Trung Quốc bằng tàu hỏa.'],
+        ],
+        note: 'Vị trí nói ngược tiếng Việt: “phía trước trường” là 学校前面, tức “trường phía trước”.',
+      }],
+    },
+    {
+      id: 'bai-10', title: 'Thời tiết và sở thích', sign: '电影',
+      goal: 'Nói chuyện thời tiết, kể mình thích gì và rủ bạn đi chơi.',
+      words: [
+        w('天气', 'tiānqì', 'thiên khí', 'thời tiết', '今天 天气 很 好。', 'jīntiān tiānqì hěn hǎo', 'Hôm nay thời tiết rất đẹp.'),
+        w('热', 'rè', 'nhiệt', 'nóng', '今天 很 热。', 'jīntiān hěn rè', 'Hôm nay rất nóng.'),
+        w('冷', 'lěng', 'lãnh', 'lạnh', '昨天 太 冷 了。', 'zuótiān tài lěng le', 'Hôm qua lạnh quá.'),
+        w('下雨', 'xià yǔ', 'hạ vũ', 'mưa', '明天 下雨 吗？', 'míngtiān xiàyǔ ma', 'Ngày mai có mưa không?'),
+        w('怎么样', 'zěnmeyàng', '', 'thế nào, ra sao', '天气 怎么样？', 'tiānqì zěnmeyàng', 'Thời tiết thế nào?'),
+        w('喜欢', 'xǐhuan', 'hỷ hoan', 'thích', '我 喜欢 你。', 'wǒ xǐhuan nǐ', 'Tôi thích bạn.'),
+        w('看', 'kàn', 'khán', 'xem, nhìn, đọc', '我 喜欢 看 书。', 'wǒ xǐhuan kàn shū', 'Tôi thích đọc sách.'),
+        w('电影', 'diànyǐng', 'điện ảnh', 'phim', '他 看 电影。', 'tā kàn diànyǐng', 'Anh ấy xem phim.'),
+        w('听', 'tīng', 'thính', 'nghe', '你 听！', 'nǐ tīng', 'Bạn nghe này!'),
+        w('音乐', 'yīnyuè', 'âm nhạc', 'âm nhạc', '姐姐 听 音乐。', 'jiějie tīng yīnyuè', 'Chị gái nghe nhạc.'),
+        w('朋友', 'péngyou', 'bằng hữu', 'bạn bè', '她 是 我 的 朋友。', 'tā shì wǒ de péngyou', 'Cô ấy là bạn của tôi.'),
+      ],
+      dialog: {
+        scene: 'Hai người bạn nhắn tin rủ nhau đi chơi.',
+        lines: [
+          ['A', '今天 天气 怎么样？', 'jīntiān tiānqì zěnmeyàng', 'Hôm nay thời tiết thế nào?'],
+          ['B', '今天 很 热， 不 下雨。', 'jīntiān hěn rè bú xiàyǔ', 'Hôm nay rất nóng, không mưa.'],
+          ['A', '你 喜欢 做 什么？', 'nǐ xǐhuan zuò shénme', 'Bạn thích làm gì?'],
+          ['B', '我 喜欢 听 音乐， 也 喜欢 看 电影。', 'wǒ xǐhuan tīng yīnyuè yě xǐhuan kàn diànyǐng', 'Tôi thích nghe nhạc, cũng thích xem phim.'],
+          ['A', '明天 我 和 朋友 去 看 电影， 你 去 吗？', 'míngtiān wǒ hé péngyou qù kàn diànyǐng nǐ qù ma', 'Ngày mai tôi và bạn đi xem phim, bạn đi không?'],
+          ['B', '太 好 了！ 我 也 去！', 'tài hǎo le wǒ yě qù', 'Tuyệt quá! Tôi cũng đi!'],
+        ],
+      },
+      grammar: [
+        {
+          title: 'Câu tả: 很 + tính từ',
+          pattern: 'A + 很 + tính từ',
+          body: 'Câu tả không dùng 是. Trước tính từ thường có 很, nhiều khi chỉ để câu nghe trọn vẹn chứ không hẳn là “rất”.',
+          ex: [
+            ['今天 很 冷。', 'jīntiān hěn lěng', 'Hôm nay (rất) lạnh.'],
+            ['今天 不 冷。', 'jīntiān bù lěng', 'Hôm nay không lạnh.'],
+          ],
+        },
+        {
+          title: 'Thích làm gì: 喜欢',
+          pattern: 'A + 喜欢 + (động từ) + danh từ',
+          body: 'Dùng giống hệt chữ “thích” trong tiếng Việt.',
+          ex: [
+            ['我 喜欢 音乐。', 'wǒ xǐhuan yīnyuè', 'Tôi thích âm nhạc.'],
+            ['我 不 喜欢 喝 茶。', 'wǒ bù xǐhuan hē chá', 'Tôi không thích uống trà.'],
+          ],
+        },
+      ],
+    },
+  ];
+
+  // Từ xuất hiện trong câu nhưng không nằm trong danh sách phải học. Bấm vào vẫn hiện nghĩa.
+  TT.EXTRA = [
+    ['呢', 'ne', '', 'còn … thì sao? (hỏi ngược lại)'],
+    ['李华', 'LǐHuá', 'Lý Hoa', 'tên người'],
+    ['阮明', 'RuǎnMíng', 'Nguyễn Minh', 'tên người'],
+    ['国', 'guó', 'quốc', 'nước, quốc gia'],
+    ['会', 'huì', 'hội', 'biết (làm gì đó nhờ học)'],
+    ['两', 'liǎng', 'lưỡng', 'hai (khi đếm người, đồ vật)'],
+    ['十一', 'shíyī', 'thập nhất', '11'],
+    ['二十', 'èrshí', 'nhị thập', '20'],
+    ['二十一', 'èrshíyī', 'nhị thập nhất', '21'],
+    ['三十', 'sānshí', 'tam thập', '30'],
+    ['九十九', 'jiǔshíjiǔ', 'cửu thập cửu', '99'],
+    ['九百', 'jiǔbǎi', 'cửu bách', '900'],
+    ['和', 'hé', 'hòa', 'và'],
+    ['见', 'jiàn', 'kiến', 'gặp'],
+    ['星期三', 'xīngqīsān', 'tinh kỳ tam', 'thứ Tư'],
+    ['这个', 'zhège', '', 'cái này, … này'],
+    ['件', 'jiàn', 'kiện', 'cái, chiếc (đếm quần áo)'],
+    ['了', 'le', '', 'từ cuối câu; 太…了 nghĩa là “… quá!”'],
+    ['火车', 'huǒchē', 'hỏa xa', 'tàu hỏa'],
+  ];
+
+  const s = (syl, py, note, zh) => ({ syl, py, note, zh });
+
+  TT.INTRO = [
+    {
+      id: 'lam-quen-1', title: 'Tiếng Trung hoạt động thế nào', sign: '字',
+      goal: 'Hiểu chữ Hán, pinyin và âm Hán Việt là gì.',
+      blocks: [
+        { h: 'Mỗi chữ là một tiếng có nghĩa', p: 'Tiếng Trung không ghép vần từ bảng chữ cái. Mỗi chữ Hán đọc thành một tiếng và mang nghĩa riêng. Nhiều chữ ban đầu là hình vẽ. Bấm vào từng chữ để nghe.' },
+        { sounds: [
+          s('shan1', 'shān', 'núi, giống ba đỉnh núi', '山'), s('ren2', 'rén', 'người, giống hai chân đang bước', '人'),
+          s('huo3', 'huǒ', 'lửa, giống ngọn lửa', '火'), s('kou3', 'kǒu', 'miệng, giống cái miệng mở', '口'),
+          s('ri4', 'rì', 'mặt trời, ngày', '日'), s('yue4', 'yuè', 'mặt trăng, tháng', '月'),
+        ] },
+        { h: 'Pinyin cho biết cách đọc', p: 'Nhìn chữ Hán thường không đoán chắc được âm. Vì vậy người học dùng pinyin: cách đọc viết bằng chữ cái Latinh. Chữ 人 có pinyin là rén. Pinyin trông quen nhưng không đọc như tiếng Việt, ba bài sau sẽ chỉ từng âm.' },
+        { h: 'Bạn đã biết sẵn nhiều từ', p: 'Rất nhiều từ tiếng Việt có gốc Hán. Âm Hán Việt là cách người Việt đọc chữ Hán, và nó giúp bạn nhớ nghĩa rất nhanh.' },
+        { pairs: [['学生', 'xuésheng', 'học sinh', 'học sinh'], ['音乐', 'yīnyuè', 'âm nhạc', 'âm nhạc'], ['中国', 'Zhōngguó', 'Trung Quốc', 'Trung Quốc'], ['天气', 'tiānqì', 'thiên khí', 'thời tiết']] },
+        { p: 'Đừng đoán hết theo âm Hán Việt nhé. 高兴 đọc là “cao hứng” nhưng chỉ đơn giản nghĩa là vui, còn 老师 “lão sư” là thầy cô giáo ở mọi độ tuổi.' },
+        { h: 'Giản thể và phồn thể', p: 'Chữ Hán có hai kiểu viết. Trang này dạy chữ giản thể, ít nét hơn, dùng ở Trung Quốc đại lục và Singapore. Đài Loan, Hồng Kông và Ma Cao dùng chữ phồn thể.' },
+      ],
+      quiz: [
+        { q: 'Pinyin dùng để làm gì?', options: ['Ghi cách đọc của chữ Hán', 'Ghi nghĩa của chữ Hán', 'Thay hẳn cho chữ Hán'], a: 'Ghi cách đọc của chữ Hán', why: 'Pinyin là cách đọc viết bằng chữ cái Latinh.' },
+        { q: 'Chữ nào nghĩa là “núi”?', options: ['山', '火', '口'], a: '山', why: '山 giống ba đỉnh núi, đọc là shān.' },
+        { q: 'Từ 学生 có âm Hán Việt là “học sinh”. Nó nghĩa là gì?', options: ['học sinh', 'trường học', 'bài học'], a: 'học sinh', why: 'Từ này trùng cả âm Hán Việt lẫn nghĩa.' },
+      ],
+    },
+    {
+      id: 'lam-quen-2', title: 'Bốn thanh điệu', sign: '声',
+      goal: 'Nghe và phân biệt bốn thanh cùng thanh nhẹ.',
+      blocks: [
+        { h: 'Đổi thanh là đổi nghĩa', p: 'Giống tiếng Việt, cùng một âm mà khác thanh là thành từ khác. Đường vẽ cho thấy giọng đi lên hay đi xuống. Bấm để nghe và đọc theo.' },
+        { tones: [
+          { ...s('ma1', 'mā', 'Cao và ngang. Gần giống “ma” không dấu, nhưng cao hơn và giữ đều.', '妈'), name: 'Thanh 1', vi: 'mẹ', line: [5, 5] },
+          { ...s('ma2', 'má', 'Đi từ giữa lên cao. Gần giống dấu sắc, nhưng lên từ từ, không gắt.', '麻'), name: 'Thanh 2', vi: 'cây gai; tê', line: [3, 5] },
+          { ...s('ma3', 'mǎ', 'Xuống thật thấp rồi nhấc lên. Gần giống dấu hỏi của người Hà Nội.', '马'), name: 'Thanh 3', vi: 'ngựa', line: [2, 1, 4] },
+          { ...s('ma4', 'mà', 'Rơi nhanh từ cao xuống thấp, dứt khoát. Không phải dấu huyền: dấu huyền thấp sẵn, còn thanh 4 bắt đầu rất cao.', '骂'), name: 'Thanh 4', vi: 'mắng', line: [5, 1] },
+        ] },
+        { h: 'Thanh nhẹ', p: 'Một số tiếng đọc ngắn và nhẹ, không mang dấu. Ví dụ 吗 (ma), hay tiếng thứ hai trong 妈妈 (māma) và 谢谢 (xièxie).' },
+        { h: 'Ba lần đổi thanh hay gặp', p: 'Khi nói liền, vài chữ đổi thanh cho dễ đọc:' },
+        { list: [
+          'Hai thanh 3 đi liền: chữ trước đọc thành thanh 2. Viết <b>nǐ hǎo</b>, đọc “ní hǎo”.',
+          '不 (bù) đứng trước thanh 4 đọc thành <b>bú</b>: bú shì.',
+          '一 (yī) đọc thành <b>yí</b> trước thanh 4, và <b>yì</b> trước thanh 1, 2, 3.',
+        ] },
+        { p: 'Chưa cần nhớ ngay. Pinyin trong các bài đã ghi sẵn cách đọc thật của 不 và 一.' },
+      ],
+      quiz: [
+        { q: 'Bạn nghe thấy thanh nào?', syl: 'ma1', options: ['mā', 'má', 'mǎ', 'mà'], a: 'mā', why: 'Thanh 1: cao và ngang.' },
+        { q: 'Bạn nghe thấy thanh nào?', syl: 'ma4', options: ['mā', 'má', 'mǎ', 'mà'], a: 'mà', why: 'Thanh 4: rơi nhanh từ cao xuống thấp.' },
+        { q: 'Bạn nghe thấy thanh nào?', syl: 'hao3', options: ['hāo', 'háo', 'hǎo', 'hào'], a: 'hǎo', why: 'Thanh 3: xuống thấp rồi nhấc lên.' },
+        { q: 'Bạn nghe thấy thanh nào?', syl: 'cha2', options: ['chā', 'chá', 'chǎ', 'chà'], a: 'chá', why: 'Thanh 2: đi từ giữa lên cao.' },
+        { q: 'Viết nǐ hǎo thì đọc thế nào?', options: ['ní hǎo', 'nǐ háo', 'nì hǎo'], a: 'ní hǎo', why: 'Hai thanh 3 đi liền, chữ trước đọc thành thanh 2.' },
+      ],
+    },
+    {
+      id: 'lam-quen-3', title: 'Phụ âm đầu', sign: '音',
+      goal: 'Đọc được các phụ âm đầu, nhất là những âm dễ nhầm.',
+      blocks: [
+        { h: 'Đọc gần như tiếng Việt', p: 'Mỗi ô có một tiếng mẫu để nghe. So sánh với tiếng Việt chỉ là gần giống, hãy tin vào tai mình.' },
+        { sounds: [
+          s('ma1', 'm', 'như “m”'), s('fa1', 'f', 'như “ph”'), s('na2', 'n', 'như “n”'), s('la1', 'l', 'như “l”'), s('he1', 'h', 'như “kh” nhẹ'),
+        ] },
+        { h: 'Bật hơi hay không bật hơi', p: 'Đây là cặp âm người Việt hay nhầm nhất. Để một tờ giấy mỏng trước miệng: đọc âm bên phải, tờ giấy phải rung.' },
+        { duo: [
+          [s('ba4', 'b', 'như “p” trong “pin”, không bật hơi'), s('pa4', 'p', '“p” bật hơi mạnh')],
+          [s('da4', 'd', 'như “t”'), s('ta4', 't', 'như “th”')],
+          [s('gai1', 'g', 'như “c”, “k”'), s('kai1', 'k', '“k” bật hơi mạnh')],
+          [s('ji1', 'j', 'như “ch” trong “chi”'), s('qi1', 'q', '“ch” bật hơi mạnh')],
+          [s('zu1', 'z', '“ch” thật sát đầu lưỡi, gần như “ts”'), s('cu1', 'c', '“ts” bật hơi mạnh')],
+          [s('zhu1', 'zh', 'như “tr” uốn lưỡi'), s('chu1', 'ch', '“tr” uốn lưỡi, bật hơi mạnh')],
+        ] },
+        { h: 'Uốn lưỡi hay thẳng lưỡi', p: 'Với zh, ch, sh, r, đầu lưỡi cong lên phía vòm miệng. Với z, c, s, đầu lưỡi thẳng, sát sau răng.' },
+        { duo: [
+          [s('si4', 's', 'như “x”, lưỡi thẳng'), s('shi4', 'sh', 'như “s” uốn lưỡi')],
+          [s('xi1', 'x', 'như “x” trong “xi”, môi bẹt'), s('ri4', 'r', '“r” uốn lưỡi, không rung')],
+        ] },
+      ],
+      quiz: [
+        { q: 'Bạn nghe thấy âm nào?', syl: 'pa4', options: ['bà', 'pà'], a: 'pà', why: 'Có luồng hơi mạnh, nên là p.' },
+        { q: 'Bạn nghe thấy âm nào?', syl: 'da4', options: ['dà', 'tà'], a: 'dà', why: 'Không bật hơi, nên là d.' },
+        { q: 'Bạn nghe thấy âm nào?', syl: 'shi4', options: ['sì', 'shì'], a: 'shì', why: 'Lưỡi uốn lên, nên là sh. sì là số 4, shì nghĩa là “là”.' },
+        { q: 'Bạn nghe thấy âm nào?', syl: 'qi1', options: ['jī', 'qī', 'xī'], a: 'qī', why: 'Giống “ch” nhưng bật hơi mạnh, nên là q.' },
+        { q: 'Chữ d trong pinyin đọc gần giống chữ nào tiếng Việt?', options: ['t', 'đ', 'd'], a: 't', why: 'dà đọc gần như “ta”, không phải “đa” hay “da”.' },
+      ],
+    },
+    {
+      id: 'lam-quen-4', title: 'Vần và ghép âm', sign: '拼',
+      goal: 'Đọc được các vần và tự ghép thành tiếng.',
+      blocks: [
+        { h: 'Sáu nguyên âm', p: 'Khó nhất là ü: nói “i” rồi giữ nguyên lưỡi, chu tròn môi lại.' },
+        { sounds: [
+          s('a1', 'a', 'như “a”'), s('bo1', 'o', 'như “ua” đọc lướt'), s('e4', 'e', 'giữa “ơ” và “ưa”'), s('yi1', 'i', 'như “i”'), s('wu3', 'u', 'như “u”'), s('yu3', 'ü', 'như “uy” tròn môi'),
+        ] },
+        { h: 'Vần ghép', p: 'Nhìn thì khác, nghe lại khá quen.' },
+        { sounds: [
+          s('ai4', 'ai', 'như “ai”'), s('bei1', 'ei', 'như “ây”'), s('hao3', 'ao', 'như “ao”'), s('dou1', 'ou', 'như “âu”'),
+          s('san1', 'an', 'như “an”'), s('hen3', 'en', 'như “ân”'), s('shang4', 'ang', 'như “ang”'), s('leng3', 'eng', 'như “âng”'), s('zhong1', 'ong', 'như “ung”'),
+          s('dian3', 'ian', 'như “iên”'), s('liu4', 'iu', 'như “iêu” đọc nhanh'), s('shui3', 'ui', 'như “uây”'), s('chun1', 'un', 'như “uân”'), s('duo1', 'uo', 'như “ua”'), s('xue2', 'üe', 'như “uê” tròn môi'), s('er4', 'er', 'như “ơ” rồi cuộn lưỡi'),
+        ] },
+        { h: 'Bốn quy tắc nhỏ', p: '' },
+        { list: [
+          'Sau zh, ch, sh, r, z, c, s, chữ <b>i</b> đọc như “ư”: shì đọc gần như “sư”, sì gần như “xư”.',
+          'Sau j, q, x, y, chữ <b>u</b> thật ra là <b>ü</b>: qù đọc như “qü”.',
+          'Đứng một mình, i viết là <b>yi</b>, u viết là <b>wu</b>, ü viết là <b>yu</b>.',
+          'Dấu thanh đặt trên a hoặc e trước tiên. Với iu và ui, đặt trên chữ đứng sau: liù, shuǐ.',
+        ] },
+        { h: 'Tự ghép một tiếng', p: 'Chọn phụ âm, vần và thanh, rồi nghe thử. Có vài tiếng ghép ra không có trong tiếng Trung, nhưng luyện miệng vẫn rất tốt.' },
+        { mixer: true },
+      ],
+      quiz: [
+        { q: 'Bạn nghe thấy tiếng nào?', syl: 'yu3', options: ['wǔ', 'yǔ'], a: 'yǔ', why: 'Môi tròn nhưng lưỡi giữ như “i”, nên là ü. yǔ nghĩa là mưa, wǔ là số 5.' },
+        { q: 'Bạn nghe thấy tiếng nào?', syl: 'shui3', options: ['shuǐ', 'shǒu', 'shǎo'], a: 'shuǐ', why: 'Vần ui đọc như “uây”. shuǐ nghĩa là nước.' },
+        { q: 'Trong shì, chữ i đọc thế nào?', options: ['như “ư”', 'như “i”', 'như “ê”'], a: 'như “ư”', why: 'Sau zh, ch, sh, r, z, c, s, chữ i đọc như “ư”.' },
+        { q: 'Trong qù, chữ u thật ra là âm nào?', options: ['ü', 'u', 'ư'], a: 'ü', why: 'Sau j, q, x, y, chữ u là ü.' },
+      ],
+    },
+  ];
+
+  TT.MIXER = {
+    initials: ['b', 'm', 'd', 't', 'n', 'h'],
+    finals: { a: 'āáǎà', ai: 'āáǎà', ao: 'āáǎà', an: 'āáǎà' },
+  };
+
+  TT.bare = t => t.replace(/[。，、！？：…\s]/g, '');
+  TT.GLOSS = {};
+  for (const [zh, py, hv, vi] of TT.EXTRA) TT.GLOSS[zh] = { zh, py, hv, vi };
+  for (const l of TT.LESSONS) for (const x of l.words) TT.GLOSS[x.zh] = x;
+}

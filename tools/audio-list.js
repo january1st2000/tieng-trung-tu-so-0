@@ -1,0 +1,19 @@
+// In ra danh sách âm thanh cần có, dạng JSON.  Tên file câu là mã băm của chữ, xem TT.sentenceKey trong js/audio.js
+require('../js/content.js'); require('../js/audio.js');
+const TT = globalThis.TT, words = new Map(), syls = new Set(), sent = {};
+const zh = (t, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(t); if (!sent[k]) sent[k] = { text, voice: v }; };
+for (const l of TT.LESSONS) {
+  l.words.forEach(w => { words.set(w.zh, w.py); zh(w.ex[0], 'A'); });
+  l.dialog.lines.forEach(d => zh(d[1], d[0]));
+  l.grammar.forEach(g => g.ex.forEach(e => zh(e[0], 'A')));
+}
+for (const e of TT.EXTRA) words.set(e[0], e[1]);
+for (const l of TT.INTRO) {
+  for (const b of l.blocks) {
+    [...(b.sounds || []), ...(b.tones || []), ...(b.duo || []).flat()].forEach(s => syls.add(s.syl));
+    (b.pairs || []).forEach(p => words.set(p[0], p[1]));
+  }
+  l.quiz.forEach(q => q.syl && syls.add(q.syl));
+}
+for (const i of TT.MIXER.initials) for (const f of Object.keys(TT.MIXER.finals)) for (const t of [1, 2, 3, 4]) syls.add(i + f + t);
+console.log(JSON.stringify({ words: [...words], syls: [...syls], sent }));
