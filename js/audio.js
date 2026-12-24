@@ -34,7 +34,7 @@
         // Đổi tốc độ nhưng giữ cao độ, nếu không thì thanh điệu nghe sai.
         const start = u => { if (now !== me) return; a.src = u; a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
         typeof url === 'string' ? start(url) : url.then(start, fail);
-      }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== me) return false; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).then(() => now === me, () => { if (now !== me) return false; throw e; }); });
+      }).catch(e => { if (x.recordingOnly || e.name === 'NotAllowedError') throw e; if (now !== me) return false; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).then(() => now === me, () => { if (now !== me) return false; throw e; }); });
     },
     stop() { const me = now; now = null; me?.end?.(); el?.pause(); globalThis.speechSynthesis?.cancel(); },
   };

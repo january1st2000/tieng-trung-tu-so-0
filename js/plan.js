@@ -24,8 +24,8 @@
       if (!info || info.score !== null) return null;
       const { at, done, total } = info;
       return { key: r.key, sessionId: r.id, lesson: null, lessonId: '', levelId: part, level: null,
-        name: `Thi thử HSK ${part[3]} · ${info.part}`, exerciseType: id, skillId: '', kind: '', questionId: r.key + '/' + at,
-        at, done, total, rate: done / total, hash: r.key, when: r.w || r.at || 0 };
+        name: `Thi thử HSK ${part[3]} · ${r.paper ? 'Mô phỏng · ' : ''}${info.part}`, exerciseType: id, skillId: '', kind: '', questionId: r.key + '/' + at,
+        at, done, total, rate: done / total, hash: TT.mock.link(part, !!r.paper), when: r.w || r.at || 0 };
     }
     // Lượt nghe chép của bản trước ghi dạng bài trong dấu nội dung chứ không ở tên phiên.
     if (part === 'chep' && !kind) kind = Object.keys(TT.DICT).find(k => r.cv === TT.runCv(r.key, k)) || '';

@@ -45,3 +45,29 @@
   .mk-columns aside { padding: 14px }
   .mock button, .mock input { scroll-margin-block: 125px 72px }
 }
+
+/* Chế độ mô phỏng */
+.mk-player { background: var(--wall2); border-radius: 10px; padding: 12px 16px; display: grid; gap: 6px }
+#mk-next-in { font-variant-numeric: tabular-nums }
+.mk-art { display: block; width: min(100%, 222px); height: 144px; padding: 8px; background: #e5f4f3; border-radius: 8px; justify-self: center }
+.mk-images { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.mk-images button { position: relative; flex-direction: column; gap: 4px; padding: 6px }
+.mk-images button[aria-pressed=true]::after { position: absolute; top: 5px; right: 8px }
+.mk-images .mk-art { width: 100%; height: clamp(70px, 12vw, 114px); padding: 2px }
+.mk-choices .mk-line { min-width: 0 }
+.mk-detail .mk-art { display: inline-block; width: 130px; height: 90px; vertical-align: middle }
+#mk-map button:disabled { opacity: 1; cursor: default }
+@media (max-width: 420px) {
+  .mk-images { gap: 5px }
+  .mk-images button { padding: 3px }
+  .mock .mk-line [lang="zh-Hans"] { font-size: 22px }
+}
+#mk-clock { white-space: nowrap; flex-shrink: 0 }
+.mk-binary { grid-template-columns: 1fr 1fr }
+.mk-binary button span { font-size: 24px }
+.mk-binary button[aria-pressed=true]::after { content: "●" }
+@media (max-width: 420px) {
+  .mk-question > .mk-art { height: 112px }
+  .mk-player { padding: 8px 12px }
+  .mk-strip h1 { font-size: 19px }
+}

@@ -14,8 +14,33 @@
       return part;
     });
   };
-  const key = level => 'thi-thu/' + level;
+  const link = (level, sim = false) => 'thi-thu/' + level + (sim ? '/mo-phong' : '');
+  const tag = level => TT.papers[level].code + '-v' + TT.papers[level].version;
+  const key = (level, sim = false) => link(level, sim) + (sim ? '/' + tag(level) : '');
+
+  // Mỗi câu có đủ thời gian cho cả hai lượt phát. Chia đều phần dư để đọc và chọn đáp án.
+  // Dùng hạn tuyệt đối để tab ngủ hay tải lại không kéo dài bài thi.
+  const timeline = level => {
+    const { questions, repeats } = TT.papers[level], p = plan(level)[0];
+    const durations = questions.slice(0, p.count).map(q => q.seconds * repeats * 1000);
+    const total = p.minutes * 60000, extra = (total - durations.reduce((a, b) => a + b)) / p.count;
+    let end = -total;
+    return durations.map((ms, i) => i === p.count - 1 ? 0 : Math.round(end += ms + extra));
+  };
+  const listening = r => !!r?.paper && !r.closed && !r.section && !r.review;
+  const sync = (r, ends, now) => {
+    if (!listening(r)) return false;
+    let i = r.i;
+    while (i + 1 < ends.length && now >= r.deadline + ends[i]) i++;
+    if (r.i === i) return false;
+    r.i = i; r.clip = 0;
+    return true;
+  };
   const names = {
+    hearCheck: 'Nghe và đối chiếu tranh', hearPic: 'Nghe câu chọn tranh', hearScene: 'Nghe hội thoại chọn tranh',
+    hearChoice: 'Nghe và trả lời', hearJudge: 'Nghe và xét đúng sai', hearLong: 'Nghe hội thoại dài',
+    readCheck: 'Đọc và đối chiếu tranh', readPic: 'Đọc câu chọn tranh', judge: 'Xét câu ★ đúng hay sai',
+    reply: 'Chọn lời đáp', gap: 'Chọn từ điền vào chỗ trống',
     match: 'Nghe và đối chiếu', listen: 'Nghe hiểu câu', sound: 'Nhận diện từ',
     dialogue: 'Nghe hội thoại', meaning: 'Hiểu nghĩa từ', cloze: 'Điền từ',
     sentence: 'Đọc hiểu câu', passage: 'Đọc hiểu đoạn', order: 'Xếp câu', write: 'Viết chữ Hán',
@@ -104,9 +129,10 @@
     ];
   };
 
-  const start = (level, now = Date.now(), seed = Math.floor(Math.random() * 4294967296)) => {
-    const questions = generate(level, seed);
-    const run = TT.run.create(key(level), TT.version(questions), questions.map((_, i) => i), {
+  const start = (level, now = Date.now(), seed = Math.floor(Math.random() * 4294967296), sim = false) => {
+    const questions = sim ? TT.papers[level].questions : generate(level, seed);
+    const run = TT.run.create(key(level, sim), TT.version(questions), questions.map((_, i) => i), {
+      ...(sim && { paper: tag(level), clip: 0 }),
       seed, pos: 1, section: 0, review: false, closed: false, flags: questions.map(() => false),
       deadline: now + plan(level)[0].minutes * 60000, history: [],
     });
@@ -118,16 +144,19 @@
     if (q.opts) return Number.isInteger(a) && a >= 0 && a < q.opts.length;
     return typeof a === 'string' && /^[\u4e00-\u9fff]?$/.test(a);
   };
-  const restore = (level, r) => {
+  const restore = (level, r, sim = !!r?.paper) => {
     const parts = plan(level), p = parts[r?.section];
-    if (!r || r.key !== key(level) || !Number.isInteger(r.seed) || !Number.isSafeInteger(r.deadline) ||
+    if (!r || r.key !== key(level, sim) || !Number.isInteger(r.i) || !Array.isArray(r.ans) ||
+      (sim ? r.paper !== tag(level) : r.paper !== undefined) || !Number.isInteger(r.seed) || !Number.isSafeInteger(r.deadline) ||
       !Number.isInteger(r.section) || !p || r.i < p.start || r.i >= p.start + p.count ||
       typeof r.closed !== 'boolean' || typeof r.review !== 'boolean' || (r.review && !p.review) ||
       !Array.isArray(r.flags) || !r.flags.every(f => typeof f === 'boolean') ||
       !Array.isArray(r.history) || r.history.length > 5 || !r.history.every(h =>
         h && typeof h.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(h.day) &&
         Number.isInteger(h.score) && h.score >= 0 && h.score <= parts.length * 100)) return null;
-    const questions = generate(level, r.seed);
+    const questions = sim ? TT.papers[level].questions : generate(level, r.seed);
+    if (sim && (!Number.isInteger(r.clip) || r.clip < 0 ||
+      (listening(r) && r.clip > questions[r.i].lines.length * TT.papers[level].repeats))) return null;
     if (r.cv !== TT.version(questions) || r.ans.length !== questions.length || r.flags.length !== questions.length ||
       !questions.every((q, i) => valid(q, r.ans[i]))) return null;
     return { run: r, questions };
@@ -150,7 +179,12 @@
     return changed;
   };
   const filled = (q, a) => q.tiles ? a?.length === q.tiles.length : a !== null && a !== '';
-  const correct = (q, a) => filled(q, a) && (q.tiles ? TT.checkOrder(a.map(i => q.tiles[i]), q.lines[0][0]) : a === q.answer);
+  const correct = (q, a) => {
+    if (!filled(q, a)) return false;
+    if (!q.tiles) return a === q.answer;
+    const words = a.map(i => q.tiles[i]);
+    return TT.checkOrder(words, q.lines[0][0]) || !!q.alternatives?.some(s => TT.checkOrder(words, s));
+  };
   const grade = (questions, r, parts) => {
     const skills = parts.map(p => {
       const groups = {};
@@ -175,9 +209,10 @@
     if (!session) return null;
     const { run, questions } = session, ps = plan(level);
     expire(run, ps, now);
+    if (listening(run)) sync(run, timeline(level), now);
     const done = questions.filter((q, i) => filled(q, run.ans[i])).length;
     return { at: run.i + 1, done, total: questions.length, part: run.review ? 'Soát phần Nghe' : ps[run.section].name,
       score: run.closed ? grade(questions, run, ps).total : null, max: 100 * ps.length };
   };
-  TT.mock = { names, plan, key, start, restore, submit, expire, filled, correct, grade, summary };
+  TT.mock = { names, plan, key, link, tag, timeline, listening, sync, start, restore, submit, expire, filled, correct, grade, summary };
 }
