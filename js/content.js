@@ -14,7 +14,7 @@
     {
       id: 'bai-1', title: 'Chào hỏi', sign: '你好',
       goal: 'Chào, hỏi thăm sức khỏe, cảm ơn và tạm biệt.',
-      tip: 'Pinyin ghi nǐ hǎo, nhưng khi nói bạn sẽ nghe thành “ní hǎo”: hai thanh 3 đi liền thì chữ trước đọc thành thanh 2. 很好 cũng vậy, ghi hěn hǎo, đọc “hén hǎo”. Với hai thanh 3 như vậy, pinyin vẫn ghi dấu gốc.',
+      tip: 'Pinyin ghi nǐ hǎo, nhưng khi nói bạn sẽ nghe thành “ní hǎo”: hai thanh 3 đi liền thì chữ trước đọc thành thanh 2. 很好 cũng vậy, ghi hěn hǎo, đọc “hén hǎo”. Pinyin vẫn ghi dấu gốc. Câu 我也很好 có tới bốn thanh 3, bạn chia làm hai cụm mà đọc: “wó yě | hén hǎo”.',
       words: [
         w('你', 'nǐ', 'nhĩ', 'bạn, anh, chị, em', '你 好！', 'nǐ hǎo', 'Chào bạn!'),
         w('好', 'hǎo', 'hảo', 'tốt, khỏe', '我 很 好。', 'wǒ hěn hǎo', 'Tôi rất khỏe.'),
@@ -24,7 +24,7 @@
         w('吗', 'ma', '', '… không? (từ để hỏi)', '你 好 吗？', 'nǐ hǎo ma', 'Bạn có khỏe không?'),
         w('也', 'yě', 'dã', 'cũng', '我 也 谢谢 你。', 'wǒ yě xièxie nǐ', 'Tôi cũng cảm ơn bạn.'),
         w('谢谢', 'xièxie', 'tạ tạ', 'cảm ơn', '谢谢 您！', 'xièxie nín', 'Cảm ơn ông, cảm ơn bà!'),
-        w('不客气', 'bú kèqi', 'bất khách khí', 'không có gì, đừng khách sáo', '不客气！', 'búkèqi', 'Không có gì!'),
+        w('不客气', 'búkèqi', 'bất khách khí', 'không có gì, đừng khách sáo', '不客气！', 'búkèqi', 'Không có gì!'),
         w('再见', 'zàijiàn', 'tái kiến', 'tạm biệt', '再见！', 'zàijiàn', 'Tạm biệt!'),
         w('呢', 'ne', '', 'còn … thì sao? (hỏi ngược lại)', '我 很 好， 你 呢？', 'wǒ hěn hǎo nǐ ne', 'Tôi rất khỏe, còn bạn?'),
       ],
@@ -66,7 +66,7 @@
         w('高兴', 'gāoxìng', 'cao hứng', 'vui', '我 很 高兴。', 'wǒ hěn gāoxìng', 'Tôi rất vui.'),
       ],
       dialog: {
-        scene: 'Buổi học đầu tiên. Minh làm quen với bạn cùng lớp.',
+        scene: 'Ngày đầu tiên ở trường. Minh làm quen với Lý Hoa.',
         lines: [
           ['A', '你 好！ 你 叫 什么 名字？', 'nǐ hǎo nǐ jiào shénme míngzi', 'Chào bạn! Bạn tên là gì?'],
           ['B', '我 叫 阮明。 你 呢？', 'wǒ jiào RuǎnMíng nǐ ne', 'Tôi tên là Nguyễn Minh. Còn bạn?'],
@@ -79,7 +79,7 @@
       grammar: [{
         title: 'Nói tên với 叫, nói “là” với 是',
         pattern: 'A + 叫 + tên   /   A + 是 + B',
-        body: 'Trật tự giống hệt tiếng Việt: “tôi tên là…”, “tôi là…”. Từ để hỏi 什么 đứng ngay chỗ của câu trả lời.',
+        body: 'Trật tự giống tiếng Việt: “tôi tên là…”, “tôi là…”. Riêng 什么 (gì) đứng trước danh từ, ngược với tiếng Việt: “tên gì” nói là 什么名字.',
         ex: [
           ['我 叫 阮明。', 'wǒ jiào RuǎnMíng', 'Tôi tên là Nguyễn Minh.'],
           ['我 是 学生。', 'wǒ shì xuésheng', 'Tôi là học sinh.'],
@@ -93,7 +93,7 @@
       words: [
         w('越南', 'Yuènán', 'Việt Nam', 'Việt Nam', '我 是 越南 人。', 'wǒ shì Yuènán rén', 'Tôi là người Việt Nam.'),
         w('中国', 'Zhōngguó', 'Trung Quốc', 'Trung Quốc', '她 是 中国 人。', 'tā shì Zhōngguó rén', 'Cô ấy là người Trung Quốc.'),
-        w('人', 'rén', 'nhân', 'người', '他 是 什么 人？', 'tā shì shénme rén', 'Anh ấy là người thế nào?'),
+        w('人', 'rén', 'nhân', 'người', '那个 人 是 老师。', 'nàge rén shì lǎoshī', 'Người kia là giáo viên.'),
         w('哪', 'nǎ', '', 'nào', '你 是 哪 国 人？', 'nǐ shì nǎ guó rén', 'Bạn là người nước nào?'),
         w('不', 'bù', 'bất', 'không', '我 不 是 老师。', 'wǒ bú shì lǎoshī', 'Tôi không phải là giáo viên.'),
         w('医生', 'yīshēng', 'y sinh', 'bác sĩ', '他 是 医生。', 'tā shì yīshēng', 'Anh ấy là bác sĩ.'),
@@ -121,7 +121,7 @@
           ['他 不 说 汉语。', 'tā bù shuō Hànyǔ', 'Anh ấy không nói tiếng Trung.'],
           ['我 不 是 学生。', 'wǒ bú shì xuésheng', 'Tôi không phải là học sinh.'],
         ],
-        note: '不 vốn là bù. Đứng trước một chữ thanh 4 thì đọc thành bú: bú shì, bú kèqi.',
+        note: '不 vốn là bù. Đứng trước một chữ thanh 4 thì đọc thành bú: bú shì, búkèqi.',
       }],
     },
     {
@@ -140,7 +140,7 @@
         w('十', 'shí', 'thập', 'mười', '十 个 人', 'shí gè rén', 'mười người'),
         w('几', 'jǐ', 'kỷ', 'mấy', '她 几 岁？', 'tā jǐ suì', 'Cô bé mấy tuổi?'),
         w('岁', 'suì', 'tuế', 'tuổi', '我 二十 岁。', 'wǒ èrshí suì', 'Tôi hai mươi tuổi.'),
-        w('多大', 'duō dà', 'đa đại', 'bao nhiêu tuổi', '你 多大？', 'nǐ duōdà', 'Bạn bao nhiêu tuổi?'),
+        w('多大', 'duōdà', 'đa đại', 'bao nhiêu tuổi', '你 多大？', 'nǐ duōdà', 'Bạn bao nhiêu tuổi?'),
       ],
       dialog: {
         scene: 'Hai người bạn xem ảnh gia đình.',
@@ -163,7 +163,7 @@
             ['二十', 'èrshí', '20'],
             ['九十九', 'jiǔshíjiǔ', '99'],
           ],
-          note: '一 đứng một mình đọc yī. Trước thanh 4 đọc yí (yí gè), trước các thanh 1, 2, 3 đọc yì (yì běn).',
+          note: '一 đứng một mình đọc yī. Trước thanh 4 đọc yí: 一个 (yí gè). Trước các thanh 1, 2, 3 đọc yì: 一口人 (yì kǒu rén). Nhưng 一 nằm trong một số lớn như 十一, 二十一 thì vẫn đọc yī: 二十一岁 (èrshíyī suì).',
         },
         {
           title: 'Hỏi tuổi: 几岁 hay 多大',
@@ -173,6 +173,7 @@
             ['他 几 岁？', 'tā jǐ suì', 'Cậu bé mấy tuổi?'],
             ['您 多大？', 'nín duōdà', 'Anh, chị bao nhiêu tuổi?'],
           ],
+          note: 'Hỏi người già thì nên nói lịch sự hơn: 您多大年纪？ (nín duōdà niánjì, 年纪 là tuổi tác).',
         },
       ],
     },
@@ -195,12 +196,12 @@
         w('两', 'liǎng', 'lưỡng', 'hai (khi đếm người, đồ vật)', '我 有 两 个 哥哥。', 'wǒ yǒu liǎng gè gēge', 'Tôi có hai anh trai.'),
       ],
       dialog: {
-        scene: 'Minh và Hoa kể về gia đình mình.',
+        scene: 'Hai người bạn kể về gia đình mình.',
         lines: [
           ['A', '你 家 有 几 口 人？', 'nǐ jiā yǒu jǐ kǒu rén', 'Nhà bạn có mấy người?'],
-          ['B', '四 口 人： 爸爸、 妈妈、 姐姐 和 我。', 'sì kǒu rén bàba māma jiějie hé wǒ', 'Bốn người: bố, mẹ, chị gái và tôi.'],
+          ['B', '四 口 人。', 'sì kǒu rén', 'Bốn người.'],
           ['A', '你 有 哥哥 吗？', 'nǐ yǒu gēge ma', 'Bạn có anh trai không?'],
-          ['B', '没有。 你 呢？', 'méiyǒu nǐ ne', 'Không có. Còn bạn?'],
+          ['B', '没有， 我 有 一 个 姐姐。 你 呢？', 'méiyǒu wǒ yǒu yí gè jiějie nǐ ne', 'Không có, tôi có một chị gái. Còn bạn?'],
           ['A', '我 有 一 个 弟弟。', 'wǒ yǒu yí gè dìdi', 'Tôi có một em trai.'],
           ['B', '你 弟弟 几 岁？', 'nǐ dìdi jǐ suì', 'Em trai bạn mấy tuổi?'],
           ['A', '他 九 岁。', 'tā jiǔ suì', 'Em ấy chín tuổi.'],
@@ -215,16 +216,17 @@
             ['我 有 妹妹。', 'wǒ yǒu mèimei', 'Tôi có em gái.'],
             ['我 没有 妹妹。', 'wǒ méiyǒu mèimei', 'Tôi không có em gái.'],
           ],
-          note: 'Khi đếm đồ vật hay người, “hai” là 两 (liǎng), không phải 二: 两个人.',
+          note: 'Trước từ dùng để đếm như 个, 口, “hai” là 两 (liǎng), không phải 二: 两个人. Còn trong số đếm và số lớn vẫn là 二: 十二, 二十. Khi nói nhanh, 个 thường đọc nhẹ thành “ge”.',
         },
         {
           title: 'Của ai: 的',
           pattern: 'Người có + 的 + thứ được có',
-          body: 'Thứ tự ngược với tiếng Việt: “giáo viên của tôi” nói là “tôi 的 giáo viên”. Với người thân, thường bỏ 的.',
+          body: 'Thứ tự ngược với tiếng Việt: “giáo viên của tôi” nói là “tôi 的 giáo viên”. Sau 我, 你, 他…, nếu là người thân thì thường bỏ 的: 我妈妈.',
           ex: [
             ['我 的 名字', 'wǒ de míngzi', 'tên của tôi'],
             ['我 妈妈', 'wǒ māma', 'mẹ tôi'],
           ],
+          note: 'Bài đọc có chữ 和 (hé), nghĩa là “và”, nối hai danh từ: 妈妈和我 là mẹ và tôi.',
         },
       ],
     },
@@ -257,13 +259,13 @@
       },
       grammar: [{
         title: 'Thời gian đứng trước động từ',
-        pattern: 'A + thời gian + động từ',
-        body: 'Tiếng Việt nói “tôi làm việc ngày mai” được, tiếng Trung thì không: từ chỉ lúc nào (hôm nay, ba giờ…) luôn đứng trước động từ, có thể ở trước hoặc sau chủ ngữ. Nói từ lớn đến nhỏ: tháng, ngày, buổi, giờ, phút.',
+        pattern: 'A + thời gian + động từ   /   Thời gian + A + động từ',
+        body: 'Tiếng Việt nói “tôi làm việc ngày mai” được, tiếng Trung thì không: từ chỉ lúc nào (hôm nay, lúc ba giờ…) đứng trước động từ, có thể ở trước hoặc sau chủ ngữ. Khoảng thời gian kéo dài bao lâu (ba tiếng, hai ngày) thì khác, nó đứng sau động từ và sẽ học sau. Nói từ lớn đến nhỏ: tháng, ngày, buổi, giờ, phút.',
         ex: [
           ['我 明天 工作。', 'wǒ míngtiān gōngzuò', 'Ngày mai tôi làm việc.'],
           ['五 月 七 号 下午 三 点', 'wǔ yuè qī hào xiàwǔ sān diǎn', '3 giờ chiều ngày 7 tháng 5'],
         ],
-        note: 'Thứ trong tuần lệch một số so với tiếng Việt: thứ Hai là 星期一, thứ Ba là 星期二 … thứ Bảy là 星期六. Chủ nhật là 星期天.',
+        note: 'Thứ trong tuần lệch một số so với tiếng Việt: thứ Hai là 星期一, thứ Ba là 星期二 … thứ Bảy là 星期六. Chủ nhật là 星期天. Hai giờ là 两点, không phải 二点. Nhưng tháng Hai vẫn là 二月, mùng hai vẫn là 二号.',
       }],
     },
     {
@@ -280,7 +282,7 @@
         w('苹果', 'píngguǒ', 'bình quả', 'quả táo', '我 有 三 个 苹果。', 'wǒ yǒu sān gè píngguǒ', 'Tôi có ba quả táo.'),
         w('想', 'xiǎng', 'tưởng', 'muốn (mong muốn); nghĩ', '你 想 吃 什么？', 'nǐ xiǎng chī shénme', 'Bạn muốn ăn gì?'),
         w('要', 'yào', 'yếu', 'muốn lấy, cần; sẽ', '我 要 一 个 苹果。', 'wǒ yào yí gè píngguǒ', 'Cho tôi một quả táo.'),
-        w('饭店', 'fàndiàn', 'phạn điếm', 'nhà hàng', '他 家 有 一 个 饭店。', 'tā jiā yǒu yí gè fàndiàn', 'Nhà anh ấy có một nhà hàng.'),
+        w('饭店', 'fàndiàn', 'phạn điếm', 'nhà hàng; khách sạn', '他 家 有 一 个 饭店。', 'tā jiā yǒu yí gè fàndiàn', 'Nhà anh ấy có một nhà hàng.'),
         w('好吃', 'hǎochī', '', 'ngon', '很 好吃！', 'hěn hǎochī', 'Ngon lắm!'),
         w('和', 'hé', 'hòa', 'và; với', '我 要 水 和 苹果。', 'wǒ yào shuǐ hé píngguǒ', 'Tôi lấy nước và táo.'),
       ],
@@ -322,7 +324,7 @@
         w('太', 'tài', 'thái', 'quá, lắm', '太 好 了！', 'tài hǎo le', 'Tốt quá!'),
         w('贵', 'guì', 'quý', 'đắt', '衣服 很 贵。', 'yīfu hěn guì', 'Quần áo rất đắt.'),
         w('件', 'jiàn', 'kiện', 'cái, chiếc (đếm quần áo)', '我 买 一 件 衣服。', 'wǒ mǎi yí jiàn yīfu', 'Tôi mua một cái áo.'),
-        w('了', 'le', '', 'rồi (đặt cuối câu); 太…了 là “… quá!”', '我 买 书 了。', 'wǒ mǎi shū le', 'Tôi mua sách rồi.'),
+        w('了', 'le', '', 'rồi (đặt cuối câu, hoặc ngay sau động từ khi có số lượng: 买了一件); 太…了 là “… quá!”', '我 买 书 了。', 'wǒ mǎi shū le', 'Tôi mua sách rồi.'),
       ],
       dialog: {
         scene: 'Trong cửa hàng.',
@@ -364,7 +366,7 @@
         w('前面', 'qiánmiàn', 'tiền diện', 'phía trước', '他 在 前面。', 'tā zài qiánmiàn', 'Anh ấy ở phía trước.'),
       ],
       dialog: {
-        scene: 'Hai người bạn gặp nhau ở cổng trường.',
+        scene: 'Hai người bạn gặp nhau trên đường.',
         lines: [
           ['A', '你 去 哪儿？', 'nǐ qù nǎr', 'Bạn đi đâu đấy?'],
           ['B', '我 去 火车站。', 'wǒ qù huǒchēzhàn', 'Tôi ra ga tàu.'],
@@ -377,8 +379,8 @@
       },
       grammar: [{
         title: 'Ở đâu, đi đâu',
-        pattern: 'A + 在 + nơi chốn   /   A + 去 + nơi chốn',
-        body: 'Muốn hỏi thì thay nơi chốn bằng 哪儿, không cần thêm 吗. Phương tiện đứng trước 去: “ngồi taxi đi”.',
+        pattern: 'A + 在 + nơi chốn   /   A + 去 + nơi chốn   /   A + 在 + nơi chốn + động từ',
+        body: 'Muốn hỏi thì thay nơi chốn bằng 哪儿, không cần thêm 吗. Phương tiện đứng trước 去: “ngồi taxi đi”. Nói làm gì ở đâu thì 在 + nơi chốn đứng trước việc làm: 我在学校看书 là “tôi đọc sách ở trường”.',
         ex: [
           ['医院 在 哪儿？', 'yīyuàn zài nǎr', 'Bệnh viện ở đâu?'],
           ['我 坐 火车 去 中国。', 'wǒ zuò huǒchē qù Zhōngguó', 'Tôi đi Trung Quốc bằng tàu hỏa.'],
@@ -467,6 +469,7 @@
           s('ri4', 'rì', 'mặt trời, ngày', '日'), s('yue4', 'yuè', 'mặt trăng, tháng', '月'),
         ] },
         { h: 'Pinyin cho biết cách đọc', p: 'Nhìn chữ Hán thường không đoán chắc được âm. Vì vậy người học dùng pinyin: cách đọc viết bằng chữ cái Latinh. Chữ 人 có pinyin là rén. Pinyin trông quen nhưng không đọc như tiếng Việt, ba bài sau sẽ chỉ từng âm.' },
+        { p: 'Mỗi tiếng trong pinyin thường có ba phần: phụ âm đầu, vần và thanh. Ví dụ rén gồm <b>r</b> (phụ âm đầu), <b>en</b> (vần) và thanh 2 (dấu sắc trên e). Có tiếng không có phụ âm đầu, chỉ có vần và thanh, như èr (số 2).' },
         { p: 'Đôi khi cách nói khác một chút so với pinyin ghi trên giấy. Lời chào 你好 ghi là <b>nǐ hǎo</b>, nhưng khi nói nghe thành “ní hǎo”. Đó là quy tắc đổi thanh, bài sau sẽ giải thích.' },
         { h: 'Bạn đã biết sẵn nhiều từ', p: 'Rất nhiều từ tiếng Việt có gốc Hán. Âm Hán Việt là cách người Việt đọc chữ Hán, và nó giúp bạn nhớ nghĩa rất nhanh.' },
         { pairs: [['学生', 'xuésheng', 'học sinh', 'học sinh'], ['音乐', 'yīnyuè', 'âm nhạc', 'âm nhạc'], ['中国', 'Zhōngguó', 'Trung Quốc', 'Trung Quốc'], ['天气', 'tiānqì', 'thiên khí', 'thời tiết']] },
@@ -477,7 +480,7 @@
         { q: 'Pinyin dùng để làm gì?', options: ['Ghi cách đọc của chữ Hán', 'Ghi nghĩa của chữ Hán', 'Thay hẳn cho chữ Hán'], a: 'Ghi cách đọc của chữ Hán', why: 'Pinyin là cách đọc viết bằng chữ cái Latinh.' },
         { q: 'Từ 学生 (học sinh) gồm mấy chữ Hán?', options: ['Hai chữ', 'Một chữ', 'Ba chữ'], a: 'Hai chữ', why: '学 và 生 là hai chữ, đọc thành hai âm tiết, ghép lại thành một từ.' },
         { q: 'Chữ nào nghĩa là “núi”?', options: ['山', '火', '口'], a: '山', why: '山 giống ba đỉnh núi, đọc là shān.' },
-        { q: 'Từ 学生 có âm Hán Việt là “học sinh”. Nó nghĩa là gì?', options: ['học sinh', 'trường học', 'bài học'], a: 'học sinh', why: 'Từ này trùng cả âm Hán Việt lẫn nghĩa.' },
+        { q: 'Từ 学生 có âm Hán Việt là “học sinh”. Nó nghĩa là gì?', options: ['học sinh', 'trường học', 'bài học'], a: 'học sinh', why: 'Từ này trùng cả âm Hán Việt lẫn nghĩa. Tiếng Trung còn dùng 学生 cho cả sinh viên.' },
       ],
     },
     {
@@ -489,14 +492,15 @@
           { ...s('ma1', 'mā', 'Cao và ngang. Gần giống “ma” không dấu, nhưng cao hơn và giữ đều.', '妈'), name: 'Thanh 1', vi: 'mẹ', line: [5, 5] },
           { ...s('ma2', 'má', 'Đi từ giữa lên cao. Gần giống dấu sắc, nhưng lên từ từ, không gắt.', '麻'), name: 'Thanh 2', vi: 'cây gai; tê', line: [3, 5] },
           { ...s('ma3', 'mǎ', 'Xuống thật thấp rồi nhấc lên. Gần giống dấu hỏi của người Hà Nội. Khi đứng trước tiếng khác thường chỉ xuống thấp, không nhấc lên.', '马'), name: 'Thanh 3', vi: 'ngựa', line: [2, 1, 4] },
-          { ...s('ma4', 'mà', 'Rơi nhanh từ cao xuống thấp, dứt khoát. Không phải dấu huyền: dấu huyền thấp sẵn, còn thanh 4 bắt đầu rất cao.', '骂'), name: 'Thanh 4', vi: 'mắng', line: [5, 1] },
+          { ...s('ma4', 'mà', 'Rơi nhanh từ cao xuống thấp, dứt khoát. Không phải dấu huyền: dấu huyền thấp sẵn, còn thanh 4 bắt đầu rất cao. Cũng không phải dấu nặng: thanh 4 không nghẹn ở cổ.', '骂'), name: 'Thanh 4', vi: 'mắng', line: [5, 1] },
         ] },
-        { h: 'Thanh nhẹ', p: 'Một số tiếng đọc ngắn và nhẹ, không mang dấu. Ví dụ 吗 (ma), hay tiếng thứ hai trong 妈妈 (māma) và 谢谢 (xièxie).' },
-        { h: 'Ba lần đổi thanh hay gặp', p: 'Khi nói liền, vài chữ đổi thanh cho dễ đọc:' },
+        { h: 'Thanh nhẹ', p: 'Một số tiếng đọc ngắn và nhẹ, không mang dấu. Ví dụ 吗 (ma), hay tiếng thứ hai trong 妈妈 (māma) và 谢谢 (xièxie). Thanh nhẹ không có độ cao riêng, nó tùy tiếng đứng trước. Sau thanh 1, 2, 4 thì rơi xuống thấp: māma, míngzi, xièxie. Sau thanh 3 thì hơi cao lên: jiějie.' },
+        { h: 'Khi nào thanh đổi', p: 'Khi nói liền, vài chữ đổi thanh cho dễ đọc:' },
         { list: [
           'Hai thanh 3 đi liền: chữ trước đọc thành thanh 2. Viết <b>nǐ hǎo</b>, đọc “ní hǎo”.',
+          'Ba thanh 3 trở lên đi liền thì đổi theo từng cụm. 我很好 viết <b>wǒ hěn hǎo</b>, thường nghe thành “wǒ hén hǎo” hoặc “wó hén hǎo”. Cả hai đều đúng, bạn cứ nhại theo tiếng mẫu.',
           '不 (bù) đứng trước thanh 4 đọc thành <b>bú</b>: bú shì.',
-          '一 (yī) đọc thành <b>yí</b> trước thanh 4, và <b>yì</b> trước thanh 1, 2, 3. Khi đứng một mình, đếm số hay nói thứ tự thì vẫn là yī.',
+          '一 (yī) đọc thành <b>yí</b> trước thanh 4, và <b>yì</b> trước thanh 1, 2, 3. Khi đứng một mình, đếm số, nói thứ tự hay nằm cuối một số lớn (十一, 二十一) thì vẫn là yī.',
         ] },
         { p: 'Chưa cần nhớ ngay. Trang này ghi sẵn cách đọc thật của 不 và 一. Riêng hai thanh 3 đi liền thì pinyin vẫn ghi dấu gốc, bạn tự đổi khi đọc.' },
       ],
@@ -518,18 +522,20 @@
         ] },
         { h: 'Bật hơi hay không bật hơi', p: 'Đây là những cặp âm người Việt rất hay nhầm. Để một tờ giấy mỏng trước miệng: đọc âm bên phải, tờ giấy phải rung.' },
         { duo: [
-          [s('ba4', 'b', 'như “p” trong “pin”, không bật hơi'), s('pa4', 'p', '“p” bật hơi mạnh')],
+          [s('ba4', 'b', 'như “p” trong “pin”, không bật hơi'), s('pa4', 'p', '“p” bật hơi mạnh, không phải “ph”')],
           [s('da4', 'd', 'như “t”'), s('ta4', 't', 'như “th”')],
-          [s('gai1', 'g', 'như “c”, “k”'), s('kai1', 'k', '“k” bật hơi mạnh')],
+          [s('gai1', 'g', 'như “c”, “k”'), s('kai1', 'k', '“k” bật hơi mạnh, không phải “kh”')],
           [s('ji1', 'j', 'như “ch” trong “chi”'), s('qi1', 'q', '“ch” bật hơi mạnh')],
-          [s('zu1', 'z', 'như “ts”, đầu lưỡi sát răng, không bật hơi'), s('cu1', 'c', '“ts” bật hơi mạnh')],
+          [s('zu1', 'z', 'đọc “t” và “x” dính liền thành một, đầu lưỡi sát răng, không bật hơi'), s('cu1', 'c', 'cũng “t” và “x” dính liền, bật hơi mạnh')],
           [s('zhu1', 'zh', 'như “tr” uốn lưỡi'), s('chu1', 'ch', '“tr” uốn lưỡi, bật hơi mạnh')],
         ] },
+        { p: 'Chữ b, d, g trong pinyin không giống “b”, “đ”, “g” tiếng Việt. Khi đọc bà, dà, gāi, cổ họng không rung lúc bắt đầu, nghe gần “p” trong “pin”, “t” trong “ta”, “c” trong “cai”.' },
         { h: 'Uốn lưỡi hay thẳng lưỡi', p: 'Với zh, ch, sh, r, đầu lưỡi cong lên phía vòm miệng. Với z, c, s, đầu lưỡi thẳng, sát sau răng.' },
-        { duo: [
-          [s('si4', 's', 'như “x”, lưỡi thẳng'), s('shi4', 'sh', 'như “s” uốn lưỡi')],
-          [s('xi1', 'x', 'như “x” trong “xi”, môi bẹt'), s('ri4', 'r', '“r” uốn lưỡi, không rung')],
-        ] },
+        { duo: [[s('si4', 's', 'như “x”, lưỡi thẳng'), s('shi4', 'sh', 'như “s” uốn lưỡi')]] },
+        { sounds: [s('ri4', 'r', '“r” uốn lưỡi, không rung đầu lưỡi, không đọc thành “d” hay “gi”')] },
+        { h: 'Ba âm mặt lưỡi: j, q, x', p: 'Đầu lưỡi hạ xuống sau răng dưới, mặt lưỡi nâng sát vòm miệng. Ngay sau ba âm này chỉ có i hoặc ü, không bao giờ là a, o, e hay u thật. Nghe x cạnh sh để thấy khác nhau ở lưỡi.' },
+        { duo: [[s('xi1', 'x', 'gần “x” trong “xi”, đầu lưỡi hạ, mặt lưỡi nâng'), s('shi1', 'sh', 'đầu lưỡi cong lên')]] },
+        { h: 'Còn y và w?', p: 'Chữ y và w ở đầu tiếng không phải phụ âm mới. Chúng là cách viết của i, ü và u khi không có phụ âm đứng trước: yě là ie, wǒ là uo. Đừng đọc w như “v”. Bài sau sẽ nói kỹ.' },
       ],
       quiz: [
         { q: 'Bạn nghe thấy âm nào?', syl: 'pa4', options: ['bà', 'pà'], a: 'pà', why: 'Có luồng hơi mạnh, nên là p.' },
@@ -545,21 +551,40 @@
       blocks: [
         { h: 'Sáu nguyên âm', p: 'Khó nhất là ü: nói “i” rồi giữ nguyên lưỡi, chu tròn môi lại.' },
         { sounds: [
-          s('a1', 'a', 'như “a”'), s('bo1', 'o', 'như “ua” đọc lướt'), s('e4', 'e', 'giữa “ơ” và “ưa”'), s('yi1', 'i', 'như “i”'), s('wu3', 'u', 'như “u”'), s('yu3', 'ü', 'lưỡi như “i”, môi tròn như “u”'),
+          s('a1', 'a', 'như “a”'), s('bo1', 'o', 'như “ua” đọc lướt'), s('e4', 'e', 'giữa “ơ” và “ưa”'), s('yi1', 'i', 'như “i”'), s('wu3', 'u', 'như “u”'), s('yu3', 'ü', 'lưỡi như “i”, môi tròn như “u”, giữ một âm từ đầu đến cuối, không đọc thành “uy”'),
         ] },
         { h: 'Vần ghép', p: 'Nhìn thì khác, nghe lại khá quen.' },
         { sounds: [
-          s('ai4', 'ai', 'như “ai”'), s('bei1', 'ei', 'như “ây”'), s('hao3', 'ao', 'như “ao”'), s('dou1', 'ou', 'như “âu”'),
-          s('san1', 'an', 'như “an”'), s('hen3', 'en', 'như “ân”'), s('shang4', 'ang', 'như “ang”'), s('leng3', 'eng', 'như “âng”'), s('zhong1', 'ong', 'như “ung”'),
-          s('dian3', 'ian', 'như “iên”'), s('liu4', 'iu', 'như “iêu” đọc nhanh'), s('shui3', 'ui', 'như “uây”'), s('chun1', 'un', 'như “uân”'), s('duo1', 'uo', 'như “ua”'), s('xue2', 'üe', 'như “uê” tròn môi'), s('er4', 'er', 'như “ơ” rồi cuộn lưỡi'),
+          s('ai4', 'ai', 'như “ai”'), s('bei1', 'ei', 'như “ây”'), s('hao3', 'ao', 'như “ao”'), s('dou1', 'ou', 'như “âu”'), s('er4', 'er', 'như “ơ” rồi cuộn lưỡi'),
         ] },
-        { h: 'Bốn quy tắc nhỏ', p: '' },
+        { h: 'Kết bằng n hay ng', p: 'Vần kết bằng n thì đầu lưỡi chạm lợi trên. Vần kết bằng ng thì cuống lưỡi nâng lên, miệng mở. Đổi một âm là đổi từ: xìn (tin) khác xìng (họ).' },
+        { duo: [
+          [s('san1', 'an', 'như “an”'), s('shang4', 'ang', 'như “ang”')],
+          [s('hen3', 'en', 'như “ân”'), s('leng3', 'eng', 'như “âng”')],
+          [s('xin4', 'in', 'như “in”'), s('xing4', 'ing', '“i” rồi khép bằng “ng”, không phải “inh”')],
+        ] },
+        { sounds: [s('zhong1', 'ong', 'gần “ung”, nhưng đừng ngậm môi lại')] },
+        { h: 'Bắt đầu bằng i', p: 'Lướt nhanh qua “i” rồi sang âm sau.' },
+        { sounds: [
+          s('jia1', 'ia', '“i” lướt sang “a”'), s('jie3', 'ie', 'như “iê”'), s('jiao4', 'iao', '“i” lướt sang “ao”'), s('liu4', 'iu', 'như “iêu” đọc nhanh'),
+          s('dian3', 'ian', 'như “iên”'), s('liang3', 'iang', '“i” lướt sang “ang”'), s('xiong2', 'iong', '“i” lướt sang “ung”'),
+        ] },
+        { h: 'Bắt đầu bằng u', p: 'Dễ nhầm nhất là ua và uo: huā (hoa) đọc như “hoa”, còn huǒ (lửa) mới gần “ua” tiếng Việt.' },
+        { sounds: [
+          s('hua1', 'ua', 'như “oa”, không phải “ua”'), s('duo1', 'uo', 'như “ua”'), s('kuai4', 'uai', 'như “oai”'), s('shui3', 'ui', 'như “uây”'),
+          s('wan3', 'uan', 'như “oan”'), s('chun1', 'un', 'như “uân”'), s('wang2', 'uang', 'như “oang”'), s('weng1', 'ueng', 'như “uâng”, hiếm gặp, viết là weng'),
+        ] },
+        { h: 'Bắt đầu bằng ü', p: 'Môi tròn ngay từ đầu, lưỡi vẫn như “i”.' },
+        { sounds: [s('xue2', 'üe', 'như “uyê” trong “tuyết”, bỏ “t” cuối'), s('yuan3', 'üan', 'gần như “uyên”'), s('yun2', 'ün', 'gần như “uyn”')] },
+        { h: 'Quy tắc viết', p: '' },
         { list: [
           'Sau zh, ch, sh, r, z, c, s, chữ <b>i</b> đọc như “ư”: shì đọc gần như “sư”, sì gần như “xư”.',
-          'Đứng ngay sau j, q, x, y, chữ <b>u</b> thật ra là <b>ü</b> bỏ hai chấm: qù đọc như “qü”.',
-          'Đứng một mình, i viết là <b>yi</b>, u viết là <b>wu</b>, ü viết là <b>yu</b>.',
-          'Dấu thanh đặt trên a hoặc e trước tiên. Với ou, đặt trên o: dōu. Với iu và ui, đặt trên chữ đứng sau: liù, shuǐ.',
+          'Đứng ngay sau j, q, x, y, chữ <b>u</b> thật ra là <b>ü</b> bỏ hai chấm: qù đọc như “qü”, và xué, yuán, yún cũng vậy. Chỉ sau n và l mới giữ hai chấm, vì ở đó có cả hai âm: nǚ (nữ) khác nǔ, lǜ (xanh lá) khác lù (đường).',
+          'Không có phụ âm đứng trước, i viết là <b>yi</b>, u viết là <b>wu</b>, ü viết là <b>yu</b>. Vần bắt đầu bằng i, u, ü cũng đổi: ia thành ya, ie thành ye, iu thành <b>you</b>, uo thành <b>wo</b>, ui thành <b>wei</b>, un thành <b>wen</b>, üe thành <b>yue</b>. Riêng in, ing viết là yin, ying.',
+          'Có a hoặc e thì đặt dấu thanh trên chữ đó: hǎo, xiè. Không có a, e mà có o thì đặt trên o: dōu, duō, zhōng. Với iu và ui, đặt trên chữ đứng sau: liù, shuǐ. Chữ i mang dấu thanh thì bỏ dấu chấm: nǐ.',
+          'Chữ 儿 ở cuối từ thường không đọc thành tiếng riêng, chỉ là cuộn lưỡi ở tiếng trước: 哪儿 viết <b>nǎr</b>, đọc một tiếng. Dấu ’ trong shí’èr (12) chỉ để tách hai tiếng, không phải một âm.',
         ] },
+        { sounds: [s('nv3', 'nǚ', 'nữ, giữ hai chấm', '女'), s('lv4', 'lǜ', 'xanh lá, giữ hai chấm', '绿'), s('lu4', 'lù', 'đường, chữ u thật', '路')] },
         { h: 'Tự ghép một tiếng', p: 'Chọn phụ âm, vần và thanh, rồi nghe thử. Có vài tiếng ghép ra không có trong tiếng Trung, nhưng luyện miệng vẫn rất tốt.' },
         { mixer: true },
       ],
@@ -567,7 +592,9 @@
         { q: 'Bạn nghe thấy tiếng nào?', syl: 'yu3', options: ['wǔ', 'yǔ'], a: 'yǔ', why: 'Môi tròn nhưng lưỡi giữ như “i”, nên là ü. yǔ nghĩa là mưa, wǔ là số 5.' },
         { q: 'Bạn nghe thấy tiếng nào?', syl: 'shui3', options: ['shuǐ', 'shǒu', 'shǎo'], a: 'shuǐ', why: 'Vần ui đọc như “uây”. shuǐ nghĩa là nước.' },
         { q: 'Trong shì, chữ i đọc thế nào?', options: ['như “ư”', 'như “i”', 'như “ê”'], a: 'như “ư”', why: 'Sau zh, ch, sh, r, z, c, s, chữ i đọc như “ư”.' },
-        { q: 'Trong qù, chữ u thật ra là âm nào?', options: ['ü', 'u', 'ư'], a: 'ü', why: 'Sau j, q, x, y, chữ u là ü.' },
+        { q: 'Trong qù, chữ u thật ra là âm nào?', options: ['ü', 'u', 'ư'], a: 'ü', why: 'Đứng ngay sau j, q, x, y, chữ u là ü.' },
+        { q: 'Bạn nghe thấy tiếng nào?', syl: 'xing4', options: ['xìn', 'xìng'], a: 'xìng', why: 'Kết bằng ng: cuống lưỡi nâng lên, miệng mở. xìng là “họ”, xìn là “tin”.' },
+        { q: 'Bạn nghe thấy tiếng nào?', syl: 'hua1', options: ['huā', 'huō'], a: 'huā', why: 'Vần ua đọc như “oa”. huā nghĩa là bông hoa.' },
       ],
     },
   ];
@@ -609,6 +636,8 @@
       if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂
       if (next && x === '不') return toneOf(next.py) === 4 ? 'bú' : 'bù';
       if (next && x === '一') return toneOf(next.py) === 4 ? 'yí' : 'yì';
+      // 里, 上 đứng sau danh từ (家里, 桌子上) hoặc sau động từ (关上) thì đọc nhẹ; 上 đứng trước danh từ (上个月, 上大学) thì giữ thanh 4.
+      if (i && ts[i - 1] === TT.bare(ts[i - 1]) && (x === '里' || (x === '上' && (!next || /^(有|写|的)$/.test(TT.bare(ts[i + 1])))))) return x === '里' ? 'li' : 'shang';
       return g.py.replace(/ /g, '');
     }).join(' ');
   };
@@ -627,6 +656,16 @@
       for (const g of l.grammar) g.ex = g.ex.map(full);
     }
     TT.LESSONS.push(...lessons);
+  };
+  // Phần thêm của ngữ pháp: nhớ thêm, câu sai và câu đúng, bài tập. Cách viết xem js/content-grammar.js.
+  TT.addGrammar = all => {
+    for (const [id, xs] of Object.entries(all)) {
+      const l = TT.LESSONS.find(x => x.id === id);
+      if (xs.length !== l.grammar.length) throw new Error('Phần thêm ngữ pháp lệch số mục ở ' + id);
+      xs.forEach(([more, bad, zh, vi, why, [q, right, rvi, a, b, because]], i) => Object.assign(l.grammar[i], {
+        more, fix: { bad, zh, py: TT.pinyinOf(zh), vi, why }, bt: { q, zh: right, py: TT.pinyinOf(right), vi: rvi, no: [a, b], why: because },
+      }));
+    }
   };
   // Bài nghe, bài đọc của từng bài. Cách viết xem js/skills-hsk1.js.
   TT.addSkills = all => {

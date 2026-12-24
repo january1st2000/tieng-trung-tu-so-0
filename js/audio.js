@@ -1,9 +1,8 @@
 /* Phát âm thanh đi kèm trang. File lỗi thì thử giọng tiếng Trung của máy. */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
-  // Mã băm ngắn (FNV-1a) để đặt tên file cho câu, tránh tên file chữ Hán dài.
-  const hash = t => { let h = 0x811c9dc5; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); };
-  TT.sentenceKey = zh => hash(zh.replace(/ /g, ''));
+  // Tên file câu là mã băm của chữ, tránh tên file chữ Hán dài. TT.hash ở core.js.
+  TT.sentenceKey = zh => TT.hash(zh.replace(/ /g, ''));
   TT.wordKey = zh => [...zh].map(c => c.codePointAt(0).toString(16)).join('-');
 
   const src = x => (x.syl ? `audio/am/${x.syl}.mp3` : x.word ? `audio/tu/${TT.wordKey(x.word)}.mp3` : `audio/cau/${TT.sentenceKey(x.sentence)}.mp3`);
@@ -29,7 +28,10 @@
         me.end = () => ok(false); // bị câu khác chen vào: xong, nhưng chưa phát hết
         const fail = e => { if (now === me) no(e); };
         a.onended = () => { if (now === me) ok(true); }; a.onerror = () => fail(new Error('Không tải được âm thanh'));
-        const start = u => { if (now !== me) return; a.src = u; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
+        const slowNet = setTimeout(() => { if (a.readyState < 3) fail(new Error('Mạng chậm quá, chưa tải được âm thanh')); }, 15000);
+        a.onplaying = () => clearTimeout(slowNet);
+        // Đổi tốc độ nhưng giữ cao độ, nếu không thì thanh điệu nghe sai.
+        const start = u => { if (now !== me) return; a.src = u; a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
         typeof url === 'string' ? start(url) : url.then(start, fail);
       }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== me) return; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).catch(() => { throw e; }); });
     },

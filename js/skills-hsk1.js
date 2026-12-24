@@ -4,10 +4,10 @@
  */
 TT.addSkills({
   'bai-1': {
-    hear: [['A', '您 好！', 'Chào ông!'], ['B', '你 好！ 你 好 吗？', 'Chào bạn! Bạn có khỏe không?'], ['A', '我 很 好， 谢谢 您！ 您 呢？', 'Tôi rất khỏe, cảm ơn ông! Còn ông?'], ['B', '我 也 很 好， 再见！', 'Tôi cũng rất khỏe, tạm biệt!']],
+    hear: [['A', '您 好！', 'Chào ông!'], ['B', '你 好！ 你 好 吗？', 'Chào bạn! Bạn có khỏe không?'], ['A', '我 很 好， 谢谢 您！ 您 呢？', 'Tôi rất khỏe, cảm ơn ông! Còn ông?'], ['B', '我 也 很 好， 谢谢！ 再见！', 'Tôi cũng rất khỏe, cảm ơn! Tạm biệt!']],
     hq: [['Người phụ nữ có khỏe không?', 2, 'Rất khỏe', 'Không khỏe', 'Cô ấy không trả lời'], ['Cuối cùng người đàn ông nói gì?', 3, 'Tạm biệt', 'Không có gì', 'Xin lỗi']],
     read: [['你 好， 李华！', 'Chào Lý Hoa!'], ['你 好 吗？', 'Bạn có khỏe không?'], ['我 很 好， 阮明 也 很 好。', 'Tôi rất khỏe, Nguyễn Minh cũng rất khỏe.'], ['谢谢 你， 再见！', 'Cảm ơn bạn, tạm biệt!']],
-    rq: [['Người viết chào ai?', 0, 'Lý Hoa', 'Nguyễn Minh', 'Thầy cô giáo'], ['Nguyễn Minh thế nào?', 2, 'Rất khỏe', 'Không khỏe', 'Bài không nói']],
+    rq: [['Người viết chào ai?', 0, 'Lý Hoa', 'Nguyễn Minh', 'Mẹ của mình'], ['Nguyễn Minh thế nào?', 2, 'Rất khỏe', 'Không khỏe', 'Bài không nói']],
   },
   'bai-2': {
     hear: [['A', '你 好， 我 叫 李华。 你 叫 什么？', 'Chào bạn, tôi tên là Lý Hoa. Bạn tên gì?'], ['B', '我 叫 阮明。 认识 你 很 高兴！', 'Tôi tên là Nguyễn Minh. Rất vui được quen bạn!'], ['A', '我 也 很 高兴。 你 是 学生 吗？', 'Tôi cũng rất vui. Bạn là học sinh à?'], ['B', '是， 我 是 学生。 你 呢？', 'Vâng, tôi là học sinh. Còn bạn?'], ['A', '我 是 老师。', 'Tôi là giáo viên.']],
@@ -36,8 +36,8 @@ TT.addSkills({
   'bai-6': {
     hear: [['A', '你 今天 工作 吗？', 'Hôm nay bạn có làm việc không?'], ['B', '上午 不 工作， 下午 两 点 工作。', 'Buổi sáng không làm, hai giờ chiều mới làm.'], ['A', '现在 几 点？', 'Bây giờ mấy giờ?'], ['B', '现在 十一 点 二十 分。', 'Bây giờ là mười một giờ hai mươi.']],
     hq: [['Mấy giờ người đàn ông làm việc?', 1, 'Hai giờ chiều', 'Hai giờ sáng', 'Mười một giờ'], ['Bây giờ là mấy giờ?', 3, '11:20', '10:20', '12:10']],
-    read: [['今天 是 五 月 六 号， 星期六。', 'Hôm nay là ngày 6 tháng 5, thứ Bảy.'], ['今天 上午 我 工作， 下午 不 工作。', 'Sáng nay tôi làm việc, buổi chiều không làm.'], ['现在 是 下午 三 点。', 'Bây giờ là ba giờ chiều.'], ['明天 我 不 工作， 我 很 高兴。', 'Ngày mai tôi không làm việc, tôi rất vui.']],
-    rq: [['Hôm nay là ngày nào?', 0, 'Ngày 6 tháng 5', 'Ngày 5 tháng 6', 'Ngày 3 tháng 5'], ['Vì sao người viết vui?', 3, 'Ngày mai không làm việc', 'Hôm nay không làm việc', 'Chiều nay có bạn đến']],
+    read: [['今天 是 五 月 十 号， 星期六。', 'Hôm nay là ngày 10 tháng 5, thứ Bảy.'], ['今天 上午 我 工作， 下午 不 工作。', 'Sáng nay tôi làm việc, buổi chiều không làm.'], ['现在 是 下午 三 点。', 'Bây giờ là ba giờ chiều.'], ['明天 我 不 工作， 我 很 高兴。', 'Ngày mai tôi không làm việc, tôi rất vui.']],
+    rq: [['Hôm nay là ngày nào?', 0, 'Ngày 10 tháng 5', 'Ngày 5 tháng 10', 'Ngày 3 tháng 5'], ['Vì sao người viết vui?', 3, 'Ngày mai không làm việc', 'Hôm nay không làm việc', 'Chiều nay có bạn đến']],
   },
   'bai-7': {
     hear: [['A', '你 想 吃 什么？', 'Bạn muốn ăn gì?'], ['B', '我 想 吃 水果。 你 呢？', 'Tôi muốn ăn hoa quả. Còn bạn?'], ['A', '我 要 米饭 和 菜。', 'Tôi lấy cơm và món ăn.'], ['B', '你 喝 茶 吗？', 'Bạn uống trà không?'], ['A', '不 喝 茶， 我 喝 水。', 'Không uống trà, tôi uống nước.']],
@@ -60,7 +60,7 @@ TT.addSkills({
   'bai-10': {
     hear: [['A', '明天 天气 好 吗？', 'Ngày mai trời có đẹp không?'], ['B', '不 好， 明天 下雨， 很 冷。', 'Không đẹp, mai mưa, lạnh lắm.'], ['A', '那 我们 看 电影 吧！', 'Vậy mình xem phim đi!'], ['B', '好！ 你 喜欢 看 什么 电影？', 'Được! Bạn thích xem phim gì?'], ['A', '我 喜欢 看 中国 电影。', 'Tôi thích xem phim Trung Quốc.']],
     hq: [['Ngày mai thời tiết thế nào?', 1, 'Mưa và lạnh', 'Nóng', 'Đẹp trời'], ['Ngày mai họ sẽ làm gì?', 2, 'Xem phim', 'Nghe nhạc', 'Đi mua sách']],
-    read: [['今天 天气 很 好， 不 冷 也 不 热。', 'Hôm nay trời rất đẹp, không lạnh cũng không nóng.'], ['我 和 朋友 去 商店 买 书。', 'Tôi và bạn đi cửa hàng mua sách.'], ['朋友 喜欢 看 书， 我 喜欢 听 音乐。', 'Bạn tôi thích đọc sách, tôi thích nghe nhạc.'], ['下午 下雨 了， 我们 看 电影。', 'Buổi chiều trời mưa, chúng tôi xem phim.']],
+    read: [['今天 天气 很 好， 不 冷 也 不 热。', 'Hôm nay trời rất đẹp, không lạnh cũng không nóng.'], ['我 和 朋友 去 商店 买 书。', 'Tôi và bạn đi cửa hàng mua sách.'], ['朋友 喜欢 看 书， 我 喜欢 听 音乐。', 'Bạn tôi thích đọc sách, tôi thích nghe nhạc.'], ['下午 下雨 了， 我们 去 看 电影 了。', 'Buổi chiều trời mưa, chúng tôi đi xem phim.']],
     rq: [['Người viết thích gì?', 2, 'Nghe nhạc', 'Đọc sách', 'Mua sắm'], ['Buổi chiều thời tiết thế nào?', 3, 'Trời mưa', 'Trời nóng', 'Trời đẹp']],
   },
   'bai-11': {
@@ -70,9 +70,9 @@ TT.addSkills({
     rq: [['Con vật nào thích xem tivi?', 1, 'Chó', 'Mèo', 'Cả hai'], ['Con mèo ở đâu?', 3, 'Trong quần áo', 'Trước tivi', 'Ngoài cửa hàng']],
   },
   'bai-12': {
-    hear: [['A', '你 下 个 月 去 哪儿？', 'Tháng sau bạn đi đâu?'], ['B', '我 和 同学 去 北京。', 'Tôi đi Bắc Kinh với bạn cùng lớp.'], ['A', '几 月 几 日 去？', 'Ngày mấy tháng mấy đi?'], ['B', '六 月 二十 日， 我们 坐 火车 去。', 'Ngày 20 tháng 6, chúng tôi đi tàu hỏa.']],
+    hear: [['A', '你 下 个 月 去 哪儿？', 'Tháng sau bạn đi đâu?'], ['B', '我 和 同学 去 北京。', 'Tôi đi Bắc Kinh với bạn cùng lớp.'], ['A', '几 月 几 号 去？', 'Ngày mấy tháng mấy đi?'], ['B', '六 月 二十 号， 我们 坐 火车 去。', 'Ngày 20 tháng 6, chúng tôi đi tàu hỏa.']],
     hq: [['Người đàn ông đi với ai?', 1, 'Bạn cùng lớp', 'Thầy giáo', 'Mẹ'], ['Họ đi ngày nào?', 3, 'Ngày 20 tháng 6', 'Ngày 6 tháng 10', 'Ngày 12 tháng 6']],
-    read: [['上 个 月， 我们 去 了 北京。', 'Tháng trước, chúng tôi đi Bắc Kinh.'], ['我 的 同学 会 说 汉语， 她 和 老师 说话。', 'Bạn cùng lớp tôi biết tiếng Trung, bạn ấy nói chuyện với thầy cô.'], ['学校 后面 有 一 个 饭馆， 菜 很 好吃。', 'Sau trường có một quán ăn, món ăn rất ngon.'], ['我 在 北京 买 了 些 书。', 'Tôi mua ít sách ở Bắc Kinh.']],
+    read: [['五 月 十 日， 我们 去 了 北京。', 'Ngày 10 tháng 5, chúng tôi đi Bắc Kinh.'], ['我 的 同学 会 说 汉语， 她 和 北京 人 说话。', 'Bạn cùng lớp tôi biết nói tiếng Trung, bạn ấy nói chuyện với người Bắc Kinh.'], ['学校 后面 有 一 个 饭馆， 菜 很 好吃。', 'Sau trường có một quán ăn, món ăn rất ngon.'], ['我 在 北京 买 了 些 书。', 'Tôi mua ít sách ở Bắc Kinh.']],
     rq: [['Quán ăn ở đâu?', 2, 'Phía sau trường học', 'Phía trước trường học', 'Trong ga tàu'], ['Người viết mua gì ở Bắc Kinh?', 3, 'Sách', 'Quần áo', 'Trà']],
   },
 });

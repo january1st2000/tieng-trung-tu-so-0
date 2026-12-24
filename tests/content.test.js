@@ -7,7 +7,7 @@ const { INTRO, LESSONS, EXTRA, GLOSS, bare } = globalThis.TT;
 const sentences = LESSONS.flatMap(l => [
   ...l.words.map(w => [l.id + ' ' + w.zh, ...w.ex]),
   ...l.dialog.lines.map(d => [l.id + ' thoại', d[1], d[2], d[3]]),
-  ...l.grammar.flatMap(g => g.ex.map(e => [l.id + ' ngữ pháp', ...e])),
+  ...l.grammar.flatMap(g => [...g.ex, [g.fix.zh, g.fix.py, g.fix.vi], [g.bt.zh, g.bt.py, g.bt.vi]].map(e => [l.id + ' ngữ pháp', ...e])),
   ...l.skills.hear.map(d => [l.id + ' nghe', d[1], d[2], d[3]]),
   ...l.skills.read.map(d => [l.id + ' đọc', ...d]),
 ]);
@@ -18,13 +18,15 @@ const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'mí
 customPinyin({
   看中国: 'kàn zhōng guó', 不漂亮: 'bú piào liang', 不应该: 'bù yīng gāi',
   东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
-  裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 上面: 'shàng mian', 里面: 'lǐ mian', 外面: 'wài mian',
+  裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 东边: 'dōng bian', 西边: 'xī bian', 南边: 'nán bian', 边: 'bian', 旁边: 'páng biān', 一边: 'yì biān', 因为: 'yīn wèi', 看不懂: 'kàn bu dǒng', 听不懂他: 'tīng bu dǒng tā', 行李箱: 'xíng li xiāng',
   箱子: 'xiāng zi', 舒服: 'shū fu', 事情: 'shì qing', 对不起: 'duì bu qǐ', 没关系: 'méi guān xi', 有空: 'yǒu kòng', 生意: 'shēng yi', 麻烦: 'má fan',
   没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng',
   喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
   明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
 });
 const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè'); // 那个 đọc nàge hay nàgè đều đúng
+// 里, 上 sau danh từ đọc nhẹ, thư viện luôn ghi thanh gốc: trả về thanh gốc trước khi so.
+const full = (zh, py) => { const p = py.split(' '); return zh.split(' ').map((t, i) => ({ 里: ['li', 'lǐ'], 上: ['shang', 'shàng'] }[bare(t)]?.[0] === p[i] ? { li: 'lǐ', shang: 'shàng' }[p[i]] : p[i])).join(' '); };
 
 test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
@@ -102,8 +104,26 @@ test('pinyin khớp thư viện độc lập', () => {
   };
   for (const l of LESSONS) for (const w of l.words) check(l.id, w.zh, w.py);
   for (const e of EXTRA) check('phụ', e[0], e[1]);
-  for (const [at, zh, py] of sentences) check(at, zh, py);
+  for (const [at, zh, py] of sentences) check(at, zh, full(zh, py));
   assert.equal(bad.length, 0, '\n' + bad.join('\n'));
+});
+
+test('mỗi cấu trúc ngữ pháp có công thức, giải thích, hai ví dụ, câu sai và câu đúng, một bài tập', () => {
+  const S = s => s.replace(/\s/g, '');
+  for (const l of LESSONS) for (const g of l.grammar) {
+    const at = `${l.id} ${g.title}`, { bt, fix } = g;
+    assert.ok(g.pattern && g.body && g.more && g.ex.length >= 2, at);
+    assert.ok(fix.bad && fix.vi && fix.why && S(fix.bad) !== S(fix.zh), at);
+    assert.ok(bt.q && bt.vi && bt.why && bt.no.length === 2 && new Set([bt.zh, ...bt.no].map(S)).size === 3, at);
+    assert.ok(!/luôn luôn|bắt buộc|chỉ được phép/i.test(g.body + g.more), at + ': nói tuyệt đối');
+  }
+});
+
+test('làm quen dạy đủ 36 vần và 21 phụ âm đầu', () => {
+  const py = i => INTRO[i].blocks.flatMap(b => [...(b.sounds || []), ...(b.duo || []).flat()]).map(s => s.py);
+  const missing = (want, have) => want.split(' ').filter(x => !have.includes(x));
+  assert.deepEqual(missing('b p m f d t n l g k h j q x zh ch sh r z c s', py(2)), []);
+  assert.deepEqual(missing('a o e i u ü ai ei ao ou er an en ang eng ong ia ie iao iu ian in iang ing iong ua uo uai ui uan un uang ueng üe üan ün', py(3)), []);
 });
 
 test('câu hỏi làm quen: đáp án nằm trong lựa chọn, không trùng', () => {
@@ -118,9 +138,11 @@ test('câu hỏi làm quen: đáp án nằm trong lựa chọn, không trùng', 
 
 test('mọi chữ có nét viết, mọi từ, âm và câu có file âm thanh', () => {
   const fs = require('node:fs'), path = require('node:path');
-  require('../js/strokes.js');
+  require('../js/strokes.js'); globalThis.TT.addStrokes = more => { for (const c of Object.keys(more)) { assert.ok(!globalThis.TT.STROKES[c], c + ' lặp'); globalThis.TT.STROKES[c] = more[c]; } };
+  for (const l of LESSONS.filter(l => l.level === 'hsk1')) for (const c of l.sign + l.words.map(w => w.zh).join('')) assert.ok(globalThis.TT.STROKES[c], 'chữ HSK 1 phải có sẵn: ' + c);
+  for (const k of ['hsk2', 'hsk3']) { require(`../js/strokes-${k}.js`); for (const c of globalThis.TT.NETS[k]) assert.ok(globalThis.TT.STROKES[c], c); }
   const list = JSON.parse(require('node:child_process').execFileSync('node', [path.join(__dirname, '../tools/audio-list.js')]));
-  require('../js/audio.js');
+  require('../js/core.js'); require('../js/audio.js');
   const { STROKES, wordKey } = globalThis.TT;
   const files = [
     ...list.words.map(([w]) => `tu/${wordKey(w)}`), ...list.syls.map(s => `am/${s}`), ...Object.keys(list.sent).map(k => `cau/${k}`)];

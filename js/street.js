@@ -2,10 +2,26 @@
 {
   const TT = (globalThis.TT = globalThis.TT || {});
 
+  // Nét chữ của Làm quen và HSK 1 có sẵn, HSK 2 và HSK 3 nằm ở file riêng (TT.NETS), gặp chữ nào thiếu mới tải.
+  const loading = {};
+  TT.addStrokes = more => {
+    Object.assign(TT.STROKES, more);
+    for (const e of document.querySelectorAll('text[data-net]')) { const [c, x, y, s, fill, cls] = e.dataset.net.split('|'); if (TT.STROKES[c]) e.outerHTML = TT.glyph(c, +x, +y, +s, fill, cls); }
+  };
+  // Trả về Promise: xong khi mọi chữ trong text đã có nét, lỗi khi không tải được.
+  TT.needStrokes = text => {
+    const files = Object.keys(TT.NETS).filter(k => [...text].some(c => !TT.STROKES[c] && TT.NETS[k].includes(c)));
+    const all = Promise.all(files.map(k => (loading[k] ||= new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = `js/strokes-${k}.js`; s.onload = ok; s.onerror = () => { delete loading[k]; s.remove(); no(Error('Không tải được nét chữ')); }; document.head.append(s);
+    }))));
+    all.catch(() => {}); return all;
+  };
+
   // Một chữ, vẽ từ dữ liệu nét. x, y là góc trên trái, s là cạnh ô chữ.
   TT.glyph = (c, x, y, s, fill, cls = '') => {
     const d = TT.STROKES[c];
-    if (!d) return `<text x="${x}" y="${y + s * 0.86}" font-size="${s}" fill="${fill}">${c}</text>`;
+    // Chưa có nét thì hiện chữ thường, tải xong sẽ thay bằng chữ vẽ từ nét.
+    if (!d) { TT.needStrokes(c); return `<text x="${x}" y="${y + s * 0.86}" font-size="${s}" fill="${fill}" data-net="${[c, x, y, s, fill, cls].join('|')}">${c}</text>`; }
     const k = s / 1024;
     return `<g class="${cls}" fill="${fill}" transform="translate(${x} ${y + 900 * k}) scale(${k} ${-k})">${d.strokes.map((p, i) => `<path style="--i:${i}" d="${p}"/>`).join('')}</g>`;
   };

@@ -100,14 +100,16 @@ def hear(w, rate):
 
 def say(job):
     text, dst, who = job
-    first, heard = None, []
+    best, heard = None, []
     for v in VOICES[who]:
         a = tts.generate(text if text[-1] in "。！？" else text + "。", sid=v, speed=1.0)
         w = np.array(a.samples, np.float32); h = hear(w, a.sample_rate)
-        if first is None: first = w
         if h == plain(text): break
+        # Không giọng nào khớp hẳn thì lấy bản ít lệch nhất: đủ số chữ trước, rồi tới số chữ khác nhau (thường chỉ là chữ đồng âm).
+        off = abs(len(h) - len(plain(text))), sum(x != y for x, y in zip(h, plain(text)))
+        if best is None or off < best[0]: best = off, w
         heard.append(h)
-    else: w = first
+    else: w = best[1]
     with tempfile.NamedTemporaryFile(suffix=".wav") as f:
         sf.write(f.name, w, a.sample_rate); encode(f.name, dst, "atempo=0.88,")
     return text, len(heard), heard if len(heard) == len(VOICES[who]) else None
@@ -122,8 +124,9 @@ if __name__ == "__main__":
         # 得, 地 trong kho đọc là děi, dì; bài dạy trợ từ “de” nên dùng chung bản thu của 的.
         src = cmn / "hsk" / f"cmn-{'的' if w in '得地' and py == 'de' else w}.mp3"
         if len(w) == 1 and (cmn / "syllabs" / f"cmn-{syl(py)}.mp3").exists(): src = cmn / "syllabs" / f"cmn-{syl(py)}.mp3"
+        # Bản thu của 这个 và 吧 (cmn-ba5) trong kho bị hỏng.
         dst = out / "tu" / f"{key(w)}.mp3"
-        if src.exists() and w != "这个": copy.append((src, dst))
+        if src.exists() and w not in ("这个", "吧"): copy.append((src, dst))
         else: jobs.append((w, dst, "A"))
     copy = [c for c in copy if not c[1].exists()]
     jobs = [j for j in jobs if not j[1].exists()]

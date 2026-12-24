@@ -2,12 +2,13 @@
 TT.addLevel('hsk1', [
   ['你们', 'nǐmen', '', 'các bạn'],
   ['他们', 'tāmen', '', 'họ'],
+  ['吧', 'ba', '', 'nhé, đi (rủ hoặc gợi ý)'],
 ], [
   {
     title: 'Gọi điện về nhà', sign: '电视', goal: 'Gọi điện hỏi ai đó có nhà không, nói đang làm gì và chưa làm gì.',
     words: [
       ['电视', 'diànshì', 'điện thị', 'tivi', '爸爸 在 看 电视。', 'Bố đang xem tivi.'],
-      ['打电话', 'dǎdiànhuà', '', 'gọi điện thoại', '我 想 打电话。', 'Tôi muốn gọi điện thoại.'],
+      ['打电话', 'dǎ diànhuà', '', 'gọi điện thoại', '我 想 打电话。', 'Tôi muốn gọi điện thoại.'],
       ['喂', 'wéi', '', 'alô', '喂， 你 好！', 'Alô, chào bạn!'],
       ['谁', 'shéi', 'thùy', 'ai', '他 是 谁？', 'Anh ấy là ai?'],
       ['睡觉', 'shuìjiào', '', 'ngủ', '弟弟 在 睡觉。', 'Em trai đang ngủ.'],
@@ -22,7 +23,7 @@ TT.addLevel('hsk1', [
     scene: 'Một người gọi điện đến nhà bạn.',
     lines: [
       ['A', '喂， 你 好！ 李华 在 家 吗？', 'Alô, chào anh! Lý Hoa có nhà không ạ?'],
-      ['B', '在， 她 在 睡觉。 你 是 谁？', 'Có, em ấy đang ngủ. Bạn là ai?'],
+      ['B', '在， 她 在 睡觉。 你 是 她 的 同学 吗？', 'Có, em ấy đang ngủ. Em là bạn cùng lớp của em ấy à?'],
       ['A', '我 是 她 的 朋友。 她 昨天 没 去 学校。', 'Em là bạn của Hoa. Hôm qua Hoa không đến trường.'],
       ['B', '她 昨天 在 医院， 今天 在 家 里。', 'Hôm qua em ấy ở bệnh viện, hôm nay ở nhà.'],
       ['A', '我 明天 去 看 她。 再见！', 'Ngày mai em đến thăm Hoa. Chào anh!'],
@@ -30,13 +31,13 @@ TT.addLevel('hsk1', [
     ],
     grammar: [
       {
-        title: 'Hai chữ “không”: 没 và 不', pattern: '没 + việc đã qua   /   不 + việc không muốn, không sẽ làm',
-        body: '没 nói việc đã không xảy ra. 不 nói thói quen, ý muốn hoặc việc sắp tới.',
+        title: 'Hai chữ “không”: 没 và 不', pattern: '没 + việc đã không xảy ra   /   不 + việc không muốn làm, việc sẽ không làm',
+        body: '没 nói việc đã không xảy ra hoặc chưa xảy ra. 不 nói thói quen, ý muốn hoặc việc sắp tới. Với 是, 喜欢 và từ chỉ tính chất như 冷, 贵 thì dùng 不, kể cả khi nói chuyện hôm qua: 昨天不冷.',
         ex: [['我 昨天 没 工作。', 'Hôm qua tôi không làm việc.'], ['我 明天 不 工作。', 'Ngày mai tôi không làm việc.']],
       },
       {
         title: 'Đang làm gì: 在', pattern: 'A + 在 + động từ',
-        body: '在 ngoài nghĩa “ở” còn nghĩa là “đang” khi đứng ngay trước động từ.',
+        body: '在 ngoài nghĩa “ở” còn nghĩa là “đang” khi đứng trước việc đang làm. Nếu ngay sau 在 là nơi chốn thì 在 là “ở”: 猫在家里睡觉 là “mèo ngủ ở trong nhà”.',
         ex: [['姐姐 在 打电话。', 'Chị gái đang gọi điện thoại.'], ['你 在 做 什么？', 'Bạn đang làm gì?']],
       },
     ],
@@ -62,10 +63,10 @@ TT.addLevel('hsk1', [
     lines: [
       ['A', '他 是 谁？', 'Anh ấy là ai vậy?'],
       ['B', '他 是 我 的 同学。 我们 下 个 月 去 北京。', 'Bạn cùng lớp của tôi. Tháng sau chúng tôi đi Bắc Kinh.'],
-      ['A', '几 月 几 日 去？', 'Ngày mấy tháng mấy đi?'],
-      ['B', '五 月 十 日。 我 想 在 北京 买 些 书。', 'Ngày 10 tháng 5. Tôi muốn mua ít sách ở Bắc Kinh.'],
+      ['A', '几 月 几 号 去？', 'Ngày mấy tháng mấy đi?'],
+      ['B', '五 月 十 号。 我 想 在 北京 买 些 书。', 'Ngày 10 tháng 5. Tôi muốn mua ít sách ở Bắc Kinh.'],
       ['A', '学校 后面 有 一 个 饭馆， 你 想 去 吗？', 'Sau trường có một quán ăn, bạn muốn đi không?'],
-      ['B', '好， 我们 去！', 'Được, mình đi!'],
+      ['B', '好， 我们 去 吧！', 'Được, mình đi đi!'],
     ],
     grammar: [
       {

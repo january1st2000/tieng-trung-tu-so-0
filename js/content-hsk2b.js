@@ -27,7 +27,7 @@ TT.addLevel('hsk2', [
     scene: 'Hai bạn cùng lớp nói chuyện sau giờ học.',
     lines: [
       ['A', '今天 的 课 你 都 懂 了 吗？', 'Bài hôm nay bạn hiểu hết chưa?'],
-      ['B', '第一 个 题 我 不 懂。', 'Câu đầu tiên tôi không hiểu.'],
+      ['B', '第一 题 我 不 懂。', 'Câu đầu tiên tôi không hiểu.'],
       ['A', '你 问 老师 了 吗？', 'Bạn hỏi thầy cô chưa?'],
       ['B', '没 问。 这个 题 是 什么 意思？', 'Chưa hỏi. Câu này nghĩa là gì?'],
       ['A', '我 也 不 懂， 我们 一起 去 问 吧。', 'Tôi cũng không hiểu, mình cùng đi hỏi nhé.'],
@@ -81,7 +81,7 @@ TT.addLevel('hsk2', [
       {
         title: 'Xong việc này rồi hãy: 再', pattern: 'Việc một， 再 + việc hai',
         body: '再 còn nghĩa là “thêm lần nữa”, như khi gọi thêm đồ uống.',
-        ex: [['先 吃 米饭， 再 喝 茶。', 'Ăn cơm trước rồi hãy uống trà.'], ['再 来 一 杯 水。', 'Cho thêm một cốc nước.']],
+        ex: [['先 看 菜单， 再 点菜。', 'Xem thực đơn trước rồi hãy gọi món.'], ['再 来 一 杯 水。', 'Cho thêm một cốc nước.']],
       },
     ],
   },
@@ -103,11 +103,11 @@ TT.addLevel('hsk2', [
     scene: 'Bảy giờ sáng ở cửa hàng gần nhà.',
     lines: [
       ['A', '您 好， 西瓜 怎么 卖？', 'Chào anh, dưa hấu bán thế nào?'],
-      ['B', '四 元 一 公斤， 非常 好吃。', 'Bốn tệ một ký, ngon lắm.'],
+      ['B', '四 块 一 公斤， 非常 好吃。', 'Bốn tệ một ký, ngon lắm.'],
       ['A', '我 要 一 个。 还 要 十 个 鸡蛋。', 'Cho tôi một quả. Thêm mười quả trứng gà nữa.'],
       ['B', '咖啡 今天 很 便宜， 您 要 吗？', 'Hôm nay cà phê rẻ, chị lấy không?'],
       ['A', '我 喜欢 咖啡， 但是 家 里 还 有。', 'Tôi thích cà phê, nhưng ở nhà vẫn còn.'],
-      ['B', '好， 一共 三十 元。', 'Vâng, tổng cộng ba mươi tệ.'],
+      ['B', '好， 一共 三十 块。', 'Vâng, tổng cộng ba mươi tệ.'],
     ],
     grammar: [
       {
@@ -134,7 +134,7 @@ TT.addLevel('hsk2', [
       ['手表', 'shǒubiǎo', '', 'đồng hồ đeo tay', '这 是 父亲 的 手表。', 'Đây là đồng hồ của bố.'],
       ['手机', 'shǒujī', '', 'điện thoại di động', '我 的 手机 在 哪儿？', 'Điện thoại của tôi ở đâu?'],
       ['房间', 'fángjiān', 'phòng gian', 'căn phòng', '宾馆 的 房间 很 大。', 'Phòng khách sạn rất rộng.'],
-      ['正在', 'zhèngzài', '', 'đang (làm)', '他们 正在 吃 米饭。', 'Họ đang ăn cơm.'],
+      ['正在', 'zhèngzài', '', 'đang (làm)', '他们 正在 吃 水果。', 'Họ đang ăn hoa quả.'],
       ['它', 'tā', '', 'nó (con vật, đồ vật)', '我 家 的 狗 很 小， 我们 都 爱 它。', 'Chó nhà tôi rất nhỏ, cả nhà đều yêu nó.'],
     ],
     scene: 'Hai người bạn đứng ở sảnh khách sạn.',
@@ -143,13 +143,13 @@ TT.addLevel('hsk2', [
       ['B', '我 在 看 那 位 小姐， 她 穿 着 白 裙子。', 'Tôi đang nhìn cô kia, cô ấy mặc váy trắng.'],
       ['A', '是 正在 打电话 的 那 位 吗？', 'Là cô đang gọi điện phải không?'],
       ['B', '是， 眼睛 很 大， 笑 着 说话。', 'Đúng rồi, mắt to, vừa nói vừa cười.'],
-      ['A', '她 是 我 妹妹！ 前面 很 高 的 男人 是 她 丈夫。', 'Em gái tôi đấy! Người đàn ông cao cao phía trước là chồng nó.'],
+      ['A', '她 是 我 妹妹！ 前面 那个 很 高 的 男人 是 她 丈夫。', 'Em gái tôi đấy! Người đàn ông cao cao phía trước là chồng nó.'],
       ['B', '你们 家 的 人 都 很 漂亮！', 'Người nhà bạn ai cũng đẹp!'],
     ],
     grammar: [
       {
-        title: 'Trạng thái kéo dài: 着', pattern: 'Động từ + 着',
-        body: '着 cho biết trạng thái vẫn giữ nguyên: đang mặc, đang mở. Đứng giữa hai động từ thì nghĩa là “vừa … vừa …”.',
+        title: 'Trạng thái kéo dài: 着', pattern: 'Động từ + 着 + (danh từ)',
+        body: 'Đứng sau động từ, cho biết trạng thái vẫn đang giữ nguyên: đang mặc, đang mở, đang ngồi. Đứng giữa hai động từ thì việc trước cho biết việc sau được làm trong dáng vẻ nào: 笑着说话 là cười mà nói, 坐着看书 là ngồi đọc sách.',
         ex: [['他 穿 着 黑 西服。', 'Anh ấy đang mặc com lê đen.'], ['门 开 着。', 'Cửa đang mở.']],
       },
       {
@@ -179,20 +179,25 @@ TT.addLevel('hsk2', [
       ['A', '你 打篮球 打 得 很 好！', 'Bạn chơi bóng rổ hay quá!'],
       ['B', '我 每 个 星期 都 打， 一 次 两 个 小时。', 'Tuần nào tôi cũng chơi, mỗi lần hai tiếng.'],
       ['A', '周末 大家 想 坐 船 去 玩， 你 去 吗？', 'Cuối tuần mọi người muốn đi thuyền chơi, bạn đi không?'],
-      ['B', '去！ 希望 天气 好。 几 点 开始？', 'Đi chứ! Mong trời đẹp. Mấy giờ bắt đầu?'],
+      ['B', '去！ 希望 天气 好。 几 点 走？', 'Đi chứ! Mong trời đẹp. Mấy giờ đi?'],
       ['A', '经理 让 我 告诉 你， 早上 八 点 到。', 'Quản lý nhờ tôi báo với bạn, tám giờ sáng có mặt.'],
       ['B', '好， 我 为 大家 准备 水果。', 'Được, tôi chuẩn bị hoa quả cho mọi người.'],
     ],
     grammar: [
       {
         title: 'Làm hay, làm dở: 得', pattern: 'Động từ + 得 + (很) + tính từ',
-        body: 'Lời nhận xét đứng sau 得. Với từ hai chữ như 唱歌, nhắc lại động từ trước 得.',
+        body: 'Muốn khen hay chê cách làm, thêm 得 sau động từ rồi mới nhận xét. Động từ có danh từ đi kèm như 唱歌, 打篮球, 说汉语 thì nhắc lại động từ trước 得. Các từ như 休息, 工作 không nhắc lại: 休息得很好.',
         ex: [['他 唱歌 唱 得 很 好听。', 'Anh ấy hát rất hay.'], ['老师 说 得 很 慢。', 'Thầy cô nói rất chậm.']],
       },
       {
-        title: 'Mỗi … đều …: 每…都…', pattern: '每 + lượng từ + danh từ + 都 + động từ',
+        title: 'Mỗi … đều …: 每…都…', pattern: '每 + (lượng từ) + danh từ + 都 + động từ',
         body: 'Có 每 thì phía sau thường có 都.',
         ex: [['每 个 人 都 有 手机。', 'Ai cũng có điện thoại di động.'], ['我 每天 都 喝 咖啡。', 'Ngày nào tôi cũng uống cà phê.']],
+      },
+      {
+        title: 'Bao nhiêu lần, bao lâu', pattern: 'Động từ + 过 / 了 + số lần hoặc khoảng thời gian',
+        body: 'Số lần và khoảng thời gian kéo dài đứng sau động từ. Còn nói làm lúc nào (ba giờ, hôm qua) thì đứng trước động từ.',
+        ex: [['我 去 过 两 次。', 'Tôi đã đi hai lần.'], ['我们 玩 了 两 个 小时。', 'Chúng tôi chơi hai tiếng.']],
       },
     ],
   },

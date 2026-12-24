@@ -6,7 +6,7 @@ const TT = globalThis.TT;
 
 const D = '2026-12-24';
 const fakeStorage = (init = {}) => ({
-  m: { ...init }, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = v; }, removeItem(k) { delete this.m[k]; },
+  m: { ...init }, get length() { return Object.keys(this.m).length; }, key(i) { return Object.keys(this.m)[i] ?? null; }, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = v; }, removeItem(k) { delete this.m[k]; },
 });
 
 test('ngày tính theo giờ địa phương, 23h và 1h sáng là hai ngày', () => {
@@ -16,18 +16,18 @@ test('ngày tính theo giờ địa phương, 23h và 1h sáng là hai ngày', (
   assert.equal(TT.addDays('2028-02-28', 1), '2028-02-29');
 });
 
-test('lịch ôn đi đúng 1, 2, 4, 8, 16 ngày rồi giữ 16', () => {
+test('lịch ôn đi đúng 1, 2, 4, 8, 16, 35, 90 ngày rồi giữ 90', () => {
   let c = TT.grade(undefined, true, D), day = D;
   const gaps = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const n = Math.round((new Date(c.due) - new Date(day)) / 864e5);
     gaps.push(n); day = c.due; c = TT.grade(c, true, day);
   }
-  assert.deepEqual(gaps, [1, 2, 4, 8, 16, 16]);
+  assert.deepEqual(gaps, [1, 2, 4, 8, 16, 35, 90, 90]);
 });
 
 test('sai thì về mức đầu và ôn lại ngày mai', () => {
-  assert.deepEqual(TT.grade({ level: 4, due: D }, false, D), { level: 1, due: '2026-12-25' });
+  assert.deepEqual(TT.grade({ level: 4, due: D }, false, D), { level: 1, due: '2026-12-25', miss: 1 });
 });
 
 test('ôn trước hạn: đúng thì giữ nguyên, sai thì về mức đầu', () => {
@@ -129,15 +129,9 @@ test('bài kế tiếp: theo cấp đã xếp, hết thì quay về cấp dướ
   assert.equal(next('hsk2', 'c', 'd'), 'a'); assert.equal(next('hsk9'), 'a'); assert.equal(next('', 'a', 'b', 'c', 'd'), undefined);
 });
 
-test('xếp cấp: đúng từ 4 trên 5 câu mới lên', () => {
-  assert.deepEqual(TT.placement([1]), { start: 'lam-quen' }); assert.deepEqual(TT.placement([3]), { start: 'hsk1' });
-  assert.deepEqual(TT.placement([4]), { more: 'hsk2' }); assert.deepEqual(TT.placement([5, 0]), { start: 'hsk2' });
-  assert.deepEqual(TT.placement([5, 4, 3]), { start: 'hsk3' }); assert.deepEqual(TT.placement([5, 4, 4]), { start: 'hsk3', above: true });
-});
-
 test('tiến độ lưu từ bản cũ (chưa có cấp) vẫn đọc được', () => {
   const s = TT.createStore(fakeStorage({ 'tieng-trung-v1': JSON.stringify({ cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', pinyin: false }) }));
-  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, skills: {}, last: 'bai-1', start: '', pinyin: false });
+  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, skills: {}, seen: {}, tests: {}, speak: {}, last: 'bai-1', start: '', from: '', place: '', pinyin: false });
 });
 
 /* ---------- 4 kỹ năng ---------- */
@@ -181,4 +175,166 @@ test('lưu kỹ năng đã luyện, bỏ dữ liệu sai kiểu; đường dẫn
   assert.equal(TT.route('#bai-3/xyz').skill, undefined);
   assert.equal(TT.route('#bai-3').skill, undefined);
   assert.deepEqual([TT.route('#bai-3/ngu-phap').part, TT.route('#bai-3/kiem-tra').part, TT.route('#bai-3/').part, TT.route('#bai-3/viet').part], [2, 4, undefined, undefined]);
+});
+
+/* ---------- Phiên làm bài, chấm điểm ---------- */
+const R = TT.run, answer = (r, v) => { if (R.set(r, v === 's' ? 's' : { ok: v, p: 0 })) r.i++; };
+const doRun = (...vs) => { const r = R.create('k', 'c', vs.map((_, i) => ({ id: i }))); vs.forEach(v => answer(r, v)); return r; };
+
+test('chấm điểm: đúng 4, bỏ qua 2 câu nghe thì chưa đạt và không phải “đúng hết”', () => {
+  const t = R.tally(doRun(true, true, true, true, 's', 's'));
+  assert.deepEqual([t.total, t.right, t.wrong, t.skip, t.left], [6, 4, 0, 2, 0]);
+  assert.deepEqual([t.hitRate, t.doneRate, t.score].map(TT.percent), ['100%', '66,7%', '66,7%']);
+  assert.equal(t.passed, false); assert.equal(t.complete, false);
+});
+
+test('ngưỡng đạt: đủ câu và đúng từ 80%', () => {
+  const p = (right, wrong, skip = 0) => TT.score({ total: right + wrong + skip, right, wrong, skip }).passed;
+  assert.equal(TT.PASS_RATE, 0.8);
+  assert.ok(p(8, 2)); assert.ok(p(4, 1)); assert.ok(!p(7, 3)); assert.ok(!p(9, 0, 1)); assert.ok(!p(0, 0)); assert.ok(p(24, 6)); assert.ok(!p(23, 7));
+});
+
+test('trả lời hai lần cho một câu chỉ tính một lần', () => {
+  const r = R.create('k', 'c', [{}, {}]);
+  assert.ok(R.set(r, { ok: false, p: 1 })); assert.ok(!R.set(r, { ok: true, p: 0 })); assert.ok(!R.set(r, 's'));
+  assert.deepEqual([R.tally(r).right, R.tally(r).wrong, R.tally(r).left], [0, 1, 1]);
+});
+
+test('làm lại: câu bỏ qua được tính điểm, câu sai chỉ để luyện, không cộng trùng', () => {
+  const r = doRun(true, false, 's', true, true);
+  assert.deepEqual(R.need(r), [1, 2]);
+  R.redo(r); assert.equal(R.cur(r), 1); answer(r, true); answer(r, true);
+  const t = R.tally(r);
+  assert.deepEqual([t.right, t.wrong, t.skip, t.total], [4, 1, 0, 5]); assert.ok(t.passed);
+  assert.deepEqual(R.need(r), []);
+  const q = doRun(false, false); R.redo(q); answer(q, false); answer(q, true); assert.deepEqual(R.need(q), [0]);
+  R.redo(q); answer(q, true); assert.deepEqual(R.need(q), []); assert.equal(R.tally(q).right, 0);
+});
+
+test('câu hỏi lại trong lượt ôn không tính vào điểm', () => {
+  const r = doRun(false, true); R.add(r, [{ again: true }]); answer(r, true);
+  assert.deepEqual([R.tally(r).total, R.tally(r).right], [2, 1]);
+});
+
+test('lưu phiên rồi mở lại: cùng câu hỏi, cùng thứ tự đáp án, cùng vị trí', () => {
+  const st = fakeStorage(), byId = Object.fromEntries(TT.LESSONS.flatMap(l => l.words).map(w => [w.zh, w])), l = TT.LESSONS[0];
+  const run = R.create('bai-1/kiem-tra', TT.version(l), TT.makeTest(l, l.words)); answer(run, true); answer(run, 's');
+  const labels = q => q.options.map(o => o.label + o.ok);
+  TT.createStore(st).runs.save({ ...run, list: run.list.map(TT.packQuiz) });
+  const back = TT.createStore(st).runs.load('bai-1/kiem-tra', TT.version(l)), list = back.list.map(q => TT.openQuiz(q, byId));
+  assert.deepEqual(list.map(labels), run.list.map(labels)); assert.equal(back.i, 2); assert.deepEqual(back.ans, run.ans); assert.equal(list[0].word, run.list[0].word);
+  assert.ok(back.at > 0 && back.id === run.id);
+  assert.equal(TT.createStore(st).runs.load('bai-1/kiem-tra', 'giáo trình mới'), null, 'giáo trình đổi thì không dùng phiên cũ');
+  assert.equal(TT.openQuiz(TT.packQuiz({ kind: 'meaning', word: { zh: '不có' }, options: [{ label: 'x', ok: true }] }), byId), null);
+});
+
+test('phiên hỏng thì bỏ, không sập', () => {
+  for (const bad of ['{', 'null', '[]', '{"key":"a","id":"x","list":[1],"ans":[],"todo":[0],"i":0,"re":{}}', '{"key":"a","id":"x","list":[],"ans":[],"todo":[5],"i":0,"re":{}}', '{"key":"a"}'])
+    assert.equal(TT.createStore(fakeStorage({ 'tieng-trung-phien/a': bad })).runs.load('a'), null, bad);
+});
+
+test('hai tab: nhận ra bản mới hơn của tab kia, tiến độ hai tab không đè nhau', () => {
+  const st = fakeStorage(), a = TT.createStore(st), b = TT.createStore(st);
+  const ra = R.create('k', 'c', [{}, {}]); a.runs.save(ra); const rb = b.runs.load('k');
+  answer(ra, true); a.runs.save(ra);
+  assert.equal(b.runs.ahead(rb).i, 1); assert.equal(a.runs.ahead(ra), null);
+  a.update(s => { s.done['bai-1'] = D; }); b.update(s => { s.done['bai-2'] = D; });
+  assert.deepEqual(TT.createStore(st).state.done, { 'bai-1': D, 'bai-2': D });
+});
+
+test('hết dung lượng: bỏ phiên cũ nhất để giữ tiến độ; hết hẳn thì báo', () => {
+  const st = fakeStorage(), set = st.setItem; let room = 3000;
+  st.setItem = function (k, v) { const used = Object.entries(this.m).reduce((n, [a, b]) => n + (a === k ? 0 : a.length + b.length), 0); if (used + k.length + v.length > room) throw Error('hết chỗ'); set.call(this, k, v); };
+  const s = TT.createStore(st);
+  for (let i = 0; i < 6; i++) { const r = R.create('p' + i, 'c', [{ t: 'x'.repeat(500) }]); assert.ok(s.runs.save(r)); }
+  assert.ok(s.runs.load('p5')); assert.ok(!st.getItem('tieng-trung-phien/p0'));
+  s.state.last = 'y'.repeat(2000); assert.ok(s.save()); assert.ok(s.persistent); assert.equal(TT.createStore(st).state.last.length, 2000);
+  room = 10; assert.ok(!s.save()); assert.ok(!s.persistent);
+});
+
+test('dữ liệu hỏng được cất riêng, không xóa mất', () => {
+  const st = fakeStorage({ 'tieng-trung-v1': '{hỏng' }), s = TT.createStore(st);
+  assert.ok(s.damaged); s.save(); assert.equal(st.getItem('tieng-trung-v1-hong'), '{hỏng'); assert.ok(!TT.createStore(fakeStorage()).damaged);
+});
+
+/* ---------- Trạng thái bài, luyện nói ---------- */
+test('trạng thái bài: đủ sáu mức, bài xong từ bản cũ vẫn là đã xong', () => {
+  const l = TT.LESSONS[0], S = o => TT.status(l, { ...TT.createStore(null).state, ...o }, D), T = (right, wrong, skip = 0) => ({ [l.id]: { right, wrong, skip, total: right + wrong + skip, day: D, passed: TT.score({ total: right + wrong + skip, right, wrong, skip }).passed } });
+  assert.equal(S({}), 'moi'); assert.equal(S({ seen: { [l.id]: ['tu'] } }), 'dang');
+  assert.equal(S({ seen: { [l.id]: ['tu', 'hoi-thoai', 'ngu-phap'] }, skills: { [l.id]: ['nghe', 'noi', 'doc', 'viet'] } }), 'noi-dung');
+  assert.equal(S({ tests: T(5, 5) }), 'chua-dat'); assert.equal(S({ tests: T(10, 0), done: { [l.id]: D } }), 'dat');
+  assert.equal(S({ tests: T(10, 0), done: { [l.id]: D }, cards: { 你: { level: 1, due: D } } }), 'on'); assert.equal(S({ done: { [l.id]: D } }), 'cu');
+  assert.ok(TT.waiting(T(8, 0, 2)[l.id])); assert.ok(!TT.waiting(T(4, 4, 2)[l.id])); assert.ok(!TT.waiting(T(8, 2)[l.id])); assert.ok(!TT.waiting(undefined));
+});
+
+test('luyện nói: chỉ xem hoặc chỉ nghe thì chưa tính, phải nghe mẫu rồi đọc hoặc ghi âm', () => {
+  for (const [f, ok] of [['', 0], ['x', 0], ['xn', 0], ['xg', 0], ['xt', 0], ['xnt', 1], ['xng', 1], ['xgn', 1], ['xkt', 1]]) assert.equal(TT.said(f), !!ok, f);
+  const ls = [['A'], ['B'], ['A']], c = sp => TT.spoken(ls, sp).complete;
+  assert.ok(!c({ mau: ['x', 'x', 'x'] })); assert.ok(!c({ mau: ['xnt', 'xnt'] })); assert.ok(c({ mau: ['xnt', 'xng', 'xnt'] }));
+  assert.ok(c({ B: ['', 'xnt'] })); assert.ok(!c({ A: ['xnt', '', 'x'] })); assert.ok(!c());
+});
+
+/* ---------- Lịch ôn theo thời gian ---------- */
+test('lịch ôn với đồng hồ giả: ngày 1, 3, 7, 14, 30, 90', () => {
+  const words = TT.LESSONS[0].words.map(w => w.zh), st = { cards: Object.fromEntries(words.map(w => [w, TT.grade(undefined, true, D)])) }, due = n => TT.dueIds(st, TT.addDays(D, n)).length;
+  assert.equal(due(0), 0); assert.equal(due(1), words.length);
+  let asked = 0;
+  for (let n = 1; n <= 90; n++) { const day = TT.addDays(D, n), ids = TT.dueIds(st, day); if (ids.length) asked++; for (const w of ids) st.cards[w] = TT.grade(st.cards[w], true, day); if ([3, 7, 15, 31, 66].includes(n)) assert.equal(ids.length, words.length, 'ngày ' + n); }
+  assert.equal(asked, 6); assert.ok(words.every(w => st.cards[w].level === 7));
+  // Nghỉ 90 ngày: từ vẫn chờ, trả lời đúng chỉ lên một mức, sai về mức đầu.
+  const c = { level: 2, due: TT.addDays(D, 2) }, late = TT.addDays(D, 90);
+  assert.deepEqual(TT.grade(c, true, late), { level: 3, due: TT.addDays(late, 4) }); assert.deepEqual(TT.grade(c, false, late), { level: 1, due: TT.addDays(late, 1), miss: 1 });
+});
+
+test('trả lời hai lần trong một ngày, lùi múi giờ một ngày: lịch không nhảy hai mức', () => {
+  const a = TT.grade({ level: 2, due: D }, true, D); assert.equal(TT.grade(a, true, D), a); assert.equal(TT.grade(a, true, TT.addDays(D, -1)), a);
+  let c = { level: 3, due: D }; for (let i = 1; i <= 3; i++) c = TT.grade({ ...c, due: D }, false, D); assert.equal(c.miss, 3); assert.equal(TT.grade({ ...c, due: D }, true, D).miss, 3);
+});
+
+/* ---------- Xếp cấp ---------- */
+const ALLW = TT.LESSONS.flatMap(l => l.words.map(w => Object.assign(w, { level: l.level })));
+// Giả lập một người học: know(q) là xác suất biết câu đó, không biết thì bấm “chưa biết” hoặc đoán.
+const placed = (know, { guess = false, deaf = false } = {}) => {
+  const rs = []; let stage = 'hsk1', n = 0;
+  for (;;) {
+    const r = { stage, right: 0, wrong: 0 }; rs.push(r);
+    for (const q of TT.makePlacement(stage, ALLW)) { n++; if (deaf && ['hear', 'tone', 'sound'].includes(q.kind)) continue; r[Math.random() < (know(q) || (guess ? 0.25 : 0)) ? 'right' : 'wrong']++; }
+    const at = TT.placement(rs); if (!at.more) return { ...at, n }; stage = at.more;
+  }
+};
+const most = (know, opt) => { const c = {}; for (let i = 0; i < 400; i++) { const k = placed(know, opt).start; c[k] = (c[k] || 0) + 1; } return c; };
+test('xếp cấp: đủ 8 câu mỗi chặng, đủ từ, đọc, nghe, trải đều các bài', () => {
+  for (const v of ['hsk1', 'hsk2', 'hsk3']) for (let i = 0; i < 30; i++) {
+    const qs = TT.makePlacement(v, ALLW), n = ks => qs.filter(q => ks.includes(q.kind)).length;
+    assert.equal(qs.length, 8); assert.deepEqual([n(['meaning', 'reverse']), n(['read']), n(['hear'])], [4, 2, 2]);
+    for (const q of qs) { assert.equal(q.word.level, v); assert.equal(new Set(q.options.map(o => o.label)).size, 4); assert.equal(q.options.filter(o => o.ok).length, 1); }
+    assert.equal(new Set(qs.map(q => q.word.zh)).size, 8);
+  }
+  for (let i = 0; i < 50; i++) for (const q of TT.makePlacement('pinyin', ALLW)) { assert.equal(new Set(q.options.map(o => o.label)).size, 4); assert.equal(q.options.filter(o => o.ok).length, 1); }
+});
+test('xếp cấp: mười kiểu người học', () => {
+  const lv = { hsk1: 1, hsk2: 2, hsk3: 3 }, upTo = n => q => (lv[q.stage] <= n || q.stage === 'pinyin' ? 1 : 0);
+  assert.deepEqual(most(() => 0), { 'lam-quen': 400 }); // chưa biết gì, hoặc bấm “chưa biết” hết
+  assert.deepEqual(most(q => (q.stage === 'pinyin' ? 1 : 0)), { hsk1: 400 }); // chỉ biết pinyin
+  assert.ok(most(q => (q.stage === 'hsk1' ? 0.5 : q.stage === 'pinyin' ? 1 : 0)).hsk1 > 300); // biết một phần HSK 1
+  assert.deepEqual(most(upTo(1)), { hsk2: 400 }); assert.deepEqual(most(upTo(2)), { hsk3: 400 }); assert.deepEqual(most(upTo(3)), { hsk3: 400 });
+  assert.equal(placed(upTo(3)).above, true); assert.equal(placed(upTo(3)).n, 24); assert.equal(placed(() => 0).n, 12);
+  const g = most(() => 0, { guess: true }); assert.ok(((g.hsk2 || 0) + (g.hsk3 || 0)) / 400 < 0.03, 'đoán bừa không lên cấp: ' + JSON.stringify(g));
+  assert.deepEqual(most(upTo(1), { deaf: true }), { hsk2: 400 }); assert.deepEqual(most(() => 0, { deaf: true }), { 'lam-quen': 400 }); // không nghe được
+});
+test('xếp cấp: gợi ý bài sớm nhất có từ chưa biết, bài kế tiếp theo gợi ý', () => {
+  const hs = TT.LESSONS.filter(l => l.level === 'hsk2'), miss = [hs[8].words[0].zh, hs[4].words[2].zh];
+  assert.equal(TT.placeLesson('hsk2', miss), hs[4].id); assert.equal(TT.placeLesson('lam-quen', []), 'lam-quen-1'); assert.equal(TT.placeLesson('hsk3', []), 'hsk3-1');
+  assert.equal(TT.nextLesson([...TT.INTRO, ...TT.LESSONS], { start: 'hsk2', from: hs[4].id, last: '', done: {}, tests: {} }).id, hs[4].id);
+});
+
+test('kiểm tra cuối bài: 8 từ và câu ngữ pháp của bài, mỗi câu một đáp án', () => {
+  for (const l of TT.LESSONS) for (let i = 0; i < 5; i++) {
+    const qs = TT.makeTest(l, l.words), g = qs.filter(q => q.kind === 'np');
+    assert.equal(qs.length - g.length, 8); assert.equal(g.length, Math.min(2, l.grammar.length), l.id);
+    for (const q of g) { assert.equal(q.options.length, 3); assert.equal(q.options.filter(o => o.ok).length, 1); assert.equal(q.options.find(o => o.ok).label, q.zh); }
+  }
+});
+test('đường dẫn: thẻ, ôn từ theo cách, xếp cấp', () => {
+  assert.deepEqual([TT.route('#bai-1/the').part, TT.route('#bai-1/the').cards], [0, true]); assert.equal(TT.route('#on-tap/the').mode, 'the'); assert.equal(TT.route('#on-tap/x').mode, undefined); assert.equal(TT.route('#xep-cap').view, 'placement');
 });

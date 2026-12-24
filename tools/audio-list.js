@@ -1,5 +1,5 @@
 // In ra danh sách âm thanh cần có, dạng JSON.  Tên file câu là mã băm của chữ, xem TT.sentenceKey trong js/audio.js
-for (const f of require('./content-files.js')) require(`../js/${f}.js`); require('../js/audio.js');
+for (const f of require('./content-files.js')) require(`../js/${f}.js`); require('../js/core.js'); require('../js/audio.js');
 const TT = globalThis.TT, words = new Map(), syls = new Set(), sent = {};
 const zh = (t, py, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(t); if (!sent[k]) sent[k] = { text, voice: v, zh: t, py }; };
 for (const l of TT.LESSONS) {
@@ -7,7 +7,7 @@ for (const l of TT.LESSONS) {
   l.dialog.lines.forEach(d => zh(d[1], d[2], d[0]));
   l.skills.hear.forEach(d => zh(d[1], d[2], d[0]));
   l.skills.read.forEach(d => zh(d[0], d[1], 'A'));
-  l.grammar.forEach(g => g.ex.forEach(e => zh(e[0], e[1], 'A')));
+  l.grammar.forEach(g => { g.ex.forEach(e => zh(e[0], e[1], 'A')); [g.fix, g.bt].forEach(e => zh(e.zh, e.py, 'A')); });
 }
 for (const e of TT.EXTRA) words.set(e[0], e[1]);
 for (const l of TT.INTRO) {
