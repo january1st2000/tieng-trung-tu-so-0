@@ -22,7 +22,7 @@
   const takes = new Set();
   // Có tiếng khác phát lên: đừng để giọng mẫu lọt vào bản ghi rồi được khen là gần mẫu.
   TT.hushTakes = () => { for (const t of takes) t.hush(); };
-  const NO_MIC = 'Máy này không có micro. Bạn vẫn luyện được: nghe mẫu, đọc to theo rồi bấm xác nhận.', BLOCKED = 'Trình duyệt chưa cho trang dùng micro. Bạn vẫn luyện được: nghe mẫu, đọc to theo rồi bấm xác nhận.', AWAY = 'Trang đã dừng ghi vì bạn chuyển sang màn hình khác. Khi sẵn sàng thì ghi lại.', OVER = 'Trang đã dừng ghi để phát tiếng. Nghe xong thì ghi lại.';
+  const NO_MIC = 'Máy này không có micro. Bạn vẫn luyện được: nghe mẫu, đọc to theo rồi bấm xác nhận.', UNABLE = 'Trình duyệt này chưa ghi âm được. Bạn vẫn luyện được: nghe mẫu, đọc to theo rồi bấm xác nhận.', BLOCKED = 'Trình duyệt chưa cho trang dùng micro. Bạn vẫn luyện được: nghe mẫu, đọc to theo rồi bấm xác nhận.', AWAY = 'Trang đã dừng ghi vì bạn chuyển sang màn hình khác. Khi sẵn sàng thì ghi lại.', OVER = 'Trang đã dừng ghi để phát tiếng. Nghe xong thì ghi lại.';
 
   /* Một chỗ luyện nói: ghi, dừng, xem kết quả, nghe lại. play là hàm phát mẫu của trang, change được gọi mỗi khi cần vẽ lại (kèm việc vừa xảy ra).
    * Mỗi lần đổi câu thì gọi drop(): micro tắt, bản ghi và kết quả cũ mất, việc đang chờ (xin quyền, phân tích) khi xong sẽ tự bỏ. */
@@ -39,7 +39,7 @@
       if (asking) return; // đang chờ xin quyền, bấm thêm không mở thêm micro
       asking = true; const me = turn; listen++; TT.audio.stop(); mine?.pause();
       try {
-        if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) throw Object.assign(Error('Không có micro'), { name: 'NotFoundError' });
+        if (!navigator.mediaDevices?.getUserMedia || !globalThis.MediaRecorder) throw Error('Không ghi được');
         const got = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (me !== turn) return got.getTracks().forEach(x => x.stop()); // đã sang câu khác trong lúc chờ
         stream = got; const parts = [], tape = (rec = new MediaRecorder(stream));
@@ -55,7 +55,7 @@
         tape.start(); t.note = ''; timer = setTimeout(() => { if (on()) rec.stop(); }, max * 1000);
       } catch (e) {
         if (me !== turn) return;
-        hush(); rec = null; t.note = e?.name === 'NotFoundError' ? NO_MIC : BLOCKED;
+        hush(); rec = null; t.note = { NotFoundError: NO_MIC, NotAllowedError: BLOCKED, SecurityError: BLOCKED }[e?.name] || UNABLE;
       } finally { if (me === turn) asking = false; }
       change('micro');
     };

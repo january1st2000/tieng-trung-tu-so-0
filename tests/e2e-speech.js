@@ -3,15 +3,15 @@
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f)); });
-/* window.mic: đường dẫn file, 'im' im lặng, 'nhieu' tiếng rè, 'bip' tiếng máy. window.wait: mili giây chờ người học trả lời hộp xin quyền. */
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), thu = u.startsWith('/thu/'), f = thu ? path.join(__dirname, '..', u.slice(5)) : path.join(ROOT, u.replace(/\/$/, '/index.html')); if (!(thu || f.startsWith(ROOT)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f)); });
+/* window.mic: đường dẫn file (lấy qua /thu/ từ thư mục gốc, vì bản đóng gói không có file lẻ), 'im' im lặng, 'nhieu' tiếng rè, 'bip' tiếng máy. window.wait: mili giây chờ người học trả lời hộp xin quyền. */
 const MIC = () => {
   window.tracks = []; window.asked = 0; window.wait = 0; window.mic = 'im';
   navigator.mediaDevices.getUserMedia = async () => {
     window.asked++; if (window.wait) await new Promise(r => setTimeout(r, window.wait)); const what = window.mic;
     const x = new AudioContext(), d = x.createMediaStreamDestination(); let b = x.createBuffer(1, x.sampleRate * 3, x.sampleRate); const c = b.getChannelData(0);
     if (what === 'nhieu') for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * 0.3; else if (what === 'bip') for (let i = 0; i < c.length; i++) c[i] = 0.4 * Math.sin((2 * Math.PI * 440 * i) / x.sampleRate);
-    else if (what !== 'im') b = await x.decodeAudioData(await (await fetch(what)).arrayBuffer());
+    else if (what !== 'im') b = await x.decodeAudioData(await (await fetch('/thu/' + what)).arrayBuffer());
     const s = x.createBufferSource(); s.buffer = b; s.connect(d); s.start(x.currentTime + 0.3); window.len = b.duration; window.tracks.push(...d.stream.getTracks()); return d.stream;
   };
 };
@@ -61,7 +61,7 @@ const PHONE = { width: 320, height: 640 }, DESK = { width: 1280, height: 800 };
         const p = await open({}, p => p.addInitScript(e => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', e)); }, err)); await at(p, 'phat-am'); await p.click('[data-act=pa-rec]'); await p.waitForSelector('text=' + msg);
         await p.click('[data-act=pa-play]'); await p.waitForSelector('[data-act=pa-self]:enabled'); await p.click('[data-act=pa-self]'); assert.equal((await log(p)).length, 1); clean(p);
       }
-      const p = await open({}, p => p.addInitScript(() => { delete window.MediaRecorder; })); await at(p, 'phat-am'); await p.click('[data-act=pa-rec]'); await p.waitForSelector('text=không có micro'); clean(p);
+      const p = await open({}, p => p.addInitScript(() => { delete window.MediaRecorder; })); await at(p, 'phat-am'); await p.click('[data-act=pa-rec]'); await p.waitForSelector('text=chưa ghi âm được'); clean(p);
     },
     'trình duyệt không giải mã được bản ghi: vẫn nghe lại được, vẫn tính là đã ghi âm': async () => {
       const p = await open({}, p => p.addInitScript(() => { delete window.OfflineAudioContext; delete window.webkitOfflineAudioContext; })); await at(p, 'phat-am'); is(await record(p, 'audio/am/ba1.mp3'), 'Chưa đủ tín hiệu'); assert.match(await p.innerText('.take'), /nghe lại và tự so/); assert.equal(await p.locator('[data-act=pa-compare]').count(), 1); assert.equal((await log(p))[0][3], 'Ghi âm'); clean(p);

@@ -3,8 +3,8 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
-  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  const u = decodeURIComponent(q.url.split('?')[0]), thu = u.startsWith('/thu/'), f = thu ? path.join(__dirname, '..', u.slice(5)) : path.join(ROOT, u.replace(/\/$/, '/index.html')); // /thu/: tiếng cho micro giả, bản đóng gói không có file lẻ
+  if (!(thu || f.startsWith(ROOT)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   const b = fs.readFileSync(f); r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain', 'content-length': b.length }); r.end(b);
 });
 const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
@@ -283,7 +283,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
         // Micro giả của Chromium chỉ kêu bíp, trang không coi đó là giọng người. Ở đây cho đọc một câu mẫu vào luồng micro.
         const P = Audio.prototype.play; window.played = []; window.tracks = [];
         Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); };
-        navigator.mediaDevices.getUserMedia = async () => { const x = new AudioContext(), d = x.createMediaStreamDestination(), s = x.createBufferSource(); s.buffer = await x.decodeAudioData(await (await fetch(TT.audio.file({ sentence: TT.LESSONS[2].dialog.lines[0][1] }))).arrayBuffer()); s.connect(d); s.start(); window.tracks.push(...d.stream.getTracks()); return d.stream; };
+        navigator.mediaDevices.getUserMedia = async () => { const x = new AudioContext(), d = x.createMediaStreamDestination(), s = x.createBufferSource(); s.buffer = await x.decodeAudioData(await (await fetch('/thu/' + TT.audio.file({ sentence: TT.LESSONS[2].dialog.lines[0][1] }))).arrayBuffer()); s.connect(d); s.start(); window.tracks.push(...d.stream.getTracks()); return d.stream; };
       }); });
       const live = () => p.evaluate(() => window.tracks.filter(t => t.readyState === 'live').length), cnt = () => text(p, '#noi .cnt');
       await p.goto(url + '#bai-3/noi'); assert.match(await cnt(), /Đã xem/); assert.ok(await p.locator('[data-act=say-done]').isDisabled());

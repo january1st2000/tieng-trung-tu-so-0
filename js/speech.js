@@ -119,12 +119,13 @@
     const U = prep(u); if (!U.g.ok) return { state: 'chua-du', why: U.g.why, text: TT.NO_SIGNAL[U.g.why] };
     const M = prep(m); if (!M.g.ok) return { state: 'chua-du', why: 'may', text: TT.NO_SIGNAL.may };
     const a = crop(M), b = crop(U); if (b.n < a.n * 0.35) return { state: 'chua-du', why: 'ngan', text: TT.NO_SIGNAL.ngan }; if (b.n > a.n * 3.5) return { state: 'chua-du', why: 'khac', text: TT.NO_SIGNAL.khac };
-    const al = TT.align(a, b); if (al.cost > 0.6) return { state: 'chua-du', why: 'khac', cost: al.cost, text: TT.NO_SIGNAL.khac };
+    /* Từ ngắn ít âm để dóng nên hai người đọc cùng một từ cũng khác nhau hơn, mức chấp nhận phải rộng hơn. */ const al = TT.align(a, b); if (al.cost > (ss.length < 4 ? 0.66 : 0.6)) return { state: 'chua-du', why: 'khac', cost: al.cost, text: TT.NO_SIGNAL.khac };
     const pitch = p => 2 ** mid(p.g.runs.flatMap(([x, y]) => [...p.tr.f.slice(x, y + 1)].map(Math.log2))), ra = pitch(M), rb = pitch(U), to = i => { const k = Math.round(i) - a.from; return k < 0 ? b.from : Math.round(b.from + al.at[Math.min(k, al.at.length - 1)]); };
     const each = !marks || marks.length !== ss.length ? [] : ss.map((s, i) => {
       if (!s.t || marks[i] === null) return { ...s, r: '' };
       const x = Math.round((marks[i] - 0.02) * 100), end = s.stop || i + 1 === ss.length ? x + 45 : (marks[i + 1] ?? marks[i] + 0.3) * 100 - 2, y = Math.round(Math.min(end, x + 45)), ca = cut(M, x, y), cb = cut(U, to(x), to(y));
-      return { ...s, r: ca && cb ? compare(s.ok, ca, cb, ra, rb) : '' };
+      const r = ca && cb ? compare(s.ok, ca, cb, ra, rb) : '', next = s.stop ? null : ss[i + 1];
+      return { ...s, r: next && !next.t && /[12]>4/.test(r) ? '' : r }; // tiếng đứng trước thanh nhẹ bị kéo xuống theo, không phải lỗi
     });
     const bad = each.filter(e => TIP[e.r]), good = each.filter(e => e.r === 'gan'), seen = bad.length + good.length, rate = b.n / a.n;
     const line = (p, r, at) => Array.from({ length: a.n }, (_, i) => { const k = at(i); return p.g.runs.some(([x, y]) => k >= x && k <= y) ? TT.semitone(p.tr.f[k], r) : null; });
