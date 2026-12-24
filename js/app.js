@@ -369,7 +369,7 @@
     skills.stop(); TT.audio.rate = 1;
     dictation.close(); pages.stopMock?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level, r.simulation), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
     document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();

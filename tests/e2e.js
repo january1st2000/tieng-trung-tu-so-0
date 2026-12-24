@@ -52,6 +52,85 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     }
   };
   const tests = {
+    'mô phỏng · thử loa, lỗi tải, nghe tiếp, tải lại sau hai lượt và hết giờ trong hộp nộp': async () => {
+      const p = await open({ viewport: { width: 320, height: 640 }, colorScheme: 'dark' }, p => p.clock.install());
+      const start = p.locator('[data-act=mock-start]'), test = p.locator('[data-act=mock-test]');
+      const saved = () => p.evaluate(() => JSON.parse(localStorage['tieng-trung-phien/' + TT.mock.key('hsk1', true)] || 'null'));
+      const path = url + '#thi-thu/hsk1/mo-phong';
+      await p.goto(path);
+      await start.waitFor();
+      assert.ok(await start.isDisabled());
+      // Lỗi tải và tự phát bị chặn đều phải có cách tiếp tục, không trừ lượt.
+      await p.evaluate(() => {
+        const play = TT.audio.play;
+        window.calls = 0;
+        TT.audio.play = async x => {
+          if (!x.recordingOnly) return play(x);
+          if (++window.calls === 1) throw Error('offline');
+          return window.calls !== 3;
+        };
+      });
+      await test.click(); await p.waitForSelector('#mk-test-status:text("Chưa phát")');
+      assert.ok(await start.isDisabled()); assert.equal(await saved(), null);
+      await test.click(); await start.press('Enter');
+      await p.waitForSelector('[data-act=mock-retry]:visible');
+      assert.equal((await saved()).clip, 0);
+      await p.click('[data-act=mock-retry]');
+      await p.waitForSelector('#mk-playing:text("lần nữa")');
+      await p.clock.fastForward(2500);
+      await p.waitForSelector('#mk-playing:text("đủ hai")');
+      assert.equal(await p.evaluate(() => window.calls), 5);
+      assert.equal((await saved()).clip, 2);
+      assert.equal(await p.locator('#mk-map button:enabled, .mk-proof, [data-act=mock-hear]').count(), 0);
+      assert.ok(await p.evaluate(() => {
+        const c = document.getElementById('mk-clock'), q = TT.papers.hsk1.questions[0];
+        return c.offsetHeight < 50 && document.body.scrollWidth <= innerWidth && !document.body.innerText.includes(q.lines[0][0]);
+      }));
+      await p.locator('[data-act=mock-pick]').first().press('Enter');
+      const before = await saved();
+      await p.reload(); await p.waitForSelector('#mk-playing:text("đủ hai")');
+      assert.equal((await saved()).deadline, before.deadline);
+      assert.equal((await saved()).ans[0], 0);
+      await p.clock.fastForward(50000);
+      assert.equal((await saved()).i, 1);
+      await p.click('aside [data-act=mock-submit]'); await p.clock.fastForward(15 * 60000);
+      assert.match(await text(p, 'h1'), /Soát/);
+      assert.equal(await p.locator('dialog[open], #mk-playing, [data-act=mock-hear]').count(), 0);
+      await p.clock.fastForward(3 * 60000);
+      await p.waitForSelector('.mk-question [lang=zh-Latn]');
+      assert.equal(await p.locator('.mk-proof').count(), 0);
+      await p.clock.fastForward(17 * 60000);
+      assert.equal(await p.locator('.mk-proof').count(), 40);
+      assert.equal((await saved()).history.length, 1);
+      assert.deepEqual(real(p), []);
+    },
+    'mô phỏng · hai thẻ, không ghi trùng điểm, giữ bài luyện cũ, đề HSK 3 không lộ pinyin': async () => {
+      const p = await open({ viewport: DESK, colorScheme: 'light' }), route = url + '#thi-thu/hsk3/mo-phong';
+      await p.goto(url + '#thi-thu/hsk3'); await p.click('[data-act=mock-start]');
+      const old = () => p.evaluate(() => localStorage['tieng-trung-phien/thi-thu/hsk3']);
+      const snapshot = await old();
+      await p.goto(route); await p.click('[data-act=mock-test]'); await p.click('[data-act=mock-start]');
+      await p.waitForSelector('.mk-images');
+      const send = async page => { await page.click('aside [data-act=mock-submit]'); await page.click('[data-act=mock-send]'); };
+      await send(p);
+      assert.equal(await p.locator('.mk-question [lang=zh-Latn]').count(), 0);
+      await p.click('[data-act=mock-flag]');
+      await p.goto(url + '#trang-chu'); await p.click('#phien-gan-nhat a[href="#thi-thu/hsk3/mo-phong"]');
+      const second = await p.context().newPage();
+      await second.goto(route); await second.waitForSelector('[data-act=mock-flag][aria-pressed=true]');
+      await p.locator('[data-act=mock-pick]').nth(2).click();
+      await second.waitForSelector('[data-act=mock-pick][data-i="2"][aria-pressed=true]');
+      await send(second); await second.click('[data-act=mock-jump][data-i="75"]');
+      await second.fill('#mk-char', '烧'); await send(second);
+      await p.waitForSelector('.mk-detail'); await p.reload();
+      assert.equal(await p.locator('.mk-detail').count(), 80);
+      assert.equal(await p.locator('main details:has(> summary:text("Điểm các lượt")) > p').count(), 1);
+      assert.equal(await old(), snapshot);
+      await p.goto(url + '#thong-ke');
+      await p.waitForSelector('#diem-thi-thu');
+      assert.equal(await p.locator('#diem-thi-thu li').count(), 2);
+      assert.deepEqual(real(p), []);
+    },
     'thi thử liên thông với trang chủ và thống kê, tách khỏi kiểm tra cuối cấp': async () => {
       const p = await open();
       await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]');
