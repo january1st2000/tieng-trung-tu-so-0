@@ -5,7 +5,8 @@
 | Tên | Chứa gì |
 | --- | --- |
 | `tieng-trung-v1` | Lịch ôn, bài đã xong, kết quả tốt nhất. Giữ nguyên hình dạng từ bản đầu |
-| `tieng-trung-v2` | Bộ đếm theo ngày và theo từ, kết quả gần nhất, lịch sử kiểm tra, lỗi sai, ghi chú, cài đặt, kế hoạch |
+| `tieng-trung-v2` | Bộ đếm theo ngày và theo từ, kết quả gần nhất, lịch sử kiểm tra, lỗi sai, ghi chú, cài đặt |
+| `tieng-trung-ke-hoach` | **Mới (M8).** Kế hoạch hôm nay. Trang chủ tự ghi ngăn này nên phải tách khỏi dữ liệu học |
 | `tieng-trung-nhat-ky` | **Mới.** Nhật ký từng câu, tối đa 1.500 sự kiện mới nhất |
 | `tieng-trung-dong-ho` | **Mới.** Đồng hồ chung để hai tab không cùng cộng một giây |
 | `tieng-trung-phien/…` | Các lượt làm dở. Nghe chép tách theo dạng: `bai-1/chep/py` |
@@ -45,7 +46,7 @@ Vì ngăn cũ giữ nguyên hình dạng, quay về bản cũ của trang thì n
 
 ## Sao lưu
 
-File xuất có số phiên bản 3. File phiên bản 2 và dữ liệu bản đầu vẫn nhập được; file mới hơn bản đang chạy thì từ chối. Gộp theo mã sự kiện, nên gộp bao nhiêu lần, theo thứ tự nào cũng ra một kết quả.
+File xuất có số phiên bản 3. File phiên bản 2 và dữ liệu bản đầu vẫn nhập được; file mới hơn bản đang chạy thì từ chối. Gộp theo mã sự kiện, nên gộp bao nhiêu lần cũng không nhân đôi. Khi hai bên khác nhau thì theo bên trả lời sau: so ngày, cùng ngày thì so giờ trong nhật ký. Nhờ vậy gộp A vào B hay B vào A đều ra cùng tiến độ. Riêng cài đặt và kế hoạch hôm nay theo máy đang dùng. Gộp file cũ không làm sống lại lượt đã làm xong.
 
 ## Giới hạn
 
