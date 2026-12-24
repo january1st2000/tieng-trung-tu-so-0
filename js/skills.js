@@ -129,7 +129,7 @@ globalThis.TT.createSkills = ui => {
   const check = () => { const t = tasks[ti]; if (!solved) answer(t.kind === 'order' ? TT.checkOrder(tray.map(i => t.tiles[i]), t.zh) : TT.checkTyped($('#go', box).value, t.zh, t.py)); };
 
   const VIEW = { nghe: hear, noi: speak, doc: read, viet: write };
-  const open = k => { stop(); now = VIEW[k] ? k : 'nghe'; setSession(null); drawTabs(); VIEW[now](); };
+  const open = k => { stop(); now = VIEW[k] ? k : 'nghe'; ui.setPath(now); setSession(null); drawTabs(); VIEW[now](); };
   const stop = () => { run++; release(); TT.audio.stop(); };
 
   return {

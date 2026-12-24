@@ -268,6 +268,26 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       assert.ok(await p.locator('.read').isVisible()); await p.click('.steps button >> nth=0'); assert.ok(await p.locator('.pad').first().isVisible());
       assert.deepEqual(real(p), []);
     },
+    'đường dẫn khớp phần đang mở, tải lại vẫn đúng chỗ, nút quay lại về trang trước': async () => {
+      const p = await open(), at = () => p.evaluate(() => location.hash);
+      await p.click('[data-v=hsk1]'); await p.click('.street a >> nth=0'); await p.waitForURL(/#bai-1$/);
+      await p.click('.steps button >> nth=3'); assert.equal(await at(), '#bai-1/nghe');
+      await p.click('#ky-nang [data-k=noi]'); assert.equal(await at(), '#bai-1/noi');
+      await p.click('#ky-nang [data-k=viet]'); assert.equal(await at(), '#bai-1/viet');
+      await p.reload(); assert.ok(await p.locator('.tiles').isVisible()); assert.match(await text(p, '#ky-nang [aria-pressed=true]'), /viết/i);
+      for (const [i, h, s] of [[1, '/hoi-thoai', '.talk'], [2, '/ngu-phap', '.gram'], [4, '/kiem-tra', '.quiz'], [0, '', '.words']]) {
+        await p.click(`.steps button >> nth=${i}`); assert.equal(await at(), '#bai-1' + h); await p.reload(); assert.ok(await p.locator(s).first().isVisible(), h);
+      }
+      await p.goBack(); await p.waitForSelector('.hero'); assert.deepEqual(real(p), []);
+    },
+    'màn ôn từ khi chưa có từ: dẫn thẳng tới bài giao tiếp': async () => {
+      const p = await open(); await p.goto(url + '#on-tap'); assert.match(await text(p, '.plate p'), /bốn bài Làm quen/);
+      await p.click('text=Học HSK 1, bài 1: Chào hỏi'); await p.waitForURL(/#bai-1$/); assert.match(await text(p, '.how'), /ní hǎo/);
+      assert.ok(await p.evaluate(() => document.querySelector('.how').getBoundingClientRect().bottom <= document.querySelector('.word').getBoundingClientRect().top), 'ô lưu ý đè lên từ đầu tiên');
+      const q = await open({}, p => p.addInitScript(() => { localStorage['tieng-trung-v1'] = '{"cards":{},"done":{},"start":"hsk2"}'; }));
+      await q.goto(url + '#on-tap'); assert.equal(await q.locator('main .btn').count(), 1); await q.click('main .btn'); await q.waitForURL(/#hsk2-1$/);
+      assert.deepEqual([...real(p), ...real(q)], []);
+    },
     'hash lạ về trang chủ': async () => { const p = await open(); await p.goto(url + '#bai-99'); assert.ok(await p.locator('.hero').isVisible()); },
   };
   for (const [name, vp, scheme] of [['điện thoại 360px', PHONE, 'light'], ['máy tính, nền tối', DESK, 'dark']])

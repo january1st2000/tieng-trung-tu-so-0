@@ -137,11 +137,12 @@
     return { start: i === 0 && rights[0] < 2 ? 'lam-quen' : STAGES[i] };
   };
 
+  TT.PARTS = ['', 'hoi-thoai', 'ngu-phap', '', 'kiem-tra']; // đuôi đường dẫn của từng phần trong bài; phần 4 kỹ năng dùng nghe, noi, doc, viet
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, '');
     const [main, skill] = id.split('/'), intro = TT.INTRO.find(l => l.id === id), lesson = TT.LESSONS.find(l => l.id === main);
     if (intro) return { view: 'intro', id, lesson: intro };
-    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet)$/.test(skill) && { skill }) };
+    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet)$/.test(skill) && { skill }), ...(skill && TT.PARTS.includes(skill) && { part: TT.PARTS.indexOf(skill) }) };
     const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };

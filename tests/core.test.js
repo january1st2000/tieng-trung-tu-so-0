@@ -180,4 +180,5 @@ test('lưu kỹ năng đã luyện, bỏ dữ liệu sai kiểu; đường dẫn
   assert.deepEqual([r.view, r.id, r.skill], ['lesson', 'bai-3', 'noi']);
   assert.equal(TT.route('#bai-3/xyz').skill, undefined);
   assert.equal(TT.route('#bai-3').skill, undefined);
+  assert.deepEqual([TT.route('#bai-3/ngu-phap').part, TT.route('#bai-3/kiem-tra').part, TT.route('#bai-3/').part, TT.route('#bai-3/viet').part], [2, 4, undefined, undefined]);
 });

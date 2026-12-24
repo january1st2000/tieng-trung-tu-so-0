@@ -165,6 +165,7 @@ rt { font-family: Andika, sans-serif; font-size: 15px; color: var(--red); paddin
 .gram { display: grid; gap: 16px; max-width: 800px; margin-bottom: 48px }
 .pat { font: 700 22px/1.5 Andika, var(--han); background: var(--gold); color: #17343a; padding: 10px 18px; justify-self: start; border-radius: 4px }
 .note { background: var(--wall2); padding: 14px 18px; border-radius: 4px }
+.how { max-width: 760px; margin-bottom: 24px }
 
 /* Bài làm quen */
 .prose { display: grid; gap: 16px }

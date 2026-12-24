@@ -51,7 +51,7 @@
     <div><div class="head"><span class="py" lang="zh-Latn">${w.py}</span>${listen({ word: w.zh }, 'Nghe từ ' + w.zh)}</div>
     <p class="mean">${w.vi}</p>${hv(w)}</div>${sentence(w.ex)}</article>`;
 
-  const skills = TT.createSkills({ $, store, play, line, sentence, SPEAKER, noSound: () => noSound, startQuiz: (...a) => startQuiz(...a), setSession: s => { session = s; } });
+  const skills = TT.createSkills({ $, store, play, line, sentence, SPEAKER, setPath: p => setPath(p), noSound: () => noSound, startQuiz: (...a) => startQuiz(...a), setSession: s => { session = s; } });
   let skill = null;
   const doneCount = () => PATH.filter(l => store.state.done[l.id]).length;
   const nextLesson = () => TT.nextLesson(PATH, store.state);
@@ -89,7 +89,7 @@
         ${!n && !next ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="Nghe 你好, xin chào">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>${started ? four : ''}
-      <section class="band walk"><h2>Chọn con phố của bạn</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>${started ? '' : four}`;
+      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>${started ? '' : four}`;
     levelBlock();
   };
 
@@ -131,6 +131,8 @@
 
   /* ---------- Bài giao tiếp ---------- */
   const STEPS = ['Từ mới', 'Hội thoại', 'Ngữ pháp', '4 kỹ năng', 'Kiểm tra'];
+  // Giữ đường dẫn khớp với phần đang mở, để tải lại hay gửi cho người khác là vào đúng chỗ. Không thêm bước vào nút quay lại.
+  const setPath = part => { const id = TT.route(location.hash).id; try { history.replaceState(null, '', `#${id}${part ? '/' + part : ''}`); } catch { /* khung nhúng có thể cấm, không ảnh hưởng việc học */ } };
   const lessonView = l => {
     level = l.level;
     main.innerHTML = plate(l, `Bài ${l.no}. `) +
@@ -138,7 +140,7 @@
     const el = $('#phan');
     const next = i => `<div class="row fwd"><button class="btn" data-act="step" data-i="${i}">Tiếp tục: ${STEPS[i].toLowerCase()}</button></div>`;
     if (step === 0) {
-      el.innerHTML = `<div class="bar"><p>${l.words.length} từ. Bấm loa để nghe, bấm chữ để xem cách viết.</p>${pinyinSwitch()}<button class="switch" data-act="cards">Luyện bằng thẻ</button></div><div class="words">${l.words.map(wordCard).join('')}</div>${next(1)}`;
+      el.innerHTML = `<div class="bar"><p>${l.words.length} từ. Bấm loa để nghe, bấm chữ để xem cách viết.</p>${pinyinSwitch()}<button class="switch" data-act="cards">Luyện bằng thẻ</button></div>${l.tip ? `<p class="note how"><b>Lưu ý cách đọc:</b> ${l.tip}</p>` : ''}<div class="words">${l.words.map(wordCard).join('')}</div>${next(1)}`;
     } else if (step === 1) {
       el.innerHTML = `<div class="bar"><p>${l.dialog.scene} Bấm vào từng từ để xem nghĩa.</p>${pinyinSwitch()}<button class="switch" data-act="vi" aria-pressed="${showVi}">Hiện nghĩa</button></div>
         <button class="btn all" data-act="play-all">${SPEAKER}Nghe cả đoạn</button>
@@ -264,8 +266,10 @@
     const n = due().length, all = learned();
     const head = (t, p) => `<header class="plate flat"><div><h1 tabindex="-1">${t}</h1><p>${p}</p></div></header>`;
     if (!all.length) {
-      const l = nextLesson() || TT.LESSONS[0];
-      main.innerHTML = head('Ôn từ', 'Chưa có từ nào để ôn. Học xong bài giao tiếp đầu tiên, các từ của bài sẽ tự vào đây.') + `<div class="band"><a class="btn" href="#${l.id}">Học bài: ${l.title}</a></div>`;
+      const l = TT.nextLesson(TT.LESSONS, store.state); // từ chỉ có trong bài giao tiếp, nên không dẫn về bài làm quen
+      const fresh = !store.state.start && !TT.INTRO.some(x => store.state.done[x.id]);
+      main.innerHTML = head('Ôn từ', `Chưa có từ nào để ôn. Học xong một bài giao tiếp, các từ của bài sẽ tự vào đây.${fresh ? ' Nếu chưa biết pinyin, bạn nên học bốn bài Làm quen trước.' : ''}`) +
+        `<div class="band"><div class="row"><a class="btn" href="#${l.id}">Học ${levelOf(l.level).name}, bài ${l.no}: ${l.title}</a>${fresh ? `<a class="btn quiet" href="#${TT.INTRO[0].id}">Làm quen trước</a>` : ''}</div></div>`;
       return;
     }
     const nextDay = all.map(w => store.state.cards[w.zh].due).sort()[0];
@@ -352,7 +356,7 @@
     playing++; TT.audio.stop(); closeTip(); session = null;
     if (strokeBox.open) strokeBox.close();
     skills.stop(); TT.audio.rate = 1;
-    if (!keepStep) { skills.reset(); skill = r.skill || null; step = skill ? 3 : 0; }
+    if (!keepStep) { skills.reset(); skill = r.skill || null; step = skill ? 3 : r.part || 0; }
     ({ home, review: reviewView, placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === r.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
@@ -371,7 +375,7 @@
     close: b => b.closest('dialog').close(),
     pinyin: () => { store.state.pinyin = !store.state.pinyin; store.save(); badge(); document.querySelectorAll('[data-act=pinyin]').forEach(b => b.setAttribute('aria-pressed', store.state.pinyin)); },
     vi: b => { showVi = !showVi; b.setAttribute('aria-pressed', showVi); $('.talk').classList.toggle('no-vi', !showVi); },
-    step: b => { step = +b.dataset.i; go(true); toPart(); },
+    step: b => { step = +b.dataset.i; if (step !== 3) setPath(TT.PARTS[step]); go(true); toPart(); }, // phần 4 kỹ năng tự ghi đường dẫn
     cards: () => { const l = TT.route(location.hash).lesson; startCards($('#phan'), l.words, { end: () => '<div class="row"><button class="btn" data-act="step" data-i="1">Tiếp tục: hội thoại</button><button class="btn quiet" data-act="step" data-i="0">Xem lại từ mới</button></div>' }); toPart(); },
     level: b => { level = b.dataset.v; levelBlock(); $(`[data-act=level][data-v=${level}]`).focus({ preventScroll: true }); },
     unsure: () => pick(-1),
