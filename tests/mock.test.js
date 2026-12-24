@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of [...require('../tools/content-files'), 'word-info', 'core', 'store', 'learn', 'mock']) require('../js/' + f + '.js');
+for (const f of [...require('../tools/content-files'), 'word-info', 'core', 'store', 'learn', 'plan', 'mock']) require('../js/' + f + '.js');
 const TT = globalThis.TT, M = TT.mock, min = 60000;
 const levels = ['hsk1', 'hsk2', 'hsk3'];
 const solution = q => q.tiles ? q.lines[0][0].split(' ').map(t => q.tiles.indexOf(TT.bare(t))) : q.answer;
@@ -35,7 +35,11 @@ levels.forEach((level, index) => {
         const text = q.lines.map(l => TT.bare(l[0])).join('|');
         assert.ok(!seen.has(text), text);
         seen.add(text);
-        assert.ok(TT.LESSONS.some(l => l.id === q.lesson && l.level === level));
+        const source = TT.LESSONS.find(l => l.id === q.lesson);
+        assert.ok(source && +source.level[3] <= +level[3]);
+        if (q.evidence !== undefined || q.tiles) assert.equal(source.level, level);
+        else assert.ok(source.words.some(w => TT.INFO[w.zh][0] === index + 1 &&
+          (['sound', 'meaning'].includes(q.kind) ? w.zh : w.ex[0]) === q.lines[0][0]));
         if (q.opts) {
           assert.ok(q.opts.length >= 2 && q.opts[q.answer]);
           assert.equal(q.opts.length, new Set(q.opts).size);
@@ -78,6 +82,22 @@ levels.forEach((level, index) => {
     assert.equal(run.closed, true);
     assert.equal(M.expire(run, parts, total + min), false);
   });
+});
+
+test('phiên thi thử dùng đúng số câu đã trả lời, không tính câu nhảy qua hay lượt hết giờ', () => {
+  const { run } = M.start('hsk1');
+  run.i = 8; run.ans[0] = 0; run.ans[8] = 1;
+  const sessions = () => TT.sessions({ [run.key]: run }, TT.blank(), TT.today());
+  const [s] = sessions();
+  assert.equal(s.hash, 'thi-thu/hsk1');
+  assert.equal(s.at, 9);
+  assert.equal(s.done, 2);
+  assert.equal(s.total, 40);
+  run.deadline = Date.now() - 45 * min;
+  assert.equal(sessions().length, 0);
+  assert.ok(Number.isInteger(M.summary('hsk1', run).score));
+  assert.equal(run.closed, false);
+  assert.equal(M.summary('hsk5', run), null);
 });
 
 test('nộp sớm không cộng giờ thừa, xếp dở và gõ sai không được điểm', () => {

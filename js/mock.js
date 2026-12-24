@@ -29,7 +29,8 @@
     const random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
     const shuffle = a => TT.shuffle(a, random);
     const lessons = TT.LESSONS.filter(l => l.level === level);
-    const bank = lessons.flatMap(l => l.words.map(w => ({ ...w, lesson: l.id })));
+    // Một số từ chuẩn được giới thiệu sớm hơn cấp thi. Vẫn giữ liên kết tới bài dạy từ lần đầu.
+    const bank = TT.LESSONS.filter(l => +l.level[3] <= +level[3]).flatMap(l => l.words.map(w => ({ ...w, lesson: l.id })));
     const words = bank.filter(w => TT.INFO[w.zh][0] === +level[3]);
     const used = new Set(), examples = new Set();
     const take = (pool, n, make) => {
@@ -64,7 +65,7 @@
     const gap = w => w.ex[0].replace(w.zh, '____');
     const unique = w => w.ex[0].split(w.zh).length === 2;
     const writing = level === 'hsk3' ? [
-      ...take(bank.filter(w => orderPool.includes(w.zh)), 5, w => {
+      ...take(bank.filter(w => orderPool.includes(w.zh) && lessons.some(l => l.id === w.lesson)), 5, w => {
         const tiles = w.ex[0].split(' ').map(TT.bare);
         let mixed = shuffle(tiles);
         if (TT.checkOrder(mixed, w.ex[0])) mixed = tiles.reverse();
@@ -167,5 +168,16 @@
     const weak = skills.flatMap(s => s.groups).filter(g => g.right < g.count).sort((a, b) => a.right / a.count - b.right / b.count);
     return { skills, total, pass, passed: total >= pass, max: skills.length * 100, weak };
   };
-  TT.mock = { names, plan, key, start, restore, submit, expire, filled, correct, grade };
+  // Trang chủ và Thống kê chỉ đọc bản sao. Thời hạn cũ vẫn áp dụng nếu người học mở lại đề.
+  const summary = (level, saved, now = Date.now()) => {
+    if (!Object.hasOwn(formats, level) || !saved) return null;
+    const session = restore(level, { ...saved });
+    if (!session) return null;
+    const { run, questions } = session, ps = plan(level);
+    expire(run, ps, now);
+    const done = questions.filter((q, i) => filled(q, run.ans[i])).length;
+    return { at: run.i + 1, done, total: questions.length, part: run.review ? 'Soát phần Nghe' : ps[run.section].name,
+      score: run.closed ? grade(questions, run, ps).total : null, max: 100 * ps.length };
+  };
+  TT.mock = { names, plan, key, start, restore, submit, expire, filled, correct, grade, summary };
 }

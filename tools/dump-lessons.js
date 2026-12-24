@@ -12,9 +12,9 @@ for (const l of TT.LESSONS) {
   n['hội thoại']++; n['câu thoại'] += l.dialog.lines.length; n['câu đoạn nghe'] += s.hear.length; n['câu đoạn đọc'] += s.read.length; n['câu hỏi nghe, đọc'] += s.hq.length + s.rq.length;
   const q = ([t, at, ok, ...no]) => `- ${t} → ĐÚNG: ${ok} | sai: ${no.join(' ; ')} | căn cứ câu ${at}`;
   put(l, `# ${l.id} (${l.level}, bài ${l.no}) ${l.title}\nMục tiêu: ${l.goal}\nBiển: ${l.sign}\n${l.tip ? 'Lưu ý đọc: ' + l.tip + '\n' : ''}
-## Từ mới (chữ | pinyin | nghĩa | Hán Việt || ví dụ)\n${l.words.map(w => `- ${w.zh} | ${w.py} | ${w.vi} | ${w.hv || '—'} || ${ex(w.ex)}`).join('\n')}
+## Từ mới (chữ | pinyin | nghĩa | Hán Việt || ví dụ)\n${l.words.map(w => `- ${w.zh} | ${w.py} | ${w.vi} | ${w.hv || '—'} || ${ex(w.ex)}`).join('\n')}${l.review?.length ? `\n## Từ gặp lại (vai trò)\n${l.review.map(r => `- ${r.zh}${r.py ? ' ' + r.py + ' ' + r.vi : ''} (${r.role}) || ${ex(r.ex)}`).join('\n')}` : ''}
 ## Hội thoại: ${l.dialog.scene}\n${l.dialog.lines.map(d => `${d[0]}: ${ex(d.slice(1))}`).join('\n')}
-## Ngữ pháp\n${l.grammar.map(g => `### ${g.title}\nCông thức: ${g.pattern}\n${g.body}\n${g.ex.map(e => '- ' + ex(e)).join('\n')}\n${g.note ? 'Lưu ý: ' + g.note : ''}`).join('\n')}
+## Ngữ pháp\n${l.grammar.map(g => `### ${g.title}\nCông thức: ${g.pattern}\n${g.body}\n${g.more || ''}\n${g.ex.map(e => '- ' + ex(e)).join('\n')}\nCâu “chưa đúng”: ${g.fix.bad} → ${ex([g.fix.zh, g.fix.py, g.fix.vi])} | vì: ${g.fix.why}\nBài tập: ${g.bt.q} → ĐÚNG: ${ex([g.bt.zh, g.bt.py, g.bt.vi])} | nhiễu: ${g.bt.no.join(' ; ')} | vì: ${g.bt.why}`).join('\n')}${(l.compare || []).map(c => `\n## Phân biệt: ${c.title || ''}\n${c.rows.map(r => `- ${r.zh || r.w || ''}: ${r.vi || r.use || ''} || ${ex(r.ex)}`).join('\n')}\n${c.note || ''}`).join('')}
 ## Nghe\n${s.hear.map((d, i) => `${i}. ${d[0]}: ${ex(d.slice(1))}`).join('\n')}\n${s.hq.map(q).join('\n')}
 ## Đọc\n${s.read.map((d, i) => `${i}. ${ex(d)}`).join('\n')}\n${s.rq.map(q).join('\n')}\n`);
 }

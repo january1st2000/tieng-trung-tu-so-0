@@ -19,7 +19,7 @@ TT.addSkills({
     rq: [['Cô Lý làm gì?', 1, 'Quản lý', 'Giáo viên', 'Bác sĩ'], ['Trên danh thiếp có gì?', 3, 'Tên và số điện thoại', 'Tên và địa chỉ nhà', 'Chỉ có tên']],
   },
   'hsk2-4': {
-    hear: [['A', '你 妻子 做 什么 工作？', 'Vợ anh làm nghề gì?'], ['B', '结婚 了， 她 是 银行 职员。', 'Rồi, cô ấy là nhân viên ngân hàng.'], ['A', '你们 有 孩子 吗？', 'Anh chị có con không?'], ['B', '有， 一 个 儿子 和 一 个 女儿。', 'Có, một con trai và một con gái.'], ['A', '你 爸爸 妈妈 住 在 哪儿？', 'Bố mẹ anh sống ở đâu?'], ['B', '他们 都 住 在 上海。', 'Ông bà đều sống ở Thượng Hải.']],
+    hear: [['A', '你 妻子 做 什么 工作？', 'Vợ anh làm nghề gì?'], ['B', '她 是 银行 职员。', 'Cô ấy là nhân viên ngân hàng.'], ['A', '你们 有 孩子 吗？', 'Anh chị có con không?'], ['B', '有， 一 个 儿子 和 一 个 女儿。', 'Có, một con trai và một con gái.'], ['A', '你 爸爸 妈妈 住 在 哪儿？', 'Bố mẹ anh sống ở đâu?'], ['B', '他们 都 住 在 上海。', 'Bố mẹ tôi đều sống ở Thượng Hải.']],
     hq: [['Vợ anh ấy làm ở đâu?', 1, 'Ngân hàng', 'Trường học', 'Bệnh viện'], ['Bố mẹ anh ấy sống ở đâu?', 5, 'Thượng Hải', 'Hà Nội', 'Bắc Kinh']],
     read: [['我 家 有 四 口 人， 我们 住 在 上海。', 'Nhà tôi có bốn người, chúng tôi sống ở Thượng Hải.'], ['我 丈夫 是 医生， 我 是 老师。', 'Chồng tôi là bác sĩ, tôi là giáo viên.'], ['儿子 八 岁， 女儿 三 岁， 他们 都 喜欢 狗。', 'Con trai tám tuổi, con gái ba tuổi, hai đứa đều thích chó.'], ['星期六， 我们 去 看 我 父亲 和 母亲。', 'Thứ Bảy, chúng tôi đến thăm bố mẹ tôi.']],
     rq: [['Người viết làm nghề gì?', 1, 'Giáo viên', 'Bác sĩ', 'Nhân viên ngân hàng'], ['Hai đứa con thích gì?', 2, 'Chó', 'Mèo', 'Xem phim']],

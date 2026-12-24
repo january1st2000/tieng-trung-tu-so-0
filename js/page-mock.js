@@ -14,7 +14,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   const save = () => {
     if (r.closed) {
       const score = M.grade(qs, r, parts).total;
-      r.history = [{ day: TT.today(), score }, ...r.history].slice(0, 5);
+      r.history = [{ day: TT.today(new Date(Math.min(Date.now(), r.deadline))), score }, ...r.history].slice(0, 5);
     }
     if (!runs.save(r) && !warned) {
       warned = true;
@@ -25,10 +25,8 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   const overview = () => {
     main.innerHTML = head('Thi thử HSK', 'Chọn cấp để xem cách thi. Đồng hồ chỉ chạy khi bạn bấm bắt đầu.') +
       `<div class="band mock"><div class="mk-grid">${['hsk1', 'hsk2', 'hsk3'].map(id => {
-        const ps = M.plan(id), saved = M.restore(id, runs.load(M.key(id)));
-        const old = saved?.run;
-        if (old) M.expire(old, ps, Date.now());
-        const action = !old ? 'Xem cách thi' : old.closed ? 'Xem kết quả' : 'Tiếp tục thi';
+        const ps = M.plan(id), old = M.summary(id, runs.load(M.key(id)));
+        const action = !old ? 'Xem cách thi' : old.score !== null ? 'Xem kết quả' : 'Tiếp tục thi';
         return `<article><h2>${levelOf(id).name}</h2><strong>${summary(ps)}</strong><p>${ps.map(p => p.name).join(' · ')}</p>
           <a class="btn" href="#thi-thu/${id}" aria-label="${action} ${levelOf(id).name}">${action}</a></article>`;
       }).join('')}</div><p class="mk-note">Đề luyện theo khung HSK 2.0, dùng nội dung của giáo trình và gợi ý tiếng Việt. Một số dạng dùng chữ thay tranh. Điểm chỉ để tham khảo.</p></div>`;

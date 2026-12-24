@@ -26,7 +26,7 @@ TT.addSkills({
   },
   'hsk3-5': {
     hear: [['A', '经理， 我 感冒 了， 明天 可以 请假 吗？', 'Thưa anh, em bị cảm, ngày mai em xin nghỉ được không?'], ['B', '没问题。 你 发烧 吗？', 'Được chứ. Em có sốt không?'], ['A', '有点儿 发烧， 已经 吃 药 了。', 'Hơi sốt, em uống thuốc rồi.'], ['B', '你 应该 在 家 休息， 事情 我 帮 你 做。', 'Em nên ở nhà nghỉ, việc để anh làm giúp.']],
-    hq: [['Người phụ nữ bị làm sao?', 0, 'Bị cảm', 'Đau chân', 'Mệt vì làm thêm'], ['Quản lý sẽ làm gì?', 3, 'Làm giúp việc', 'Đưa đi bệnh viện', 'Không cho nghỉ']],
+    hq: [['Người phụ nữ bị làm sao?', 0, 'Bị cảm', 'Đau chân', 'Mệt vì làm thêm'], ['Quản lý sẽ làm gì?', 3, 'Làm việc giúp cô ấy', 'Đưa đi bệnh viện', 'Không cho nghỉ']],
     read: [['我 的 同事 生病 了， 今天 没 来 上班。', 'Đồng nghiệp của tôi bị ốm, hôm nay không đi làm.'], ['他 早上 发烧， 去 了 医院。', 'Buổi sáng anh ấy bị sốt, đã đến bệnh viện.'], ['医生 让 他 吃 药， 休息 两 天。', 'Bác sĩ bảo anh ấy uống thuốc, nghỉ hai ngày.'], ['他 的 工作 很 多， 大家 都 帮 他 做。', 'Việc của anh ấy rất nhiều, mọi người đều làm giúp.']],
     rq: [['Bác sĩ bảo nghỉ mấy ngày?', 2, 'Hai ngày', 'Ba ngày', 'Một tuần'], ['Ai làm việc thay anh ấy?', 3, 'Mọi người', 'Quản lý', 'Không ai']],
   },
@@ -38,7 +38,7 @@ TT.addSkills({
   },
   'hsk3-7': {
     hear: [['A', '你 觉得 这个 计划 怎么样？', 'Bạn thấy kế hoạch này thế nào?'], ['B', '我 认为 这个 计划 时间 太 长 了。', 'Tôi cho rằng kế hoạch này mất nhiều thời gian quá.'], ['A', '你 有 什么 建议？', 'Bạn có đề xuất gì?'], ['B', '如果 先 做 简单 的 事情， 可能 会 更 快。', 'Nếu làm việc đơn giản trước thì có thể sẽ nhanh hơn.'], ['A', '我 同意， 我们 试 一下。', 'Tôi đồng ý, chúng ta thử xem.']],
-    hq: [['Người đàn ông chê kế hoạch điều gì?', 1, 'Chậm quá', 'Đắt quá', 'Khó quá'], ['Anh ấy đề xuất gì?', 3, 'Làm việc đơn giản trước', 'Thêm người làm', 'Đổi kế hoạch khác']],
+    hq: [['Người đàn ông chê kế hoạch điều gì?', 1, 'Mất nhiều thời gian quá', 'Đắt quá', 'Khó quá'], ['Anh ấy đề xuất gì?', 3, 'Làm việc đơn giản trước', 'Thêm người làm', 'Đổi kế hoạch khác']],
     read: [['今天 上午 开会， 经理 让 大家 提 意见。', 'Sáng nay họp, quản lý bảo mọi người góp ý.'], ['我 提 了 一 个 建议： 中午 多 休息 半 个 小时。', 'Tôi nêu một đề xuất: buổi trưa nghỉ thêm nửa tiếng.'], ['同事 都 同意， 他们 觉得 太 累 了。', 'Đồng nghiệp đều đồng ý, họ thấy mệt quá.'], ['经理 说， 这个 办法 可以 试 一 个 月。', 'Quản lý nói cách này có thể thử một tháng.']],
     rq: [['Người viết đề xuất gì?', 1, 'Nghỉ trưa thêm nửa tiếng', 'Tan làm sớm', 'Bỏ họp buổi sáng'], ['Quản lý quyết định thế nào?', 3, 'Cho thử một tháng', 'Không đồng ý', 'Để tuần sau bàn tiếp']],
   },

@@ -13,4 +13,4 @@
 | M9 | Xong | Hai kiểm thử “nghe chép…” và phép thử đủ 59 bài |
 | M10 | Xong | Kiểm thử “hôm nay học gì…” |
 | M11 | Xong trên Chromium | `TEST_REPORT.md` |
-| M12 | Chờ chủ dự án xem và cho phép đưa lên mạng | `FINAL_REPORT.md` |
+| M12 | Đã đưa lên trang ngày 24/12/2026 theo yêu cầu của chủ dự án | `FINAL_REPORT.md` |

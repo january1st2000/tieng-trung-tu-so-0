@@ -1,4 +1,4 @@
-/* Phần tính toán: phiên làm bài, chấm điểm, tạo câu hỏi, xếp cấp. Lưu dữ liệu ở store.js, lịch ôn và thống kê ở learn.js. Không đụng tới giao diện nên kiểm thử được bằng Node. */
+/* Phần tính toán: phiên làm bài, chấm điểm, tạo câu hỏi, xếp cấp. Lưu dữ liệu ở store.js, ghi câu trả lời ở record.js, lịch ôn và thống kê ở learn.js, phiên dở và kế hoạch ngày ở plan.js. Không đụng tới giao diện nên kiểm thử được bằng Node. */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
   TT.PASS_RATE = 0.8; // ngưỡng đạt dùng chung cho mọi bài kiểm tra và luyện tập; phải trả lời đủ mọi câu
@@ -22,18 +22,24 @@
     get(r, k = TT.run.cur(r)) { return k in r.re ? r.re[k] : r.ans[k]; },
     // Trả về false nếu câu này đã có câu trả lời: bấm liên tục cũng chỉ tính một lần.
     set(r, v) { const k = TT.run.cur(r); if (k === undefined || TT.run.get(r)) return false; (k in r.re ? r.re : r.ans)[k] = v; return true; },
+    // Lần thử thứ mấy của câu k trong lượt này. Số này nằm trong phiên đã lưu, nên tải lại trang vẫn đếm tiếp.
+    attempt(r, k = TT.run.cur(r)) { r.tr ||= {}; return (r.tr[k] = (r.tr[k] || (k in r.re ? 1 : 0)) + 1); },
+    // Sửa đúng một câu từng sai: chỉ đổi kết quả cuối cùng, kết quả lần đầu giữ nguyên.
+    settle(r, k, code) { const a = r.ans[k]; if (a && a !== 's' && !a.ok && TT.isRight(code)) a.f = 'CORRECT_AFTER_RETRY'; },
     // Câu cần làm thêm: bỏ qua, chưa làm, hoặc sai mà làm lại vẫn chưa đúng.
     need: r => r.list.map((_, k) => k).filter(k => !r.list[k].again && (!r.ans[k] || r.ans[k] === 's' || (!r.ans[k].ok && !r.re[k]?.ok))),
     // Làm lại: câu bỏ qua được tính điểm như lần đầu, câu sai chỉ để luyện.
     redo(r) { r.todo = TT.run.need(r); r.i = 0; r.closed = false; for (const k of r.todo) if (r.ans[k]?.ok === false) r.re[k] = null; else r.ans[k] = null; },
     tally(r) {
       const a = r.ans.filter((_, k) => !r.list[k].again), n = f => a.filter(f).length;
-      return TT.score({ total: a.length, right: n(x => x?.ok === true), wrong: n(x => x?.ok === false), skip: n(x => x === 's') });
+      const shown = n(x => x?.r === 'REVEALED'), t = TT.score({ total: a.length, right: n(x => x?.ok === true), wrong: n(x => x?.ok === false) - shown, skip: n(x => x === 's'), shown });
+      return { ...t, hint: n(x => x?.r === 'CORRECT_WITH_HINT'), fixed: n(x => x?.f === 'CORRECT_AFTER_RETRY') };
     },
   };
-  TT.score = ({ total, right, wrong, skip }) => {
-    const done = right + wrong, rate = (x, y) => (y ? x / y : 0), score = rate(right, total);
-    return { total, right, wrong, skip, left: total - done - skip, complete: total > 0 && done === total, doneRate: rate(done, total), hitRate: rate(right, done), score, passed: total > 0 && done === total && score >= TT.PASS_RATE };
+  // right gồm cả câu đúng nhờ gợi ý; shown là câu đã xem đáp án mà chưa trả lời, tính là đã làm nhưng không có điểm.
+  TT.score = ({ total, right, wrong, skip, shown = 0 }) => {
+    const done = right + wrong + shown, rate = (x, y) => (y ? x / y : 0), score = rate(right, total);
+    return { total, right, wrong, skip, shown, left: total - done - skip, complete: total > 0 && done === total, doneRate: rate(done, total), hitRate: rate(right, done), score, passed: total > 0 && done === total && score >= TT.PASS_RATE };
   };
   TT.percent = x => `${String(Math.round(x * 1000) / 10).replace('.', ',')}%`;
 
@@ -87,6 +93,9 @@
     });
   };
 
+  // Mỗi từ trong câu là một cụm pinyin liền. Lúc hiện ra thì tách như từ điển: LǐHuá thành Lǐ Huá, dǎdiànhuà thành dǎ diànhuà.
+  let apart;
+  TT.showPy = py => (apart ||= new Map(Object.values(TT.GLOSS).filter(g => g.py.includes(' ')).map(g => [g.py.replace(/ /g, ''), g.py]))).get(py) || py.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
   const sentenceQuiz = (word, pool, kind, rand) => {
     const [zh, py, vi] = word.ex, opts = [vi];
     for (const w of TT.shuffle(pool, rand)) if (opts.length < 4 && !opts.includes(w.ex[2]) && w.ex[1] !== py) opts.push(w.ex[2]);
@@ -100,7 +109,7 @@
   };
 
   // Kiểm tra cuối bài: 8 từ và tối đa 2 câu ngữ pháp của bài.
-  TT.makeTest = (l, pool, { rand = Math.random } = {}) => [...TT.makeQuiz(l.words, pool, { count: 8, rand }), ...TT.shuffle(TT.grammarQuiz(l, rand), rand).slice(0, 2)];
+  TT.makeTest = (l, pool, { rand = Math.random } = {}) => [...TT.makeQuiz(l.words.length < 8 ? TT.wordsIn(l) : l.words, pool, { count: 8, rand }), ...TT.shuffle(TT.grammarQuiz(l, rand), rand).slice(0, 2)];
   TT.grammarQuiz = (l, rand = Math.random) => l.grammar.filter(g => g.bt).map(({ bt }) => ({ kind: 'np', q: bt.q, zh: bt.zh, py: bt.py, vi: bt.vi, why: bt.why, options: TT.shuffle([bt.zh, ...bt.no], rand).map(label => ({ label, ok: label === bt.zh })) }));
 
   // Bài kiểm tra cuối cấp: 10 câu nghe, 10 câu đọc, 10 từ. Không có âm thanh thì phần nghe đổi thành đọc.
@@ -175,15 +184,16 @@
   TT.PARTS = ['', 'hoi-thoai', 'ngu-phap', '', 'kiem-tra'];
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, ''), [main, sub] = id.split('/');
-    const intro = TT.INTRO.find(l => l.id === main), lesson = TT.LESSONS.find(l => l.id === main);
+    const third = id.split('/')[2]; const intro = TT.INTRO.find(l => l.id === main), lesson = TT.LESSONS.find(l => l.id === main);
     if (intro) return { view: 'intro', id: main, lesson: intro };
-    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet|chep)$/.test(sub) && { skill: sub }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
+    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet|chep)$/.test(sub) && { skill: sub }), ...(sub === 'chep' && Object.hasOwn(TT.DICT, third) && { kind: third }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
     if (/^thi-thu(\/hsk[123])?$/.test(id)) return { view: 'mock', id, level: sub };
     const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
-    if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng)$/.test(sub) && { mode: sub }) };
+    if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng|bo-sung)$/.test(sub) && { mode: sub }) };
     if (main === 'tu-vung') { let zh = ''; try { zh = decodeURIComponent(sub || ''); } catch { /* đường dẫn gõ sai */ } return { view: 'dict', id: main, ...(TT.lessonOf(zh) && { zh }) }; }
+    if (main === 'cum-tu') { const x = sub === 'nhom' ? { group: third || '' } : /^[a-z0-9-]+$/.test(sub || '') ? { phrase: sub } : {}; return { view: 'phrases', id: main, ...x }; }
     if (main === 'loi-sai') return { view: 'mistakes', id: main, ...(/^(luyen|chep)$/.test(sub) && { mode: sub }) };
     if (main === 'thong-ke') return { view: 'stats', id: main };
     if (main === 'cai-dat') return { view: 'settings', id: main };

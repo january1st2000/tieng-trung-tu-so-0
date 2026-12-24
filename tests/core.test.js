@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
-require('../js/core.js'); require('../js/store.js'); require('../js/learn.js');
+require('../js/core.js'); require('../js/store.js'); require('../js/learn.js'); require('../js/record.js'); require('../js/plan.js');
 const TT = globalThis.TT;
 
 const D = '2026-12-24';
@@ -68,7 +68,7 @@ test('không lưu được thì vẫn chạy và báo persistent = false', () =>
 test('câu hỏi: 4 lựa chọn khác nhau, có đáp án, chỉ một đáp án đúng', () => {
   const pool = TT.LESSONS.flatMap(l => l.words);
   for (const l of TT.LESSONS) for (let i = 0; i < 40; i++) {
-    const quiz = TT.makeQuiz(l.words, pool, { count: 8 });
+    const quiz = TT.makeQuiz(l.words.length < 8 ? TT.wordsIn(l) : l.words, pool, { count: 8 });
     assert.equal(quiz.length, 8);
     assert.equal(new Set(quiz.map(q => q.word.zh)).size, 8);
     for (const q of quiz) {
