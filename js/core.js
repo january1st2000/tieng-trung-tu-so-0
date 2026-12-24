@@ -1,10 +1,6 @@
-/* Phần tính toán: lịch ôn, lưu tiến độ, tạo câu hỏi. Không đụng tới giao diện nên kiểm thử được bằng Node. */
+/* Phần tính toán: phiên làm bài, chấm điểm, tạo câu hỏi, xếp cấp. Lưu dữ liệu ở store.js, lịch ôn và thống kê ở learn.js. Không đụng tới giao diện nên kiểm thử được bằng Node. */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
-  const KEY = 'tieng-trung-v1';
-  TT.KEY = KEY;
-  const RUN = 'tieng-trung-phien/'; // mỗi phiên làm bài dở nằm ở một ngăn riêng, để hai tab không ghi đè lên nhau
-  const GAPS = [1, 2, 4, 8, 16, 35, 90]; // số ngày chờ của mức 1 → 7
   TT.PASS_RATE = 0.8; // ngưỡng đạt dùng chung cho mọi bài kiểm tra và luyện tập; phải trả lời đủ mọi câu
   TT.REVIEW_SIZE = 20; // số từ tối đa của một lượt ôn, để nghỉ lâu ngày quay lại không bị ngợp
 
@@ -17,96 +13,6 @@
   TT.addDays = (day, n) => {
     const [y, m, d] = day.split('-').map(Number);
     return TT.today(new Date(y, m - 1, d + n));
-  };
-
-  // Từ mới vào lịch ở mức 1. Trả lời đúng trước hạn thì không nhảy mức. miss đếm số lần quên, để nhận ra từ hay quên.
-  TT.grade = (card, ok, day) => {
-    if (ok && card && card.due > day) return card;
-    const level = ok && card ? Math.min(card.level + 1, GAPS.length) : 1, miss = (card?.miss || 0) + (ok || !card ? 0 : 1);
-    return { level, due: TT.addDays(day, GAPS[level - 1]), ...(miss && { miss }) };
-  };
-  TT.HARD = 3; // quên từ ba lần trở lên là từ hay quên
-
-  TT.dueIds = (state, day) =>
-    Object.keys(state.cards)
-      .filter(id => WORD_IDS().has(id) && state.cards[id].due <= day)
-      .sort((a, b) => (state.cards[a].due < state.cards[b].due ? -1 : state.cards[a].due > state.cards[b].due ? 1 : 0));
-
-  let ids;
-  const WORD_IDS = () => (ids ||= new Set(TT.LESSONS.flatMap(l => l.words.map(w => w.zh))));
-
-  const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
-  const isDay = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
-  const count = x => Number.isInteger(x) && x >= 0;
-  const each = (raw, fix) => { const o = {}; for (const [k, v] of Object.entries(obj(raw))) { const x = fix(v); if (x !== undefined) o[k] = x; } return o; };
-  const texts = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : undefined);
-  // Lọc dữ liệu đọc từ máy người học. Trường lạ hoặc sai kiểu thì bỏ, trường của bản cũ thiếu thì để trống.
-  const clean = raw => {
-    const o = obj(raw), str = k => (typeof o[k] === 'string' ? o[k] : '');
-    return {
-      cards: each(o.cards, c => (c && isDay(c.due) && count(c.level) && c.level >= 1 && c.level <= GAPS.length ? { level: c.level, due: c.due, ...(count(c.miss) && c.miss && { miss: c.miss }) } : undefined)),
-      done: each(o.done, d => (isDay(d) ? d : undefined)),
-      skills: each(o.skills, texts),
-      seen: each(o.seen, texts), // các phần đã mở của từng bài
-      tests: each(o.tests, t => (t && isDay(t.day) && ['right', 'wrong', 'skip', 'total'].every(k => count(t[k])) ? { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, day: t.day, passed: t.passed === true } : undefined)),
-      speak: each(o.speak, v => each(v, texts)), // dấu của từng câu luyện nói, xem TT.said
-      last: str('last'), start: str('start'), from: str('from'), place: str('place'), pinyin: o.pinyin !== false,
-    };
-  };
-
-  TT.createStore = storage => {
-    const store = { state: clean(null), persistent: true, damaged: false };
-    const read = () => { const raw = storage.getItem(KEY); try { return clean(JSON.parse(raw)); } catch { // hỏng thì cất bản gốc sang ngăn khác rồi bắt đầu lại, không xóa
-      store.damaged = true; try { storage.setItem(KEY + '-hong', raw); } catch { /* hết chỗ */ } return clean(null); } };
-    try { store.state = read(); } catch { /* trình duyệt chặn */ }
-    try { storage.setItem(KEY + '-thu', '1'); storage.removeItem(KEY + '-thu'); } catch { store.persistent = false; }
-    const runs = (store.runs = createRuns(storage));
-    store.save = () => {
-      const text = JSON.stringify(store.state);
-      // Hết dung lượng thì bỏ bớt phiên làm dở cũ nhất, vì tiến độ quan trọng hơn.
-      for (;;) try { storage.setItem(KEY, text); store.persistent = true; return true; } catch { if (!runs.dropOldest()) return (store.persistent = false); }
-    };
-    store.reload = () => { if (store.persistent) try { store.state = read(); } catch { store.persistent = false; } };
-    // Sửa tiến độ: đọc lại bản mới nhất trước khi ghi, vì tab khác có thể vừa ghi.
-    store.update = fn => { store.reload(); fn(store.state); return store.save(); };
-    store.reset = () => { store.state = clean(null); runs.clear(); try { storage.removeItem(KEY); } catch { store.persistent = false; } };
-    return store;
-  };
-
-  /* ---------- Phiên làm bài ---------- */
-  // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.
-  // todo là các câu của lượt đang làm, i là vị trí trong lượt. re giữ câu trả lời khi làm lại câu sai, không tính vào điểm.
-  const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
-  const createRuns = storage => {
-    const mem = new Map(); // dùng khi trình duyệt không cho lưu
-    const keys = () => { const ks = []; try { for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k?.startsWith(RUN)) ks.push(k); } } catch { /* bị chặn */ } return ks; };
-    // Khi cần chỗ thì bỏ phiên mới mở mà chưa làm gì trước, rồi tới phiên đã làm trọn, cuối cùng mới tới phiên dở. Cùng loại thì bỏ cái cũ nhất.
-    const rank = k => { try {
-      const r = JSON.parse(storage.getItem(k)), idle = r.ended || !(r.i || r.pos || r.ans.some(Boolean) || r.pad?.tried || r.pad?.typed || r.pad?.tray.length);
-      return [idle ? 0 : r.closed && !r.ans.includes('s') ? 1 : 2, r.at || 0, k];
-    } catch { return [0, 0, k]; } };
-    const dropOldest = but => { const ks = keys().filter(k => k !== RUN + but).map(rank).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!ks.length) return false; storage.removeItem(ks[0][2]); return true; };
-    return {
-      dropOldest,
-      load(key, cv) {
-        let r = mem.get(key);
-        try { r = JSON.parse(storage.getItem(RUN + key)) || r; } catch { /* hỏng hoặc bị chặn */ }
-        const fits = r && r.key === key && typeof r.id === 'string' && Array.isArray(r.list) && Array.isArray(r.ans) && r.ans.length === r.list.length && Array.isArray(r.todo) && r.todo.every(k => k in r.list) && count(r.i) && r.i <= r.todo.length && r.re && typeof r.re === 'object';
-        return fits && (cv === undefined || r.cv === cv) ? r : null; // giáo trình đã đổi thì phiên cũ không dùng nữa
-      },
-      save(r) {
-        r.n = (r.n || 0) + 1; r.at = Date.now(); mem.set(r.key, JSON.parse(JSON.stringify(r)));
-        for (;;) try { storage.setItem(RUN + r.key, JSON.stringify(r)); break; } catch { let more = false; try { more = dropOldest(r.key); } catch { /* bị chặn */ } if (!more) return false; }
-        if (keys().length > KEEP) dropOldest(r.key);
-        return true;
-      },
-      // Lượt ôn đã xong: để lại một dấu nhỏ, tab khác đang mở lượt này biết mà không chấm lại.
-      end(r) { mem.delete(r.key); try { storage.setItem(RUN + r.key, JSON.stringify({ key: r.key, id: r.id, ended: true, at: Date.now() })); } catch { this.drop(r.key); } },
-      // Bản mới hơn do tab khác ghi, dấu {ended} nếu tab khác đã làm xong, hoặc null.
-      ahead(r) { try { const raw = JSON.parse(storage.getItem(RUN + r.key)); if (raw?.ended) return raw; } catch { /* hỏng hoặc bị chặn */ } const now = this.load(r.key); return now && (now.id !== r.id || (now.n || 0) > (r.n || 0)) ? now : null; },
-      drop(key) { mem.delete(key); try { storage.removeItem(RUN + key); } catch { /* bị chặn */ } },
-      clear() { mem.clear(); for (const k of keys()) try { storage.removeItem(k); } catch { /* bị chặn */ } },
-    };
   };
 
   TT.run = {
@@ -140,18 +46,6 @@
     const parts = { mau: of(sp.mau, () => true), A: of(sp.A, i => lines[i][0] === 'A'), B: of(sp.B, i => lines[i][0] === 'B') };
     return { ...parts, complete: Object.values(parts).some(p => p.total > 0 && p.done === p.total) };
   };
-
-  /* ---------- Trạng thái bài học ---------- */
-  TT.STATUS = { moi: 'Chưa học', dang: 'Đang học', 'noi-dung': 'Xong nội dung', 'chua-dat': 'Chưa đạt kiểm tra', dat: 'Đã đạt', cu: 'Đã xong', on: 'Cần ôn tập' };
-  TT.status = (l, state, day) => {
-    const test = state.tests[l.id], seen = state.seen[l.id] || [], done = state.skills[l.id] || [];
-    if (state.done[l.id]) return l.words?.some(w => state.cards[w.zh]?.due <= day) ? 'on' : test?.passed ? 'dat' : 'cu'; // cu: xong từ trước khi có cách chấm mới
-    if (test) return 'chua-dat';
-    if (l.words && ['tu', 'hoi-thoai', 'ngu-phap'].every(p => seen.includes(p)) && ['nghe', 'noi', 'doc', 'viet'].every(k => done.includes(k))) return 'noi-dung';
-    return seen.length || done.length ? 'dang' : 'moi';
-  };
-  // Chỉ còn thiếu câu nghe vì máy không phát được tiếng, các câu đã làm thì đạt: cho đi tiếp, phần nghe làm sau.
-  TT.waiting = t => !!t && !t.passed && t.skip > 0 && t.right + t.wrong + t.skip === t.total && TT.score({ ...t, total: t.right + t.wrong }).passed;
 
   TT.shuffle = (list, rand = Math.random) => {
     const a = [...list];
@@ -277,16 +171,21 @@
   TT.placeLesson = (start, missed) => (TT.LESSONS.find(l => l.level === start && l.words.some(w => missed.includes(w.zh))) || (start === 'lam-quen' ? TT.INTRO[0] : TT.LESSONS.find(l => l.level === start)))?.id || '';
 
   // Đuôi đường dẫn của từng phần trong bài; phần 4 kỹ năng dùng nghe, noi, doc, viet; “the” là luyện từ bằng thẻ.
+  // “chep” là nghe chép, nằm trong phần Nghe.
   TT.PARTS = ['', 'hoi-thoai', 'ngu-phap', '', 'kiem-tra'];
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, ''), [main, sub] = id.split('/');
     const intro = TT.INTRO.find(l => l.id === main), lesson = TT.LESSONS.find(l => l.id === main);
     if (intro) return { view: 'intro', id: main, lesson: intro };
-    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet)$/.test(sub) && { skill: sub }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
+    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet|chep)$/.test(sub) && { skill: sub }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
     const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
-    if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem)$/.test(sub) && { mode: sub }) };
+    if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng)$/.test(sub) && { mode: sub }) };
+    if (main === 'tu-vung') { let zh = ''; try { zh = decodeURIComponent(sub || ''); } catch { /* đường dẫn gõ sai */ } return { view: 'dict', id: main, ...(TT.lessonOf(zh) && { zh }) }; }
+    if (main === 'loi-sai') return { view: 'mistakes', id: main, ...(/^(luyen|chep)$/.test(sub) && { mode: sub }) };
+    if (main === 'thong-ke') return { view: 'stats', id: main };
+    if (main === 'cai-dat') return { view: 'settings', id: main };
     return { view: 'home', id: 'trang-chu' };
   };
 }

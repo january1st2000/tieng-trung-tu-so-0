@@ -50,7 +50,8 @@ globalThis.TT.createQuiz = ui => {
   /* ---------- Trắc nghiệm ---------- */
   const ASK = { meaning: 'Từ này nghĩa là gì?', reverse: 'Chữ nào có nghĩa này?', listen: 'Bạn nghe thấy từ nào?', tone: 'Từ này đọc thanh nào?', sound: 'Bạn nghe thấy âm nào?', hear: 'Câu bạn nghe có nghĩa là gì?', read: 'Câu này nghĩa là gì?' };
   const soundOf = q => (q.kind === 'intro' ? q.syl && { syl: q.syl } : q.kind === 'hear' ? { sentence: q.zh } : ['listen', 'tone', 'sound'].includes(q.kind) && { word: q.word.zh });
-  // make() tạo bộ câu hỏi mới; chỉ gọi khi không có phiên dở. opt: { key, cv, answer(q, ok), end(t, từ sai), title(t), more(run), repeat, unsure, start, total, plain }
+  // make() tạo bộ câu hỏi mới; chỉ gọi khi không có phiên dở. opt: { key, cv, log, end(t, từ sai), title(t), more(run), repeat, unsure, start, total, plain }
+  // log: { lesson, skill, srs, plan } cho biết ghi câu trả lời vào nhật ký thế nào; false là không ghi (bài xếp cấp).
   const quiz = (el, make, opt) => begin('quiz', el, make, opt, TT.packQuiz, q => TT.openQuiz(q, byId));
 
   const explain = (q, ok, a) => {
@@ -70,7 +71,7 @@ globalThis.TT.createQuiz = ui => {
     }
     const q = run.list[at], a = R.get(run), done = !!a && a !== 's', snd = soundOf(q), ok = done && a.ok, n = run.todo.length, total = Math.max(opt.total || 0, n);
     const face = ['meaning', 'tone'].includes(q.kind) ? (q.kind === 'tone' && opt.unsure ? '' : TT.hanzi(q.word.zh, { size: 112 })) : q.kind === 'reverse' ? `<p class="mean">${q.word.vi}</p>` : q.kind === 'read' ? `<p class="mean" lang="zh-Hans">${q.zh.replace(/ /g, '')}</p>` : '';
-    const skips = snd || opt.needEar ? `<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button>${ui.noSound() ? '<button class="link" data-act="skip-all">Bỏ qua hết câu nghe, làm sau</button>' : ''}` : '';
+    const skips = snd || opt.needEar ? `<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button><button class="link" data-act="skip-all"${ui.noSound() ? '' : ' hidden'}>Bỏ qua hết câu nghe, làm sau</button>` : '';
     el.innerHTML = `<div class="quiz">${back()}<p class="cnt">Câu ${run.i + 1} trên ${opt.total ? `khoảng ${total}` : n}${at in run.re ? ', làm lại câu sai' : ''}</p><div class="prog" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${run.i}"><i style="width:${(100 * (run.i + (done ? 1 : 0))) / total}%"></i></div>
       <h2 class="q">${q.q || ASK[q.kind]}</h2><div class="face">${face}${snd ? `<button class="hear huge" data-act="play"${attr(snd)} aria-label="Nghe lại">${SPEAKER}</button>` : ''}</div>
       <div class="opts${['reverse', 'listen'].includes(q.kind) ? ' hz-opts' : ''}${q.kind === 'np' ? ' long' : ''}">${q.options.map((o, i) => `<button data-act="pick" data-i="${i}" ${done ? 'disabled' : ''} class="${done && o.ok ? 'yes' : done && i === a.p ? 'no' : ''}"${/[\u4e00-\u9fff]/.test(o.label) ? ' lang="zh-Hans"' : ''}><kbd>${done && o.ok ? '✓' : done && i === a.p ? '✗' : i + 1}</kbd><span>${q.kind === 'np' ? o.label.replace(/ /g, '') : o.label}</span></button>`).join('')}</div>
@@ -95,7 +96,7 @@ globalThis.TT.createQuiz = ui => {
     if (!q || (p >= 0 && !q.options[p])) return;
     const ok = !!q.options[p]?.ok, practice = at in run.re; // p = -1 là “chưa biết”
     if (!put({ ok, p })) return;
-    if (!q.again && !practice) opt.answer?.(q, ok);
+    if (!q.again && !practice) ui.answered({ q, ok, p }, opt.log);
     if (!ok && opt.repeat && !q.again) R.add(s.run, [{ ...q, again: true, options: TT.shuffle(q.options) }]);
     save(); drawQuiz();
     if (q.word && !['listen', 'tone', 'sound', 'hear'].includes(q.kind)) play(q.zh ? { sentence: q.zh } : { word: q.word.zh }, null, true).catch(() => {});
@@ -104,8 +105,10 @@ globalThis.TT.createQuiz = ui => {
   const top = () => { if (s && s.el.getBoundingClientRect().top < 60) s.el.scrollIntoView({ block: 'start' }); };
   const step = () => { s.run.i++; while (R.get(s.run) === 's') s.run.i++; s.resumed = s.changed = false; };
   const skip = all => {
-    if (!put('s')) return;
-    if (all) for (const k of s.run.todo.slice(s.run.i + 1)) if ((s.opt.needEar || soundOf(s.run.list[k])) && !(k in s.run.re) && !s.run.ans[k]) s.run.ans[k] = 's';
+    const at = R.cur(s.run), passed = []; if (!put('s')) return;
+    if (!(at in s.run.re)) passed.push(at);
+    if (all) for (const k of s.run.todo.slice(s.run.i + 1)) if ((s.opt.needEar || soundOf(s.run.list[k])) && !(k in s.run.re) && !s.run.ans[k]) { s.run.ans[k] = 's'; passed.push(k); }
+    for (const k of passed) ui.answered({ q: s.run.list[k], skip: true }, s.opt.log);
     step(); save(); drawQuiz(); top();
   };
 
@@ -122,13 +125,13 @@ globalThis.TT.createQuiz = ui => {
   const know = ok => {
     const { run, opt } = s, w = run.list[R.cur(run)], first = run.list.indexOf(w) === R.cur(run);
     if (!run.open || !put({ ok })) return;
-    if (first) opt.answer?.(w, ok); // thẻ gặp lại trong cùng lượt thì không ghi vào lịch nữa
+    if (first) ui.answered({ q: { kind: 'the', word: w }, ok, self: true }, opt.log); // thẻ gặp lại trong cùng lượt thì không ghi vào lịch nữa
     if (!ok) R.add(s.run, [w]);
     s.run.i++; s.run.open = false; save(); drawCard();
   };
 
   return {
-    quiz, cards, board, again, headline,
+    quiz, cards, board, again, headline, explain, ASK, soundOf,
     close: () => { s = null; },
     keys: k => { if (s?.type === 'quiz' && !s.over && s.opt.start !== false && R.cur(s.run) !== undefined && !R.get(s.run)) pick(k); },
     act: {

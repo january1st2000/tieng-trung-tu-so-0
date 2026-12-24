@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
-require('../js/core.js');
+require('../js/core.js'); require('../js/store.js'); require('../js/learn.js');
 const TT = globalThis.TT;
 
 const D = '2026-12-24';
@@ -17,7 +17,7 @@ test('ngày tính theo giờ địa phương, 23h và 1h sáng là hai ngày', (
 });
 
 test('lịch ôn đi đúng 1, 2, 4, 8, 16, 35, 90 ngày rồi giữ 90', () => {
-  let c = TT.grade(undefined, true, D), day = D;
+  let c = TT.grade(undefined, true, D, true), day = D; // tự nhận là nhớ bằng thẻ thì bắt đầu ở mức 1
   const gaps = [];
   for (let i = 0; i < 8; i++) {
     const n = Math.round((new Date(c.due) - new Date(day)) / 864e5);
@@ -131,7 +131,7 @@ test('bài kế tiếp: theo cấp đã xếp, hết thì quay về cấp dướ
 
 test('tiến độ lưu từ bản cũ (chưa có cấp) vẫn đọc được', () => {
   const s = TT.createStore(fakeStorage({ 'tieng-trung-v1': JSON.stringify({ cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', pinyin: false }) }));
-  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, skills: {}, seen: {}, tests: {}, speak: {}, last: 'bai-1', start: '', from: '', place: '', pinyin: false });
+  assert.deepEqual(s.state, { ...TT.blank(), cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, skills: {}, seen: {}, tests: {}, speak: {}, last: 'bai-1', start: '', from: '', place: '', pinyin: false });
 });
 
 /* ---------- 4 kỹ năng ---------- */
@@ -248,8 +248,8 @@ test('hết dung lượng: bỏ phiên cũ nhất để giữ tiến độ; hế
   const s = TT.createStore(st);
   for (let i = 0; i < 6; i++) { const r = R.create('p' + i, 'c', [{ t: 'x'.repeat(500) }]); assert.ok(s.runs.save(r)); }
   assert.ok(s.runs.load('p5')); assert.ok(!st.getItem('tieng-trung-phien/p0'));
-  s.state.last = 'y'.repeat(2000); assert.ok(s.save()); assert.ok(s.persistent); assert.equal(TT.createStore(st).state.last.length, 2000);
-  room = 10; assert.ok(!s.save()); assert.ok(!s.persistent);
+  s.state.notes.你 = 'y'.repeat(1000); assert.ok(s.save()); assert.ok(s.persistent); assert.equal(TT.createStore(st).state.notes.你.length, 1000);
+  room = 10; s.state.last = 'bai-2'; assert.ok(!s.save()); assert.ok(!s.persistent); assert.ok(s.full);
 });
 
 test('dữ liệu hỏng được cất riêng, không xóa mất', () => {
@@ -258,9 +258,10 @@ test('dữ liệu hỏng được cất riêng, không xóa mất', () => {
 });
 
 /* ---------- Trạng thái bài, luyện nói ---------- */
-test('trạng thái bài: đủ sáu mức, bài xong từ bản cũ vẫn là đã xong', () => {
+test('trạng thái bài: đủ các mức, bài xong từ bản cũ vẫn là đã xong', () => {
   const l = TT.LESSONS[0], S = o => TT.status(l, { ...TT.createStore(null).state, ...o }, D), T = (right, wrong, skip = 0) => ({ [l.id]: { right, wrong, skip, total: right + wrong + skip, day: D, passed: TT.score({ total: right + wrong + skip, right, wrong, skip }).passed } });
-  assert.equal(S({}), 'moi'); assert.equal(S({ seen: { [l.id]: ['tu'] } }), 'dang');
+  assert.equal(S({}), 'moi'); assert.equal(S({ seen: { [l.id]: ['tu'] } }), 'xem'); assert.equal(S({ seen: { [l.id]: ['tu'] }, begun: { [l.id]: D } }), 'dang');
+  assert.equal(S({ seen: { [l.id]: ['noi'] }, speak: { [l.id]: { mau: ['x', 'x'] } } }), 'xem'); assert.equal(S({ speak: { [l.id]: { mau: ['x', 'xn'] } } }), 'dang'); assert.equal(S({ tests: { [l.id + '/nghe']: T(1, 1)[l.id] } }), 'dang');
   assert.equal(S({ seen: { [l.id]: ['tu', 'hoi-thoai', 'ngu-phap'] }, skills: { [l.id]: ['nghe', 'noi', 'doc', 'viet'] } }), 'noi-dung');
   assert.equal(S({ tests: T(5, 5) }), 'chua-dat'); assert.equal(S({ tests: T(10, 0), done: { [l.id]: D } }), 'dat');
   assert.equal(S({ tests: T(10, 0), done: { [l.id]: D }, cards: { 你: { level: 1, due: D } } }), 'on'); assert.equal(S({ done: { [l.id]: D } }), 'cu');
@@ -275,8 +276,8 @@ test('luyện nói: chỉ xem hoặc chỉ nghe thì chưa tính, phải nghe m�
 });
 
 /* ---------- Lịch ôn theo thời gian ---------- */
-test('lịch ôn với đồng hồ giả: ngày 1, 3, 7, 14, 30, 90', () => {
-  const words = TT.LESSONS[0].words.map(w => w.zh), st = { cards: Object.fromEntries(words.map(w => [w, TT.grade(undefined, true, D)])) }, due = n => TT.dueIds(st, TT.addDays(D, n)).length;
+test('lịch ôn với đồng hồ giả: ngày 1, 3, 7, 15, 31, 66', () => {
+  const words = TT.LESSONS[0].words.map(w => w.zh), st = { cards: Object.fromEntries(words.map(w => [w, TT.grade(undefined, true, D, true)])) }, due = n => TT.dueIds(st, TT.addDays(D, n)).length;
   assert.equal(due(0), 0); assert.equal(due(1), words.length);
   let asked = 0;
   for (let n = 1; n <= 90; n++) { const day = TT.addDays(D, n), ids = TT.dueIds(st, day); if (ids.length) asked++; for (const w of ids) st.cards[w] = TT.grade(st.cards[w], true, day); if ([3, 7, 15, 31, 66].includes(n)) assert.equal(ids.length, words.length, 'ngày ' + n); }
