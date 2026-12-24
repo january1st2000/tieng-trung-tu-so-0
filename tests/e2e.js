@@ -153,6 +153,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
         await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await grab();
         if (!/^(trang|on-tap|xep|lam-quen)/.test(id)) for (let s = 1; s < 4; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
       }
+      await p.goto(url + '#cum-tu'); await p.waitForSelector('.phrases'); await grab(); for (const id of await p.evaluate(() => TT.PHRASES.map(x => x.id))) { await p.goto(url + '#cum-tu/' + id); await grab(); }
       const have = { am: dir('am'), tu: dir('tu'), cau: dir('cau') };
       assert.ok(need.size > 1000, String(need.size));
       assert.deepEqual([...need].filter(f => !have[f.split('/')[0]].has(f.split('/')[1] + '.mp3')), []);
@@ -597,7 +598,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     };
     for (const id of ['tu-vung', 'loi-sai']) { await p.goto(url + '#' + id); await check(id + ' trống'); }
     await learnt(p);
-    for (const id of ['trang-chu', 'on-tap', 'xep-cap', 'thi-hsk3', 'tu-vung', 'tu-vung/' + encodeURIComponent('水'), 'on-tap/rieng', 'loi-sai', 'loi-sai/luyen', 'thong-ke', 'cai-dat', ...ids]) {
+    for (const id of ['trang-chu', 'on-tap', 'xep-cap', 'thi-hsk3', 'tu-vung', 'tu-vung/' + encodeURIComponent('水'), 'cum-tu', 'cum-tu/hen-gao-xing-ren-shi-ni', 'on-tap/bo-sung', 'on-tap/rieng', 'loi-sai', 'loi-sai/luyen', 'thong-ke', 'cai-dat', ...ids]) {
       await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await check(id);
       if (!/^(trang|on-tap|xep|thi|lam-quen|tu-vung|loi|thong|cai)/.test(id)) {
         for (const k of ['hoi-thoai', 'ngu-phap', 'kiem-tra', 'nghe', 'chep', 'noi', 'doc', 'viet']) { await p.goto(`${url}#${id}/${k}`); await p.waitForFunction(k => location.hash.endsWith(k) && document.querySelector('#phan > *'), k); await p.evaluate(() => document.querySelectorAll('#luyen [hidden]').forEach(e => { e.hidden = false; })); await check(`${id}/${k}`); }
@@ -619,7 +620,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     const axe = async at => { await p.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')); const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] })).violations.map(x => [x.id, x.impact, x.nodes.length, x.nodes[0].html.slice(0, 120), x.nodes[0].any[0]?.message?.slice(0, 160)])); assert.deepEqual(v, [], at); };
     for (const h of ['trang-chu', 'on-tap', 'on-tap/the', 'xep-cap', 'thi-hsk1', 'lam-quen-2', 'lam-quen-4', 'hsk2-6', 'hsk2-6/hoi-thoai', 'hsk2-6/ngu-phap', 'hsk2-6/nghe', 'hsk2-6/chep', 'hsk2-6/noi', 'hsk2-6/doc', 'hsk2-6/viet', 'hsk2-6/kiem-tra']) { await p.goto(url + '#' + h); await p.waitForTimeout(150); await axe(h); }
     await reply(p, false, false); await axe('câu sai'); await p.click('[data-act=next]'); await answerAll(p); await axe('kết quả');
-    await learnt(p); for (const h of ['trang-chu', 'thong-ke', 'tu-vung', 'tu-vung/' + encodeURIComponent('水'), 'loi-sai', 'loi-sai/luyen', 'cai-dat']) { await p.goto(url + '#' + h); await p.waitForTimeout(100); if (h === 'trang-chu') await p.click('.me summary'); await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; })); await axe(h + ' có dữ liệu'); }
+    await learnt(p); for (const h of ['trang-chu', 'thong-ke', 'tu-vung', 'tu-vung/' + encodeURIComponent('水'), 'cum-tu', 'cum-tu/ni-hao', 'cum-tu/nhom/khan-cap', 'on-tap/bo-sung', 'loi-sai', 'loi-sai/luyen', 'cai-dat']) { await p.goto(url + '#' + h); await p.waitForTimeout(100); if (h === 'trang-chu') await p.click('.me summary'); await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; })); await axe(h + ' có dữ liệu'); }
     await p.goto(url + '#hsk2-6'); await p.click('.pad >> nth=0'); await p.waitForSelector('#viet svg'); await axe('bảng nét'); await p.keyboard.press('Escape'); await p.click('.tok >> nth=0'); await axe('ô nghĩa');
   };
   tests['chỉ dùng bàn phím: chọn đáp án, sang câu, đóng bảng nét trả về đúng nút'] = async () => {

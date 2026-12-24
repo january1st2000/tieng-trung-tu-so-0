@@ -1,4 +1,4 @@
-// Bảng độ phủ HSK 2.0 (bản 2012), in ra Markdown.  node tools/hsk-table.js <thư mục có L1.txt L2.txt L3.txt> > docs/audit-v2/HSK_COVERAGE.md
+// Bảng độ phủ HSK 2.0 (bản 2012), in ra Markdown.  node tools/hsk-table.js <thư mục có L1.txt L2.txt L3.txt> > bảng cho docs/audit-v2.5/HSK_COVERAGE.md
 const fs = require('fs'), path = require('path');
 for (const f of require('./content-files.js')) require(`../js/${f}.js`);
 const T = globalThis.TT, dir = process.argv[2], std = {}, LV = [1, 2, 3], pc = (a, b) => `${(100 * a / b).toFixed(1).replace('.', ',')}%`;
