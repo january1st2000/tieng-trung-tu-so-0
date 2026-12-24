@@ -178,6 +178,7 @@
     const intro = TT.INTRO.find(l => l.id === main), lesson = TT.LESSONS.find(l => l.id === main);
     if (intro) return { view: 'intro', id: main, lesson: intro };
     if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet|chep)$/.test(sub) && { skill: sub }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
+    if (/^thi-thu(\/hsk[123])?$/.test(id)) return { view: 'mock', id, level: sub };
     const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };

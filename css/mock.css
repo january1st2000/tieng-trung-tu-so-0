@@ -1,0 +1,47 @@
+/* Thi thử HSK */
+.mock { display: grid; gap: 24px; overflow-wrap: anywhere }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px }
+.mk-grid article, .mk-columns aside { display: grid; gap: 12px; align-content: start; padding: 22px; background: var(--wall2); border-radius: 10px }
+.mk-grid article { border-top: 5px solid var(--data) }
+.mk-grid .btn, .mk-question > .btn { justify-self: start }
+.mk-note, .mk-line small { font-size: 16px; color: var(--soft) }
+.mock ul { margin: 0; padding-inline-start: 22px; max-width: 78ch }
+.mock li + li { margin-top: 10px }
+.mk-run { padding-top: 0 }
+.mk-strip { position: sticky; top: 60px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--bg); padding-block: 12px; border-bottom: 2px solid var(--rule) }
+.mk-strip h1, .mk-question h2, .mk-columns aside h2 { font-size: clamp(21px, 2.5vw, 27px) }
+#mk-clock { padding: 4px 14px; border-radius: 6px; font: bold 24px/1.5 monospace; color: var(--good); background: var(--goodbg) }
+#mk-clock.mk-last { color: var(--red); background: var(--badbg) }
+.mk-columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(22px, 4vw, 56px); align-items: start }
+.mk-question, .mk-choices, #mk-response { display: grid; gap: 16px; min-width: 0 }
+.mk-question > .row, .mk-stat { display: flex; justify-content: space-between; gap: 8px }
+.mk-move .btn { padding-inline: 14px }
+.mock [lang="zh-Hans"] { font-size: 26px; line-height: 1.55 }
+.mk-line > span, .mk-line small { display: block }
+.mk-proof { border-left: 4px solid var(--data); padding-inline-start: 12px; background: var(--wall2) }
+.mk-choices button, .mk-tiles button, #mk-map button, #mk-char { border: 2px solid var(--rule); min-height: 44px; min-width: 44px; border-radius: 6px; padding: 5px 12px; background: var(--bg); color: var(--ink); text-align: center }
+.mk-choices button { display: flex; gap: 14px; align-items: center; text-align: start; min-height: 52px }
+.mk-choices button:hover, .mk-tiles button:hover, #mk-map button:hover { border-color: var(--ink) }
+.mk-choices button[aria-pressed=true] { border-color: var(--ink); background: var(--wall2) }
+.mk-choices button[aria-pressed=true]::after { content: "✓"; font-weight: bold; margin-left: auto }
+.mk-tiles { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.mk-tray { background: var(--wall2); padding: 12px; min-height: 74px; border-radius: 6px }
+#mk-char { font: inherit; font-size: 28px; display: block; margin-top: 10px; width: 6em }
+#mk-warn { color: var(--red) }
+#mk-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px }
+#mk-map button { position: relative; padding: 0; border-color: transparent }
+#mk-map .mk-done { background: var(--ink); color: var(--bg) }
+#mk-map [aria-current] { outline: 3px solid var(--red); outline-offset: 0 }
+#mk-map sup { position: absolute; top: -5px; right: 0; background: var(--gold); color: #17343a; border-radius: 50%; width: 18px; line-height: 18px; font-size: 14px }
+#mk-confirm p { margin-block: 16px }
+.mk-detail { padding-block: 8px; border-top: 1px solid var(--rule) }
+.mk-detail > * + * { margin-top: 10px }
+.mk-detail a { display: inline-flex; align-items: center; min-height: 44px }
+@media (max-width: 760px) {
+  .mk-columns { grid-template-columns: minmax(0, 1fr) }
+  .mk-strip { top: 52px; padding-block: 8px }
+  #mk-clock { font-size: 20px; padding-inline: 8px }
+  .mk-question, .mk-choices { gap: 10px }
+  .mk-columns aside { padding: 14px }
+  .mock button, .mock input { scroll-margin-block: 125px 72px }
+}
