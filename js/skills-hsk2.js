@@ -3,7 +3,7 @@ TT.addSkills({
   'hsk2-1': {
     hear: [['A', '牛奶 多少 钱？', 'Sữa bao nhiêu tiền?'], ['B', '牛奶 十二 块， 苹果 四 块 一 斤。', 'Sữa mười hai tệ, táo bốn tệ nửa ký.'], ['A', '我 要 牛奶 和 两 斤 苹果。', 'Tôi lấy sữa và một ký táo.'], ['B', '好， 一共 二十 块。', 'Vâng, tổng cộng hai mươi tệ.']],
     hq: [['Sữa giá bao nhiêu?', 1, '12 tệ', '4 tệ', '20 tệ'], ['Tổng cộng hết bao nhiêu?', 3, '20 tệ', '16 tệ', '24 tệ']],
-    read: [['我 家 前面 有 一 个 超市。', 'Trước nhà tôi có một siêu thị.'], ['今天 妈妈 买 了 牛奶、 水果 和 两 个 杯子。', 'Hôm nay mẹ mua sữa, hoa quả và hai cái cốc.'], ['东西 很 便宜， 一共 三十 块。', 'Đồ rất rẻ, tổng cộng ba mươi tệ.'], ['妈妈 给 四十 块， 找 十 块。', 'Mẹ đưa bốn mươi tệ, thối lại mười tệ.']],
+    read: [['我 家 前面 有 一 个 超市。', 'Trước nhà tôi có một siêu thị.'], ['今天 妈妈 买 了 牛奶、 水果 和 两 个 杯子。', 'Hôm nay mẹ mua sữa, hoa quả và hai cái cốc.'], ['东西 很 便宜， 一共 三十 块。', 'Đồ rất rẻ, tổng cộng ba mươi tệ.'], ['妈妈 给 了 四十 块， 找 了 十 块。', 'Mẹ đưa bốn mươi tệ, được thối lại mười tệ.']],
     rq: [['Mẹ mua mấy cái cốc?', 1, 'Hai cái', 'Ba cái', 'Mười cái'], ['Siêu thị thối lại bao nhiêu?', 3, '10 tệ', '30 tệ', '40 tệ']],
   },
   'hsk2-2': {
@@ -19,37 +19,37 @@ TT.addSkills({
     rq: [['Cô Lý làm gì?', 1, 'Quản lý', 'Giáo viên', 'Bác sĩ'], ['Trên danh thiếp có gì?', 3, 'Tên và số điện thoại', 'Tên và địa chỉ nhà', 'Chỉ có tên']],
   },
   'hsk2-4': {
-    hear: [['A', '你 结婚 了 吗？ 你 妻子 做 什么 工作？', 'Anh kết hôn chưa? Vợ anh làm nghề gì?'], ['B', '结婚 了， 她 是 银行 职员。', 'Rồi, cô ấy là nhân viên ngân hàng.'], ['A', '你们 有 孩子 吗？', 'Anh chị có con không?'], ['B', '有， 一 个 儿子 和 一 个 女儿。', 'Có, một con trai và một con gái.'], ['A', '你 父亲 和 母亲 住 在 哪儿？', 'Bố mẹ anh sống ở đâu?'], ['B', '他们 都 住 在 上海。', 'Ông bà đều sống ở Thượng Hải.']],
+    hear: [['A', '你 妻子 做 什么 工作？', 'Vợ anh làm nghề gì?'], ['B', '结婚 了， 她 是 银行 职员。', 'Rồi, cô ấy là nhân viên ngân hàng.'], ['A', '你们 有 孩子 吗？', 'Anh chị có con không?'], ['B', '有， 一 个 儿子 和 一 个 女儿。', 'Có, một con trai và một con gái.'], ['A', '你 爸爸 妈妈 住 在 哪儿？', 'Bố mẹ anh sống ở đâu?'], ['B', '他们 都 住 在 上海。', 'Ông bà đều sống ở Thượng Hải.']],
     hq: [['Vợ anh ấy làm ở đâu?', 1, 'Ngân hàng', 'Trường học', 'Bệnh viện'], ['Bố mẹ anh ấy sống ở đâu?', 5, 'Thượng Hải', 'Hà Nội', 'Bắc Kinh']],
-    read: [['我 家 有 四 口 人， 我们 住 在 上海。', 'Nhà tôi có bốn người, chúng tôi sống ở Thượng Hải.'], ['我 丈夫 是 医生， 我 是 老师。', 'Chồng tôi là bác sĩ, tôi là giáo viên.'], ['儿子 八 岁， 女儿 三 岁， 他们 都 喜欢 狗。', 'Con trai tám tuổi, con gái ba tuổi, hai đứa đều thích chó.'], ['星期六， 我们 去 看 我 的 父亲 和 母亲。', 'Thứ Bảy, chúng tôi đến thăm bố mẹ tôi.']],
+    read: [['我 家 有 四 口 人， 我们 住 在 上海。', 'Nhà tôi có bốn người, chúng tôi sống ở Thượng Hải.'], ['我 丈夫 是 医生， 我 是 老师。', 'Chồng tôi là bác sĩ, tôi là giáo viên.'], ['儿子 八 岁， 女儿 三 岁， 他们 都 喜欢 狗。', 'Con trai tám tuổi, con gái ba tuổi, hai đứa đều thích chó.'], ['星期六， 我们 去 看 我 父亲 和 母亲。', 'Thứ Bảy, chúng tôi đến thăm bố mẹ tôi.']],
     rq: [['Người viết làm nghề gì?', 1, 'Giáo viên', 'Bác sĩ', 'Nhân viên ngân hàng'], ['Hai đứa con thích gì?', 2, 'Chó', 'Mèo', 'Xem phim']],
   },
   'hsk2-5': {
-    hear: [['B', '服务员， 我们 点菜！', 'Phục vụ ơi, chúng tôi gọi món!'], ['A', '好， 这 是 菜单。 您 要 什么？', 'Vâng, thực đơn đây ạ. Anh dùng gì?'], ['B', '来 鱼 和 面条， 不 要 太 辣。', 'Cho cá và mì, đừng cay quá.'], ['A', '您 喝 什么？', 'Anh uống gì ạ?'], ['B', '来 两 杯 啤酒， 谢谢！', 'Cho hai ly bia, cảm ơn!']],
+    hear: [['B', '服务员， 我们 点菜！', 'Phục vụ ơi, chúng tôi gọi món!'], ['A', '好， 这 是 菜单。 您 要 什么？', 'Vâng, thực đơn đây ạ. Anh dùng gì?'], ['B', '我们 要 鱼 和 面条， 不 要 太 辣。', 'Chúng tôi lấy cá và mì, đừng cay quá.'], ['A', '您 喝 什么？', 'Anh uống gì ạ?'], ['B', '来 两 杯 啤酒， 谢谢！', 'Cho hai ly bia, cảm ơn!']],
     hq: [['Họ gọi món gì?', 2, 'Cá và mì', 'Thịt cừu và mì', 'Cá và cơm'], ['Họ uống gì?', 4, 'Bia', 'Trà', 'Nước']],
-    read: [['昨天 晚上， 我 和 同学 去 了 一 个 饭馆。', 'Tối qua, tôi và bạn cùng lớp đến một quán ăn.'], ['我们 吃 了 羊肉、 鱼 和 面条。', 'Chúng tôi ăn thịt cừu, cá và mì.'], ['鱼 很 好吃， 可是 羊肉 太 辣 了。', 'Cá rất ngon, nhưng thịt cừu cay quá.'], ['我 喝 了 三 杯 水， 同学 买单。', 'Tôi uống ba cốc nước, bạn tôi trả tiền.']],
+    read: [['昨天 晚上， 我 和 同学 去 了 一 个 饭馆。', 'Tối qua, tôi và bạn cùng lớp đến một quán ăn.'], ['我们 吃 了 羊肉、 鱼 和 面条。', 'Chúng tôi ăn thịt cừu, cá và mì.'], ['鱼 很 好吃， 可是 羊肉 太 辣 了。', 'Cá rất ngon, nhưng thịt cừu cay quá.'], ['我 喝 了 三 杯 水， 同学 说 他 买单。', 'Tôi uống ba cốc nước, bạn cùng lớp nói để cậu ấy trả tiền.']],
     rq: [['Món nào cay?', 2, 'Thịt cừu', 'Cá', 'Mì'], ['Ai trả tiền?', 3, 'Bạn cùng lớp', 'Người viết', 'Mỗi người một nửa']],
   },
   'hsk2-6': {
     hear: [['A', '你 每天 怎么 去 公司？', 'Hằng ngày bạn đi làm bằng gì?'], ['B', '公司 很 近， 我 骑 自行车， 十 分钟 到。', 'Công ty rất gần, tôi đi xe đạp, mười phút là đến.'], ['A', '下雨 呢？', 'Còn khi trời mưa?'], ['B', '下雨 我 坐 公共汽车。', 'Trời mưa thì tôi đi xe buýt.']],
     hq: [['Bình thường anh ấy đi bằng gì?', 1, 'Xe đạp', 'Xe buýt', 'Tàu điện ngầm'], ['Trời mưa anh ấy đi bằng gì?', 3, 'Xe buýt', 'Xe đạp', 'Taxi']],
-    read: [['明天 我 和 丈夫 坐 飞机 去 北京。', 'Ngày mai tôi và chồng đi máy bay đến Bắc Kinh.'], ['机场 离 我 家 很 远， 开车 要 四十 分钟。', 'Sân bay rất xa nhà tôi, lái xe mất bốn mươi phút.'], ['我们 不 开车， 坐 地铁 去 机场。', 'Chúng tôi không lái xe, đi tàu điện ngầm ra sân bay.'], ['北京 的 朋友 开车 来 机场。', 'Bạn ở Bắc Kinh lái xe đến sân bay.']],
+    read: [['明天 我 和 丈夫 坐 飞机 去 北京。', 'Ngày mai tôi và chồng đi máy bay đến Bắc Kinh.'], ['机场 离 我 家 很 远， 开车 要 四十 分钟。', 'Sân bay rất xa nhà tôi, lái xe mất bốn mươi phút.'], ['我们 不 开车， 坐 地铁 去 机场。', 'Chúng tôi không lái xe, đi tàu điện ngầm ra sân bay.'], ['北京 的 朋友 开车 来 机场。', 'Người bạn ở Bắc Kinh lái xe ra sân bay.']],
     rq: [['Họ ra sân bay bằng gì?', 2, 'Tàu điện ngầm', 'Ô tô', 'Xe buýt'], ['Nhà người viết cách sân bay thế nào?', 1, 'Rất xa', 'Rất gần', 'Đi bộ mười phút']],
   },
   'hsk2-7': {
     hear: [['A', '今天 下午 下雨 吗？', 'Chiều nay có mưa không?'], ['B', '早上 晴， 下午 可能 下雨。', 'Buổi sáng nắng, chiều có thể mưa.'], ['A', '我 没 带 雨伞！', 'Tôi không mang ô!'], ['B', '我 的 雨伞 给 你， 我 坐 地铁 回 家。', 'Tôi đưa bạn ô của tôi, tôi đi tàu điện ngầm về.']],
     hq: [['Buổi chiều thời tiết có thể thế nào?', 1, 'Mưa', 'Nắng', 'Có tuyết'], ['Người đàn ông làm gì để giúp?', 3, 'Đưa ô của mình', 'Lái xe đưa về', 'Đi mua ô']],
     read: [['最近 天气 越来越 冷。', 'Dạo này trời càng ngày càng lạnh.'], ['昨天 北京 下 雪 了， 现在 三 度。', 'Hôm qua Bắc Kinh có tuyết, bây giờ ba độ.'], ['河内 的 冬天 不 下 雪， 可是 风 很 大。', 'Mùa đông Hà Nội không có tuyết, nhưng gió to.'], ['我 喜欢 夏天， 不 喜欢 冬天。', 'Tôi thích mùa hè, không thích mùa đông.']],
-    rq: [['Mùa đông Hà Nội thế nào?', 2, 'Không có tuyết, gió to', 'Có nhiều tuyết', 'Rất nóng'], ['Người viết thích mùa nào?', 3, 'Mùa hè', 'Mùa đông', 'Cả hai']],
+    rq: [['Bây giờ Bắc Kinh bao nhiêu độ?', 1, '3 độ', '5 độ', '30 độ'], ['Người viết thích mùa nào?', 3, 'Mùa hè', 'Mùa đông', 'Cả hai']],
   },
   'hsk2-8': {
     hear: [['A', '这 条 裙子 漂亮 吗？', 'Cái váy này có đẹp không?'], ['B', '很 漂亮， 可是 太 大 了。', 'Rất đẹp, nhưng rộng quá.'], ['A', '有 小 的 吗？', 'Có cái nhỏ hơn không?'], ['B', '有， 小 的 是 红 的。', 'Có, cái nhỏ màu đỏ.'], ['A', '红 的 也 很 好， 我 买 了！', 'Màu đỏ cũng đẹp, tôi mua!']],
     hq: [['Cái váy đầu tiên thế nào?', 1, 'Rộng quá', 'Đắt quá', 'Không đẹp'], ['Cái váy cô ấy mua màu gì?', 3, 'Đỏ', 'Đen', 'Trắng']],
-    read: [['明天 我 去 见 新 经理。', 'Ngày mai tôi đi gặp quản lý mới.'], ['我 想 穿 黑 裤子 和 黑 鞋。', 'Tôi muốn mặc quần đen và đi giày đen.'], ['姐姐 说 这 条 裤子 太 大， 不 漂亮。', 'Chị gái nói cái quần này rộng quá, không đẹp.'], ['她 给 我 买 了 一 条 小 的。', 'Chị mua cho tôi một cái nhỏ hơn.']],
-    rq: [['Ngày mai người viết gặp ai?', 0, 'Quản lý mới', 'Chị gái', 'Bạn học'], ['Chị gái mua gì?', 3, 'Một cái quần nhỏ hơn', 'Một đôi giày đen', 'Một cái váy']],
+    read: [['明天 我 去 见 经理。', 'Ngày mai tôi đi gặp quản lý.'], ['我 想 穿 黑 裤子 和 黑 鞋。', 'Tôi muốn mặc quần đen và đi giày đen.'], ['姐姐 说 这 条 裤子 太 大， 不 漂亮。', 'Chị gái nói cái quần này rộng quá, không đẹp.'], ['她 给 我 买 了 一 条 小 的。', 'Chị mua cho tôi một cái nhỏ hơn.']],
+    rq: [['Ngày mai người viết gặp ai?', 0, 'Quản lý', 'Chị gái', 'Bạn học'], ['Chị gái mua gì?', 3, 'Một cái quần nhỏ hơn', 'Một đôi giày đen', 'Một cái váy']],
   },
   'hsk2-9': {
-    hear: [['A', '周末 你 常常 做 什么？', 'Cuối tuần bạn hay làm gì?'], ['B', '我 常常 和 朋友 踢 足球。 你 呢？', 'Tôi hay đá bóng với bạn. Còn bạn?'], ['A', '我 喜欢 游泳， 也 喜欢 唱歌。', 'Tôi thích bơi, cũng thích hát.'], ['B', '这个 周末 我们 一起 去 游泳 吧！', 'Cuối tuần này mình cùng đi bơi nhé!'], ['A', '好！ 上午 去 还是 下午 去？', 'Được! Đi buổi sáng hay buổi chiều?'], ['B', '下午 两 点， 怎么样？', 'Hai giờ chiều, được không?']],
+    hear: [['A', '周末 你 常常 做 什么？', 'Cuối tuần bạn hay làm gì?'], ['B', '我 常常 和 朋友 踢 足球。 你 呢？', 'Tôi hay đá bóng với bạn bè. Còn bạn?'], ['A', '我 喜欢 游泳， 也 喜欢 唱歌。', 'Tôi thích bơi, cũng thích hát.'], ['B', '这个 周末 我们 一起 去 游泳 吧！', 'Cuối tuần này mình cùng đi bơi nhé!'], ['A', '好！ 上午 去 还是 下午 去？', 'Được! Đi buổi sáng hay buổi chiều?'], ['B', '下午 两 点， 怎么样？', 'Hai giờ chiều, được không?']],
     hq: [['Cuối tuần này họ sẽ làm gì?', 3, 'Đi bơi', 'Đá bóng', 'Đi hát'], ['Họ định đi lúc nào?', 5, 'Hai giờ chiều', 'Hai giờ sáng', 'Buổi tối']],
     read: [['我 的 爱好 是 跑步。', 'Sở thích của tôi là chạy bộ.'], ['我 每天 早上 和 丈夫 一起 跑步。', 'Sáng nào tôi cũng chạy bộ cùng chồng.'], ['周末 我们 常常 去 旅游。', 'Cuối tuần chúng tôi hay đi du lịch.'], ['女儿 不 喜欢 运动， 她 喜欢 唱歌 和 跳舞。', 'Con gái không thích thể thao, cháu thích hát và nhảy múa.']],
     rq: [['Người viết chạy bộ với ai?', 1, 'Chồng', 'Con gái', 'Bạn'], ['Con gái thích gì?', 3, 'Hát và nhảy múa', 'Chạy bộ', 'Du lịch']],
@@ -69,13 +69,13 @@ TT.addSkills({
   'hsk2-12': {
     hear: [['A', '这个 假期 你 打算 去 哪儿？', 'Kỳ nghỉ này bạn định đi đâu?'], ['B', '我 打算 跟 妻子 去 看 海。', 'Tôi định cùng vợ đi ngắm biển.'], ['A', '票 买 了 吗？', 'Mua vé chưa?'], ['B', '票 已经 买 了， 现在 找 宾馆。', 'Vé mua rồi, bây giờ đang tìm khách sạn.']],
     hq: [['Người đàn ông định đi với ai?', 1, 'Vợ', 'Bạn', 'Đi một mình'], ['Bây giờ anh ấy cần tìm gì?', 3, 'Khách sạn', 'Vé', 'Nhà hàng']],
-    read: [['这个 假期， 我 的 计划 是 去 中国 玩。', 'Kỳ nghỉ này, kế hoạch của tôi là đi chơi Trung Quốc.'], ['先 坐 飞机 去 上海， 然后 坐 火车 去 北京。', 'Trước tiên đi máy bay đến Thượng Hải, sau đó đi tàu hỏa đến Bắc Kinh.'], ['我 跟 两 个 朋友 一起 去。', 'Tôi đi cùng hai người bạn.'], ['我们 已经 准备 了 票 和 衣服。', 'Chúng tôi đã chuẩn bị vé và quần áo.']],
+    read: [['这个 假期， 我 的 计划 是 去 中国 玩。', 'Kỳ nghỉ này, kế hoạch của tôi là đi chơi Trung Quốc.'], ['先 坐 飞机 去 上海， 然后 坐 火车 去 北京。', 'Trước tiên đi máy bay đến Thượng Hải, sau đó đi tàu hỏa đến Bắc Kinh.'], ['我 跟 两 个 朋友 一起 去。', 'Tôi đi cùng hai người bạn.'], ['我们 已经 买 了 票， 现在 准备 衣服。', 'Chúng tôi đã mua vé, bây giờ chuẩn bị quần áo.']],
     rq: [['Họ đến thành phố nào trước?', 1, 'Thượng Hải', 'Bắc Kinh', 'Hà Nội'], ['Từ Thượng Hải đến Bắc Kinh họ đi bằng gì?', 1, 'Tàu hỏa', 'Máy bay', 'Ô tô']],
   },
   'hsk2-13': {
-    hear: [['A', '老师， 我 有 一 个 问题。', 'Thưa thầy, em có một câu hỏi.'], ['B', '好， 你 问 吧。', 'Được, em hỏi đi.'], ['A', '第一 个 题 是 什么 意思？', 'Câu đầu tiên nghĩa là gì ạ?'], ['B', '你 先 看 书， 然后 回答。', 'Em đọc sách trước, rồi trả lời.'], ['A', '我 懂 了， 谢谢 老师！', 'Em hiểu rồi, cảm ơn thầy!']],
+    hear: [['A', '老师， 我 有 一 个 问题。', 'Thưa thầy, em có một câu hỏi.'], ['B', '好， 你 问 吧。', 'Được, em hỏi đi.'], ['A', '第一 题 是 什么 意思？', 'Câu đầu tiên nghĩa là gì ạ?'], ['B', '你 先 看 书， 然后 回答。', 'Em đọc sách trước, rồi trả lời.'], ['A', '好， 我 先 看 书。 谢谢 老师！', 'Vâng, em đọc sách trước. Cảm ơn thầy!']],
     hq: [['Học sinh không hiểu câu nào?', 2, 'Câu đầu tiên', 'Câu thứ hai', 'Tất cả'], ['Thầy bảo làm gì trước?', 3, 'Đọc sách', 'Hỏi bạn', 'Viết câu trả lời']],
-    read: [['明天 上午 我们 有 汉语 考试。', 'Sáng mai chúng tôi có bài thi tiếng Trung.'], ['考试 一共 有 二十 个 题。', 'Bài thi có tổng cộng hai mươi câu.'], ['今天 同学 都 在 教室 里 看 书。', 'Hôm nay các bạn đều đọc sách trong phòng học.'], ['看 完 书， 我 问 了 老师 两 个 问题。', 'Đọc xong sách, tôi hỏi thầy hai câu.']],
+    read: [['明天 上午 我们 有 汉语 考试。', 'Sáng mai chúng tôi có bài thi tiếng Trung.'], ['考试 一共 有 二十 个 题。', 'Bài thi có tổng cộng hai mươi câu.'], ['今天 大家 都 在 教室 里 看 书。', 'Hôm nay mọi người đều đọc sách trong phòng học.'], ['看 完 书， 我 问 了 老师 两 个 问题。', 'Đọc xong sách, tôi hỏi thầy hai câu.']],
     rq: [['Bài thi có bao nhiêu câu?', 1, '20 câu', '12 câu', '2 câu'], ['Hôm nay các bạn làm gì?', 2, 'Đọc sách trong phòng học', 'Thi tiếng Trung', 'Ở nhà nghỉ']],
   },
   'hsk2-14': {
@@ -85,9 +85,9 @@ TT.addSkills({
     rq: [['Đến siêu thị thì đi hướng nào?', 2, 'Rẽ phải', 'Rẽ trái', 'Đi thẳng'], ['Nhà người viết ở đâu?', 2, 'Sau trường học', 'Trong siêu thị', 'Trước ga tàu']],
   },
   'hsk2-15': {
-    hear: [['A', '西瓜 多少 钱 一 公斤？', 'Dưa hấu bao nhiêu tiền một ký?'], ['B', '五 元 一 公斤， 非常 好吃。', 'Năm tệ một ký, ngon lắm.'], ['A', '我 要 一 个。 还 有 鸡蛋 吗？', 'Cho tôi một quả. Còn trứng gà không?'], ['B', '鸡蛋 卖 完 了， 明天 再 来 吧。', 'Trứng bán hết rồi, mai chị lại đến nhé.']],
+    hear: [['A', '西瓜 多少 钱 一 公斤？', 'Dưa hấu bao nhiêu tiền một ký?'], ['B', '五 块 一 公斤， 非常 好吃。', 'Năm tệ một ký, ngon lắm.'], ['A', '我 要 一 个。 还 有 鸡蛋 吗？', 'Cho tôi một quả. Còn trứng gà không?'], ['B', '鸡蛋 卖 完 了， 明天 再 来 吧。', 'Trứng bán hết rồi, mai chị lại đến nhé.']],
     hq: [['Dưa hấu giá bao nhiêu một ký?', 1, '5 tệ', '4 tệ', '15 tệ'], ['Hôm nay còn trứng gà không?', 3, 'Bán hết rồi', 'Còn nhiều', 'Còn một quả']],
-    read: [['每天 早上， 父亲 先 喝 咖啡， 然后 看 报纸。', 'Mỗi sáng, bố uống cà phê trước rồi đọc báo.'], ['母亲 洗 水果， 还 做 鸡蛋。', 'Mẹ rửa hoa quả, còn làm món trứng.'], ['我 非常 喜欢 吃 西瓜。', 'Tôi vô cùng thích ăn dưa hấu.'], ['但是 冬天 的 西瓜 很 贵， 今天 母亲 买 了 苹果。', 'Nhưng dưa hấu mùa đông rất đắt, hôm nay mẹ mua táo.']],
+    read: [['每天 早上， 父亲 先 喝 咖啡， 然后 看 报纸。', 'Mỗi sáng, bố uống cà phê trước rồi đọc báo.'], ['母亲 洗 水果， 还 准备 鸡蛋 和 牛奶。', 'Mẹ rửa hoa quả, còn chuẩn bị trứng gà và sữa.'], ['我 非常 喜欢 吃 西瓜。', 'Tôi vô cùng thích ăn dưa hấu.'], ['但是 冬天 的 西瓜 很 贵， 今天 母亲 买 了 苹果。', 'Nhưng dưa hấu mùa đông rất đắt, hôm nay mẹ mua táo.']],
     rq: [['Buổi sáng bố làm gì trước?', 0, 'Uống cà phê', 'Đọc báo', 'Rửa hoa quả'], ['Hôm nay mẹ mua gì?', 3, 'Táo', 'Dưa hấu', 'Trứng gà']],
   },
   'hsk2-16': {
@@ -97,7 +97,7 @@ TT.addSkills({
     rq: [['Con gái đi giày màu gì?', 2, 'Trắng', 'Đỏ', 'Đen'], ['Con chó đang làm gì?', 3, 'Ngủ', 'Ăn', 'Chạy']],
   },
   'hsk2-17': {
-    hear: [['A', '周末 你 跟 大家 一起 打篮球 吗？', 'Cuối tuần bạn chơi bóng rổ với mọi người không?'], ['B', '去， 我们 每 次 打 两 个 小时。', 'Có, mỗi lần chúng tôi chơi hai tiếng.'], ['A', '你 打 得 怎么样？', 'Bạn chơi thế nào?'], ['B', '打 得 不 好， 但是 我 非常 喜欢！', 'Chơi không hay, nhưng tôi rất thích!']],
+    hear: [['A', '周末 你 跟 大家 一起 去 打篮球 吗？', 'Cuối tuần bạn đi chơi bóng rổ với mọi người không?'], ['B', '去， 我们 每 次 打 两 个 小时。', 'Có, mỗi lần chúng tôi chơi hai tiếng.'], ['A', '你 打 得 怎么样？', 'Bạn chơi thế nào?'], ['B', '打 得 不 好， 但是 我 非常 喜欢！', 'Chơi không hay, nhưng tôi rất thích!']],
     hq: [['Mỗi lần họ chơi bao lâu?', 1, 'Hai tiếng', 'Một tiếng', 'Nửa tiếng'], ['Người đàn ông nói mình chơi thế nào?', 3, 'Không hay nhưng rất thích', 'Rất hay', 'Không thích chơi']],
     read: [['经理 让 我 为 大家 买 票。', 'Quản lý bảo tôi mua vé cho mọi người.'], ['星期六 我们 一起 坐 船 去 玩， 要 坐 三 个 小时。', 'Thứ Bảy chúng tôi cùng đi chơi bằng thuyền, mất ba tiếng.'], ['我 告诉 大家， 早上 七 点 到。', 'Tôi báo mọi người bảy giờ sáng có mặt.'], ['我 希望 星期六 不 下雨。', 'Tôi mong thứ Bảy không mưa.']],
     rq: [['Người viết phải làm gì?', 0, 'Mua vé', 'Tìm khách sạn', 'Chuẩn bị đồ ăn'], ['Mọi người phải có mặt lúc mấy giờ?', 2, 'Bảy giờ', 'Ba giờ', 'Tám giờ']],

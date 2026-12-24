@@ -6,14 +6,13 @@ TT.addLevel('hsk3', [
   ['春天', 'chūntiān', 'xuân thiên', 'mùa xuân'],
   ['秋天', 'qiūtiān', 'thu thiên', 'mùa thu'],
   ['天', 'tiān', 'thiên', 'trời; ngày'],
-  ['边', 'biān', 'biên', 'bên, phía'],
+  ['边', 'bian', 'biên', 'bên, phía'],
   ['车', 'chē', 'xa', 'xe'],
   ['查', 'chá', 'tra', 'tra, tìm'],
   ['对', 'duì', 'đối', 'đối với; đúng'],
   ['有意思', 'yǒuyìsi', '', 'thú vị'],
   ['考', 'kǎo', 'khảo', 'thi'],
   ['第二', 'dì’èr', 'đệ nhị', 'thứ hai, tiếp theo'],
-  ['学', 'xué', 'học', 'học'],
 ], [
   {
     title: 'Đi khám bệnh', sign: '检查', goal: 'Nói đau ở đâu, nghe lời bác sĩ và trấn an người khác.',
@@ -22,7 +21,7 @@ TT.addLevel('hsk3', [
       ['脸', 'liǎn', '', 'mặt', '她 的 脸 很 红。', 'Mặt cô ấy rất đỏ.'],
       ['鼻子', 'bízi', '', 'mũi', '我 感冒 了， 鼻子 不 舒服。', 'Tôi bị cảm, mũi khó chịu.'],
       ['耳朵', 'ěrduo', '', 'tai', '我 的 左 耳朵 有点儿 疼。', 'Tai trái của tôi hơi đau.'],
-      ['腿', 'tuǐ', '', 'chân, cẳng chân', '跑步 以后 腿 很 累。', 'Chạy bộ xong chân rất mỏi.'],
+      ['腿', 'tuǐ', '', 'chân (từ đùi xuống tới cổ chân)', '跑步 以后 腿 很 累。', 'Chạy bộ xong chân rất mỏi.'],
       ['脚', 'jiǎo', 'cước', 'bàn chân', '鞋 太 小 了， 脚 很 疼。', 'Giày chật quá, đau hết bàn chân.'],
       ['检查', 'jiǎnchá', 'kiểm tra', 'khám, kiểm tra', '医生 检查 了 我 的 眼睛。', 'Bác sĩ đã khám mắt cho tôi.'],
       ['担心', 'dānxīn', 'đảm tâm', 'lo lắng', '妈妈 很 担心 你。', 'Mẹ rất lo cho bạn.'],
@@ -61,7 +60,7 @@ TT.addLevel('hsk3', [
       ['爷爷', 'yéye', '', 'ông nội', '爷爷 喜欢 喝 茶。', 'Ông nội thích uống trà.'],
       ['奶奶', 'nǎinai', '', 'bà nội', '奶奶 做 的 菜 最 好吃。', 'Món bà nội nấu ngon nhất.'],
       ['叔叔', 'shūshu', 'thúc thúc', 'chú', '叔叔 在 银行 工作。', 'Chú làm việc ở ngân hàng.'],
-      ['阿姨', 'āyí', 'a di', 'cô, dì', '阿姨， 您 好！', 'Cháu chào cô!'],
+      ['阿姨', 'āyí', 'a di', 'cô, dì (gọi người phụ nữ cỡ tuổi mẹ; dì ruột)', '阿姨， 您 好！', 'Cháu chào cô!'],
       ['老', 'lǎo', 'lão', 'già; cũ', '爷爷 老 了， 但是 身体 很 好。', 'Ông già rồi nhưng rất khỏe.'],
       ['矮', 'ǎi', 'ải', 'thấp, lùn', '弟弟 比 我 矮。', 'Em trai thấp hơn tôi.'],
       ['胖', 'pàng', '', 'béo, mập', '我 最近 胖 了。', 'Dạo này tôi béo lên.'],
@@ -76,14 +75,14 @@ TT.addLevel('hsk3', [
       ['A', '这 张 照片 真 漂亮！ 前面 是 谁？', 'Tấm ảnh này đẹp quá! Phía trước là ai vậy?'],
       ['B', '是 我 爷爷 和 奶奶。', 'Là ông nội và bà nội tôi.'],
       ['A', '那 位 很 瘦 的 先生 是 你 叔叔 吗？', 'Người đàn ông gầy kia là chú bạn à?'],
-      ['B', '是， 旁边 的 阿姨 是 他 妻子。', 'Đúng rồi, cô bên cạnh là vợ chú.'],
+      ['B', '是， 旁边 是 他 妻子。', 'Đúng rồi, bên cạnh là vợ chú.'],
       ['A', '这个 孩子 真 可爱， 很 像 你！', 'Đứa bé này đáng yêu quá, giống bạn ghê!'],
       ['B', '是 我！ 那 时候 我 又 矮 又 胖。', 'Là tôi đấy! Hồi đó tôi vừa lùn vừa mập.'],
     ],
     grammar: [
       {
-        title: 'Giống như: 像…一样', pattern: 'A + 像 + B + 一样 + tính từ',
-        body: 'Ví A với B. Có thể bỏ phần 一样 khi chỉ nói giống nhau.',
+        title: 'Giống như: 像…一样', pattern: 'A + 像 + B + 一样 + tính từ   /   A + (很) 像 + B',
+        body: 'Ví A với B. Chỉ nói giống nhau thì bỏ 一样 và tính từ. Nói gộp hai người thì họ cùng đứng đầu câu: 你们两个很像.',
         ex: [['她 像 妈妈 一样 漂亮。', 'Cô ấy đẹp như mẹ.'], ['你们 两 个 很 像。', 'Hai bạn rất giống nhau.']],
       },
       {
@@ -103,7 +102,7 @@ TT.addLevel('hsk3', [
       ['搬', 'bān', '', 'chuyển, khuân', '我们 下 个 月 搬 家。', 'Tháng sau chúng tôi chuyển nhà.'],
       ['楼', 'lóu', 'lâu', 'tòa nhà; lầu', '这个 楼 很 高。', 'Tòa nhà này rất cao.'],
       ['层', 'céng', 'tầng', 'tầng', '办公室 在 十 层。', 'Văn phòng ở tầng mười.'],
-      ['电梯', 'diàntī', 'điện thê', 'thang máy', '电梯 坏 了， 我们 走路 吧。', 'Thang máy hỏng rồi, mình đi bộ thôi.'],
+      ['电梯', 'diàntī', 'điện thê', 'thang máy', '电梯 坏 了， 不 能 用。', 'Thang máy hỏng rồi, không dùng được.'],
       ['邻居', 'línjū', 'lân cư', 'hàng xóm', '我 的 邻居 都 很 客气。', 'Hàng xóm của tôi đều rất lịch sự.'],
       ['关', 'guān', 'quan', 'đóng, tắt', '请 关 门。', 'Xin đóng cửa.'],
       ['放', 'fàng', 'phóng', 'đặt, để', '椅子 放 在 这儿 吧。', 'Để ghế ở đây nhé.'],
@@ -116,11 +115,11 @@ TT.addLevel('hsk3', [
       ['B', '厨房 很 大， 冰箱 也 是 新 的。', 'Bếp rộng quá, tủ lạnh cũng mới.'],
       ['A', '冰箱 是 昨天 邻居 帮 我 搬 的。', 'Tủ lạnh hôm qua hàng xóm khuân giúp tôi đấy.'],
       ['B', '你 的 邻居 真 好！', 'Hàng xóm của bạn tốt quá!'],
-      ['A', '我们 关 灯， 去 饭馆 吃 晚饭 吧！', 'Mình tắt đèn rồi ra quán ăn tối nhé!'],
+      ['A', '走 吧， 我们 去 饭馆 吃 晚饭。 请 帮 我 关 一下 灯！', 'Đi thôi, mình ra quán ăn tối. Bạn tắt đèn giúp tôi nhé!'],
     ],
     grammar: [
       {
-        title: 'Đặt ở đâu: động từ + 在', pattern: 'Vật + 放在 / 坐在 + nơi',
+        title: 'Đặt ở đâu: động từ + 在', pattern: 'Vật hoặc người + động từ (放, 坐, 住) + 在 + nơi',
         body: 'Khi nói kết quả đồ vật hay người nằm ở đâu, 在 đứng ngay sau động từ.',
         ex: [['书 放 在 桌子 上。', 'Sách đặt trên bàn.'], ['他 坐 在 我 旁边。', 'Anh ấy ngồi cạnh tôi.']],
       },
@@ -137,7 +136,7 @@ TT.addLevel('hsk3', [
       ['饿', 'è', 'ngạ', 'đói', '我 饿 了， 我们 去 吃 晚饭 吧。', 'Tôi đói rồi, mình đi ăn tối đi.'],
       ['渴', 'kě', 'khát', 'khát', '你 渴 吗？', 'Bạn có khát không?'],
       ['饱', 'bǎo', 'bão', 'no', '我 吃 饱 了。', 'Tôi ăn no rồi.'],
-      ['面包', 'miànbāo', 'diện bao', 'bánh mì', '早上 我 吃 面包 和 鸡蛋。', 'Buổi sáng tôi ăn bánh mì và trứng.'],
+      ['面包', 'miànbāo', 'miến bao', 'bánh mì', '早上 我 吃 面包 和 鸡蛋。', 'Buổi sáng tôi ăn bánh mì và trứng.'],
       ['蛋糕', 'dàngāo', 'đản cao', 'bánh ngọt, bánh kem', '生日 蛋糕 很 大。', 'Bánh sinh nhật rất to.'],
       ['糖', 'táng', 'đường', 'kẹo; đường', '孩子 都 喜欢 吃 糖。', 'Trẻ con đều thích ăn kẹo.'],
       ['甜', 'tián', 'điềm', 'ngọt', '这个 西瓜 很 甜。', 'Quả dưa hấu này rất ngọt.'],
@@ -154,7 +153,7 @@ TT.addLevel('hsk3', [
       ['A', '喝 果汁 吧， 葡萄 的 还是 苹果 的？', 'Uống nước ép nhé, nho hay táo?'],
       ['B', '葡萄 的。 真 甜！', 'Nho đi. Ngọt thật!'],
       ['A', '香蕉 也 很 新鲜， 吃 一点儿 吧。', 'Chuối cũng tươi lắm, ăn một chút đi.'],
-      ['B', '谢谢， 我 中午 吃 饱 了！', 'Cảm ơn, buổi trưa tôi ăn no rồi!'],
+      ['B', '谢谢， 我 中午 吃 得 很 饱！', 'Cảm ơn, buổi trưa tôi ăn no lắm!'],
     ],
     grammar: [
       {
@@ -177,7 +176,7 @@ TT.addLevel('hsk3', [
       ['双', 'shuāng', 'song', 'đôi (để đếm)', '我 想 买 一 双 鞋。', 'Tôi muốn mua một đôi giày.'],
       ['包', 'bāo', 'bao', 'túi, cặp', '你 的 包 里 有 什么？', 'Trong túi bạn có gì?'],
       ['伞', 'sǎn', 'tán', 'ô, dù', '我 的 伞 在 包 里。', 'Ô của tôi ở trong túi.'],
-      ['蓝', 'lán', 'lam', 'xanh da trời', '我 最 喜欢 蓝 的。', 'Tôi thích cái xanh da trời nhất.'],
+      ['蓝', 'lán', 'lam', 'xanh dương (xanh da trời, xanh nước biển)', '我 最 喜欢 蓝 的。', 'Tôi thích cái xanh da trời nhất.'],
       ['绿', 'lǜ', 'lục', 'xanh lá', '我 喜欢 喝 绿 茶。', 'Tôi thích uống trà xanh.'],
       ['黄', 'huáng', 'hoàng', 'vàng (màu)', '她 买 了 一 条 黄 裙子。', 'Cô ấy mua một cái váy vàng.'],
       ['短', 'duǎn', 'đoản', 'ngắn', '这 条 裤子 有点儿 短。', 'Cái quần này hơi ngắn.'],
@@ -194,11 +193,11 @@ TT.addLevel('hsk3', [
       ['A', '有点儿 短， 有 大 一点儿 的 吗？', 'Hơi ngắn, có cái rộng hơn một chút không?'],
       ['B', '有， 这 件 大 一点儿。', 'Có ạ, cái này rộng hơn một chút.'],
       ['A', '这 件 我 很 满意！ 多少 钱？', 'Cái này tôi ưng lắm! Bao nhiêu tiền?'],
-      ['B', '九十九 元。', 'Chín mươi chín tệ ạ.'],
+      ['B', '九十九 块。', 'Chín mươi chín tệ ạ.'],
     ],
     grammar: [
       {
-        title: 'Đọc giá: 元 và 角', pattern: 'Số + 元 + số + 角',
+        title: 'Đọc giá: 元 và 角', pattern: 'Số + 元 (+ số + 角)',
         body: 'Bảng giá viết 元, 角. Khi nói chuyện người ta đọc là 块 và 毛. Mười hào là một tệ.',
         ex: [['两 元 五 角', 'hai tệ năm hào'], ['这 双 鞋 三 百 元。', 'Đôi giày này ba trăm tệ.']],
       },
@@ -246,11 +245,11 @@ TT.addLevel('hsk3', [
       ['普通话', 'pǔtōnghuà', 'phổ thông thoại', 'tiếng phổ thông', '你 的 普通话 说 得 很 好。', 'Bạn nói tiếng phổ thông rất tốt.'],
       ['词语', 'cíyǔ', 'từ ngữ', 'từ ngữ', '今天 学习 十 个 新 词语。', 'Hôm nay học mười từ mới.'],
       ['句子', 'jùzi', '', 'câu', '这个 句子 是 什么 意思？', 'Câu này nghĩa là gì?'],
-      ['字典', 'zìdiǎn', 'tự điển', 'từ điển', '我 的 手机 里 有 字典。', 'Trong điện thoại tôi có từ điển.'],
+      ['字典', 'zìdiǎn', 'tự điển', 'tự điển, từ điển (字典 tra chữ, 词典 tra từ)', '我 的 手机 里 有 字典。', 'Trong điện thoại tôi có từ điển.'],
       ['声音', 'shēngyīn', 'thanh âm', 'âm thanh, giọng', '她 的 声音 真 好听。', 'Giọng cô ấy hay thật.'],
       ['练习', 'liànxí', 'luyện tập', 'luyện tập', '我 每天 练习 二十 分钟。', 'Mỗi ngày tôi luyện hai mươi phút.'],
       ['复习', 'fùxí', 'phục tập', 'ôn tập', '考试 以前 要 复习。', 'Trước khi thi phải ôn tập.'],
-      ['提高', 'tígāo', 'đề cao', 'nâng cao', '我 想 提高 我 的 汉语。', 'Tôi muốn nâng cao tiếng Trung.'],
+      ['提高', 'tígāo', 'đề cao', 'nâng cao', '我 想 提高 汉语 水平。', 'Tôi muốn nâng cao trình độ tiếng Trung.'],
       ['水平', 'shuǐpíng', 'thủy bình', 'trình độ', '他 的 汉语 水平 很 高。', 'Trình độ tiếng Trung của anh ấy rất cao.'],
       ['清楚', 'qīngchu', 'thanh sở', 'rõ ràng', '老师 说 得 很 清楚。', 'Thầy cô nói rất rõ.'],
       ['明白', 'míngbai', 'minh bạch', 'hiểu rõ', '我 明白 你 的 意思。', 'Tôi hiểu ý bạn.'],
@@ -324,7 +323,7 @@ TT.addLevel('hsk3', [
       ['东', 'dōng', 'đông', 'phía đông', '向 东 走。', 'Đi về phía đông.'],
       ['西', 'xī', 'tây', 'phía tây', '超市 在 学校 西 边。', 'Siêu thị ở phía tây trường học.'],
       ['南', 'nán', 'nam', 'phía nam', '向 南 走 五 分钟。', 'Đi về phía nam năm phút.'],
-      ['北方', 'běifāng', 'bắc phương', 'miền bắc', '北方 的 冬天 很 冷。', 'Mùa đông miền bắc rất lạnh.'],
+      ['北方', 'běifāng', 'bắc phương', 'miền bắc, phía bắc (北 là “bắc”)', '北方 的 冬天 很 冷。', 'Mùa đông miền bắc rất lạnh.'],
       ['中间', 'zhōngjiān', 'trung gian', 'ở giữa', '她 坐 在 我们 中间。', 'Cô ấy ngồi giữa chúng tôi.'],
       ['附近', 'fùjìn', 'phụ cận', 'gần đây, lân cận', '附近 有 银行 吗？', 'Gần đây có ngân hàng không?'],
       ['公园', 'gōngyuán', 'công viên', 'công viên', '周末 我们 去 公园 玩。', 'Cuối tuần chúng tôi đi công viên chơi.'],
@@ -345,14 +344,14 @@ TT.addLevel('hsk3', [
     ],
     grammar: [
       {
-        title: 'Ở phía nào: phương hướng + 边', pattern: 'A + 在 + B + 东 / 西 / 南 / 北 + 边',
+        title: 'Ở phía nào: phương hướng + 边', pattern: 'A + 在 + B + 东 / 西 / 南 / 北 + 边   /   B + 的 + 东 / 西 / 南 / 北 + 边 + 是 + A',
         body: 'Nơi làm mốc đứng trước, hướng đứng sau: “trường học phía tây”.',
         ex: [['公园 在 学校 南 边。', 'Công viên ở phía nam trường học.'], ['银行 的 西 边 是 超市。', 'Phía tây ngân hàng là siêu thị.']],
       },
       {
         title: 'Ở giữa hai nơi', pattern: 'A + 在 + B + 和 + C + 中间',
-        body: '中间 đứng cuối, sau khi đã kể hai nơi.',
-        ex: [['超市 在 银行 和 学校 中间。', 'Siêu thị ở giữa ngân hàng và trường học.'], ['椅子 放 在 中间 吧。', 'Để ghế ở giữa nhé.']],
+        body: '中间 đứng cuối, sau khi đã kể hai nơi. Khi ai cũng hiểu ở giữa cái gì thì chỉ cần nói 在中间.',
+        ex: [['超市 在 银行 和 学校 中间。', 'Siêu thị ở giữa ngân hàng và trường học.'], ['椅子 放 在 桌子 和 门 中间 吧。', 'Để ghế ở giữa bàn và cửa nhé.']],
       },
     ],
   },
@@ -372,14 +371,14 @@ TT.addLevel('hsk3', [
       ['米', 'mǐ', 'mễ', 'mét', '我 弟弟 一 米 八。', 'Em trai tôi cao một mét tám.'],
       ['决定', 'juédìng', 'quyết định', 'quyết định', '我 决定 去 中国 学习。', 'Tôi quyết định sang Trung Quốc học.'],
     ],
-    scene: 'Hai người bạn nói về chuyến đi ngày mai.',
+    scene: 'Hai người bạn nói về chuyến đi sắp tới.',
     lines: [
       ['A', '我 决定 去 中国 旅游！', 'Tôi quyết định đi du lịch Trung Quốc!'],
       ['B', '太 好 了！ 你 想 看 什么？', 'Tuyệt quá! Bạn muốn xem gì?'],
       ['A', '我 想 看 熊猫， 还 想 去 爬山。', 'Tôi muốn xem gấu trúc, còn muốn đi leo núi nữa.'],
       ['B', '护照 准备 好 了 吗？', 'Hộ chiếu chuẩn bị xong chưa?'],
       ['A', '准备 好 了， 行李箱 和 照相机 也 准备 好 了。', 'Xong rồi, va li và máy ảnh cũng xong rồi.'],
-      ['B', '明天 我 开车 经过 你 家， 送 你 去 机场。', 'Mai tôi lái xe qua nhà bạn, đưa bạn ra sân bay.'],
+      ['B', '那 天 我 开车 经过 你 家， 可以 送 你 去 机场。', 'Hôm đó tôi lái xe qua nhà bạn, có thể đưa bạn ra sân bay.'],
     ],
     grammar: [
       {
@@ -433,9 +432,9 @@ TT.addLevel('hsk3', [
     ],
   },
   {
-    title: 'Một ngày của tôi', sign: '习惯', goal: 'Kể thói quen từ sáng đến tối, nói giờ hơn, kém.',
+    title: 'Một ngày của tôi', sign: '习惯', goal: 'Kể thói quen từ sáng đến tối, nói giờ với 一刻 (mười lăm phút).',
     words: [
-      ['习惯', 'xíguàn', 'tập quán', 'thói quen; quen với', '早 起床 是 好 习惯。', 'Dậy sớm là thói quen tốt.'],
+      ['习惯', 'xíguàn', 'tập quán', 'thói quen; quen với', '每天 锻炼 是 好 习惯。', 'Tập thể dục mỗi ngày là thói quen tốt.'],
       ['刷', 'shuā', '', 'chải, cọ', '睡觉 以前 要 刷 牙。', 'Trước khi ngủ phải đánh răng.'],
       ['洗澡', 'xǐzǎo', '', 'tắm', '我 晚上 洗澡。', 'Tôi tắm buổi tối.'],
       ['刻', 'kè', 'khắc', 'khắc (15 phút)', '现在 七 点 一 刻。', 'Bây giờ là bảy giờ mười lăm.'],
@@ -451,7 +450,7 @@ TT.addLevel('hsk3', [
     scene: 'Hai đồng nghiệp nói về nếp sinh hoạt.',
     lines: [
       ['A', '你 每天 几 点 起床？', 'Mỗi ngày bạn dậy lúc mấy giờ?'],
-      ['B', '六 点 一 刻。 我 习惯 早 起床。', 'Sáu giờ mười lăm. Tôi quen dậy sớm.'],
+      ['B', '六 点 一 刻。 我 已经 习惯 了。', 'Sáu giờ mười lăm. Tôi quen rồi.'],
       ['A', '起床 以后 做 什么？', 'Dậy rồi bạn làm gì?'],
       ['B', '先 刷 牙， 然后 锻炼 一会儿， 再 洗澡。', 'Đánh răng trước, sau đó tập thể dục một lát rồi tắm.'],
       ['A', '你 自己 做饭 吗？', 'Bạn tự nấu ăn à?'],
@@ -459,13 +458,13 @@ TT.addLevel('hsk3', [
     ],
     grammar: [
       {
-        title: 'Một lát: 一会儿', pattern: 'Động từ + 一会儿   /   一会儿 + động từ',
+        title: 'Một lát: 一会儿', pattern: 'Động từ + 一会儿 + (danh từ)   /   一会儿 + động từ',
         body: 'Đứng sau động từ là “làm một lát”. Đứng trước động từ là “lát nữa sẽ làm”.',
         ex: [['我们 休息 一会儿 吧。', 'Mình nghỉ một lát đi.'], ['我 一会儿 去 找 你。', 'Lát nữa tôi đến tìm bạn.']],
       },
       {
         title: 'Tự mình: 自己', pattern: 'A + 自己 + động từ',
-        body: '自己 đứng sau người, trước động từ. Cũng dùng để nói “của chính mình”.',
+        body: '自己 đứng sau người, trước động từ. Muốn nói “của mình” thì thêm 的: 自己的房间 là “phòng của mình”.',
         ex: [['你 自己 去 吗？', 'Bạn tự đi à?'], ['这 是 我 自己 写 的。', 'Cái này do chính tôi viết.']],
       },
     ],
@@ -489,15 +488,15 @@ TT.addLevel('hsk3', [
     scene: 'Phòng nhân sự tìm người góp tiết mục.',
     lines: [
       ['A', '公司 要 举行 新年 聚会， 你 愿意 表演 节目 吗？', 'Công ty sắp tổ chức tiệc năm mới, bạn góp một tiết mục được không?'],
-      ['B', '我 不 会 唱歌， 但是 我 愿意 画 画。', 'Tôi không biết hát, nhưng tôi sẵn lòng vẽ tranh.'],
+      ['B', '我 不 会 唱歌， 但是 我 可以 画 画。', 'Tôi không biết hát, nhưng tôi có thể vẽ tranh.'],
       ['A', '你 想 画 什么？', 'Bạn muốn vẽ gì?'],
       ['B', '我 想 画 马。 其他 人 表演 什么？', 'Tôi muốn vẽ ngựa. Những người khác diễn gì?'],
       ['A', '有 人 唱歌， 有 人 跳舞， 大家 都 很 热情。', 'Có người hát, có người nhảy, ai cũng nhiệt tình.'],
-      ['B', '多么 有意思 的 节日 啊！', 'Ngày lễ thú vị biết bao!'],
+      ['B', '多么 有意思 的 聚会 啊！', 'Buổi tiệc thú vị biết bao!'],
     ],
     grammar: [
       {
-        title: 'Biết bao: 多么…啊', pattern: '多么 + tính từ + 啊！',
+        title: 'Biết bao: 多么…啊', pattern: '多么 + tính từ + (的 + danh từ) + 啊！',
         body: 'Câu cảm thán. Khi nói chuyện thường rút 多么 thành 多.',
         ex: [['这个 孩子 多么 可爱 啊！', 'Đứa bé này đáng yêu biết bao!'], ['今天 的 月亮 多么 漂亮 啊！', 'Trăng hôm nay đẹp biết bao!']],
       },
@@ -531,7 +530,7 @@ TT.addLevel('hsk3', [
       ['B', '没有。 我 以为 她 会 生气， 其实 她 笑 着 跟 我 说话。', 'Không ạ. Em tưởng cô sẽ giận, thật ra cô cười nói chuyện với em.'],
       ['A', '那 你 害怕 什么？', 'Vậy em sợ gì?'],
       ['B', '我 不 敢 告诉 妈妈。', 'Em không dám nói với mẹ.'],
-      ['A', '慢慢 地 讲， 妈妈 会 明白。 我 相信 你！', 'Cứ từ từ kể, mẹ sẽ hiểu. Chị tin em!'],
+      ['A', '慢慢 地 跟 妈妈 讲， 她 会 明白 的。 我 相信 你！', 'Cứ từ từ kể với mẹ, mẹ sẽ hiểu mà. Chị tin em!'],
     ],
     grammar: [
       {
@@ -554,7 +553,7 @@ TT.addLevel('hsk3', [
       ['必须', 'bìxū', 'tất tu', 'bắt buộc phải', '明天 你 必须 来。', 'Ngày mai bạn phải đến.'],
       ['当然', 'dāngrán', 'đương nhiên', 'đương nhiên', '当然 可以！', 'Đương nhiên là được!'],
       ['或者', 'huòzhě', 'hoặc giả', 'hoặc', '坐 地铁 或者 坐 公共汽车 都 可以。', 'Đi tàu điện ngầm hoặc xe buýt đều được.'],
-      ['虽然', 'suīrán', 'tuy nhiên', 'tuy, mặc dù', '虽然 很 累， 但是 很 高兴。', 'Tuy rất mệt nhưng rất vui.'],
+      ['虽然', 'suīrán', 'tuy nhiên', 'tuy, mặc dù (không phải “tuy nhiên”)', '虽然 很 累， 但是 很 高兴。', 'Tuy rất mệt nhưng rất vui.'],
       ['而且', 'érqiě', 'nhi thả', 'hơn nữa, mà còn', '他 很 聪明， 而且 很 努力。', 'Anh ấy thông minh, hơn nữa còn chăm chỉ.'],
       ['只', 'zhǐ', 'chỉ', 'chỉ', '我 只 有 十 元。', 'Tôi chỉ có mười tệ.'],
       ['重要', 'zhòngyào', 'trọng yếu', 'quan trọng', '这 件 事情 很 重要。', 'Việc này rất quan trọng.'],
@@ -574,12 +573,12 @@ TT.addLevel('hsk3', [
     grammar: [
       {
         title: 'Tuy … nhưng …: 虽然…但是…', pattern: '虽然 + vế một， 但是 + vế hai',
-        body: 'Có 虽然 thì vế sau gần như luôn có 但是 hoặc 可是.',
-        ex: [['虽然 下雨， 但是 他 还 去 跑步。', 'Tuy trời mưa nhưng anh ấy vẫn đi chạy bộ.'], ['虽然 有点儿 贵， 但是 质量 很 好。', 'Tuy hơi đắt nhưng chất lượng tốt.']],
+        body: 'Có 虽然 thì vế sau thường có 但是 hoặc 可是. Người ở vế sau đứng sau 但是.',
+        ex: [['虽然 下雨 了， 但是 他 还 在 跑步。', 'Tuy trời mưa rồi nhưng anh ấy vẫn đang chạy bộ.'], ['虽然 有点儿 贵， 但是 质量 很 好。', 'Tuy hơi đắt nhưng chất lượng tốt.']],
       },
       {
-        title: 'Hai chữ “hay, hoặc”', pattern: '还是 trong câu hỏi   /   或者 trong câu kể',
-        body: '还是 bắt người nghe chọn. 或者 nói cái nào cũng được.',
+        title: 'Hai chữ “hay, hoặc”', pattern: '还是 khi phải chọn một   /   或者 khi cái nào cũng được',
+        body: '还是 dùng khi phải chọn một, kể cả trong câu có “không biết”: 我不知道今天去还是明天去. 或者 nói cái nào cũng được.',
         ex: [['你 喝 绿 茶 还是 喝 咖啡？', 'Bạn uống trà xanh hay cà phê?'], ['我 想 喝 茶 或者 咖啡。', 'Tôi muốn uống trà hoặc cà phê.']],
       },
     ],
@@ -587,7 +586,7 @@ TT.addLevel('hsk3', [
   {
     title: 'Gặp lại thầy cũ', sign: '变化', goal: 'So sánh xưa và nay, kể chuyện vừa gặp ai.',
     words: [
-      ['变化', 'biànhuà', 'biến hóa', 'thay đổi', '这个 城市 变化 很 大。', 'Thành phố này thay đổi nhiều.'],
+      ['变化', 'biànhuà', 'biến hóa', 'sự thay đổi, thay đổi', '这个 城市 变化 很 大。', 'Thành phố này thay đổi nhiều.'],
       ['过去', 'guòqù', 'quá khứ', 'trước đây, quá khứ', '过去 这儿 没有 地铁。', 'Trước đây chỗ này không có tàu điện ngầm.'],
       ['刚才', 'gāngcái', 'cương tài', 'vừa nãy', '刚才 谁 来 了？', 'Vừa nãy ai đến vậy?'],
       ['一直', 'yìzhí', 'nhất trực', 'suốt, vẫn luôn', '我 一直 在 这儿 工作。', 'Tôi vẫn luôn làm việc ở đây.'],
@@ -611,7 +610,7 @@ TT.addLevel('hsk3', [
     ],
     grammar: [
       {
-        title: 'Càng … càng …: 越…越…', pattern: '越 + động từ / tính từ + 越 + tính từ',
+        title: 'Càng … càng …: 越…越…', pattern: '越 + động từ / tính từ + 越 + tính từ / từ chỉ cảm xúc',
         body: 'Vế sau tăng theo vế trước. Không thêm 很.',
         ex: [['他 越 跑 越 快。', 'Anh ấy càng chạy càng nhanh.'], ['汉语 越 学 越 有意思。', 'Tiếng Trung càng học càng thú vị.']],
       },
@@ -629,10 +628,10 @@ TT.addLevel('hsk3', [
       ['了解', 'liǎojiě', 'liễu giải', 'hiểu rõ, tìm hiểu', '我 很 了解 他。', 'Tôi rất hiểu anh ấy.'],
       ['相同', 'xiāngtóng', 'tương đồng', 'giống nhau', '我们 的 意见 相同。', 'Ý kiến của chúng tôi giống nhau.'],
       ['影响', 'yǐngxiǎng', 'ảnh hưởng', 'ảnh hưởng', '别 影响 别人 休息。', 'Đừng làm ảnh hưởng người khác nghỉ ngơi.'],
-      ['作用', 'zuòyòng', 'tác dụng', 'tác dụng', '这 种 药 作用 很 大。', 'Loại thuốc này tác dụng rất tốt.'],
+      ['作用', 'zuòyòng', 'tác dụng', 'tác dụng', '这 种 药 作用 很 大。', 'Loại thuốc này tác dụng rất mạnh.'],
       ['表示', 'biǎoshì', 'biểu thị', 'bày tỏ, tỏ ý', '他 表示 同意。', 'Anh ấy tỏ ý đồng ý.'],
       ['使', 'shǐ', 'sử', 'khiến, làm cho', '这个 故事 使 我 很 难过。', 'Câu chuyện này khiến tôi rất buồn.'],
-      ['根据', 'gēnjù', '', 'dựa theo, căn cứ', '根据 新闻， 明天 会 下 雪。', 'Theo tin tức, ngày mai sẽ có tuyết.'],
+      ['根据', 'gēnjù', '', 'dựa theo, căn cứ', '根据 客户 的 意见， 我们 改 了 产品。', 'Dựa theo ý kiến của khách hàng, chúng tôi đã sửa sản phẩm.'],
       ['除了', 'chúle', 'trừ liễu', 'ngoài (… ra), trừ', '除了 他， 大家 都 来 了。', 'Trừ anh ấy, mọi người đều đến.'],
       ['一般', 'yìbān', 'nhất ban', 'thường thì; bình thường', '我 一般 七 点 起床。', 'Tôi thường dậy lúc bảy giờ.'],
       ['信', 'xìn', 'tín', 'lá thư; tin', '这 是 谁 的 信？', 'Đây là thư của ai?'],
@@ -655,7 +654,7 @@ TT.addLevel('hsk3', [
       },
       {
         title: 'Khiến cho: 使', pattern: 'A + 使 + người + cảm xúc / thay đổi',
-        body: 'Nghĩa giống 让 nhưng trang trọng hơn, hay gặp trong văn viết.',
+        body: 'Khi nghĩa là “khiến cho” thì giống 让 nhưng trang trọng hơn, hay gặp trong văn viết. Bảo ai làm việc gì thì chỉ dùng 让, không dùng 使.',
         ex: [['音乐 使 人 快乐。', 'Âm nhạc khiến con người vui vẻ.'], ['这个 工作 使 我 进步 很 大。', 'Công việc này giúp tôi tiến bộ nhiều.']],
       },
     ],
@@ -671,8 +670,8 @@ TT.addLevel('hsk3', [
       ['碗', 'wǎn', 'oản', 'cái bát, chén', '我 吃 了 两 碗 米饭。', 'Tôi ăn hai bát cơm.'],
       ['拿', 'ná', '', 'cầm, lấy', '请 帮 我 拿 一下 包。', 'Cầm giúp tôi cái túi một chút.'],
       ['换', 'huàn', 'hoán', 'đổi, thay', '我 想 换 一 个 新 手机。', 'Tôi muốn đổi điện thoại mới.'],
-      ['打扫', 'dǎsǎo', 'đả tảo', 'quét dọn', '我 每 个 周末 打扫 房间。', 'Cuối tuần nào tôi cũng dọn phòng.'],
-      ['帮忙', 'bāngmáng', '', 'giúp một tay', '谢谢 你 来 帮忙。', 'Cảm ơn bạn đến giúp.'],
+      ['打扫', 'dǎsǎo', 'đả tảo', 'quét dọn', '我 每 个 周末 都 打扫 房间。', 'Cuối tuần nào tôi cũng dọn phòng.'],
+      ['帮忙', 'bāngmáng', '', 'giúp một tay (không thêm người phía sau; “giúp tôi” là 帮我)', '谢谢 你 来 帮忙。', 'Cảm ơn bạn đến giúp.'],
     ],
     scene: 'Về đến nhà, thấy bếp lộn xộn.',
     lines: [
@@ -687,12 +686,12 @@ TT.addLevel('hsk3', [
     grammar: [
       {
         title: 'Xử lý một vật: 把', pattern: 'A + 把 + vật + động từ + kết quả',
-        body: 'Dùng khi làm gì đó khiến đồ vật đổi chỗ hoặc đổi trạng thái. Sau động từ luôn phải có thêm kết quả, nơi chốn hoặc 了.',
+        body: 'Dùng khi làm gì đó khiến đồ vật đổi chỗ hoặc đổi trạng thái. Động từ không đứng một mình ở cuối: phía sau phải có gì đó, như kết quả, nơi chốn, người nhận hoặc 了.',
         ex: [['我 把 作业 做 完 了。', 'Tôi làm xong bài tập rồi.'], ['请 把 书 放 在 桌子 上。', 'Xin đặt sách lên bàn.']],
       },
       {
         title: 'Bị, được: 被', pattern: 'Vật + 被 + (người) + động từ + kết quả',
-        body: 'Thứ tự giống “bị” của tiếng Việt. Có thể bỏ người làm nếu không biết hoặc không cần nói.',
+        body: 'Thứ tự giống “bị” của tiếng Việt, nhưng chỉ dùng khi có người hay vật khác tác động. Có thể bỏ người làm nếu không biết hoặc không cần nói.',
         ex: [['我 的 自行车 被 他 借 走 了。', 'Xe đạp của tôi bị anh ấy mượn đi rồi.'], ['苹果 被 孩子 吃 完 了。', 'Táo bị bọn trẻ ăn hết rồi.']],
       },
     ],
