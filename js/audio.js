@@ -19,16 +19,16 @@
   let el = null, now = null;
   TT.audio = {
     rate: 1, // 1 là chậm rãi cho người học, 1.15 là tốc độ nói tự nhiên
-    // x: {word:'你好'} | {syl:'ma1', say:'妈'} | {sentence:'你 好！'}. Trả về Promise, lỗi khi không phát được bằng cách nào.
+    // x: {word:'你好'} | {syl:'ma1', say:'妈'} | {sentence:'你 好！'}. Trả về Promise, giá trị true khi phát hết câu, lỗi khi không phát được bằng cách nào.
     play(x, { slow = false } = {}) {
       TT.audio.stop();
       // Dùng chung một thẻ audio: iPhone chỉ cho thẻ đã được người dùng bấm phát tiếp các câu sau.
       const a = (el ||= new Audio()), me = (now = {}), file = src(x);
       const url = TT.PACK ? TT.PACK.url(file) : file; // PACK chỉ có ở bản đóng gói, xem tools/build-preview.js
       return new Promise((ok, no) => {
-        me.end = ok; // bị câu khác chen vào thì coi như xong
+        me.end = () => ok(false); // bị câu khác chen vào: xong, nhưng chưa phát hết
         const fail = e => { if (now === me) no(e); };
-        a.onended = () => { if (now === me) ok(); }; a.onerror = () => fail(new Error('Không tải được âm thanh'));
+        a.onended = () => { if (now === me) ok(true); }; a.onerror = () => fail(new Error('Không tải được âm thanh'));
         const start = u => { if (now !== me) return; a.src = u; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
         typeof url === 'string' ? start(url) : url.then(start, fail);
       }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== me) return; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).catch(() => { throw e; }); });

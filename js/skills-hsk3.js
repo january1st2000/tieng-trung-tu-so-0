@@ -97,7 +97,7 @@ TT.addSkills({
     rq: [['Trên bánh có gì?', 1, 'Nho và chuối', 'Táo và nho', 'Kẹo'], ['Vì sao bánh không ngọt lắm?', 2, 'Trẻ con không nên ăn nhiều đường', 'Trong nhà hết đường', 'Con gái không thích ngọt']],
   },
   'hsk3-17': {
-    hear: [['A', '你 看， 我 买 了 一 双 鞋 和 一 个 包。', 'Bạn xem, tôi mua một đôi giày và một cái túi.'], ['B', '真 漂亮！ 包 花 了 多少 钱？', 'Đẹp thật! Túi hết bao nhiêu tiền?'], ['A', '包 三 百 元， 鞋 九十九 元。', 'Túi ba trăm tệ, giày chín mươi chín tệ.'], ['B', '你 怎么 没 买 帽子？', 'Sao bạn không mua mũ?'], ['A', '帽子 没有 蓝 的， 我 不 满意。', 'Mũ không có màu xanh da trời, tôi không ưng.']],
+    hear: [['A', '你 看， 我 买 了 一 双 鞋 和 一 个 包。', 'Bạn xem, tôi mua một đôi giày và một cái túi.'], ['B', '真 漂亮！ 包 花 了 多少 钱？', 'Đẹp thật! Túi hết bao nhiêu tiền?'], ['A', '包 三 百 元， 这 双 鞋 九十九 元。', 'Túi ba trăm tệ, đôi giày này chín mươi chín tệ.'], ['B', '你 怎么 没 买 帽子？', 'Sao bạn không mua mũ?'], ['A', '帽子 没有 蓝 的， 我 不 满意。', 'Mũ không có màu xanh da trời, tôi không ưng.']],
     hq: [['Đôi giày giá bao nhiêu?', 2, '99 tệ', '300 tệ', '399 tệ'], ['Vì sao cô ấy không mua mũ?', 4, 'Không có màu xanh da trời', 'Đắt quá', 'Nhỏ quá']],
     read: [['外面 下雨， 我 没 带 伞， 就 进 了 一 个 商店。', 'Bên ngoài mưa, tôi không mang ô nên vào một cửa hàng.'], ['商店 里 有 很 多 衬衫： 白 的、 蓝 的、 绿 的 和 黄 的。', 'Trong cửa hàng có nhiều áo sơ mi: trắng, xanh da trời, xanh lá và vàng.'], ['我 试 了 一 件 蓝 的， 有点儿 短。', 'Tôi thử một cái xanh da trời, hơi ngắn.'], ['后来 我 买 了 一 件 绿 的， 我 很 满意。', 'Sau đó tôi mua một cái xanh lá, tôi rất ưng.']],
     rq: [['Vì sao người viết vào cửa hàng?', 0, 'Trời mưa, không có ô', 'Muốn mua quà', 'Hẹn gặp bạn'], ['Người viết mua áo màu gì?', 3, 'Xanh lá', 'Xanh da trời', 'Trắng']],

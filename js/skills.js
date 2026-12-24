@@ -41,9 +41,9 @@ globalThis.TT.createSkills = ui => {
     const me = ++run, zs = [...box.querySelectorAll('.read .zh')];
     for (const [i, [zh]] of lesson.skills.read.entries()) {
       zs[i].classList.add('speaking');
-      try { await play({ sentence: zh }, btn); } catch { zs[i].classList.remove('speaking'); return; }
+      const full = await play({ sentence: zh }, btn).catch(() => false);
       zs[i].classList.remove('speaking');
-      if (me !== run) return;
+      if (!full || me !== run) return;
     }
   };
 
@@ -82,7 +82,7 @@ globalThis.TT.createSkills = ui => {
   const compare = async () => {
     const me = run, c = clip, t = ++turn, a = (mine ||= new Audio());
     a.src = c; a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; }, () => {}); // xin phép phát ngay lúc bấm, iPhone không cho xin sau
-    try { await play({ sentence: lesson.dialog.lines[at][1] }, $('.hear', box)); } catch { /* đã báo lỗi, vẫn cho nghe giọng mình */ }
+    try { if (!(await play({ sentence: lesson.dialog.lines[at][1] }, $('.hear', box)))) return; } catch { /* đã báo lỗi, vẫn cho nghe giọng mình */ }
     if (me !== run || c !== clip || t !== turn) return;
     a.muted = false; a.currentTime = 0; a.play().catch(() => {});
   };
@@ -95,7 +95,7 @@ globalThis.TT.createSkills = ui => {
     el.innerHTML = `${pick}<p class="cnt">${l && at === 0 ? lesson.dialog.scene : `Câu ${at + 1} trên ${ls.length}`}</p><div class="card">${me ? `<p class="cnt">Đến lượt bạn, nói bằng tiếng Trung:</p><p class="mean">${l[3]}</p><div id="goi-y"></div>` : sentence(l.slice(1))}</div>
       <div class="row">${me ? '<button class="btn" data-act="role-next">Tôi nói xong rồi</button><button class="btn quiet" data-act="role-hint">Xem gợi ý</button>' : '<button class="btn" data-act="role-next">Tiếp</button>'}</div>`;
     $('[data-act=role-next]', el).focus({ preventScroll: true });
-    if (!me) { const t = run, i = at; play({ sentence: l[1] }, $('.hear', el), true).then(() => { if (t === run && i === at && mode === 'vai') { at++; drawRole(); } }, () => {}); }
+    if (!me) { const t = run, i = at; play({ sentence: l[1] }, $('.hear', el), true).then(full => { if (full && t === run && i === at && mode === 'vai') { at++; drawRole(); } }, () => {}); }
   };
 
   /* ---------- Viết ---------- */

@@ -13,7 +13,7 @@ TT.addSkills({
     rq: [['Mấy giờ chị gái về nhà?', 1, 'Tám giờ tối', 'Bảy rưỡi tối', 'Sáu giờ tối'], ['Thứ Bảy chị làm gì?', 2, 'Ở nhà nghỉ ngơi', 'Đi làm', 'Đi mua sắm']],
   },
   'hsk2-3': {
-    hear: [['A', '您 好， 请 问， 您 贵姓？', 'Chào ông, xin hỏi ông họ gì?'], ['B', '我 姓 王， 这 是 我 的 名片。', 'Tôi họ Vương, đây là danh thiếp của tôi.'], ['A', '王 先生， 欢迎 您！ 您 找 谁？', 'Ông Vương, hoan nghênh ông! Ông tìm ai ạ?'], ['B', '我 找 李 经理。', 'Tôi tìm quản lý Lý.'], ['A', '好， 请 坐， 我 去 找 她。', 'Vâng, mời ông ngồi, tôi đi tìm cô ấy.']],
+    hear: [['A', '您 好， 请 问， 您 贵姓？', 'Chào ông, xin hỏi ông họ gì?'], ['B', '我 姓 王， 这 是 我 的 名片。', 'Tôi họ Vương, đây là danh thiếp của tôi.'], ['A', '王 先生， 欢迎 您！ 您 找 谁？', 'Ông Vương, hoan nghênh ông! Ông tìm ai ạ?'], ['B', '我 想 找 李 经理。', 'Tôi muốn tìm quản lý Lý.'], ['A', '好， 请 坐， 我 去 找 她。', 'Vâng, mời ông ngồi, tôi đi tìm cô ấy.']],
     hq: [['Người khách họ gì?', 1, 'Vương', 'Lý', 'Nguyễn'], ['Ông ấy tìm ai?', 3, 'Quản lý Lý', 'Quản lý Vương', 'Một người bạn']],
     read: [['我 介绍 一下， 这 位 是 李 小姐。', 'Tôi xin giới thiệu, đây là cô Lý.'], ['她 是 我们 公司 的 经理。', 'Cô ấy là quản lý của công ty chúng tôi.'], ['那 位 先生 姓 王， 他 是 北京 人。', 'Vị kia họ Vương, ông ấy là người Bắc Kinh.'], ['名片 上 有 他 的 名字 和 电话。', 'Trên danh thiếp có tên và số điện thoại của ông ấy.']],
     rq: [['Cô Lý làm gì?', 1, 'Quản lý', 'Giáo viên', 'Bác sĩ'], ['Trên danh thiếp có gì?', 3, 'Tên và số điện thoại', 'Tên và địa chỉ nhà', 'Chỉ có tên']],
@@ -61,7 +61,7 @@ TT.addSkills({
     rq: [['Năm ngoái người viết đi đâu?', 2, 'Thượng Hải', 'Bắc Kinh', 'Hà Nội'], ['Tháng mấy người viết tốt nghiệp?', 3, 'Tháng 6', 'Tháng 9', 'Tháng 1']],
   },
   'hsk2-11': {
-    hear: [['A', '你 的 公司 有 多少 人？', 'Công ty bạn có bao nhiêu người?'], ['B', '有 两 百 人 左右。', 'Có khoảng hai trăm người.'], ['A', '男 的 多 还是 女 的 多？', 'Nam nhiều hay nữ nhiều?'], ['B', '女 的 比 男 的 多。', 'Nữ nhiều hơn nam.']],
+    hear: [['A', '你们 公司 有 多少 人？', 'Công ty bạn có bao nhiêu người?'], ['B', '有 两 百 人 左右。', 'Có khoảng hai trăm người.'], ['A', '男 的 多 还是 女 的 多？', 'Nam nhiều hay nữ nhiều?'], ['B', '女 的 比 男 的 多。', 'Nữ nhiều hơn nam.']],
     hq: [['Công ty có khoảng bao nhiêu người?', 1, '200 người', '100 người', '2.000 người'], ['Công ty có nam nhiều hay nữ nhiều?', 3, 'Nữ nhiều hơn', 'Nam nhiều hơn', 'Bằng nhau']],
     read: [['我 的 大学 有 一 万 个 学生。', 'Trường đại học của tôi có mười nghìn sinh viên.'], ['一半 是 男 学生， 一半 是 女 学生。', 'Một nửa là nam, một nửa là nữ.'], ['学习 汉语 的 学生 有 三 百 个 左右。', 'Có khoảng ba trăm sinh viên học tiếng Trung.'], ['今年 的 学生 比 去年 多。', 'Sinh viên năm nay nhiều hơn năm ngoái.']],
     rq: [['Bao nhiêu sinh viên học tiếng Trung?', 2, 'Khoảng 300', 'Khoảng 3.000', 'Một nửa trường'], ['So với năm ngoái, sinh viên năm nay thế nào?', 3, 'Nhiều hơn', 'Ít hơn', 'Bằng nhau']],

@@ -64,7 +64,7 @@ TT.addSkills({
     rq: [['Người viết thích gì?', 2, 'Nghe nhạc', 'Đọc sách', 'Mua sắm'], ['Buổi chiều thời tiết thế nào?', 3, 'Trời mưa', 'Trời nóng', 'Trời đẹp']],
   },
   'bai-11': {
-    hear: [['A', '喂， 爸爸， 你 在 做 什么？', 'Alô, bố ơi, bố đang làm gì?'], ['B', '我 在 看 电视。 你 几 点 回 家？', 'Bố đang xem tivi. Mấy giờ con về?'], ['A', '我 六 点 回 家。 妈妈 呢？', 'Sáu giờ con về. Còn mẹ?'], ['B', '妈妈 在 打电话。', 'Mẹ đang gọi điện thoại.']],
+    hear: [['A', '喂， 爸爸， 你 在 做 什么？', 'Alô, bố ơi, bố đang làm gì?'], ['B', '我 在 看 电视。 你 几 点 回 家？', 'Bố đang xem tivi. Mấy giờ con về?'], ['A', '我 六 点 回 家。 妈妈 在 做 什么？', 'Sáu giờ con về. Mẹ đang làm gì ạ?'], ['B', '妈妈 在 打电话。', 'Mẹ đang gọi điện thoại.']],
     hq: [['Người bố đang làm gì?', 1, 'Xem tivi', 'Gọi điện thoại', 'Ngủ'], ['Mấy giờ cô con gái về nhà?', 2, 'Sáu giờ', 'Tám giờ', 'Chín giờ']],
     read: [['我 家 有 狗， 也 有 猫。', 'Nhà tôi có chó, cũng có mèo.'], ['狗 喜欢 看 电视， 猫 喜欢 睡觉。', 'Chó thích xem tivi, mèo thích ngủ.'], ['昨天 我 回 家， 没 看见 猫。', 'Hôm qua tôi về nhà, không thấy mèo.'], ['猫 在 我 的 衣服 里 睡觉！', 'Mèo đang ngủ trong đống quần áo của tôi!']],
     rq: [['Con vật nào thích xem tivi?', 1, 'Chó', 'Mèo', 'Cả hai'], ['Con mèo ở đâu?', 3, 'Trong quần áo', 'Trước tivi', 'Ngoài cửa hàng']],

@@ -235,6 +235,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     },
     'nói: đóng vai, trang đọc câu người kia, tới lượt mình chỉ hiện nghĩa': async () => {
       const p = await open(); await p.goto(url + '#bai-3/noi'); await p.click('text=Đóng vai hội thoại'); await p.click('text=Người thứ hai');
+      await p.click('#noi .hear'); await p.waitForTimeout(400); assert.equal(await p.locator('#noi .zh').count(), 1, 'bấm nghe lại thì không được tự nhảy câu'); await p.click('[data-act=role-next]');
       const lines = await p.evaluate(() => TT.LESSONS[2].dialog.lines.map(l => [l[0], l[3]]));
       for (const [who, vi] of lines) {
         if (who === 'A') continue; // câu của trang tự chạy qua khi đọc xong

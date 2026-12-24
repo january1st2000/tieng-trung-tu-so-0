@@ -23,7 +23,7 @@
   const play = (what, el, quiet) => {
     document.querySelectorAll('.on-air').forEach(x => x.classList.remove('on-air'));
     el?.classList.add('on-air');
-    return TT.audio.play(what).then(heard => { if (heard) noSound = false; }, e => { // bị ngắt giữa chừng thì chưa kết luận gì
+    return TT.audio.play(what).then(heard => { if (heard) noSound = false; return heard; }, e => { // bị ngắt giữa chừng thì chưa kết luận gì
       if (e?.name === 'NotAllowedError') return; // trình duyệt chờ người học bấm nút nghe
       noSound = true;
       if (!quiet) say('Không phát được âm thanh. Kiểm tra mạng rồi bấm nghe lại.');
