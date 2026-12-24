@@ -67,7 +67,7 @@
         <div class="row">${next ? `<a class="btn gold" href="#${next.id}">${started ? 'Học tiếp' : 'Bắt đầu từ bài đầu tiên'}</a>` : ''}
         ${n ? `<a class="btn white" href="#on-tap">Ôn ${n} từ hôm nay</a>` : ''}
         ${!n && !next ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
-        <button class="greet" data-act="play" data-word="你好" aria-label="Nghe 你好, xin chào">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
+        <button class="greet" data-act="play" data-sentence="你 好！" aria-label="Nghe 你好, xin chào">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>
       <section class="band walk"><h2>Làm quen</h2><p>Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.</p>${street(TT.INTRO, 0)}</section>
       <section class="band walk two"><h2>Giao tiếp</h2><p>Mười bài theo tình huống thật. Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn.</p>${street(TT.LESSONS, 4)}</section>`;

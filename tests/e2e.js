@@ -120,6 +120,18 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       if (!(await p.evaluate(() => !!TT.PACK))) assert.ok(got.every(s => s < 300) && got.length >= 4, String(got));
       assert.deepEqual(real(p), []);
     },
+    'mọi nút nghe trên mọi màn hình đều có file âm thanh': async () => {
+      const p = await open(), need = new Set(), dir = d => new Set(fs.readdirSync(path.join(__dirname, '../audio', d)));
+      const grab = async () => (await p.evaluate(() => [...document.querySelectorAll('[data-act=play],[data-act=word]')].map(({ dataset: d }) =>
+        d.syl ? `am/${d.syl}` : d.sentence ? `cau/${TT.sentenceKey(d.sentence)}` : `tu/${TT.wordKey(d.word || d.w)}`))).forEach(f => need.add(f));
+      for (const id of ['trang-chu', ...(await p.evaluate(() => [...TT.INTRO, ...TT.LESSONS].map(l => l.id)))]) {
+        await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await grab();
+        if (id.startsWith('bai')) for (let s = 1; s < 3; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
+      }
+      const have = { am: dir('am'), tu: dir('tu'), cau: dir('cau') };
+      assert.ok(need.size > 300, String(need.size));
+      assert.deepEqual([...need].filter(f => !have[f.split('/')[0]].has(f.split('/')[1] + '.mp3')), []);
+    },
     'hash lạ về trang chủ': async () => { const p = await open(); await p.goto(url + '#bai-99'); assert.ok(await p.locator('.hero').isVisible()); },
   };
   for (const [name, vp, scheme] of [['điện thoại 360px', PHONE, 'light'], ['máy tính, nền tối', DESK, 'dark']])
