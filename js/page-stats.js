@@ -38,7 +38,7 @@ globalThis.TT.PAGES.push(ui => {
   const byDay = day => {
     const days = TT.range(day, span), ds = TT.daily(st(), days), min = ds.reduce((n, d) => n + d.min, 0), on = ds.filter(d => d.on).length, ends = [dm(days[0]), dm(days[span >> 1]), 'Hôm nay'];
     const gr = TT.growth(st(), days).map(d => ({ day: d.day, v: d.n })), ac = ds.map(d => ({ day: d.day, n: d.n, v: d.n >= 5 ? (100 * d.r) / d.n : null })), acN = ac.filter(d => d.v !== null).length;
-    return chart('bd-gio', 'Thời gian học', `${time(min * 60)} trong ${span} ngày, học ${on} ngày`, '', columns(ds), ends)
+    return chart('bd-gio', 'Phút học mỗi ngày', `${time(min * 60)} trong ${span} ngày, học ${on} ngày`, '', columns(ds), ends)
       + chart('bd-tu', 'Từ đã học, cộng dồn', `${num(gr.at(-1).v)} từ tới hôm nay, thêm ${gr.at(-1).v - gr[0].v} từ`, '', lines(gr, nice(Math.max(5, gr.at(-1).v)), '', p => `${vnDay(p.day)}: ${p.v} từ`), ends)
       + (acN > 1 ? chart('bd-dung', 'Tỷ lệ đúng', `${acN} ngày có từ 5 câu trở lên`, '', lines(ac, 100, '%', p => `${vnDay(p.day)}: ${p.v === null ? 'dưới 5 câu' : `đúng ${Math.round(p.v)}% của ${p.n} câu`}`), ends) : `<figure class="chart"><figcaption><b>Tỷ lệ đúng</b><span>Chưa đủ dữ liệu. Cần ít nhất hai ngày có từ 5 câu trở lên.</span></figcaption></figure>`)
       + `<details class="wide"><summary>Xem dạng bảng</summary><div class="scroll" tabindex="0" role="region" aria-label="Bảng số liệu theo ngày"><table><thead><tr><th>Ngày</th><th>Phút học</th><th>Câu đã làm</th><th>Câu đúng</th><th>Từ đã học</th></tr></thead><tbody>${ds.map((d, i) => `<tr><td>${vnDay(d.day)}</td><td>${d.min}</td><td>${d.n}</td><td>${d.r}</td><td>${gr[i].v}</td></tr>`).reverse().join('')}</tbody></table></div></details>`;

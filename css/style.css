@@ -334,8 +334,8 @@ fieldset button[aria-pressed=true], .pick button[aria-pressed=true] { background
 .part > h2 { margin: 44px 0 18px }
 .lvls { margin: 0; display: grid; gap: 10px; max-width: 680px }
 .lvls div { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 12px }
-.lvls dd { margin: 0; display: flex; align-items: center; gap: 10px }
-.lvls b { flex: none }
+.lvls + .hint { margin-top: 16px }
+.lvls dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 4ch; align-items: center; gap: 10px }
 .lvls i { height: 26px; background: var(--wall); min-width: 3px; border-radius: 2px }
 
 /* Hôm nay học gì, thống kê, từ vựng, lỗi sai, cài đặt */
@@ -400,7 +400,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .search input, .pickone select, .note-in textarea { font: 18px/1.4 Andika, var(--han); min-height: 52px; width: 100%; padding: 8px 14px; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 6px }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; margin: 18px 0 22px }
 @media (min-width: 761px) { .fold summary { display: none } }
-.kinds { max-width: 260px }
+.kinds { max-width: 260px; margin-bottom: 16px }
 .pickone { display: grid; gap: 4px }
 .pickone span { color: var(--soft); font-size: 16px }
 .pickone select { border-color: var(--rule); min-height: 48px }
@@ -443,7 +443,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .stand { font-size: 16px !important; margin-top: 8px }
 .speeds { display: inline-flex; flex-wrap: wrap; gap: 8px }
 .ways { margin-bottom: 4px !important }
-.mid { justify-content: center }
+.mid, .mid .speeds { justify-content: center }
 .cells { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center }
 .cells li { display: grid; justify-items: center; gap: 2px; min-width: 60px; padding: 8px 10px; border-radius: 6px; background: var(--badbg) }
 .cells .dung { background: var(--goodbg) }
@@ -518,8 +518,10 @@ dialog::backdrop { background: rgba(8, 28, 33, .62) }
   .top nav > a, .me summary { gap: 3px; font-size: 15px; padding: 0 2px }
   .dict li { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px }
   .dict a { grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: 6px }
-  .dict .ws { grid-column: 2; justify-self: start; grid-row: 2 }
-  .dict .star { grid-row: 1 }
+  .dict .hear { grid-area: 1 / 1 }
+  .dict a { grid-area: 1 / 2 }
+  .dict .star { grid-area: 1 / 3 }
+  .dict .ws { grid-area: 2 / 2; justify-self: start }
   .hbars div { grid-template-columns: minmax(0, 1fr); gap: 2px }
   .fourk td, .fourk th { font-size: 16px; padding-right: 8px }
   .plate .hz { width: calc(var(--n) * 46px) }
