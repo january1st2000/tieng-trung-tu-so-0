@@ -11,7 +11,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
 
 (async () => {
   await new Promise(r => srv.listen(0, r));
-  const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
+  const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const open = async (opt = {}, prep) => {
     const c = await b.newContext({ viewport: PHONE, ...opt }), p = await c.newPage();
     p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text()));
@@ -37,6 +37,14 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.click('[data-act=next]');
     }
   };
+  // Trả lời câu hỏi nghe hiểu, đọc hiểu; sai w câu đầu.
+  const skillQuiz = async (p, part, qs, w) => {
+    for (let i = 0; i < 2; i++) {
+      const ok = await p.evaluate(([k, i]) => { const id = location.hash.slice(1).split('/')[0]; return TT.LESSONS.find(l => l.id === id).skills[k][i][2]; }, [qs, i]);
+      const at = (await p.locator('[data-act=pick] span').allInnerTexts()).indexOf(ok); assert.ok(at >= 0, ok);
+      await p.locator('[data-act=pick]').nth(i < w ? (at + 1) % 3 : at).click(); assert.match(await text(p, '#quiz .fb p'), i < w ? /Chưa đúng/ : /Đúng rồi/); await p.click('[data-act=next]');
+    }
+  };
   const tests = {
     'học bài làm quen rồi sang bài kế': async () => {
       const p = await open();
@@ -52,7 +60,8 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'học bài 1, tải lại còn tiến độ, hôm sau có từ cần ôn': async () => {
       const p = await open({ timezoneId: 'Asia/Ho_Chi_Minh' }, p => p.clock.install({ time: new Date('2026-12-24T22:30:00+07:00') }));
       await p.goto(url + '#bai-1');
-      for (const t of ['hội thoại', 'ngữ pháp', 'kiểm tra']) await p.click(`text=Tiếp tục: ${t}`);
+      for (const t of ['hội thoại', 'ngữ pháp', '4 kỹ năng']) await p.click(`text=Tiếp tục: ${t}`);
+      await p.click('text=Sang phần kiểm tra');
       await answerAll(p, 2);
       assert.match(await text(p, '.result h2'), /6 trên 8/i);
       assert.equal(await p.locator('.again li').count(), 2);
@@ -88,7 +97,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'trình duyệt chặn lưu: vẫn học được và có báo': async () => {
       const p = await open({}, p => p.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('chặn', 'SecurityError'); } })));
       assert.ok(await p.locator('#bao-luu').isVisible());
-      await p.goto(url + '#bai-2'); await p.click('.steps button >> nth=3'); await answerAll(p);
+      await p.goto(url + '#bai-2'); await p.click('.steps button >> nth=4'); await answerAll(p);
       assert.match(await text(p, '.result h2'), /đúng hết/i);
       assert.deepEqual(real(p), []);
     },
@@ -98,7 +107,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       const n = +(await p.locator('.prog').getAttribute('aria-valuemax'));
       await p.click('.huge'); await p.waitForSelector('.toast:visible');
       await p.click('[data-act=skip-q]'); assert.equal(+(await p.locator('.prog').getAttribute('aria-valuemax')), n - 1);
-      await p.goto(url + '#bai-1'); await p.click('.steps button >> nth=3');
+      await p.goto(url + '#bai-1'); await p.click('.steps button >> nth=4');
       while (await p.locator('[data-act=pick]').count()) { assert.equal(await p.locator('.huge').count(), 0); await p.locator('[data-act=pick]').first().click(); await p.click('[data-act=next]'); }
     },
     'bấm từ hiện nghĩa, ẩn pinyin, viết chữ theo nét': async () => {
@@ -127,7 +136,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
         d.syl ? `am/${d.syl}` : d.sentence ? `cau/${TT.sentenceKey(d.sentence)}` : `tu/${TT.wordKey(d.word || d.w)}`))).forEach(f => need.add(f));
       for (const id of ['trang-chu', ...(await p.evaluate(() => [...TT.INTRO, ...TT.LESSONS].map(l => l.id)))]) {
         await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await grab();
-        if (!/^(trang|on-tap|xep|lam-quen)/.test(id)) for (let s = 1; s < 3; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
+        if (!/^(trang|on-tap|xep|lam-quen)/.test(id)) for (let s = 1; s < 4; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
       }
       const have = { am: dir('am'), tu: dir('tu'), cau: dir('cau') };
       assert.ok(need.size > 1000, String(need.size));
@@ -159,7 +168,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.click('[data-act=level][data-v=hsk3]'); assert.equal(await p.locator('.street li').count(), 30);
       await p.click('.street a >> nth=29'); await p.waitForURL(/#hsk3-30$/);
       await p.click('.plate a'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 3/);
-      await p.goto(url + '#bai-12'); await p.click('.steps button >> nth=3'); await answerAll(p);
+      await p.goto(url + '#bai-12'); await p.click('.steps button >> nth=4'); await answerAll(p);
       assert.match(await text(p, '.result .btn'), /Sang HSK 2/i); await p.click('.result .btn >> nth=0'); await p.waitForURL(/#hsk2-1$/);
       assert.deepEqual(real(p), []);
     },
@@ -183,6 +192,81 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.click('[data-act=again]'); assert.equal(+(await p.locator('.prog').getAttribute('aria-valuenow')), 0);
       assert.deepEqual(real(p), []);
     },
+    'nghe hiểu: nghe cả đoạn mới, trả lời, lời thoại hiện ra': async () => {
+      const got = new Set(), p = await open({}, p => { p.on('request', r => /\.mp3/.test(r.url()) && got.add(r.url())); });
+      await p.goto(url + '#bai-7/nghe'); assert.ok(await p.locator('#luyen .talk').isHidden());
+      await p.click('[data-act=rate]'); assert.ok(await p.evaluate(() => TT.audio.rate) > 1.1);
+      await p.click('#luyen [data-act=play-all]');
+      await p.waitForFunction(() => document.querySelector('#luyen .talk li:last-child').classList.contains('speaking'), null, { timeout: 30000 });
+      if (!(await p.evaluate(() => !!TT.PACK))) assert.equal(got.size, 5);
+      await skillQuiz(p, 'hear', 'hq', 1); assert.ok(await p.locator('#luyen .talk').isVisible());
+      assert.match(await text(p, '#luyen .result h2'), /1 trên 2/i);
+      assert.match(await text(p, '#ky-nang [data-k=nghe]'), /Đã luyện/);
+      await p.click('text=Tiếp tục: nói'); await p.waitForSelector('#ky-nang [data-k=noi][aria-pressed=true]');
+      await p.goto(url + '#bai-8'); assert.equal(await p.evaluate(() => TT.audio.rate), 1);
+      assert.deepEqual(real(p), []);
+    },
+    'đọc hiểu: pinyin và bản dịch ẩn sẵn, bấm từ xem nghĩa, trả lời xong mới hiện dịch': async () => {
+      const p = await open(); await p.goto(url + '#hsk2-6/doc');
+      assert.ok(await p.locator('.read rt').first().isHidden()); assert.ok(await p.locator('.trans').isHidden());
+      await p.click('.read .tok >> nth=0'); assert.match(await text(p, '#nghia'), /ngày mai/i); await p.keyboard.press('Escape');
+      await p.click('[data-act=read-py]'); assert.ok(await p.locator('.read rt').first().isVisible());
+      await skillQuiz(p, 'read', 'rq', 0); assert.match(await text(p, '.trans p'), /máy bay đến Bắc Kinh/);
+      await p.click('[data-act=play-read]'); await p.waitForSelector('.read .speaking');
+      await p.reload(); assert.match(await text(p, '#ky-nang [data-k=doc]'), /Đã luyện/);
+      assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-v1']).done), {});
+      assert.deepEqual(real(p), []);
+    },
+    'nói: ghi âm, nghe mẫu rồi nghe lại mình, không gửi gì ra ngoài': async () => {
+      const out = [], p = await open({}, p => { p.on('request', r => r.method() !== 'GET' && out.push(r.url())); p.addInitScript(() => { const P = Audio.prototype.play; window.played = []; Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); }; }); });
+      await p.goto(url + '#bai-3/noi'); await p.click('[data-act=rec]'); await p.waitForSelector('text=Dừng ghi âm'); await p.waitForTimeout(700);
+      await p.click('[data-act=rec]'); await p.click('[data-act=compare]');
+      await p.waitForFunction(() => /^blob:/.test(window.played.at(-1)) && window.played.length >= 2, null, { timeout: 12000 });
+      const n = await p.evaluate(() => TT.LESSONS[2].dialog.lines.length);
+      for (let i = 0; i < n; i++) await p.click('[data-act=say-next]');
+      assert.match(await text(p, '#noi h3'), /đọc hết/i); assert.match(await text(p, '#ky-nang [data-k=noi]'), /Đã luyện/);
+      assert.deepEqual(out, []); assert.deepEqual(real(p), []);
+    },
+    'nói: micro bị chặn thì có hướng dẫn, vẫn luyện tiếp được': async () => {
+      const p = await open({}, p => p.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', 'NotAllowedError')); }));
+      await p.goto(url + '#bai-3/noi'); await p.click('[data-act=rec]');
+      await p.waitForSelector('text=chưa cho trang dùng micro'); await p.click('[data-act=say-next]'); assert.match(await text(p, '#noi .cnt'), /Câu 2/);
+      assert.deepEqual(real(p), []);
+    },
+    'nói: đóng vai, trang đọc câu người kia, tới lượt mình chỉ hiện nghĩa': async () => {
+      const p = await open(); await p.goto(url + '#bai-3/noi'); await p.click('text=Đóng vai hội thoại'); await p.click('text=Người thứ hai');
+      const lines = await p.evaluate(() => TT.LESSONS[2].dialog.lines.map(l => [l[0], l[3]]));
+      for (const [who, vi] of lines) {
+        if (who === 'A') continue; // câu của trang tự chạy qua khi đọc xong
+        await p.waitForSelector(`#noi .mean:text-is("${vi}")`, { timeout: 12000 }); assert.equal(await p.locator('#noi .zh').count(), 0);
+        if (vi === lines.find(l => l[0] === 'B')[1]) { await p.click('[data-act=role-hint]'); assert.equal(await p.locator('#noi .zh').count(), 1); }
+        await p.click('[data-act=role-next]');
+      }
+      await p.waitForSelector('#noi h3', { timeout: 12000 }); assert.match(await text(p, '#ky-nang [data-k=noi]'), /Đã luyện/);
+      assert.deepEqual(real(p), []);
+    },
+    'viết: xếp câu sai rồi đúng, gõ pinyin, xem đáp án': async () => {
+      const p = await open(); await p.goto(url + '#hsk2-6/viet');
+      const target = () => p.evaluate(() => { const l = TT.LESSONS.find(x => x.id === 'hsk2-6'), vi = document.querySelector('.goal').textContent; return [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].filter(x => x[2] === vi).map(x => x.slice(0, 2)); });
+      const place = async ws => { for (const w of ws) await p.locator('.tiles button:enabled', { hasText: new RegExp(`^${w}$`) }).first().click(); };
+      for (let i = 0; i < 4; i++) {
+        const tiles = await p.locator('.tiles button').allInnerTexts(), ans = (await target()).map(x => x[0].split(' ').map(t => t.replace(/[^\u4e00-\u9fff]/g, ''))).find(a => a.length === tiles.length);
+        assert.ok(await p.locator('[data-act=task-check]').isDisabled());
+        if (i === 0) { await place(tiles); await p.click('[data-act=task-check]'); assert.match(await text(p, '#luyen .fb'), /Chưa đúng/); for (const _ of tiles) await p.locator('.tray button').first().click(); }
+        await place(ans); await p.click('[data-act=task-check]'); assert.match(await text(p, '#luyen .fb'), /Đúng rồi/); await p.click('[data-act=task-next]');
+      }
+      await p.fill('#go', (await target())[0][1].normalize('NFD').replace(/[\u0300-\u036f]/g, '')); await p.keyboard.press('Enter'); assert.match(await text(p, '#luyen .fb'), /Đúng rồi/); await p.click('[data-act=task-next]');
+      await p.fill('#go', 'sai'); await p.click('[data-act=task-check]'); assert.equal(await p.inputValue('#go'), 'sai'); await p.click('[data-act=task-show]'); assert.match(await text(p, '#luyen .fb'), /Đáp án/); await p.click('[data-act=task-next]');
+      await p.fill('#go', (await target())[0][0]); await p.click('[data-act=task-check]'); await p.click('[data-act=task-next]');
+      assert.match(await text(p, '#luyen h2'), /5 trên 7/i); await p.click('text=Tiếp tục: kiểm tra'); await p.waitForSelector('[data-act=pick]');
+      assert.deepEqual(real(p), []);
+    },
+    'trang chủ có lối vào 4 kỹ năng của bài đang học': async () => {
+      const p = await open({}, p => p.addInitScript(() => { localStorage['tieng-trung-v1'] = '{"cards":{},"done":{"hsk2-1":"2026-01-01"},"last":"hsk2-1","start":"hsk2"}'; }));
+      assert.match(await text(p, '.four-skills'), /HSK 2, bài 1/); await p.click('.four-skills a >> nth=2'); await p.waitForURL(/#hsk2-1\/doc$/);
+      assert.ok(await p.locator('.read').isVisible()); await p.click('.steps button >> nth=0'); assert.ok(await p.locator('.pad').first().isVisible());
+      assert.deepEqual(real(p), []);
+    },
     'hash lạ về trang chủ': async () => { const p = await open(); await p.goto(url + '#bai-99'); assert.ok(await p.locator('.hero').isVisible()); },
   };
   for (const [name, vp, scheme] of [['điện thoại 360px', PHONE, 'light'], ['máy tính, nền tối', DESK, 'dark']])
@@ -197,7 +281,10 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       };
       for (const id of ['trang-chu', 'on-tap', 'xep-cap', 'thi-hsk3', ...ids]) {
         await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await check(id);
-        if (!/^(trang|on-tap|xep|thi|lam-quen)/.test(id)) for (let s = 1; s < 4; s++) { await p.locator('.steps button').nth(s).click(); await check(id + ' phần ' + s); }
+        if (!/^(trang|on-tap|xep|thi|lam-quen)/.test(id)) {
+          for (let s = 1; s < 5; s++) { await p.locator('.steps button').nth(s).click(); await check(id + ' phần ' + s); }
+          for (const k of ['nghe', 'noi', 'doc', 'viet']) { await p.goto(url + '#' + id + '/' + k); await p.waitForSelector(`#ky-nang [data-k=${k}][aria-pressed=true]`); await p.evaluate(() => document.querySelectorAll('#luyen [hidden]').forEach(e => { e.hidden = false; })); await check(id + '/' + k); }
+        }
       }
       assert.deepEqual(real(p), []);
     };

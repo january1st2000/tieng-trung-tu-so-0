@@ -33,7 +33,9 @@
     for (const [id, c] of Object.entries(obj(o.cards)))
       if (c && isDay(c.due) && Number.isInteger(c.level) && c.level >= 1 && c.level <= GAPS.length) cards[id] = { level: c.level, due: c.due };
     for (const [id, d] of Object.entries(obj(o.done))) if (isDay(d)) done[id] = d;
-    return { cards, done, last: typeof o.last === 'string' ? o.last : '', start: typeof o.start === 'string' ? o.start : '', pinyin: o.pinyin !== false };
+    const skills = {};
+    for (const [id, ks] of Object.entries(obj(o.skills))) if (Array.isArray(ks)) skills[id] = ks.filter(k => typeof k === 'string');
+    return { cards, done, skills, last: typeof o.last === 'string' ? o.last : '', start: typeof o.start === 'string' ? o.start : '', pinyin: o.pinyin !== false };
   };
 
   TT.createStore = storage => {
@@ -96,6 +98,30 @@
     return [...sentences, ...TT.makeQuiz(picked.slice(20), words, { audio: false, rand })];
   };
 
+  /* ---------- Luyện viết câu ---------- */
+  // Tiếng Trung cho đặt thời gian trước hoặc sau chủ ngữ (今天我去, 我今天去), nên hai cách đều tính đúng.
+  // Hai người, hai vật nối bằng 和, hai tính chất nối bằng 又… 又…, đổi chỗ cho nhau cũng đúng.
+  const P = '(?:我|你|您|他|她|它|我们|你们|他们|大家|爸爸|妈妈|父亲|母亲|哥哥|姐姐|弟弟|妹妹|丈夫|妻子|女儿|儿子|朋友|同学|同事|老师|经理|天气|李华|阮明)';
+  const T = '(?:今天|明天|昨天|后天|现在|早上|上午|中午|下午|晚上|周末|今年|去年|最近|每天|以前|以后|夏天|冬天|春天|秋天|刚才|下次|一会儿|星期[一二三四五六]|[上下每] 个 (?:月|星期|周末)|这个 (?:星期六|周末|假期))';
+  const SWAP = new RegExp(`(^| )(${P}(?: 和 ${P})?) (${T}(?: ${T})*)(?= )`);
+  const order = ts => ts.join(' ').replace(/(\S+) 和 (\S+)/, (_, a, b) => [a, b].sort().join(' 和 ')).replace(/又 (\S+) 又 (\S+)/, (_, a, b) => '又 ' + [a, b].sort().join(' 又 ')).replace(SWAP, '$1$3 $2');
+  const words = zh => zh.split(' ').map(TT.bare);
+  TT.checkOrder = (tiles, zh) => order(tiles) === order(words(zh));
+  // Gõ chữ Hán hay pinyin đều được; bỏ qua dấu thanh, dấu câu, khoảng trắng, và các chữ đọc giống hệt nhau.
+  const hanzi = t => t.replace(/[^\u4e00-\u9fff]/g, '').replace(/[她它]/g, '他').replace(/[地得]/g, '的');
+  const latin = t => t.toLowerCase().normalize('NFD').replace(/u\u0308/g, 'v').replace(/[^a-z]/g, '').replace(/v/g, 'u');
+  TT.checkTyped = (text, zh, py) => (/[\u4e00-\u9fff]/.test(text) ? hanzi(text) === hanzi(zh) : latin(text) !== '' && latin(text) === latin(py));
+  // 4 câu xếp từ và 3 câu nghe rồi viết lại, lấy từ các câu một vế của bài.
+  TT.makeWriting = (l, { audio = true, rand = Math.random } = {}) => {
+    const all = [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))];
+    const seen = new Set(), pool = TT.shuffle(all.filter(([zh]) => { const k = TT.bare(zh); return !/[，。！？：、] /.test(zh) && !seen.has(k) && seen.add(k); }), rand);
+    const len = ([zh]) => zh.split(' ').length;
+    const long = pool.filter(x => len(x) >= 4 && len(x) <= 9), some = (long.length >= 4 ? long : pool.filter(x => len(x) >= 3)).slice(0, 4);
+    const orders = some.map(([zh, py, vi]) => { const w = words(zh); let tiles; do tiles = TT.shuffle(w, rand); while (TT.checkOrder(tiles, zh)); return { kind: 'order', zh, py, vi, tiles }; });
+    const types = audio ? pool.filter(x => !some.includes(x) && len(x) >= 2 && len(x) <= 5).slice(0, 3).map(([zh, py, vi]) => ({ kind: 'type', zh, py, vi })) : [];
+    return [...orders, ...types];
+  };
+
   // Bài kế tiếp: bài chưa học đầu tiên tính từ cấp đã xếp hoặc từ bài vừa học, hết rồi mới quay về các bài trước.
   TT.nextLesson = (path, state) => {
     const open = path.filter(l => !state.done[l.id]), from = Math.max(path.findIndex(l => l.level === state.start), path.findIndex(l => l.id === state.last));
@@ -113,9 +139,9 @@
 
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, '');
-    const intro = TT.INTRO.find(l => l.id === id), lesson = TT.LESSONS.find(l => l.id === id);
+    const [main, skill] = id.split('/'), intro = TT.INTRO.find(l => l.id === id), lesson = TT.LESSONS.find(l => l.id === main);
     if (intro) return { view: 'intro', id, lesson: intro };
-    if (lesson) return { view: 'lesson', id, lesson };
+    if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet)$/.test(skill) && { skill }) };
     const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };

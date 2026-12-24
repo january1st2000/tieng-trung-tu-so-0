@@ -625,4 +625,11 @@
     }
     TT.LESSONS.push(...lessons);
   };
+  // Bài nghe, bài đọc của từng bài. Cách viết xem js/skills-hsk1.js.
+  TT.addSkills = all => {
+    for (const [id, s] of Object.entries(all)) {
+      const l = TT.LESSONS.find(x => x.id === id);
+      l.skills = { ...s, hear: s.hear.map(([who, zh, vi]) => [who, zh, TT.pinyinOf(zh), vi]), read: s.read.map(([zh, vi]) => [zh, TT.pinyinOf(zh), vi]) };
+    }
+  };
 }

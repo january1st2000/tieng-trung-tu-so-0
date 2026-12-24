@@ -8,12 +8,15 @@ const sentences = LESSONS.flatMap(l => [
   ...l.words.map(w => [l.id + ' ' + w.zh, ...w.ex]),
   ...l.dialog.lines.map(d => [l.id + ' thoại', d[1], d[2], d[3]]),
   ...l.grammar.flatMap(g => g.ex.map(e => [l.id + ' ngữ pháp', ...e])),
+  ...l.skills.hear.map(d => [l.id + ' nghe', d[1], d[2], d[3]]),
+  ...l.skills.read.map(d => [l.id + ' đọc', ...d]),
 ]);
 // Thư viện ghi thanh gốc; từ điển chuẩn (现代汉语词典) ghi thanh nhẹ ở các từ này. Đã soát tay từng từ.
 const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'míngzi'], ['xuéshēng', 'xuésheng'],
   ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr'], ['huìer', 'huìr'], ['huìér', 'huìr']];
 // Thanh nhẹ hoặc chữ nhiều cách đọc mà thư viện chọn chưa đúng. Đã soát tay từng từ; mọi khác biệt khác đều bị báo lỗi.
 customPinyin({
+  看中国: 'kàn zhōng guó', 不漂亮: 'bú piào liang', 不应该: 'bù yīng gāi',
   东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
   裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 上面: 'shàng mian', 里面: 'lǐ mian', 外面: 'wài mian',
   箱子: 'xiāng zi', 舒服: 'shū fu', 事情: 'shì qing', 对不起: 'duì bu qǐ', 没关系: 'méi guān xi', 有空: 'yǒu kòng', 生意: 'shēng yi', 麻烦: 'má fan',
@@ -43,7 +46,7 @@ test('không từ nào bị dạy hai lần', () => {
 
 test('index.html nạp đủ các file nội dung, đúng thứ tự', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
-  assert.deepEqual([...html.matchAll(/js\/(content[^"]*)\.js/g)].map(m => m[1]), require('../tools/content-files.js'));
+  assert.deepEqual([...html.matchAll(/js\/((?:content|skills-)[^"]*)\.js/g)].map(m => m[1]), require('../tools/content-files.js'));
 });
 
 test('trong một bài không có hai từ trùng nghĩa', () => {
@@ -67,6 +70,19 @@ test('mỗi từ có đủ pinyin, nghĩa, ví dụ chứa chính từ đó', ()
   for (const l of LESSONS) for (const w of l.words) {
     assert.ok(w.py && w.vi && w.ex.length === 3 && w.ex.every(Boolean), w.zh);
     assert.ok(w.ex[0].replace(/\s/g, '').includes(w.zh), 'ví dụ thiếu ' + w.zh);
+  }
+});
+
+test('bài nào cũng có bài nghe, bài đọc mới và câu hỏi rõ ràng', () => {
+  for (const l of LESSONS) {
+    const { hear, hq, read, rq } = l.skills, old = new Set([...l.dialog.lines.map(d => d[1]), ...l.words.map(w => w.ex[0]), ...l.grammar.flatMap(g => g.ex.map(e => e[0]))].map(bare));
+    assert.ok(hear.length >= 4 && hear.length <= 6 && read.length === 4, l.id);
+    assert.ok(new Set(hear.map(x => x[0])).size === 2 && hear.every(x => /^[AB]$/.test(x[0]) && x[3]), l.id);
+    assert.ok([...hear.map(x => x[1]), ...read.map(x => x[0])].filter(zh => old.has(bare(zh))).length <= (l.id === 'bai-1' ? 3 : 2), l.id + ': đoạn nghe, đọc trùng câu đã học');
+    for (const [qs, lines] of [[hq, hear], [rq, read]]) {
+      assert.equal(qs.length, 2, l.id);
+      for (const [q, at, ...o] of qs) assert.ok(q.endsWith('?') && lines[at] && o.length === 3 && o.every(Boolean) && new Set(o).size === 3, l.id + ': ' + q);
+    }
   }
 });
 

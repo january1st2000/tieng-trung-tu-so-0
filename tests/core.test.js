@@ -137,5 +137,47 @@ test('xếp cấp: đúng từ 4 trên 5 câu mới lên', () => {
 
 test('tiến độ lưu từ bản cũ (chưa có cấp) vẫn đọc được', () => {
   const s = TT.createStore(fakeStorage({ 'tieng-trung-v1': JSON.stringify({ cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', pinyin: false }) }));
-  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', start: '', pinyin: false });
+  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, skills: {}, last: 'bai-1', start: '', pinyin: false });
+});
+
+/* ---------- 4 kỹ năng ---------- */
+test('xếp câu: chấp nhận đổi chỗ chủ ngữ và thời gian, không chấp nhận sai trật tự', () => {
+  assert.ok(TT.checkOrder(['今天', '我', '去', '学校'], '我 今天 去 学校。'));
+  assert.ok(TT.checkOrder(['我', '今天', '去', '学校'], '今天 我 去 学校。'));
+  assert.ok(!TT.checkOrder(['我', '去', '学校', '今天'], '我 今天 去 学校。'));
+  const both = (x, y, ok = true) => assert.equal(TT.checkOrder(x.split(' '), y), ok, x);
+  both('我 下 个 星期 不 工作', '下 个 星期 我 不 工作。'); both('我 和 她 今天 中午 去 吃 中国 菜', '今天 中午 我 和 她 去 吃 中国 菜。');
+  both('我 每 个 星期 都 游泳', '每 个 星期 我 都 游泳。'); both('他 又 瘦 又 高', '他 又 高 又 瘦。');
+  both('我 要 菜 和 米饭', '我 要 米饭 和 菜。'); both('她 和 我 是 朋友', '我 和 她 是 朋友。'); both('我 米饭 和 菜 要', '我 要 米饭 和 菜。', false); both('下 个 我 星期 不 工作', '下 个 星期 我 不 工作。', false);
+  assert.ok(!TT.checkOrder(['我', '学校', '去'], '我 去 学校。'));
+});
+
+test('chép câu: nhận chữ Hán, pinyin có dấu hoặc không dấu', () => {
+  const ok = t => TT.checkTyped(t, '她 是 我 的 女儿。', 'Tā shì wǒ de nǚ’ér.');
+  for (const t of ['她是我的女儿', '她 是 我 的 女儿。', '他是我的女儿', 'ta shi wo de nver', 'Ta shi wo de nü er', 'tā shì wǒ de nǚ’ér.', 'ta shi wo de nuer']) assert.ok(ok(t), t);
+  for (const t of ['', '   ', '...', '123', '她是我的儿子', 'ta shi wo de', '她是']) assert.ok(!ok(t), t);
+});
+
+test('bài viết của mọi bài học: đủ 4 câu xếp, 3 câu chép, không câu nào giống nhau', () => {
+  for (const l of TT.LESSONS) for (let i = 0; i < 5; i++) {
+    const ts = TT.makeWriting(l), of = k => ts.filter(t => t.kind === k);
+    assert.equal(of('order').length, 4, l.id); assert.equal(of('type').length, 3, l.id);
+    assert.equal(new Set(ts.map(t => t.zh)).size, 7, l.id);
+    for (const t of of('order')) {
+      assert.ok(t.tiles.length >= 3 && t.tiles.length <= 9, l.id);
+      assert.ok(!TT.checkOrder(t.tiles, t.zh), 'đã xếp sẵn: ' + t.zh);
+      assert.ok(TT.checkOrder(t.zh.split(' ').map(TT.bare), t.zh));
+    }
+    for (const t of of('type')) { assert.ok(TT.checkTyped(t.zh, t.zh, t.py)); assert.ok(TT.checkTyped(t.py, t.zh, t.py)); }
+  }
+  assert.ok(TT.makeWriting(TT.LESSONS[0], { audio: false }).every(t => t.kind === 'order'), 'mất tiếng thì không ra câu nghe');
+});
+
+test('lưu kỹ năng đã luyện, bỏ dữ liệu sai kiểu; đường dẫn mở thẳng một kỹ năng', () => {
+  const s = TT.createStore(fakeStorage({ 'tieng-trung-v1': '{"skills":{"bai-1":["nghe",7],"bai-2":"x"},"done":{}}' }));
+  assert.deepEqual(s.state.skills, { 'bai-1': ['nghe'] });
+  const r = TT.route('#bai-3/noi');
+  assert.deepEqual([r.view, r.id, r.skill], ['lesson', 'bai-3', 'noi']);
+  assert.equal(TT.route('#bai-3/xyz').skill, undefined);
+  assert.equal(TT.route('#bai-3').skill, undefined);
 });

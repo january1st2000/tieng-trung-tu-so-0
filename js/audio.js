@@ -16,19 +16,23 @@
     synth.cancel(); synth.speak(u);
   });
 
-  let now = null;
+  let el = null, now = null;
   TT.audio = {
+    rate: 1, // 1 là chậm rãi cho người học, 1.15 là tốc độ nói tự nhiên
     // x: {word:'你好'} | {syl:'ma1', say:'妈'} | {sentence:'你 好！'}. Trả về Promise, lỗi khi không phát được bằng cách nào.
     play(x, { slow = false } = {}) {
       TT.audio.stop();
-      const a = (now = new Audio()), file = src(x);
+      // Dùng chung một thẻ audio: iPhone chỉ cho thẻ đã được người dùng bấm phát tiếp các câu sau.
+      const a = (el ||= new Audio()), me = (now = {}), file = src(x);
       const url = TT.PACK ? TT.PACK.url(file) : file; // PACK chỉ có ở bản đóng gói, xem tools/build-preview.js
       return new Promise((ok, no) => {
-        a.onended = ok; a.onerror = () => no(new Error('Không tải được âm thanh')); a.onpause = () => { if (now !== a) ok(); };
-        const start = u => { if (now !== a) return ok(); a.src = u; a.playbackRate = slow ? 0.7 : 1; a.play().catch(no); };
-        typeof url === 'string' ? start(url) : url.then(start, no);
-      }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== a) return; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).catch(() => { throw e; }); });
+        me.end = ok; // bị câu khác chen vào thì coi như xong
+        const fail = e => { if (now === me) no(e); };
+        a.onended = () => { if (now === me) ok(); }; a.onerror = () => fail(new Error('Không tải được âm thanh'));
+        const start = u => { if (now !== me) return; a.src = u; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
+        typeof url === 'string' ? start(url) : url.then(start, fail);
+      }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== me) return; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).catch(() => { throw e; }); });
     },
-    stop() { const a = now; now = null; if (a) a.pause(); globalThis.speechSynthesis?.cancel(); },
+    stop() { const me = now; now = null; me?.end?.(); el?.pause(); globalThis.speechSynthesis?.cancel(); },
   };
 }

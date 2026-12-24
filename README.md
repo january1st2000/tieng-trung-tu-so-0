@@ -1,6 +1,6 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 595 từ của HSK 1–3 theo danh sách cũ (6 cấp). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 595 từ của HSK 1–3 theo danh sách cũ (6 cấp). Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Chạy thử
 
@@ -18,7 +18,7 @@ rồi mở http://localhost:8080.
 
 ## Sửa và thêm bài
 
-Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; thứ tự nạp ghi ở `tools/content-files.js` và `index.html`; cách viết có ghi chú trong `js/content.js`. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
+Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; thứ tự nạp ghi ở `tools/content-files.js` và `index.html`; cách viết có ghi chú trong `js/content.js`. Đoạn nghe, đoạn đọc và câu hỏi của từng bài nằm trong `js/skills-hsk….js`; bài viết tự lấy câu từ bài học. Bản ghi âm của người học chỉ ở trong trình duyệt, không gửi đi đâu; trang không chấm điểm phát âm. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
 
 1. `npm install`
 2. `npm run strokes` để lấy nét viết của chữ mới.

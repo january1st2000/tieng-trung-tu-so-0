@@ -5,6 +5,8 @@ const zh = (t, py, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(
 for (const l of TT.LESSONS) {
   l.words.forEach(w => { words.set(w.zh, w.py); zh(w.ex[0], w.ex[1], 'A'); });
   l.dialog.lines.forEach(d => zh(d[1], d[2], d[0]));
+  l.skills.hear.forEach(d => zh(d[1], d[2], d[0]));
+  l.skills.read.forEach(d => zh(d[0], d[1], 'A'));
   l.grammar.forEach(g => g.ex.forEach(e => zh(e[0], e[1], 'A')));
 }
 for (const e of TT.EXTRA) words.set(e[0], e[1]);

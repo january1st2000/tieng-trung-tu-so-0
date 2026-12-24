@@ -12,6 +12,7 @@ TT.addLevel('hsk3', [
   ['对', 'duì', 'đối', 'đối với; đúng'],
   ['有意思', 'yǒuyìsi', '', 'thú vị'],
   ['考', 'kǎo', 'khảo', 'thi'],
+  ['第二', 'dì’èr', 'đệ nhị', 'thứ hai, tiếp theo'],
   ['学', 'xué', 'học', 'học'],
 ], [
   {
