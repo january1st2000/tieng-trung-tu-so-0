@@ -2,10 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { pinyin, customPinyin } = require('pinyin-pro');
 for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
-const { INTRO, LESSONS, EXTRA, GLOSS, bare } = globalThis.TT;
+require('../js/content-phrases.js');
+const { INTRO, LESSONS, EXTRA, GLOSS, PHRASES, PHRASE_GLOSS, bare } = globalThis.TT;
 
 const sentences = LESSONS.flatMap(l => [
   ...l.words.map(w => [l.id + ' ' + w.zh, ...w.ex]),
+  ...(l.review || []).map(r => [l.id + ' gặp lại ' + r.zh, ...r.ex]),
   ...l.dialog.lines.map(d => [l.id + ' thoại', d[1], d[2], d[3]]),
   ...l.grammar.flatMap(g => [...g.ex, [g.fix.zh, g.fix.py, g.fix.vi], [g.bt.zh, g.bt.py, g.bt.vi]].map(e => [l.id + ' ngữ pháp', ...e])),
   ...(l.compare || []).flatMap(c => c.rows.map(r => [l.id + ' phân biệt', ...r.ex])),
@@ -25,6 +27,7 @@ customPinyin({
   没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng',
   喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
   明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
+  过新年: 'guò xīn nián', 听不懂: 'tīng bu dǒng', 现在不在: 'xiàn zài bú zài', 过敏: 'guò mǐn', 拜拜: 'bái bái', 长得: 'zhǎng de', 还书: 'huán shū',
 });
 const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè'); // 那个 đọc nàge hay nàgè đều đúng
 // 里, 上 sau danh từ đọc nhẹ, thư viện luôn ghi thanh gốc: trả về thanh gốc trước khi so.
@@ -37,7 +40,9 @@ test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () =
   assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
-    assert.ok(l.words.length >= 10 && l.words.length <= 13, l.id + ': ' + l.words.length + ' từ');
+    // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.
+    const [least, most] = { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }[l.level], all = l.words.length + (l.review || []).length;
+    assert.ok(l.words.length >= least && l.words.length <= most && all >= 10, `${l.id}: ${l.words.length} từ mới, ${all} từ cả bài`);
     assert.ok(l.dialog.lines.length >= 4 && l.dialog.lines.length <= 8, l.id + ' thoại');
     assert.ok(l.grammar.length >= 1);
   });
@@ -107,6 +112,8 @@ test('pinyin khớp thư viện độc lập', () => {
   for (const l of LESSONS) for (const w of l.words) check(l.id, w.zh, w.py);
   for (const e of EXTRA) check('phụ', e[0], e[1]);
   for (const [at, zh, py] of sentences) check(at, zh, full(zh, py));
+  for (const g of PHRASE_GLOSS) check('cụm từ', g[0], g[1]);
+  for (const p of PHRASES) for (const [zh, py] of [[p.zh, p.py], ...p.reply, ...p.talk.map(t => t.slice(1))]) check('cụm từ ' + p.id, zh, full(zh, py));
   assert.equal(bad.length, 0, '\n' + bad.join('\n'));
 });
 

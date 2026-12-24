@@ -1,0 +1,140 @@
+// Các tình huống lỗi của giai đoạn 2.5, chạy như nhau trên Chromium, Firefox và WebKit.
+//   node tests/regress-browser.js chromium | firefox | webkit     (PHAN=1/2 để chia việc)
+// Chromium dùng Playwright. Firefox cần geckodriver (biến GECKODRIVER, FIREFOX), WebKit cần WebKitWebDriver (WebKitGTK trên Linux, KHÔNG phải Safari trên máy Apple).
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), { spawn } = require('node:child_process');
+const ROOT = path.join(__dirname, '..'), ENGINE = process.argv[2] || 'chromium', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  if (q.url === '/trong') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<title>trong</title>'); }
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  let b = fs.readFileSync(f); if (f.endsWith('index.html')) b = Buffer.from(String(b).replace('<head>', '<head><script>window.__loi=[];addEventListener("error",e=>__loi.push(String(e.message||e.target?.src)),true);addEventListener("unhandledrejection",e=>__loi.push(String(e.reason)))</script>'));
+  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain', 'content-length': b.length }); r.end(b);
+});
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- Hai cách điều khiển, cùng một bộ lệnh ---------- */
+const viaPlaywright = async () => {
+  const b = await require('playwright').chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 800 } }); let p = await c.newPage();
+  return { open: u => p.goto(u), reload: () => p.reload(), js: (src, args) => p.evaluate(([s, a]) => new Function('a', s)(a), [src, args]), click: q => p.locator(q).first().click({ timeout: 8000 }), type: (q, v) => p.fill(q, v), tab: async () => { p = await c.newPage(); return c.pages().length - 1; }, use: async i => { p = c.pages()[i]; await p.bringToFront(); }, shut: async () => { await p.close(); p = c.pages()[0]; }, name: async () => 'Chromium ' + b.version(), end: () => b.close() };
+};
+const viaWebDriver = async kind => {
+  const port = 4500 + Math.floor(Math.random() * 400), base = `http://127.0.0.1:${port}`, ff = kind === 'firefox';
+  const drv = spawn(ff ? process.env.GECKODRIVER || 'geckodriver' : 'WebKitWebDriver', ff ? ['--port', port] : ['--port=' + port], { stdio: 'ignore' }); await wait(1200);
+  const call = async (method, url, body) => { const r = await fetch(base + url, { method, headers: { 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) }), v = (await r.json()).value; if (v?.error) throw Error(v.error + ': ' + v.message); return v; };
+  const caps = ff ? { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'], ...(process.env.FIREFOX && { binary: process.env.FIREFOX }), prefs: { 'media.autoplay.default': 0 } } } : { 'webkitgtk:browserOptions': { binary: process.env.MINIBROWSER || '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } };
+  let made; try { made = await call('POST', '/session', { capabilities: { alwaysMatch: caps } }); } catch (e) { drv.kill(); throw e; }
+  const S = '/session/' + made.sessionId, js = (src, args) => call('POST', S + '/execute/sync', { script: `return (function(a){${src}})(arguments[0])`, args: [args ?? null] });
+  const find = async q => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: q }))[0]; } catch (e) { if (i > 40) throw e; await wait(50); } } };
+  const click = async q => { for (let i = 0; ; i++) { try { return await call('POST', `${S}/element/${await find(q)}/click`, {}); } catch (e) { if (i > 5) throw e; await js(`document.querySelector(a)?.scrollIntoView({block:'center'})`, q); await wait(80); } } };
+  const tabs = [await call('GET', S + '/window')]; // tự nhớ tên tab: danh sách của WebKit không theo thứ tự mở
+  return { open: u => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), js, click,
+    type: async (q, v) => { const el = await find(q); await js(`const e=document.querySelector(a);e.value='';e.focus()`, q); await call('POST', `${S}/element/${el}/value`, { text: v }); },
+    tab: async () => { const w = await call('POST', S + '/window/new', { type: 'tab' }); await call('POST', S + '/window', { handle: w.handle }); return tabs.push(w.handle) - 1; }, use: async i => call('POST', S + '/window', { handle: tabs[i] }),
+    shut: async () => { await call('DELETE', S + '/window'); tabs.length = 1; await call('POST', S + '/window', { handle: tabs[0] }); }, name: async () => `${made.capabilities.browserName} ${made.capabilities.browserVersion}`, end: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); } };
+};
+
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`, d = ENGINE === 'chromium' ? await viaPlaywright() : await viaWebDriver(ENGINE);
+  /* ---------- Việc hay dùng ---------- */
+  const js = (src, a) => d.js(src, a), text = q => js(`return document.querySelector(a)?.innerText ?? null`, q), has = q => js(`return !!document.querySelector(a)`, q);
+  const until = async (src, a, why, tries = 100) => { for (let i = 0; i < tries; i++) { if (await js(src, a)) return; await wait(50); } throw Error('chờ mãi không thấy: ' + (why || src) + ' ' + JSON.stringify(a) + ' ở ' + await js('return location.hash')); };
+  const go = async h => { await js(`location.hash=a`, h); await until(`return document.querySelector('main h1') && location.hash.slice(1).startsWith(a)`, h.split('/')[0]); await wait(60); };
+  const fresh = async data => { await d.open(url + 'trong'); await js(`localStorage.clear();sessionStorage.clear();for(const k in a||{})localStorage[k]=typeof a[k]==='string'?a[k]:JSON.stringify(a[k])`, data || {}); await d.open(url); await until(`return !!document.querySelector('main h1')`); };
+  const st = () => js(`return TT.createStore(localStorage).state`), runs = () => js(`return TT.createStore(localStorage).runs.all()`), log = async () => (await st()).log, wrong = async () => Object.values((await st()).wrong);
+  const kind = async (id, k) => { await go(`${id}/chep/${k}`); await until(`return !!document.querySelector('[data-act=chep-hear]')`); };
+  const cur = k => js(`const r=JSON.parse(localStorage['tieng-trung-phien/'+a]);const t=r.list[r.todo[r.i]];return t&&{zh:t.zh,py:t.py,kind:t.kind}`, k);
+  const say = async (id, ok = true) => { const t = await cur(id + '/chep/py'); await d.type('#go-chep', ok ? await js(`return TT.readPinyin(a).map(x=>x.s.replace(/v/g,'ü')+(x.t||5)).join(' ')`, t.py) : await js(`return TT.readPinyin(a).map(x=>x.s.replace(/v/g,'ü')+(((x.t||5)%4)+1)).join(' ')`, t.py)); await d.click('[data-act=chep-check]'); await until(`return !!document.querySelector('.fb b')`); return t; };
+  const next = () => d.click('[data-act=chep-next]');
+  // Vị trí đáp án đúng của câu trắc nghiệm đang hiện, tính lại từ phiên đang lưu.
+  const pick = async (key, ok = true) => { await until(`return !!localStorage['tieng-trung-phien/'+a]&&!!document.querySelector('[data-act=pick]')`, key); const n = await js(`const r=JSON.parse(localStorage['tieng-trung-phien/'+a]),q=r.list[r.todo[r.i]];return [q.options.findIndex(o=>o.ok),q.options.length]`, key); await d.click(`[data-act=pick]:nth-of-type(${(ok ? n[0] : (n[0] + 1) % n[1]) + 1})`); await until(`return !!document.querySelector('[data-act=next]')`); };
+  const quiz = async (key, bad = 0) => { await until(`return !!document.querySelector('[data-act=pick]')`); for (let i = 0; await has('[data-act=pick]:not([disabled])'); i++) { await pick(key, i >= bad); await d.click('[data-act=next]'); } };
+  const clean = async () => assert.deepEqual((await js('return window.__loi')).filter(e => !/play\(\)|NotAllowed|AbortError|NotSupported|ERR_FAILED|\.mp3/.test(e)), []);
+  const T = {
+    '01 02 BUG-01 đúng lần đầu; đúng nhờ gợi ý: không tính sai, sổ lỗi trống, giữ câu trả lời': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1'); assert.match(await text('.ans'), /^Đúng rồi\./); await next(); await d.click('[data-act=chep-hint]'); await say('bai-1'); assert.match(await text('.ans'), /^Đúng, nhờ gợi ý\./);
+      const l = await log(); assert.deepEqual(l.map(e => [e.firstResult, e.finalResult, e.hintCount]), [['CORRECT', 'CORRECT', 0], ['CORRECT_WITH_HINT', 'CORRECT_WITH_HINT', 1]]); assert.ok(l.every(e => e.userAnswer && e.lessonId === 'bai-1' && e.exerciseType === 'chep')); assert.deepEqual(await wrong(), []); await go('loi-sai'); assert.match(await text('main'), /Chưa có lỗi nào/);
+    },
+    '03 04 sai nhiều lần rồi sửa đúng: một lỗi, lần đầu sai, lần cuối đúng sau khi sửa': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await say('bai-1', false); await say('bai-1', false); await say('bai-1'); assert.match(await text('.ans'), /Đúng rồi, sau khi sửa/);
+      const l = await log(); assert.equal(l.length, 1); assert.deepEqual([l[0].firstResult, l[0].finalResult], ['INCORRECT', 'CORRECT_AFTER_RETRY']); const w = await wrong(); assert.equal(w.length, 1); assert.equal(w[0].n, 1); assert.ok(w[0].mine);
+    },
+    '05 06 bỏ qua và xem đáp án: không thành câu sai, không ghi “Không trả lời”': async () => {
+      await fresh(); await kind('bai-1', 'py'); await d.click('[data-act=chep-skip]'); await d.click('[data-act=chep-hint]'); await d.click('[data-act=chep-hint]'); await d.click('[data-act=chep-hint]'); await d.click('[data-act=chep-show]'); assert.match(await text('.ans'), /^Đáp án/);
+      assert.deepEqual((await log()).map(e => e.firstResult), ['SKIPPED', 'REVEALED']); assert.deepEqual(await wrong(), []); await go('loi-sai'); assert.doesNotMatch(await text('main'), /Không trả lời/);
+    },
+    '07 tải lại trước khi chấm: còn nguyên câu, chữ đang gõ và gợi ý': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1'); await next(); await d.click('[data-act=chep-hint]'); await d.type('#go-chep', 'ni3 h'); const t = await cur('bai-1/chep/py'); await wait(80); await d.reload(); await until(`return !!document.querySelector('#go-chep')`);
+      assert.equal(await js(`return document.querySelector('#go-chep').value`), 'ni3 h'); assert.deepEqual(await cur('bai-1/chep/py'), t); assert.equal(await js(`return document.querySelectorAll('.hints li').length`), 1); assert.equal((await log()).length, 1);
+    },
+    '08 tải lại sau khi chấm và bấm liên tục: không thêm bản ghi, không nhảy câu': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await d.reload(); await until(`return !!document.querySelector('.fb b')`); await say('bai-1'); const a = await st(); await d.reload(); await until(`return !!document.querySelector('.ans')`);
+      const b = await st(); assert.deepEqual([b.log, b.wrong, b.days], [a.log, a.wrong, a.days]); await js(`const b=document.querySelector('[data-act=chep-next]');b.click();b.click();b.click()`); assert.match(await text('.cnt'), /Câu 2/);
+    },
+    '09 tải lại giữa lượt làm lại câu sai: đúng chỗ, điểm lần đầu không đổi': async () => {
+      await fresh(); await go('bai-2/kiem-tra'); await quiz('bai-2/kiem-tra', 3); const t = (await st()).tests['bai-2']; await d.click('[data-act=redo]'); await pick('bai-2/kiem-tra'); await d.click('[data-act=next]'); const c = await text('.cnt'); await d.reload(); await until(`return !!document.querySelector('.cnt')`); assert.equal(await text('.cnt'), c); assert.match(c, /Câu 2 trên 3/);
+      await quiz('bai-2/kiem-tra'); assert.deepEqual((await st()).tests['bai-2'], t); const l = await log(); assert.equal(l.filter(e => e.firstResult === 'INCORRECT' && e.finalResult === 'CORRECT_AFTER_RETRY').length, 3); assert.equal(new Set(l.map(e => e.eventId)).size, l.length);
+    },
+    '10 11 BUG-03 chuyển bài, chuyển cấp khi đang dở: phiên gần nhất giữ đúng, quay lại đúng câu': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1'); await next(); await say('bai-1'); await next(); await go('bai-7'); await go('hsk3-5'); await go('hsk3-5/hoi-thoai'); await go('trang-chu');
+      const r = await text('#phien-gan-nhat'); assert.match(r, /HSK 1, bài 1: Chào hỏi/); assert.match(r, /Đang làm câu 3\/6/); assert.match(r, /33,3%/); await d.click('#phien-gan-nhat a.btn'); await until(`return !!document.querySelector('.cnt')`); assert.match(await text('.cnt'), /Câu 3 trên 6/);
+      await go('hsk2-1/kiem-tra'); await pick('hsk2-1/kiem-tra'); await go('trang-chu'); assert.match(await text('#phien-gan-nhat'), /HSK 2, bài 1[\s\S]*Kiểm tra cuối bài/); assert.equal(await js(`return document.querySelectorAll('#phien-gan-nhat details li').length`), 1); await go('thong-ke'); assert.match(await text('.standing'), /HSK 1, bài 1[\s\S]*HSK 2, bài 1/);
+    },
+    '12 hai tab: câu làm ở tab này hiện ở tab kia, không nhân đôi, không mất': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1'); const i = await d.tab(); await d.open(url + '#bai-1/chep/py'); await until(`return !!document.querySelector('.ans')`); await next(); await say('bai-1'); await d.use(0); await wait(150);
+      if (!/Câu 2/.test(await text('.cnt'))) { await js(`document.querySelector('[data-act=chep-next]')?.click()`); await wait(150); } assert.match(await text('.cnt'), /Câu 2/); // có trình duyệt tự cập nhật tab kia ngay, có trình duyệt đợi tới lúc bấm
+      const l = await log(); assert.equal(l.length, 2); assert.equal(new Set(l.map(e => e.eventId)).size, 2);
+      await d.use(i); await go('bai-3/kiem-tra'); await pick('bai-3/kiem-tra'); await d.use(0); await next(); await say('bai-1'); assert.equal((await log()).length, 4); { const k = Object.values((await st()).days)[0].k; assert.equal(Object.values(k).reduce((n, x) => n + x[1], 0), 4, JSON.stringify(k)); } await d.use(i); await d.shut();
+    },
+    '13 14 BUG-02 nghe chép bài 1 không làm tăng nhiệm vụ của bài 4 hay kiểm tra; Làm tiếp mở đúng phiên': async () => {
+      await fresh({ 'tieng-trung-v1': { cards: {}, done: { 'lam-quen-1': '2026-01-01', 'lam-quen-2': '2026-01-01', 'lam-quen-3': '2026-01-01', 'lam-quen-4': '2026-01-01', 'bai-1': '2026-01-01', 'bai-2': '2026-01-01', 'bai-3': '2026-01-01' }, start: 'hsk1', last: 'bai-4' } });
+      const plan = () => js(`return TT.planView(TT.createStore(localStorage).state,TT.today()).items.map(t=>[t.taskId,t.completedCount,t.targetCount])`); await go('trang-chu'); assert.ok(await has('.plan')); const a = await plan(); assert.ok(a.length > 1 && a.every(x => x[1] === 0));
+      const has1 = a.some(x => /:chep:bai-1$/.test(x[0])); await kind('bai-1', 'py'); await say('bai-1'); await next(); await say('bai-1'); await go('trang-chu'); assert.deepEqual((await plan()).filter(x => !/:chep:bai-1$/.test(x[0])), a.filter(x => !/:chep:bai-1$/.test(x[0])), 'nhiệm vụ khác bị tăng'); assert.equal(has1, false);
+      for (const m of [5, 10, 15, 30, 60]) { await d.click(`[data-act=plan-min][data-m="${m}"]`); assert.equal(await js(`return [...document.querySelectorAll('.plan .mins')].reduce((n,x)=>n+parseInt(x.textContent),0)`), m); }
+      const t = await js(`const p=TT.planView(TT.createStore(localStorage).state,TT.today());const i=p.items.findIndex(t=>t.exerciseType==='kiem-tra');return i<0?null:[i,p.items[i].at,p.items[i].taskId]`); assert.ok(t); await d.click(`[data-act=plan-go][data-i="${t[0]}"]`); await pick(t[1]); await d.click('[data-act=next]'); await pick(t[1]); await go('trang-chu');
+      const row = `[data-task="${t[2]}"]`; assert.match(await text(row), /Đã làm 2 trên \d+ câu/); assert.match(await text(row + ' a'), /Làm tiếp/); await d.click(row + ' a'); await until(`return !!document.querySelector('.cnt')`); assert.match(await text('.cnt'), /Câu 2/);
+    },
+    '15 16 học lại bài đã xong: vẫn xong, điểm tốt nhất giữ nguyên, điểm gần nhất nằm riêng': async () => {
+      await fresh(); await go('bai-1/kiem-tra'); await quiz('bai-1/kiem-tra'); const a = await st(); await d.click('[data-act=restart]'); await quiz('bai-1/kiem-tra', 6); const b = await st(); assert.equal(b.done['bai-1'], a.done['bai-1']); assert.equal(b.tests['bai-1'].right, a.tests['bai-1'].total); assert.equal(b.late['bai-1'].right, a.tests['bai-1'].total - 6); assert.equal(b.hist.length, 2); await go('bai-1'); assert.match(await text('#tinh-trang'), /gần nhất đúng \d+ trên \d+, tốt nhất/);
+    },
+    '17 18 xuất, nhập nhiều lần và hợp nhất hai bản sao lưu': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1'); await next(); await say('bai-1', false); const A = await js(`return JSON.stringify(TT.createStore(localStorage).pack())`), was = await st(); await fresh(); await kind('bai-2', 'py'); await say('bai-2');
+      const n = await js(`const s=TT.createStore(localStorage);for(let i=0;i<3;i++){const c=s.check(a);if(c.error)return c.error;s.restore(c.data,'gop')}return TT.createStore(localStorage).state.log.length`, A); assert.equal(n, 3);
+      const back = await js(`const s=TT.createStore(localStorage);s.restore(s.check(a).data,'thay');return TT.createStore(localStorage).state`, A); assert.deepEqual([back.log, back.wrong, back.days, back.cards], [was.log, was.wrong, was.days, was.cards]);
+    },
+    '19 BUG-05 dữ liệu bản cũ: còn đủ, không bịa ngày học, không báo đã gặp hết từ': async () => {
+      await fresh({ 'tieng-trung-v1': { cards: { 你: { level: 3, due: '2026-01-02' }, 好: { level: 0, due: '2026-01-01' } }, done: { 'bai-1': '2025-12-30' }, seen: { 'bai-1': ['tu'], 'bai-2': ['tu'] }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: '2025-12-30', passed: true } }, last: 'bai-1', start: 'hsk1' } });
+      await go('thong-ke'); const t = await text('main'); assert.match(t, /Chưa có dữ liệu lịch sử/); assert.match(t, /1\/63 bài/); assert.doesNotMatch(t, /723 trên 723/); const s = await st(); assert.equal(s.cards['你'].level, 3); assert.equal(s.done['bai-1'], '2025-12-30'); assert.deepEqual(s.days, {}); assert.deepEqual(s.log, []);
+    },
+    '20 21 từ điển: mọi kiểu gõ đều ra 你好 và 水果, trùng khớp đứng đầu; trang cụm từ đủ thông tin': async () => {
+      await fresh(); await go('tu-vung'); await until(`return !!TT.PHRASES`);
+      for (const q of ['你好', 'nǐ hǎo', 'ní hǎo', 'ni hao', 'nihao', 'ni3 hao3', 'ni3hao3', 'xin chào', 'xin chao']) { await js(`const e=document.querySelector('#tv-tim');e.value=a;e.dispatchEvent(new Event('input',{bubbles:true}))`, q); await wait(200); assert.equal(await js(`return document.querySelector('#ket-qua .dict b')?.textContent`), '你好！', q); }
+      for (const q of ['水果', 'shuǐguǒ', 'shuíguǒ', 'shui3guo3', 'shuiguo', 'trái cây', 'trai cay']) { await js(`const e=document.querySelector('#tv-tim');e.value=a;e.dispatchEvent(new Event('input',{bubbles:true}))`, q); await wait(200); assert.ok((await js(`return [...document.querySelectorAll('#ket-qua .dict b')].map(x=>x.textContent)`)).includes('水果'), q); }
+      await go('cum-tu'); assert.equal(await js(`return document.querySelectorAll('.phrases li').length`), 140); await go('cum-tu/ni-hao'); const t = await text('main'); assert.match(t, /Dùng khi nào[\s\S]*Mức lịch sự[\s\S]*Bài liên quan[\s\S]*Nghĩa từng phần[\s\S]*Thường được đáp lại[\s\S]*Trong hội thoại/i);
+    },
+    '22 BUG-04 sổ lỗi: 吗 gõ ma1 thì đáp án là ma (thanh nhẹ), có loại lỗi và giải thích': async () => {
+      await fresh(); await go('bai-1/chep/py'); await until(`return !!document.querySelector('#go-chep')`); await js(`const k='tieng-trung-phien/bai-1/chep/py',r=JSON.parse(localStorage[k]);r.list[r.todo[0]]={kind:'py',word:'吗',zh:'吗',py:'ma',vi:'trợ từ hỏi'};localStorage[k]=JSON.stringify(r)`); await d.reload(); await until(`return !!document.querySelector('#go-chep')`);
+      await d.type('#go-chep', 'ma1'); await d.click('[data-act=chep-check]'); await go('loi-sai'); const t = await text('main'); assert.match(t, /Chữ Hán\s*吗/); assert.match(t, /Bạn nhập\s*ma1 \(mā\)/); assert.match(t, /Đáp án đúng\s*ma \(thanh nhẹ\)/); assert.match(t, /Loại lỗi\s*Sai thanh điệu/); assert.match(t, /Giải thích\s*\S+/);
+    },
+    '23 24 số liệu trên màn Thống kê khớp với nhật ký gốc; độ phủ HSK đủ 150, 300, 600 mục': async () => {
+      await fresh(); await go('bai-1/kiem-tra'); await quiz('bai-1/kiem-tra', 2); await go('bai-3/kiem-tra'); await quiz('bai-3/kiem-tra', 1); await kind('bai-2', 'py'); await say('bai-2'); await next(); await d.click('[data-act=chep-skip]'); await say('bai-2', false); await go('thong-ke');
+      const l = await log(), did = l.filter(e => e.firstResult !== 'SKIPPED'), ok = did.filter(e => /^CORRECT/.test(e.firstResult)), b = await js(`return Object.fromEntries([...document.querySelectorAll('.board div')].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent]))`);
+      assert.equal(b['Câu đã trả lời'], String(did.length)); assert.equal(b['Tỷ lệ đúng'].replace(',', '.'), Math.round((1000 * ok.length) / did.length) / 10 + '%'); assert.equal(b['Lượt kiểm tra'], '2'); const touched = new Set(l.map(e => e.wordId).filter(Boolean)); assert.ok(parseInt(b['Từ đã tiếp xúc']) >= touched.size && parseInt(b['Từ đã tiếp xúc']) < 60, b['Từ đã tiếp xúc']);
+      assert.deepEqual(await js(`const at={};TT.LESSONS.forEach(l=>l.words.forEach(w=>at[w.zh]=l.level));const n={};for(const z in TT.INFO){const h=TT.INFO[z][0];if(h)(n[h]||=[]).push(at[z])}return [1,2,3].map(h=>n[h].length)`), [150, 151, 297]);
+    },
+    '25 mọi đường dẫn bài, phần học, cụm từ, cấp đều mở được, không lỗi': async () => {
+      await fresh();
+      const links = await js(`return [...TT.INTRO.map(l=>l.id),...TT.LESSONS.flatMap(l=>[l.id,...['hoi-thoai','ngu-phap','nghe','chep','noi','doc','viet','kiem-tra'].map(p=>l.id+'/'+p)]),'thi-hsk1','thi-hsk2','thi-hsk3','xep-cap','on-tap','on-tap/bo-sung','tu-vung','cum-tu','loi-sai','thong-ke','cai-dat']`); assert.equal(links.length, 4 + 59 * 9 + 11);
+      const miss = []; for (let i = 0; i < links.length; i += 40) { await js(`window.__kq=null;(async()=>{const bad=[];for(const h of a){location.hash=h;await new Promise(r=>setTimeout(r,12));const t=document.querySelector('main h1')?.textContent||'',l=TT.path().find(l=>l.id===h.split('/')[0]);if(!t||l&&!t.includes(l.title)||/undefined|NaN|\\[object/.test(document.querySelector('main').textContent))bad.push(h+': '+t)}window.__kq=bad})()`, links.slice(i, i + 40)); await until('return !!window.__kq', null, 'mở loạt đường dẫn', 600); miss.push(...await js('return window.__kq')); } assert.deepEqual(miss, []);
+      await go('cum-tu'); await until(`return !!TT.PHRASES&&!!document.querySelector('.phrases')`); assert.deepEqual(await js(`return TT.PHRASES.filter(p=>!TT.LESSONS.some(l=>l.id===p.lesson)).map(p=>p.id)`), []); assert.deepEqual(await log(), [], 'chỉ mở xem mà đã ghi thành hoạt động'); assert.deepEqual((await st()).days, {});
+    },
+    'giao diện: 9 cỡ màn hình, 12 màn, không tràn ngang': async () => {
+      await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');
+      const over = []; for (const w of [320, 360, 375, 390, 414, 768, 1024, 1366, 1920]) {
+        await js(`window.__kq=null;(async()=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;left:0;top:0;height:800px;width:'+a+'px;border:0';document.body.append(f);f.src='/?khung='+a;await new Promise(r=>f.onload=r);const bad=[],W=f.contentWindow,D=f.contentDocument;for(const h of ['trang-chu','bai-1','bai-1/chep/py','bai-8/ngu-phap','hsk3-20/hoi-thoai','hsk3-24','bai-2/kiem-tra','loi-sai','thong-ke','tu-vung','cum-tu','cum-tu/hen-gao-xing-ren-shi-ni']){W.location.hash=h;await new Promise(r=>setTimeout(r,h==='cum-tu'?250:70));if(D.documentElement.scrollWidth>a)bad.push(a+' '+h+' '+D.documentElement.scrollWidth)}f.remove();window.__kq=bad})()`, w); await until('return !!window.__kq', null, 'khung ' + w); over.push(...await js('return window.__kq'));
+      } assert.deepEqual(over, []);
+    },
+  };
+  const [part, parts] = (process.env.PHAN || '1/1').split('/').map(Number), only = process.argv[3], list = Object.entries(T).filter(([n], i) => (only ? n.includes(only) : i % parts === part - 1)); let fail = 0; console.log(await d.name());
+  for (const [name, f] of list) { const t0 = Date.now(); try { await f(); await clean(); console.log(`✔ ${name} (${Date.now() - t0} ms)`); } catch (e) { fail++; console.log(`✖ ${name}\n    ${String(e.stack || e).split('\n').slice(0, 14).join('\n    ')}`); } }
+  console.log(`${list.length - fail} đạt, ${fail} trượt`); await d.end(); srv.close(); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

@@ -2,7 +2,9 @@
 
 ## Kết quả
 
-Mười mốc xây dựng M1 đến M10 đã xong, M11 đã chạy đủ trên Chromium. Mã nằm ở nhánh `claude/giai-doan-2`. Trang đang chạy chưa thay đổi, chờ chủ dự án cho phép.
+Mười mốc xây dựng M1 đến M10 đã xong, M11 đã chạy đủ trên Chromium. Mã nằm ở nhánh `claude/giai-doan-2`. Chủ dự án đã cho phép và bản này lên trang ngày 24/12/2026, commit gộp `9e244f3`. Quay lại bản trước: `git revert -m 1 9e244f3`.
+
+Kiểm tra trên trang thật: 3.026 file khớp với kho; 12 màn mở được ở cỡ điện thoại và máy tính trên Chromium, không lỗi; dữ liệu bản cũ còn đủ sau khi mở bản mới.
 
 ## Số liệu
 

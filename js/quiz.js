@@ -18,12 +18,16 @@ globalThis.TT.createQuiz = ui => {
     s.run = { ...now, list }; draw(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.');
     return true;
   };
-  const save = () => { if (s.opt.key) { const r = { ...s.run, list: s.run.list.map(s.pack) }; runs.save(r); s.run.n = r.n; } };
+  const save = idle => { if (s.opt.key) { const r = { ...s.run, list: s.run.list.map(s.pack) }; runs.save(r, idle); s.run.n = r.n; } };
+  let since = 0, asked = ''; // lúc câu đang hiện bắt đầu hiện ra
+  const spent = () => Math.min(300000, Date.now() - since);
+  // Mã sự kiện của câu k: câu hỏi lại trong cùng lượt dùng chung mã với câu gốc.
+  const event = k => ({ id: `${s.run.id}:${s.run.list[k].of ?? k}`, sid: s.run.id });
   const begin = (type, el, make, opt, pack, unpack) => {
     s = { type, el, opt, make, pack, unpack: r => { const l = r.list.map(unpack); return l.every(Boolean) ? l : null; } };
     const old = opt.key && runs.load(opt.key), kept = old && old.cv === opt.cv && s.unpack(old);
     if (kept) { s.run = { ...old, list: kept }; s.resumed = !old.closed && old.todo.length > 0 && (old.i > 0 || !!R.get(old)); }
-    else { s.run = R.create(opt.key, opt.cv, make(), { open: false }); if (old) { runs.drop(opt.key); s.changed = !opt.daily; } save(); }
+    else { s.run = R.create(opt.key, opt.cv, make(), { open: false }); if (old) { runs.drop(opt.key); s.changed = !opt.daily; } save(true); }
     draw(opt.start !== false);
   };
   const restart = () => { if (s.opt.key) runs.drop(s.opt.key); const { type, el, make, opt } = s; (type === 'cards' ? cards : quiz)(el, make, opt); el.scrollIntoView?.({ block: 'nearest' }); };
@@ -33,7 +37,7 @@ globalThis.TT.createQuiz = ui => {
 
   /* ---------- Bảng kết quả, dùng cho mọi loại bài ---------- */
   const board = t => {
-    const rows = [['Tổng số câu', t.total], ['Trả lời đúng', t.right], ['Trả lời sai', t.wrong], ['Bỏ qua', t.skip], ...(t.left ? [['Chưa trả lời', t.left]] : []),
+    const rows = [['Tổng số câu', t.total], ['Trả lời đúng', t.right], ...(t.hint ? [['Trong đó nhờ gợi ý', t.hint]] : []), ['Trả lời sai', t.wrong], ...(t.fixed ? [['Đã sửa đúng sau đó', t.fixed]] : []), ...(t.shown ? [['Xem đáp án', t.shown]] : []), ['Bỏ qua', t.skip], ...(t.left ? [['Chưa trả lời', t.left]] : []),
       ['Đã làm', TT.percent(t.doneRate)], ['Chính xác trên câu đã làm', TT.percent(t.hitRate)], ['Điểm cả bài', TT.percent(t.score)]];
     const lost = (t.right + t.skip) / t.total < TT.PASS_RATE; // làm nốt câu bỏ qua cũng không đủ điểm
     const state = t.passed ? 'Đạt.' : t.skip && lost ? `Chưa đạt, và còn ${t.skip} câu nghe chưa làm. Nên làm lại từ đầu.` : t.skip ? `Chưa đủ để chấm: cần làm thêm ${t.skip} câu nghe.` : `Chưa đạt. Cần làm hết các câu và đúng từ ${TT.percent(TT.PASS_RATE)}.`;
@@ -51,7 +55,7 @@ globalThis.TT.createQuiz = ui => {
   const ASK = { meaning: 'Từ này nghĩa là gì?', reverse: 'Chữ nào có nghĩa này?', listen: 'Bạn nghe thấy từ nào?', tone: 'Từ này đọc thanh nào?', sound: 'Bạn nghe thấy âm nào?', hear: 'Câu bạn nghe có nghĩa là gì?', read: 'Câu này nghĩa là gì?' };
   const soundOf = q => (q.kind === 'intro' ? q.syl && { syl: q.syl } : q.kind === 'hear' ? { sentence: q.zh } : ['listen', 'tone', 'sound'].includes(q.kind) && { word: q.word.zh });
   // make() tạo bộ câu hỏi mới; chỉ gọi khi không có phiên dở. opt: { key, cv, log, end(t, từ sai), title(t), more(run), repeat, unsure, start, total, plain }
-  // log: { lesson, skill, srs, plan } cho biết ghi câu trả lời vào nhật ký thế nào; false là không ghi (bài xếp cấp).
+  // log: { lesson, skill, type, srs } cho biết ghi câu trả lời vào nhật ký thế nào; false là không ghi (bài xếp cấp).
   const quiz = (el, make, opt) => begin('quiz', el, make, opt, TT.packQuiz, q => TT.openQuiz(q, byId));
 
   const explain = (q, ok, a) => {
@@ -63,7 +67,7 @@ globalThis.TT.createQuiz = ui => {
     return word(q.word) + yours;
   };
   const drawQuiz = (auto = true) => {
-    const { el, opt, run } = s, at = R.cur(run);
+    const { el, opt, run } = s, at = R.cur(run), key = `${run.id}:${run.i}:${run.todo.length}`; if (asked !== key) { asked = key; since = Date.now(); }
     if (at === undefined) {
       const more = !run.closed && opt.more?.(run);
       if (more) { R.add(run, more); save(); return drawQuiz(); }
@@ -84,7 +88,7 @@ globalThis.TT.createQuiz = ui => {
   const finish = () => {
     const { el, opt, run } = s, t = R.tally(run), fresh = !run.closed;
     const missed = [...new Set(run.list.filter((q, k) => q.word && run.ans[k]?.ok === false).map(q => q.word))];
-    if (fresh) { run.closed = true; opt.record?.(t, run); save(); }
+    if (fresh) { run.closed = true; opt.record?.(t, run); save(true); }
     const extra = opt.end(t, missed, run);
     el.innerHTML = `<div class="result"><h2 tabindex="-1">${opt.title ? opt.title(t, run) : headline(t)}</h2>${opt.plain ? '' : board(t) + again(run)}${extra}</div>`;
     if (fresh) $('h2', el).focus({ preventScroll: true });
@@ -94,10 +98,12 @@ globalThis.TT.createQuiz = ui => {
   const pick = p => {
     const { opt, run } = s, at = R.cur(run), q = run.list[at];
     if (!q || (p >= 0 && !q.options[p])) return;
-    const ok = !!q.options[p]?.ok, practice = at in run.re; // p = -1 là “chưa biết”
-    if (!put({ ok, p })) return;
-    if (!q.again && !practice) ui.answered({ q, ok, p }, opt.log);
-    if (!ok && opt.repeat && !q.again) R.add(s.run, [{ ...q, again: true, options: TT.shuffle(q.options) }]);
+    const ok = !!q.options[p]?.ok, practice = at in run.re, code = TT.outcome({ ok }), ms = spent(); // p = -1 là “chưa biết”
+    if (!put({ ok, p, r: code, f: code })) return;
+    // Làm lại câu sai, hay gặp lại câu đó cuối lượt: vẫn là câu cũ, chỉ đổi kết quả cuối cùng. Xem TT.answer.
+    const from = q.of ?? at, tries = R.attempt(s.run, from); if (practice || q.again) { if (q.again) s.run.tr[from] = Math.max(tries, 2); R.settle(s.run, from, code); }
+    ui.answered({ ...event(at), q, ok, p, tries: s.run.tr[from], ms }, opt.log);
+    if (!ok && opt.repeat && !q.again) R.add(s.run, [{ ...q, again: true, of: at, options: TT.shuffle(q.options) }]);
     save(); drawQuiz();
     if (q.word && !['listen', 'tone', 'sound', 'hear'].includes(q.kind)) play(q.zh ? { sentence: q.zh } : { word: q.word.zh }, null, true).catch(() => {});
   };
@@ -108,14 +114,14 @@ globalThis.TT.createQuiz = ui => {
     const at = R.cur(s.run), passed = []; if (!put('s')) return;
     if (!(at in s.run.re)) passed.push(at);
     if (all) for (const k of s.run.todo.slice(s.run.i + 1)) if ((s.opt.needEar || soundOf(s.run.list[k])) && !(k in s.run.re) && !s.run.ans[k]) { s.run.ans[k] = 's'; passed.push(k); }
-    for (const k of passed) ui.answered({ q: s.run.list[k], skip: true }, s.opt.log);
+    const ms = spent(); for (const k of passed) ui.answered({ ...event(k), q: s.run.list[k], skip: true, ms: k === at ? ms : 0 }, s.opt.log);
     step(); save(); drawQuiz(); top();
   };
 
   /* ---------- Thẻ ghi nhớ ---------- */
   const cards = (el, make, opt) => begin('cards', el, make, opt, w => w.zh, zh => byId[zh]);
   const drawCard = () => {
-    const { el, run, opt } = s, w = run.list[R.cur(run)];
+    const { el, run, opt } = s, w = run.list[R.cur(run)]; if (asked !== `${run.id}:${run.i}`) { asked = `${run.id}:${run.i}`; since = Date.now(); }
     if (!w) { runs.end(run); el.innerHTML = `<div class="result"><h2 tabindex="-1">Hết thẻ rồi!</h2>${opt.end()}</div>`; $('h2', el).focus({ preventScroll: true }); return; }
     el.innerHTML = `<div class="flash">${back()}<p class="cnt">Còn ${run.todo.length - run.i} thẻ</p><div class="card">${TT.hanzi(w.zh, { size: 132 })}
       ${run.open ? `<div class="back"><span class="py" lang="zh-Latn">${w.py}</span><p class="mean">${w.vi}</p>${hv(w)}${sentence(w.ex)}</div>` : ''}</div>
@@ -123,9 +129,10 @@ globalThis.TT.createQuiz = ui => {
     $(run.open ? '[data-ok="1"]' : '[data-act=flip]', el).focus({ preventScroll: true });
   };
   const know = ok => {
-    const { run, opt } = s, w = run.list[R.cur(run)], first = run.list.indexOf(w) === R.cur(run);
-    if (!run.open || !put({ ok })) return;
-    if (first) ui.answered({ q: { kind: 'the', word: w }, ok, self: true }, opt.log); // thẻ gặp lại trong cùng lượt thì không ghi vào lịch nữa
+    const { run, opt } = s, at = R.cur(run), w = run.list[at], from = run.list.indexOf(w), code = TT.outcome({ ok }), ms = spent();
+    if (!run.open || !put({ ok, r: code, f: code })) return;
+    const tries = R.attempt(s.run, from); if (from !== at) R.settle(s.run, from, code);
+    ui.answered({ id: `${s.run.id}:${from}`, sid: s.run.id, q: { kind: 'the', word: w }, ok, self: true, tries, ms }, opt.log); // thẻ gặp lại trong cùng lượt không ghi vào lịch nữa
     if (!ok) R.add(s.run, [w]);
     s.run.i++; s.run.open = false; save(); drawCard();
   };
@@ -140,7 +147,7 @@ globalThis.TT.createQuiz = ui => {
       'skip-q': () => skip(false), 'skip-all': () => skip(true),
       redo: () => { if (behind()) return; R.redo(s.run); s.resumed = false; save(); drawQuiz(); s.el.scrollIntoView({ block: 'nearest' }); },
       restart,
-      flip: () => { if (behind()) return; s.run.open = true; save(); drawCard(); play({ word: s.run.list[R.cur(s.run)].zh }, null, true).catch(() => {}); },
+      flip: () => { if (behind()) return; s.run.open = true; ui.meet(s.run.list[R.cur(s.run)].zh); save(); drawCard(); play({ word: s.run.list[R.cur(s.run)].zh }, null, true).catch(() => {}); },
       know: b => know(b.dataset.ok === '1'),
     },
   };

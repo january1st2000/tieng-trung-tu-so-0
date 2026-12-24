@@ -17,6 +17,8 @@ globalThis.TT.createPages = ui => {
   const tally = pg => `<dl class="tally"><div><dt>Tổng tiến độ</dt><dd>${pg.total.done}/${pg.total.all} bài</dd></div>${pg.levels.map(v => `<div><dt>${v.name}</dt><dd>${v.done}/${v.all}</dd></div>`).join('')}</dl>`;
 
   const kit = { ...ui, TT, today, st, num, lessonOf, short, dm, vnDay, time, head, select, fold, LEVELS, tally };
+  kit.phraseList = () => out.phraseList; kit.tabs = () => out.tabs; kit.sessionLines = (...a) => out.sessionLines(...a); // mảnh của màn này dùng ở màn khác
   const all = TT.PAGES.map(f => f(kit)), each = k => el => { for (const p of all) p[k]?.(el); };
-  return Object.assign({ tally }, ...all, { input: each('input'), change: each('change'), act: Object.assign({}, ...all.map(p => p.act)) });
+  const out = Object.assign({ tally }, ...all, { input: each('input'), change: each('change'), act: Object.assign({}, ...all.map(p => p.act)) });
+  return out;
 };

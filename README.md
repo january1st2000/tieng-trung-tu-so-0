@@ -1,6 +1,12 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); so với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). So với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+
+## Thi thử HSK
+
+Mở **Của tôi → Thi thử HSK** hoặc chọn nút thi thử cuối mỗi cấp. HSK 1 có 40 câu trong 35 phút, HSK 2 có 60 câu trong 50 phút và HSK 3 có 80 câu trong 85 phút. Đề lấy ngữ liệu từ giáo trình, dùng gợi ý tiếng Việt và thay một số câu hỏi có tranh bằng chữ. Phần Viết HSK 3 cần bàn phím tiếng Trung.
+
+Đồng hồ chạy cả khi rời trang. Trang chủ cho phép tiếp tục đề đang làm. Mỗi kỹ năng tính theo tỷ lệ đúng, quy về 100 điểm và làm tròn. Thống kê hiển thị kết quả thi thử riêng với bài kiểm tra 30 câu và các bài luyện hằng ngày. Trình duyệt lưu tối đa năm điểm gần nhất mỗi cấp cùng lượt thi hiện tại.
 
 ## Chạy thử
 
@@ -18,18 +24,18 @@ rồi mở http://localhost:8080.
 
 ## Sửa và thêm bài
 
-Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; thứ tự nạp ghi ở `tools/content-files.js` và `index.html`; cách viết có ghi chú trong `js/content.js`. Đoạn nghe, đoạn đọc và câu hỏi của từng bài nằm trong `js/skills-hsk….js`; bài viết tự lấy câu từ bài học. Điều kiện dùng, câu sai hay gặp và bài luyện của từng cấu trúc ngữ pháp nằm trong `js/content-grammar.js`. Bản ghi âm của người học chỉ ở trong trình duyệt, không gửi đi đâu; trang không chấm điểm phát âm. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
+Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; thứ tự nạp ghi ở `tools/content-files.js` và `index.html`; cách viết có ghi chú trong `js/content.js`. Đoạn nghe, đoạn đọc và câu hỏi của từng bài nằm trong `js/skills-hsk….js`; bài viết tự lấy câu từ bài học. Từ cũ gặp lại ở bài sau nằm trong `js/content-review.js`, cụm từ giao tiếp trong `js/content-phrases.js`. Điều kiện dùng, câu sai hay gặp và bài luyện của từng cấu trúc ngữ pháp nằm trong `js/content-grammar.js`. Bản ghi âm của người học chỉ ở trong trình duyệt, không gửi đi đâu; trang không chấm điểm phát âm. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
 
 1. `npm install`
 2. `npm run strokes` để lấy nét viết của chữ mới. Nét của trang chủ và Làm quen tải sẵn, nét của từ từng cấp tải khi cần.
 3. Tạo âm thanh theo hướng dẫn trong `tools/build-audio.py`. Chưa có file thì trang dùng tạm giọng tiếng Trung của máy.
 4. `npm test` để soát pinyin, chú thích, nét chữ và âm thanh. `tools/check-audio.py` đo tín hiệu từng file âm thanh (hỏng, cụt, lặng, to nhỏ), không thay được người nghe.
 
-Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy một phần: `CHI="nói|viết" npm run test:e2e`.
+Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy một phần: `CHI="nói|viết" npm run test:e2e`. Các tình huống từng lỗi, chạy trên ba trình duyệt: `node tests/regress-browser.js chromium` (hoặc `firefox`, `webkit`).
 
 ## Các file chính
 
-- `js/core.js`: tạo câu hỏi, chấm, đường dẫn. `js/store.js`: lưu, sao lưu, khôi phục. `js/learn.js`: trạng thái bài, lịch ôn, thống kê, kế hoạch, tìm từ, chấm nghe chép.
+- `js/core.js`: tạo câu hỏi, chấm, đường dẫn. `js/store.js`: lưu, sao lưu, khôi phục. `js/record.js`: cửa duy nhất ghi kết quả từng câu. `js/plan.js`: kế hoạch hôm nay, phiên đang dở. `js/learn.js`: trạng thái bài, lịch ôn, thống kê, tìm từ, chấm nghe chép. `js/phrases.js`: tìm cụm từ.
 - `js/app.js`: trang chủ, bài học, ôn từ. `js/quiz.js`, `js/skills.js`, `js/dictation.js`: trắc nghiệm, bốn kỹ năng, nghe chép.
 - `js/page-*.js`: mỗi màn phụ một file. Gỡ một màn thì bỏ file, dòng `<script>` và mục trên thanh chuyển trong `index.html`.
 
@@ -39,6 +45,7 @@ Tất cả nằm trong trình duyệt (localStorage):
 
 - `tieng-trung-v1`: bài đã xong, điểm kiểm tra, lịch ôn, dấu luyện nói. Bản cũ mở bằng bản mới vẫn đọc được, trường thiếu tự thêm.
 - `tieng-trung-v2`: lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, yêu thích, cài đặt, kế hoạch ngày.
+- `tieng-trung-nhat-ky`: từng câu đã trả lời, tối đa 1.500 câu mới nhất. `tieng-trung-dong-ho`: để hai tab không cùng cộng một giây học.
 - `tieng-trung-v1-goc`: bản gốc chụp lại lúc chuyển từ bản cũ. `tieng-trung-truoc-khi-nhap`: bản trước lần khôi phục gần nhất, dùng để hoàn tác.
 - `tieng-trung-phien/…`: bài đang làm dở, giữ tối đa 400 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước. Nội dung bài đổi thì phiên cũ của bài đó bắt đầu lại, điểm và lịch ôn không mất.
 - `tieng-trung-v1-hong`: bản sao khi dữ liệu bị hỏng.
@@ -47,7 +54,7 @@ Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ng
 
 ## Hồ sơ kiểm định
 
-`docs/audit-v2/` (giai đoạn 2) và `docs/audit/` (giai đoạn 1): soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
+`docs/audit-v2.5/` (sửa lỗi, đồng bộ dữ liệu), `docs/audit-v2/` (giai đoạn 2) và `docs/audit/` (giai đoạn 1): soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
 
 ## Nguồn và giấy phép
 

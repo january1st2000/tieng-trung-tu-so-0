@@ -40,7 +40,7 @@
     const ps = py.split(' ');
     return `<span class="zh" lang="zh-Hans">${zh.split(' ').map((t, i) => {
       const w = TT.bare(t), rest = t.slice(w.length);
-      return `<span class="nw"><button class="tok" data-act="word" data-w="${w}"><ruby>${w}<rt lang="zh-Latn">${ps[i]}</rt></ruby></button>${rest}</span>`;
+      return `<span class="nw"><button class="tok" data-act="word" data-w="${w}"><ruby>${w}<rt lang="zh-Latn">${TT.showPy(ps[i])}</rt></ruby></button>${rest}</span>`;
     }).join('<wbr>')}</span>`; // Firefox chỉ xuống dòng giữa các từ khi có <wbr>
   };
   const sentence = ([zh, py, vi]) => `<div class="sent">${listen({ sentence: zh }, 'Nghe câu')}<div>${line(zh, py)}<p class="vi">${vi}</p></div></div>`;
@@ -48,24 +48,30 @@
   const hv = w => (w.hv ? `<p class="hv">Hán Việt: ${w.hv}</p>` : '');
 
   const compare = c => `<section class="cmp"><h2>Phân biệt ${c.title}</h2><dl>${c.rows.map(r => `<div><dt lang="zh-Hans">${r.pattern}</dt><dd><p>${r.when}</p>${sentence(r.ex)}</dd></div>`).join('')}</dl></section>`;
-  const wordCard = w => `<article class="word">
+  // Từ gặp lại trong bài: dùng chung một thẻ nhớ với lần dạy đầu, chỉ thêm câu mới, và nghĩa mới nếu có.
+  const ROLES = { on: 'Ôn tập', 'van-dung': 'Vận dụng', 'mo-rong': 'Mở rộng nghĩa' };
+  const reviewed = r => { const w = byId[r.zh], l = TT.lessonOf(r.zh); return wordCard({ ...w, ...(r.py && { py: r.py, syl: TT.sylOf(r.py) }), ...(r.vi && { vi: r.vi }), ex: r.ex }, `<p class="role"><b>${ROLES[r.role]}</b> Dạy lần đầu ở <a href="#${l.id}">${levelOf(l.level).name}, bài ${l.no}</a></p>`); };
+  const wordCard = (w, role = '') => `<article class="word">
     <button class="pad" data-act="strokes" data-w="${w.zh}" aria-label="Xem nét viết của ${w.zh}">${TT.hanzi(w.zh)}<span>${PEN}Xem nét</span></button>
-    <div><div class="head"><span class="py" lang="zh-Latn">${w.py}</span>${listen({ word: w.zh }, 'Nghe từ ' + w.zh)}</div>
-    <p class="mean">${w.vi}</p>${hv(w)}</div>${sentence(w.ex)}</article>`;
+    <div><div class="head"><span class="py" lang="zh-Latn">${w.py}</span>${listen(w.syl ? { syl: w.syl } : { word: w.zh }, 'Nghe từ ' + w.zh)}</div>
+    <p class="mean">${w.vi}</p>${hv(w)}${role}</div>${sentence(w.ex)}</article>`;
 
   // Mọi câu trả lời đi qua đây rồi mới tới nhật ký. Có lesson thì bài đó được tính là đang học.
   const answered = (e, log) => { if (!log) return; const day = TT.today(); store.update(st => { TT.answer(st, { ...e, ...log, day }); if (log.lesson) TT.begin(st, log.lesson, where(log.lesson), day); }); badge(); };
   const where = id => (location.hash.slice(1).split('/')[0] === id ? location.hash.slice(1) : '');
   // Việc học thật nhưng không phải câu hỏi: luyện nói, nghe cả đoạn, viết theo nét, bấm sang phần kế tiếp.
   const touch = l => { if (l) store.update(st => TT.begin(st, l.id, where(l.id), TT.today())); };
-  const count = k => { store.update(st => TT.count(st, TT.today(), k)); };
-  const kit = { $, store, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, count, ALL, PATH, levelOf, noSound: () => noSound };
+  const practiced = e => { store.update(st => TT.practiced(st, { ...e, day: TT.today() })); };
+  // Người học tự chạm tới một từ (nghe, xem nét, mở nghĩa, lật thẻ) thì từ đó mới tính là đã tiếp xúc.
+  const meet = zh => { if (byId[zh] && !store.state.met[zh]) store.update(st => TT.meet(st, zh, TT.today())); };
+  const sessions = () => TT.sessions(store.runs.all(), store.state, TT.today());
+  const kit = { $, store, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, practiced, meet, sessions, setPath: p => setPath(p), ALL, PATH, levelOf, noSound: () => noSound };
   const quiz = TT.createQuiz(kit), dictation = TT.createDictation?.({ ...kit, quiz, rate: () => skills.rate() }) || { act: {}, ASK: {}, close() {}, typing() {}, start() {} }; // gỡ được từng màn mà phần còn lại vẫn chạy
-  const skills = TT.createSkills({ ...kit, quiz, dictation, record: (...a) => record(...a), setPath: p => setPath(p) });
+  const skills = TT.createSkills({ ...kit, quiz, dictation, record: (...a) => record(...a) });
   const pages = TT.createPages({ ...kit, quiz, dictation, main, badge: () => badge(), redraw: () => go(true), startReview: m => review(m), wordCard, dayText: d => dayText(d) });
   // Ghi điểm một bài kiểm tra: lần gần nhất, lần tốt nhất và lịch sử nằm riêng, xem TT.result.
   const record = (key, t, run, more) => { store.update(st => { TT.result(st, key, t, run.id, TT.today()); more?.(st); }); badge(); };
-  let skill = null;
+  let skill = null, chep = '';
   const progress = () => TT.progress(store.state, TT.today()), tested = l => store.state.late[l.id] || store.state.tests[l.id];
   const nextLesson = () => TT.nextLesson(PATH, store.state);
   const statusOf = l => TT.status(l, store.state, TT.today());
@@ -87,14 +93,14 @@
     const now = level || (nextLesson() || PATH.at(-1)).level;
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${progress().levels.map(v => {
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${v.done === v.all ? 'Đã xong cả cấp' : `Xong ${v.done} trên ${v.all} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a></div>`}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;
   const home = () => {
-    const here = place(), next = here?.l || nextLesson(), late = !next && PATH.find(l => TT.waiting(tested(l)) && !store.state.done[l.id]), n = due().length, pg = progress(), started = pg.total.done > 0 || !!store.state.start || !!here;
+    const open = sessions(), last = open[0], here = place(), next = here?.l || nextLesson(), late = !next && PATH.find(l => TT.waiting(tested(l)) && !store.state.done[l.id]), n = due().length, pg = progress(), started = pg.total.done > 0 || !!store.state.start || !!here || !!last;
     const lead = !started
       ? 'Chưa biết chữ nào cũng học được. Bài học ngắn, giải thích bằng tiếng Việt, miễn phí và không cần đăng ký.'
       : next ? (here ? `Đang học: ${lessonName(next)}${here.part ? `, phần ${here.part}` : ''}.` : `Bài tiếp theo: ${lessonName(next)}.`) : late ? `Bạn đã đi hết con phố, chỉ còn các câu nghe bỏ qua ở bài “${late.title}”.` : 'Bạn đã học hết con phố. Hãy ôn từ mỗi ngày để nhớ lâu.';
@@ -102,12 +108,12 @@
         <div class="signs skills">${skills.KEYS.map((k, i) => `<a href="#${skillLesson().id}/${k}"><b>${skills.NAMES[k]}</b><span>${['Hội thoại mới', 'Ghi âm, đóng vai', 'Đoạn văn ngắn', 'Xếp câu, chép câu'][i]}</span></a>`).join('')}</div></section>`;
     main.innerHTML = `<section class="hero"><div class="say">
         <h1 tabindex="-1">Tiếng Trung từ số 0</h1><p>${lead}</p>${started ? pages.tally(pg) : ''}
-        <div class="row">${next ? `<a class="btn gold" href="#${here ? here.hash : next.id}">${started ? 'Học tiếp' : 'Bắt đầu từ bài đầu tiên'}</a>` : late ? `<a class="btn gold" href="#${late.id}${late.words ? '/kiem-tra' : ''}">Làm nốt câu nghe</a>` : ''}
+        <div class="row">${last ? `<a class="btn gold" href="#${TT.esc(last.hash)}">Tiếp tục học</a>${next && next.id !== last.lessonId ? `<a class="btn white" href="#${here ? here.hash : next.id}">${here ? 'Mở bài đang học' : 'Sang bài tiếp theo'}</a>` : ''}` : next ? `<a class="btn gold" href="#${here ? here.hash : next.id}">${started ? 'Học tiếp' : 'Bắt đầu từ bài đầu tiên'}</a>` : late ? `<a class="btn gold" href="#${late.id}${late.words ? '/kiem-tra' : ''}">Làm nốt câu nghe</a>` : ''}
         ${started ? '' : '<a class="btn white" href="#xep-cap">Đã biết một ít? Xếp cấp</a>'}
         ${n ? `<a class="btn white" href="#on-tap">Ôn ${n} từ hôm nay</a>` : ''}
         ${!n && !next && !late ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="nǐ hǎo là “xin chào”. Bấm để nghe">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
-      </div>${TT.scene()}</section>${started ? (pages.today?.() || '') + four : ''}
+      </div>${TT.scene()}</section>${pages.resume?.(open) || ''}${started ? (pages.today?.() || '') + four : ''}
       <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>${started ? '' : four}`;
     levelBlock();
   };
@@ -146,7 +152,7 @@
     main.innerHTML = plate(l, '') + `<div class="band prose">${l.blocks.map(block).join('')}</div><section class="band quizband"><h2>Kiểm tra nhanh</h2><div id="quiz"></div></section>`;
     mixer();
     quiz.quiz($('#quiz'), () => l.quiz.map(q => ({ kind: 'intro', q: q.q, syl: q.syl, why: q.why, options: (q.options.length === 4 ? x => x : TT.shuffle)(q.options.map(o => ({ label: o, ok: o === q.a }))) })), {
-      key: l.id, cv: TT.version(l.quiz), start: false, log: { lesson: l.id, skill: 'np' }, record: (t, run) => finish(l, t, run), end: t => ending(l, t),
+      key: l.id, cv: TT.runCv(l.id), start: false, log: { lesson: l.id, skill: 'np', type: 'bai' }, record: (t, run) => finish(l, t, run), end: t => ending(l, t),
     });
   };
 
@@ -164,28 +170,28 @@
     const next = i => `<div class="row fwd"><button class="btn" data-act="step" data-i="${i}">Tiếp tục: ${STEPS[i].toLowerCase()}</button></div>`;
     if (step === 0 && inCards) lessonCards(l);
     else if (step === 0) {
-      el.innerHTML = `<div class="bar"><p>${l.words.length} từ. Bấm loa để nghe, bấm chữ để xem cách viết.</p>${pinyinSwitch()}<button class="switch" data-act="cards">Luyện bằng thẻ</button></div>${l.tip ? `<p class="note how"><b>Lưu ý cách đọc:</b> ${l.tip}</p>` : ''}<div class="words">${l.words.map(wordCard).join('')}</div>${next(1)}`;
+      el.innerHTML = `<div class="bar"><p>${l.words.length} từ. Bấm loa để nghe, bấm chữ để xem cách viết.</p>${pinyinSwitch()}<button class="switch" data-act="cards">Luyện bằng thẻ</button></div>${l.tip ? `<p class="note how"><b>Lưu ý cách đọc:</b> ${l.tip}</p>` : ''}<div class="words">${l.words.map(w => wordCard(w)).join('')}</div>${l.review?.length ? `<h2 class="again-h">Từ đã học, gặp lại trong bài này</h2><p>Bạn đã gặp ${l.review.length} từ này ở bài trước. Xem lại trong câu mới nhé.</p><div class="words">${l.review.map(reviewed).join('')}</div>` : ''}${next(1)}`;
     } else if (step === 1) {
       el.innerHTML = `<div class="bar"><p>${l.dialog.scene} Bấm vào từng từ để xem nghĩa.</p>${pinyinSwitch()}<button class="switch" data-act="vi" aria-pressed="${showVi}">Hiện nghĩa</button></div>
         <button class="btn all" data-act="play-all">${SPEAKER}Nghe cả đoạn</button>
         <ol class="talk${showVi ? '' : ' no-vi'}">${l.dialog.lines.map(([who, zh, py, vi]) => `<li class="${who === 'A' ? 'a' : 'b'}">${sentence([zh, py, vi])}</li>`).join('')}</ol>${next(2)}`;
     } else if (step === 2) {
       el.innerHTML = `<div class="bar"><p>Đọc ví dụ thành tiếng, rồi thử thay từ của bạn vào.</p>${pinyinSwitch()}</div>${l.grammar.map(g => `<article class="gram"><h2>${g.title}</h2><p class="pat" lang="zh-Hans">${g.pattern}</p><p>${g.body}</p>${g.ex.map(sentence).join('')}${g.note ? `<p class="note"><b>Lưu ý:</b> ${g.note}</p>` : ''}
-        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Người Việt hay nói sai: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}${(l.compare || []).map(compare).join('')}
+        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Dễ nhầm khi nói ý này: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}${(l.compare || []).map(compare).join('')}
         <section class="try" aria-label="Luyện ngữ pháp"><h2>Thử ngay</h2><div id="quiz"></div></section>${next(3)}`;
-      quiz.quiz($('#quiz'), () => TT.grammarQuiz(l), { key: l.id + '/ngu-phap', cv: TT.version(l.grammar), start: false, log: { lesson: l.id, skill: 'np' }, record: (t, run) => record(l.id + '/ngu-phap', t, run), end: () => '' });
+      quiz.quiz($('#quiz'), () => TT.grammarQuiz(l), { key: l.id + '/ngu-phap', cv: TT.runCv(l.id + '/ngu-phap'), start: false, log: { lesson: l.id, skill: 'np', type: 'ngu-phap' }, record: (t, run) => record(l.id + '/ngu-phap', t, run), end: () => '' });
     } else if (step === 3) {
       el.innerHTML = `${skills.html}<div class="row fwd"><button class="btn quiet" data-act="step" data-i="4">Sang phần kiểm tra</button></div>`;
-      skills.mount(l, skill); skill = null;
+      skills.mount(l, skill, chep); skill = null; chep = '';
     } else {
       el.innerHTML = '<div id="quiz"></div>';
       quiz.quiz($('#quiz'), () => TT.makeTest(l, poolFor(l.words)), {
-        key: l.id + '/kiem-tra', cv: TT.version({ ...l, compare: undefined }), log: { lesson: l.id, srs: 'co' }, record: (t, run) => finish(l, t, run),
+        key: l.id + '/kiem-tra', cv: TT.runCv(l.id + '/kiem-tra'), log: { lesson: l.id, srs: 'co', type: 'kiem-tra' }, record: (t, run) => finish(l, t, run),
         end: (t, wrong) => `${after(l, t)}${wrongList(wrong)}${ending(l, t)}`,
       });
     }
   };
-  const lessonCards = l => quiz.cards($('#phan'), () => TT.shuffle(l.words), { key: l.id + '/the', cv: TT.version(l.words.map(w => w.zh)), log: { lesson: l.id, srs: 'co' }, end: () => '<div class="row"><button class="btn" data-act="step" data-i="1">Tiếp tục: hội thoại</button><button class="btn quiet" data-act="step" data-i="0">Xem lại từ mới</button></div>' });
+  const lessonCards = l => quiz.cards($('#phan'), () => TT.shuffle(l.words), { key: l.id + '/the', cv: TT.runCv(l.id + '/the'), log: { lesson: l.id, srs: 'co', type: 'the' }, end: () => '<div class="row"><button class="btn" data-act="step" data-i="1">Tiếp tục: hội thoại</button><button class="btn quiet" data-act="step" data-i="0">Xem lại từ mới</button></div>' });
   // Nói rõ từng nhóm từ đi vào lịch ôn thế nào.
   const after = (l, t) => {
     const c = l.words.map(w => TT.wordState(w.zh, store.state)), n = (...ks) => c.filter(x => ks.includes(x)).length, good = n('dung', 'nho', 'lau'), bad = n('sai', 'nham'), rest = l.words.length - good - bad, best = store.state.tests[l.id];
@@ -210,7 +216,7 @@
     const stages = run => { const rs = []; run.list.forEach((q, k) => { let r = rs.find(x => x.stage === q.stage); if (!r) rs.push((r = { stage: q.stage, right: 0, wrong: 0, skip: 0 })); const a = run.ans[k]; r[a === 's' ? 'skip' : a?.ok ? 'right' : 'wrong']++; }); return rs; };
     const AREAS = [['Từ vựng', ['meaning', 'reverse']], ['Đọc câu', ['read']], ['Nghe câu', ['hear']], ['Pinyin và thanh điệu', ['tone', 'sound']]];
     quiz.quiz($('#quiz'), () => TT.makePlacement('hsk1', ALL), {
-      key: 'xep-cap', cv: TT.version(ALL.map(w => w.zh)), unsure: true, plain: true, total: 16,
+      key: 'xep-cap', cv: TT.runCv('xep-cap'), unsure: true, plain: true, total: 16,
       more: run => { const at = TT.placement(stages(run)); return at.more ? TT.makePlacement(at.more, ALL) : null; },
       title: (t, run) => { const at = TT.placement(stages(run)); return at.above ? 'Bạn đã vững phần HSK 3 của trang' : `Bạn nên bắt đầu từ ${levelOf(at.start).name}`; },
       record: (t, run) => {
@@ -236,7 +242,7 @@
     main.innerHTML = `<header class="plate flat"><div><a href="#trang-chu">Về lộ trình ${v.name}</a><h1 tabindex="-1">Kiểm tra cuối ${v.name}</h1><p>30 câu, lấy ngẫu nhiên từ các bài ${v.name}: nghe câu, đọc câu và từ vựng. Đúng từ 24 câu là bạn nắm chắc cấp này.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>`;
     const ws = ALL.filter(w => w.level === v.id), n = TT.LEVELS[TT.LEVELS.indexOf(v) + 1], first = n && PATH.find(l => l.level === n.id);
     quiz.quiz($('#quiz'), () => TT.makeExam(ws), {
-      key: 'thi-' + v.id, cv: TT.version(ws), log: { srs: 'sai' }, record: (t, run) => record('thi-' + v.id, t, run),
+      key: 'thi-' + v.id, cv: TT.runCv('thi-' + v.id), log: { srs: 'sai', type: 'thi' }, record: (t, run) => record('thi-' + v.id, t, run),
       end: (t, wrong) => `<p>${t.passed ? `Bạn nắm chắc phần ${v.name} rồi.` : t.skip ? 'Các câu nghe đã bỏ qua vẫn nằm đây, bạn quay lại làm lúc nào cũng được.' : 'Bạn nên ôn thêm rồi thử lại, lần sau câu hỏi sẽ khác.'}${wrong.length ? ' Từ trong những câu sai đã vào lịch ôn, mai trang sẽ nhắc bạn.' : ''}</p>${wrongList(wrong)}
           <div class="row">${t.passed && first ? `<a class="btn" href="#${first.id}">Sang ${n.name}: ${first.title}</a>` : ''}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`,
     });
@@ -260,7 +266,12 @@
     if (mode) review(mode);
   };
   // Luyện danh sách riêng mà người học tự chọn ở màn Từ vựng.
-  const ownView = () => {
+  const ownView = mode => {
+    if (mode === 'bo-sung') {
+      const ws = TT.addedWords(store.state);
+      main.innerHTML = `<header class="plate flat"><div><a href="#trang-chu">Về lộ trình</a><h1 tabindex="-1">Từ mới thêm vào bài đã xong</h1><p>${ws.length ? `Giáo trình vừa đưa thêm ${ws.length} từ cơ bản vào các bài bạn đã học xong. Kết quả cũ của bạn giữ nguyên, chỉ cần học thêm các từ này.` : 'Bạn đã gặp hết các từ mới thêm.'}</p></div></header><div class="band part" id="phan" tabindex="-1">${ws.length ? '' : '<div class="row"><a class="btn" href="#trang-chu">Về lộ trình</a></div>'}</div>`;
+      if (ws.length || store.runs.load('on-tap/bo-sung', TT.today())) review('bo-sung'); return;
+    }
     const n = store.state.mine.filter(zh => byId[zh]).length;
     main.innerHTML = `<header class="plate flat"><div><a href="#tu-vung">Về Từ vựng</a><h1 tabindex="-1">Danh sách luyện riêng</h1><p>${n ? `${n} từ bạn tự chọn. Trả lời đúng hay sai đều được ghi vào lịch ôn.` : 'Chưa có từ nào. Mở một từ trong Từ vựng rồi bấm “Thêm vào danh sách luyện”.'}</p></div></header><div class="band part" id="phan" tabindex="-1">${n ? '' : '<div class="row"><a class="btn" href="#tu-vung">Chọn từ</a></div>'}</div>`;
     if (n) review('rieng');
@@ -273,18 +284,20 @@
   };
   const review = mode => {
     const el = $('#phan'), key = 'on-tap/' + mode, own = mode === 'rieng', words = () => {
+      if (mode === 'bo-sung') return TT.addedWords(store.state).slice(0, TT.REVIEW_SIZE);
       if (own) return TT.shuffle(store.state.mine.map(zh => byId[zh]).filter(Boolean)).slice(0, TT.REVIEW_SIZE);
       const ids = due().slice(0, TT.REVIEW_SIZE); return ids.length ? ids.map(id => byId[id]) : TT.shuffle(learned()).slice(0, 15); };
-    const end = () => { if (own) return '<div class="row"><button class="btn" data-act="review" data-mode="rieng">Luyện lượt nữa</button><a class="btn quiet" href="#tu-vung">Về Từ vựng</a></div>'; try { history.replaceState(null, '', '#on-tap'); } catch { /* khung nhúng */ } const left = due().length; return `<p>${left ? `Còn ${left} từ cần ôn hôm nay.` : 'Bạn đã ôn hết từ của hôm nay.'}</p><div class="row">${left ? `<button class="btn" data-act="review" data-mode="${mode}">Ôn tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn${left ? ' quiet' : ''}" href="#trang-chu">Về lộ trình</a><button class="btn quiet" data-act="again">Xem lịch ôn</button></div>`; };
+    const end = () => { if (mode === 'bo-sung') { const left = TT.addedWords(store.state).length; return `<div class="row">${left ? `<button class="btn" data-act="review" data-mode="bo-sung">Học tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`; } if (own) return '<div class="row"><button class="btn" data-act="review" data-mode="rieng">Luyện lượt nữa</button><a class="btn quiet" href="#tu-vung">Về Từ vựng</a></div>'; try { history.replaceState(null, '', '#on-tap'); } catch { /* khung nhúng */ } const left = due().length; return `<p>${left ? `Còn ${left} từ cần ôn hôm nay.` : 'Bạn đã ôn hết từ của hôm nay.'}</p><div class="row">${left ? `<button class="btn" data-act="review" data-mode="${mode}">Ôn tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn${left ? ' quiet' : ''}" href="#trang-chu">Về lộ trình</a><button class="btn quiet" data-act="again">Xem lịch ôn</button></div>`; };
     try { history.replaceState(null, '', '#' + key); } catch { /* khung nhúng */ }
-    if (mode === 'the') quiz.cards(el, () => TT.shuffle(words()), { key, cv: TT.today(), daily: true, log: { srs: 'co', plan: 'on' }, end }); // sang ngày mới thì lấy lại từ đến hạn của ngày đó
-    else quiz.quiz(el, () => { const ws = words(); return TT.makeQuiz(ws, poolFor(ws), { audio: !noSound }); }, { key, cv: TT.today(), daily: true, repeat: true, once: true, plain: true, log: { srs: 'co', plan: 'on' }, end: (t, ws) => `<p>Trả lời đúng ${t.right} trên ${t.total} từ${t.skip ? `, bỏ qua ${t.skip} câu nghe. Từ bỏ qua vẫn nằm trong lịch ôn hôm nay` : ''}.</p>` + wrongList(ws) + end() });
+    if (mode === 'the' || mode === 'bo-sung') quiz.cards(el, () => TT.shuffle(words()), { key, cv: TT.today(), daily: true, log: { srs: 'co', type: mode === 'the' ? 'on-tap' : 'the' }, end }); // sang ngày mới thì lấy lại từ đến hạn của ngày đó
+    else quiz.quiz(el, () => { const ws = words(); return TT.makeQuiz(ws, poolFor(ws), { audio: !noSound }); }, { key, cv: TT.today(), daily: true, repeat: true, once: true, plain: true, log: { srs: 'co', type: own ? 'rieng' : 'on-tap' }, end: (t, ws) => `<p>Trả lời đúng ${t.right} trên ${t.total} từ${t.skip ? `, bỏ qua ${t.skip} câu nghe. Từ bỏ qua vẫn nằm trong lịch ôn hôm nay` : ''}.</p>` + wrongList(ws) + end() });
     el.focus({ preventScroll: true });
   };
 
   /* ---------- Bảng nét chữ ---------- */
   let writer = null, writing = '';
   const openStrokes = async (word, i = 0) => {
+    meet(word);
     const cs = [...word], here = location.hash; writing = word;
     try { await TT.needStrokes(word); } catch { return say('Không tải được nét chữ. Kiểm tra mạng rồi bấm lại nhé.'); }
     if (location.hash !== here) return; // người học đã sang màn khác trong lúc chờ tải
@@ -317,13 +330,14 @@
 
   /* ---------- Nghĩa của từ trong câu ---------- */
   const openTip = btn => {
-    const w = TT.GLOSS[btn.dataset.w], r = btn.getBoundingClientRect();
-    tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${w.py}</span>${listen({ word: w.zh }, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
+    // Chữ có hai âm (还 hái, huán) thì theo đúng âm đang ghi trên đầu chữ.
+    const said = $('rt', btn)?.textContent, alt = TT.ALT[btn.dataset.w]?.find(x => x.py === said), w = { ...TT.GLOSS[btn.dataset.w], ...alt }, r = btn.getBoundingClientRect(), what = alt ? { syl: TT.sylOf(alt.py) } : { word: w.zh }; meet(w.zh);
+    tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${TT.showPy(w.py)}</span>${listen(what, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
     tip.hidden = false;
     const W = tip.offsetWidth, below = r.bottom + tip.offsetHeight + 16 < innerHeight;
     tip.style.left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) + 'px';
     tip.style.top = (below ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + 'px';
-    play({ word: w.zh }, null, true).catch(() => {});
+    play(what, null, true).catch(() => {});
   };
   const closeTip = () => { tip.hidden = true; };
 
@@ -353,18 +367,18 @@
     playing++; TT.audio.stop(); closeTip(); quiz.close();
     if (strokeBox.open) strokeBox.close();
     skills.stop(); TT.audio.rate = 1;
-    dictation.close();
-    if (!keepStep) { skills.reset(); skill = r.skill || null; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (r.mode === 'rieng' ? ownView() : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    dictation.close(); pages.stopMock?.();
+    if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === r.view || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };
 
   const ACT = {
     ...skills.act, ...quiz.act, ...dictation.act, ...pages.act,
-    play: b => { playing++; play(b.dataset.word ? { word: b.dataset.word } : b.dataset.syl ? { syl: b.dataset.syl, say: b.dataset.say } : { sentence: b.dataset.sentence }, b).catch(() => {}); },
+    play: b => { playing++; if (b.dataset.word) meet(b.dataset.word); play(b.dataset.word ? { word: b.dataset.word } : b.dataset.syl ? { syl: b.dataset.syl, say: b.dataset.say } : { sentence: b.dataset.sentence }, b).catch(() => {}); },
     'play-all': () => { touch(TT.route(location.hash).lesson); return playAll(); },
     word: openTip,
     strokes: b => openStrokes(b.dataset.w),
@@ -386,7 +400,7 @@
     skip: () => main.focus(),
   };
   // Bấm đúp thật nhanh thì cú bấm thứ hai có thể rơi vào nút vừa hiện ra ở cùng chỗ, nên bỏ qua.
-  const ONCE = new Set(['pick', 'next', 'skip-q', 'task-skip', 'rec', 'know', 'flip', 'task-next', 'task-check', 'say-next', 'role-next', 'say-done', 'chep-next', 'chep-check', 'chep-skip', 'load-file', 'save-file']);
+  const ONCE = new Set(['mock-next', 'mock-prev', 'pick', 'next', 'skip-q', 'task-skip', 'rec', 'know', 'flip', 'task-next', 'task-check', 'say-next', 'role-next', 'say-done', 'chep-next', 'chep-check', 'chep-skip', 'load-file', 'save-file']);
   let last; // việc của cú bấm trước
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act], a'), does = b && (b.dataset.act || b.href), other = does !== last; last = does;
@@ -424,13 +438,13 @@
     const day = TT.today(); if (day !== clockDay) { seconds = 0; clockDay = day; badge(); }
     const v = TT.route(location.hash).view; if (document.hidden || v === 'home' || v === 'stats' || v === 'settings') return;
     // Đang nghe thì không cần thao tác, nhưng bật lặp lại rồi bỏ đi quá năm phút thì thôi.
-    if (Date.now() - active < (document.querySelector('.on-air') ? 300000 : 60000)) { seconds += TICK; if (seconds >= 30) flush(); }
+    if (Date.now() - active < (document.querySelector('.on-air') ? 300000 : 60000)) { seconds += Math.round(store.tick(TICK * 1000) / 1000); if (seconds >= 30) flush(); } // hai tab cùng mở thì mỗi giây chỉ tính một lần
   }, TICK * 1000);
   document.addEventListener('pointerdown', () => { active = Date.now(); }, { passive: true });
   addEventListener('scroll', () => { active = Date.now(); }, { passive: true });
   // Tab khác vừa ghi tiến độ: đọc lại. Trang chủ và màn Ôn từ chưa có phiên làm bài thì vẽ lại luôn.
   addEventListener('storage', e => {
-    if (e.key !== null && e.key !== TT.KEY && e.key !== TT.MORE) return;
+    if (e.key !== null && e.key !== TT.KEY && e.key !== TT.MORE && e.key !== TT.LOG) return;
     store.reload(); badge();
     const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true);
   });
