@@ -8,6 +8,7 @@ const sentences = LESSONS.flatMap(l => [
   ...l.words.map(w => [l.id + ' ' + w.zh, ...w.ex]),
   ...l.dialog.lines.map(d => [l.id + ' thoại', d[1], d[2], d[3]]),
   ...l.grammar.flatMap(g => [...g.ex, [g.fix.zh, g.fix.py, g.fix.vi], [g.bt.zh, g.bt.py, g.bt.vi]].map(e => [l.id + ' ngữ pháp', ...e])),
+  ...(l.compare || []).flatMap(c => c.rows.map(r => [l.id + ' phân biệt', ...r.ex])),
   ...l.skills.hear.map(d => [l.id + ' nghe', d[1], d[2], d[3]]),
   ...l.skills.read.map(d => [l.id + ' đọc', ...d]),
 ]);
@@ -16,6 +17,7 @@ const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'mí
   ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr'], ['huìer', 'huìr'], ['huìér', 'huìr']];
 // Thanh nhẹ hoặc chữ nhiều cách đọc mà thư viện chọn chưa đúng. Đã soát tay từng từ; mọi khác biệt khác đều bị báo lỗi.
 customPinyin({
+  听不懂普通话: 'tīng bu dǒng pǔ tōng huà',
   看中国: 'kàn zhōng guó', 不漂亮: 'bú piào liang', 不应该: 'bù yīng gāi',
   东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
   裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 东边: 'dōng bian', 西边: 'xī bian', 南边: 'nán bian', 边: 'bian', 旁边: 'páng biān', 一边: 'yì biān', 因为: 'yīn wèi', 看不懂: 'kàn bu dǒng', 听不懂他: 'tīng bu dǒng tā', 行李箱: 'xíng li xiāng',

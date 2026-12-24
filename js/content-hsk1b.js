@@ -32,7 +32,7 @@ TT.addLevel('hsk1', [
     grammar: [
       {
         title: 'Hai chữ “không”: 没 và 不', pattern: '没 + việc đã không xảy ra   /   不 + việc không muốn làm, việc sẽ không làm',
-        body: '没 nói việc đã không xảy ra hoặc chưa xảy ra. 不 nói thói quen, ý muốn hoặc việc sắp tới. Với 是, 喜欢 và từ chỉ tính chất như 冷, 贵 thì dùng 不, kể cả khi nói chuyện hôm qua: 昨天不冷.',
+        body: '没 nói việc đã không xảy ra hoặc chưa xảy ra. 不 nói thói quen, ý muốn hoặc việc sắp tới. Với 是, 喜欢 và từ chỉ tính chất như 冷, 贵 thì thường dùng 不, kể cả khi nói chuyện hôm qua: 昨天不冷.',
         ex: [['我 昨天 没 工作。', 'Hôm qua tôi không làm việc.'], ['我 明天 不 工作。', 'Ngày mai tôi không làm việc.']],
       },
       {

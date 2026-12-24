@@ -208,6 +208,7 @@ TT.addLevel('hsk3', [
       ['没问题', 'méiwèntí', '', 'không vấn đề gì', '没问题， 我 帮 你。', 'Không vấn đề gì, tôi giúp bạn.'],
       ['帮', 'bāng', '', 'giúp', '你 能 帮 我 吗？', 'Bạn giúp tôi được không?'],
       ['药', 'yào', 'dược', 'thuốc', '你 吃 药 了 吗？', 'Bạn uống thuốc chưa?'],
+      ['一点儿', 'yìdiǎnr', '', 'một chút, một ít', '我 想 喝 一点儿 水。', 'Tôi muốn uống một chút nước.'],
     ],
     scene: 'Nhân viên gọi điện cho giám đốc buổi sáng.',
     lines: [
@@ -226,7 +227,7 @@ TT.addLevel('hsk3', [
       },
       {
         title: 'Hơi …: 有点儿', pattern: '有点儿 + tính từ, hoặc từ chỉ tình trạng như 发烧',
-        body: 'Dùng cho chuyện không vừa ý. Đừng lẫn với 一点儿: 一点儿 đứng sau tính từ và nghĩa là “hơn một chút”.',
+        body: 'Dùng cho chuyện không vừa ý, đứng trước tính từ. Đừng lẫn với 一点儿: 一点儿 đứng sau tính từ, sau động từ hoặc trước danh từ. Xem bảng phân biệt ở cuối phần này.',
         ex: [['我 今天 有点儿 忙。', 'Hôm nay tôi hơi bận.'], ['早 一点儿 来 吧。', 'Đến sớm hơn một chút nhé.']],
       },
     ],
@@ -319,6 +320,8 @@ TT.addLevel('hsk3', [
       ['可惜', 'kěxī', 'khả tích', 'đáng tiếc', '真 可惜， 他 不 能 来。', 'Tiếc quá, anh ấy không đến được.'],
       ['客人', 'kèrén', 'khách nhân', 'khách', '客人 都 到 了。', 'Khách đến đủ rồi.'],
       ['晚饭', 'wǎnfàn', '', 'bữa tối', '晚饭 你 想 吃 什么？', 'Bữa tối bạn muốn ăn gì?'],
+      ['聊天', 'liáotiān', '', 'trò chuyện', '晚上 我 喜欢 跟 朋友 聊天。', 'Buổi tối tôi thích trò chuyện với bạn bè.'],
+      ['信用卡', 'xìnyòngkǎ', '', 'thẻ tín dụng', '我 可以 用 信用卡 吗？', 'Tôi dùng thẻ tín dụng được không?'],
     ],
     scene: 'Hai đồng nghiệp hẹn nhau cuối tuần.',
     lines: [
@@ -357,6 +360,7 @@ TT.addLevel('hsk3', [
       ['新年', 'xīnnián', 'tân niên', 'năm mới', '新年 快乐！', 'Chúc mừng năm mới!'],
       ['努力', 'nǔlì', 'nỗ lực', 'cố gắng, chăm chỉ', '她 学习 很 努力。', 'Cô ấy học rất chăm.'],
       ['干杯', 'gānbēi', '', 'cạn ly', '我们 一起 干杯！', 'Chúng ta cùng cạn ly nào!'],
+      ['只有', 'zhǐyǒu', 'chỉ hữu', 'chỉ có, chỉ khi', '只有 努力， 才 能 成功。', 'Chỉ có nỗ lực mới thành công được.'],
     ],
     scene: 'Bạn bè đến mừng ngày khai trương nhà hàng.',
     lines: [
@@ -402,7 +406,7 @@ TT.addLevel('hsk3', [
     grammar: [
       {
         title: 'Nói quá cho rõ cảm xúc: 死了', pattern: 'Tính từ + 死了',
-        body: 'Giống “chết đi được” của tiếng Việt. Chỉ dùng với bạn bè, đồng nghiệp thân.',
+        body: 'Giống “chết đi được” của tiếng Việt. Nên để dành cho bạn bè, đồng nghiệp thân.',
         ex: [['今天 热 死了！', 'Hôm nay nóng chết đi được!'], ['这个 会议 无聊 死了。', 'Cuộc họp này chán chết đi được.']],
       },
       {
@@ -426,6 +430,8 @@ TT.addLevel('hsk3', [
       ['哪里', 'nǎlǐ', '', 'đâu có (đáp lời khen); ở đâu', '哪里， 哪里， 你 太 客气 了。', 'Đâu có, đâu có, bạn khách sáo quá.'],
       ['写', 'xiě', 'tả', 'viết', '请 写 你 的 名字。', 'Xin viết tên của bạn.'],
       ['字', 'zì', 'tự', 'chữ', '这个 字 怎么 写？', 'Chữ này viết thế nào?'],
+      ['中文', 'Zhōngwén', 'Trung văn', 'tiếng Trung, chữ Trung Quốc', '你 的 中文 真 棒！', 'Tiếng Trung của bạn giỏi thật!'],
+      ['词典', 'cídiǎn', 'từ điển', 'từ điển', '我 用 词典 学 汉语。', 'Tôi dùng từ điển để học tiếng Trung.'],
     ],
     scene: 'Trò chuyện trong bữa cơm ở nhà đồng nghiệp.',
     lines: [
@@ -464,6 +470,7 @@ TT.addLevel('hsk3', [
       ['多亏', 'duōkuī', 'đa khuy', 'nhờ có, may mà có', '多亏 你 帮 我！', 'May mà có bạn giúp tôi!'],
       ['为了', 'wèile', 'vị liễu', 'vì, để (mục đích)', '为了 孩子， 她 每天 努力 工作。', 'Vì con, ngày nào cô ấy cũng làm việc chăm chỉ.'],
       ['见面', 'jiànmiàn', 'kiến diện', 'gặp mặt (gặp ai thì nói 跟 + người + 见面)', '我们 明天 见面。', 'Ngày mai chúng ta gặp nhau.'],
+      ['起飞', 'qǐfēi', 'khởi phi', 'cất cánh', '飞机 就 要 起飞 了。', 'Máy bay sắp cất cánh rồi.'],
     ],
     scene: 'Nhân viên hết kỳ công tác, đến chào giám đốc.',
     lines: [

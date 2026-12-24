@@ -190,6 +190,13 @@ rt { font-family: Andika, sans-serif; font-size: 15px; color: var(--red); paddin
 .try .quiz .q { text-align: start }
 .try .face:empty { display: none }
 
+.cmp { max-width: 800px; margin-bottom: 48px }
+.cmp dl { margin: 16px 0 0 }
+.cmp dl div { display: grid; gap: 6px; padding: 14px 0; border-top: 2px solid var(--rule) }
+.cmp dt { font: 700 19px/1.5 Andika, var(--han) }
+.cmp dd { margin: 0; display: grid; gap: 4px }
+@media (min-width: 761px) { .cmp dl div { grid-template-columns: 240px minmax(0, 1fr); gap: 20px } }
+
 /* Bài làm quen */
 .prose { display: grid; gap: 16px }
 .prose > h2 { margin-top: 28px }

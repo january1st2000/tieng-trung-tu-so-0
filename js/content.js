@@ -419,7 +419,7 @@
         {
           title: 'Câu tả: 很 + tính từ',
           pattern: 'A + 很 + tính từ',
-          body: 'Câu tả không dùng 是. Trước tính từ thường có 很, nhiều khi chỉ để câu nghe trọn vẹn chứ không hẳn là “rất”.',
+          body: 'Câu tả bằng 很 thì không kèm 是. Trước tính từ thường có 很, nhiều khi chỉ để câu nghe trọn vẹn chứ không hẳn là “rất”.',
           ex: [
             ['今天 很 冷。', 'jīntiān hěn lěng', 'Hôm nay (rất) lạnh.'],
             ['今天 不 冷。', 'jīntiān bù lěng', 'Hôm nay không lạnh.'],
@@ -666,6 +666,10 @@
         more, fix: { bad, zh, py: TT.pinyinOf(zh), vi, why }, bt: { q, zh: right, py: TT.pinyinOf(right), vi: rvi, no: [a, b], why: because },
       }));
     }
+  };
+  // Bảng phân biệt các chữ dễ lẫn, hiện ở cuối phần Ngữ pháp. Cách viết xem js/content-compare.js.
+  TT.addCompare = all => {
+    for (const [id, xs] of Object.entries(all)) TT.LESSONS.find(x => x.id === id).compare = xs.map(([title, ...rows]) => ({ title, rows: rows.map(([pattern, zh, vi, when]) => ({ pattern, when, ex: [zh, TT.pinyinOf(zh), vi] })) }));
   };
   // Bài nghe, bài đọc của từng bài. Cách viết xem js/skills-hsk1.js.
   TT.addSkills = all => {

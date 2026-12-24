@@ -46,6 +46,7 @@
   const pinyinSwitch = () => `<button class="switch" data-act="pinyin" aria-pressed="${store.state.pinyin}">Hiện pinyin</button>`;
   const hv = w => (w.hv ? `<p class="hv">Hán Việt: ${w.hv}</p>` : '');
 
+  const compare = c => `<section class="cmp"><h2>Phân biệt ${c.title}</h2><dl>${c.rows.map(r => `<div><dt lang="zh-Hans">${r.pattern}</dt><dd><p>${r.when}</p>${sentence(r.ex)}</dd></div>`).join('')}</dl></section>`;
   const wordCard = w => `<article class="word">
     <button class="pad" data-act="strokes" data-w="${w.zh}" aria-label="Xem nét viết của ${w.zh}">${TT.hanzi(w.zh)}<span>${PEN}Xem nét</span></button>
     <div><div class="head"><span class="py" lang="zh-Latn">${w.py}</span>${listen({ word: w.zh }, 'Nghe từ ' + w.zh)}</div>
@@ -159,7 +160,7 @@
         <ol class="talk${showVi ? '' : ' no-vi'}">${l.dialog.lines.map(([who, zh, py, vi]) => `<li class="${who === 'A' ? 'a' : 'b'}">${sentence([zh, py, vi])}</li>`).join('')}</ol>${next(2)}`;
     } else if (step === 2) {
       el.innerHTML = `<div class="bar"><p>Đọc ví dụ thành tiếng, rồi thử thay từ của bạn vào.</p>${pinyinSwitch()}</div>${l.grammar.map(g => `<article class="gram"><h2>${g.title}</h2><p class="pat" lang="zh-Hans">${g.pattern}</p><p>${g.body}</p>${g.ex.map(sentence).join('')}${g.note ? `<p class="note"><b>Lưu ý:</b> ${g.note}</p>` : ''}
-        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Người Việt hay nói sai: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}
+        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Người Việt hay nói sai: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}${(l.compare || []).map(compare).join('')}
         <section class="try" aria-label="Luyện ngữ pháp"><h2>Thử ngay</h2><div id="quiz"></div></section>${next(3)}`;
       quiz.quiz($('#quiz'), () => TT.grammarQuiz(l), { key: l.id + '/ngu-phap', cv: TT.version(l.grammar), start: false, record: t => record(l.id + '/ngu-phap', t), end: () => '' });
     } else if (step === 3) {
@@ -168,7 +169,7 @@
     } else {
       el.innerHTML = '<div id="quiz"></div>';
       quiz.quiz($('#quiz'), () => TT.makeTest(l, poolFor(l.words)), {
-        key: l.id + '/kiem-tra', cv: TT.version(l), answer: (q, ok) => q.word && score(q.word, ok), record: t => finish(l, t),
+        key: l.id + '/kiem-tra', cv: TT.version({ ...l, compare: undefined }), answer: (q, ok) => q.word && score(q.word, ok), record: t => finish(l, t),
         end: (t, wrong) => `<p>${l.words.length} từ của bài đã vào lịch ôn. Từ mai, trang sẽ nhắc bạn ôn đúng lúc sắp quên.</p>${wrongList(wrong)}${ending(l, t)}`,
       });
     }

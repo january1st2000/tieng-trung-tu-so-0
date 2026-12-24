@@ -163,7 +163,7 @@ globalThis.TT.createSkills = ui => {
   const blank = () => ({ tray: [], typed: '', tried: false, how: '' }); // how: '' đang làm, 'sai' vừa chấm sai, 'dung' đúng, 'xem' đã xem đáp án
   const saveJob = () => runs.save(job);
   const write = fresh => {
-    const key = lesson.id + '/viet', cv = TT.version(lesson), old = !fresh && runs.load(key, cv);
+    const key = lesson.id + '/viet', cv = TT.version({ ...lesson, compare: undefined }), old = !fresh && runs.load(key, cv);
     job = old || R.create(key, cv, TT.makeWriting(lesson), { pad: blank() });
     job.resumed = !!old && !old.closed && (old.i > 0 || old.pad.tray.length > 0 || old.pad.typed !== '' || old.pad.tried);
     if (!old) saveJob();
