@@ -3,7 +3,7 @@ globalThis.TT.PAGES.push(ui => {
   const { TT, $, main, sentence, line, listen, lessonOf, short, head, select } = ui;
   const P = { q: '', group: '', kind: '' }, name = id => TT.PHRASE_GROUPS.find(g => g[0] === id)?.[1] || '';
   const tabs = on => `<nav class="bar tabs" aria-label="Loại tra cứu"><a class="switch" href="#tu-vung"${on === 'tu' ? ' aria-current="page"' : ''}>Từ vựng</a><a class="switch" href="#cum-tu"${on === 'cum' ? ' aria-current="page"' : ''}>Cụm từ giao tiếp</a></nav>`;
-  const row = x => `<li>${listen({ sentence: x.zh }, `Nghe ${x.zh.replace(/ /g, '')}`)}<a href="#cum-tu/${x.id}"><b lang="zh-Hans">${x.zh.replace(/ /g, '')}</b><span class="py" lang="zh-Latn">${TT.showPy(x.py)}</span><span class="vi">${x.vi}</span></a><span class="ws">${TT.TYPES[x.kind]}</span></li>`;
+  const row = x => `<li>${listen({ sentence: x.zh }, `Nghe ${x.zh.replace(/ /g, '')}`)}<a href="#cum-tu/${x.id}"><b lang="zh-Hans">${x.zh.replace(/ /g, '')}</b><span class="py" lang="zh-Latn">${x.py.split(' ').map(TT.showPy).join(' ')}</span><span class="vi">${x.vi}</span></a><span class="ws">${TT.TYPES[x.kind]}</span></li>`;
   const list = xs => `<ul class="dict phrases">${xs.map(row).join('')}</ul>`;
   const found = () => TT.searchPhrases(P.q).map(r => r.x).filter(x => (!P.group || x.group.includes(P.group)) && (!P.kind || x.kind === P.kind));
   const results = () => {
@@ -25,7 +25,7 @@ globalThis.TT.PAGES.push(ui => {
   });
   const one = x => {
     const l = lessonOf(x.lesson), facts = [['Loại', TT.TYPES[x.kind]], ['Mức lịch sự', TT.POLITE[x.polite]], ['Tình huống', x.group.map(g => `<a href="#cum-tu/nhom/${g}">${name(g)}</a>`).join('')], ['Bài liên quan', l ? `<a href="#${l.id}">${short(l)}: ${l.title}</a>` : '']].filter(f => f[1]);
-    main.innerHTML = `<header class="plate"><div><a href="#cum-tu">Về Cụm từ giao tiếp</a><h1 tabindex="-1" class="wordname phrase"><span lang="zh-Hans">${x.zh.replace(/ /g, '')}</span> <span lang="zh-Latn">${TT.showPy(x.py)}</span></h1><p>${x.vi}</p></div></header><div class="band part wordpage" id="phan" tabindex="-1">
+    main.innerHTML = `<header class="plate"><div><a href="#cum-tu">Về Cụm từ giao tiếp</a><h1 tabindex="-1" class="wordname phrase"><span lang="zh-Hans">${x.zh.replace(/ /g, '')}</span> <span lang="zh-Latn">${x.py.split(' ').map(TT.showPy).join(' ')}</span></h1><p>${x.vi}</p></div></header><div class="band part wordpage" id="phan" tabindex="-1">
       ${sentence([x.zh, x.py, x.vi])}<h2>Dùng khi nào</h2><p>${x.when}</p><dl class="board">${facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
       ${x.parts?.length ? `<h2>Nghĩa từng phần</h2><dl class="ab parts">${x.parts.map(([z, v]) => `<div><dt><b lang="zh-Hans">${z}</b></dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
       ${x.reply?.length ? `<h2>Thường được đáp lại</h2><div class="exs">${x.reply.map(sentence).join('')}</div>` : ''}

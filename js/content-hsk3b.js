@@ -64,7 +64,7 @@ TT.addLevel('hsk3', [
       ['老', 'lǎo', 'lão', 'già; cũ', '爷爷 老 了， 但是 身体 很 好。', 'Ông già rồi nhưng rất khỏe.'],
       ['矮', 'ǎi', 'ải', 'thấp, lùn', '弟弟 比 我 矮。', 'Em trai thấp hơn tôi.'],
       ['胖', 'pàng', '', 'béo, mập', '我 最近 胖 了。', 'Dạo này tôi béo lên.'],
-      ['瘦', 'shòu', 'sấu', 'gầy, ốm', '你 太 瘦 了， 多 吃 一点儿。', 'Bạn gầy quá, ăn nhiều một chút.'],
+      ['瘦', 'shòu', 'sấu', 'gầy (miền Nam: ốm)', '你 太 瘦 了， 多 吃 一点儿。', 'Bạn gầy quá, ăn nhiều một chút.'],
       ['可爱', 'kě’ài', 'khả ái', 'đáng yêu', '你 的 女儿 真 可爱！', 'Con gái bạn đáng yêu quá!'],
       ['又', 'yòu', 'hựu', 'vừa (又…又…); lại', '他 又 高 又 瘦。', 'Anh ấy vừa cao vừa gầy.'],
       ['像', 'xiàng', 'tượng', 'giống', '儿子 很 像 爸爸。', 'Con trai rất giống bố.'],
@@ -441,7 +441,7 @@ TT.addLevel('hsk3', [
     title: 'Một ngày của tôi', sign: '习惯', goal: 'Kể thói quen từ sáng đến tối, nói giờ với 一刻 (mười lăm phút).',
     words: [
       ['习惯', 'xíguàn', 'tập quán', 'thói quen; quen với', '每天 锻炼 是 好 习惯。', 'Tập thể dục mỗi ngày là thói quen tốt.'],
-      ['刷', 'shuā', '', 'chải, cọ', '睡觉 以前 要 刷 牙。', 'Trước khi ngủ phải đánh răng.'],
+      ['刷', 'shuā', '', 'chải, cọ', '妈妈 在 刷 鞋。', 'Mẹ đang cọ giày.'],
       ['洗澡', 'xǐzǎo', '', 'tắm', '我 晚上 洗澡。', 'Tôi tắm buổi tối.'],
       ['刻', 'kè', 'khắc', 'khắc (15 phút)', '现在 七 点 一 刻。', 'Bây giờ là bảy giờ mười lăm.'],
       ['一会儿', 'yíhuìr', '', 'một lát', '请 等 一会儿。', 'Xin đợi một lát.'],
@@ -452,7 +452,7 @@ TT.addLevel('hsk3', [
       ['完成', 'wánchéng', 'hoàn thành', 'hoàn thành', '工作 都 完成 了。', 'Công việc đã hoàn thành hết.'],
       ['会议', 'huìyì', 'hội nghị', 'cuộc họp, hội nghị', '下午 有 一 个 会议。', 'Buổi chiều có một cuộc họp.'],
       ['结束', 'jiéshù', 'kết thúc', 'kết thúc', '会议 五 点 结束。', 'Cuộc họp kết thúc lúc năm giờ.'],
-      ['刷牙', 'shuāyá', '', 'đánh răng', '睡觉 以前 要 刷牙。', 'Trước khi ngủ phải đánh răng.'],
+      ['刷牙', 'shuā yá', '', 'đánh răng', '睡觉 以前 要 刷牙。', 'Trước khi ngủ phải đánh răng.'],
     ],
     scene: 'Hai đồng nghiệp nói về nếp sinh hoạt.',
     lines: [
@@ -631,7 +631,7 @@ TT.addLevel('hsk3', [
       },
       {
         title: 'Suốt, vẫn luôn: 一直', pattern: 'A + 一直 + động từ',
-        body: 'Việc kéo dài không ngắt từ trước đến giờ.',
+        body: 'Việc kéo dài hoặc lặp lại không ngắt trong một khoảng thời gian, hay gặp nhất là từ trước đến giờ.',
         ex: [['他 一直 在 睡觉。', 'Anh ấy cứ ngủ suốt.'], ['我们 一直 是 好 朋友。', 'Chúng tôi vẫn luôn là bạn tốt.']],
       },
     ],

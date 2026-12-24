@@ -93,8 +93,9 @@
     });
   };
 
-  // Tên người là một từ trong câu nhưng pinyin viết rời họ và tên: LǐHuá hiện thành Lǐ Huá.
-  TT.showPy = py => py.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
+  // Mỗi từ trong câu là một cụm pinyin liền. Lúc hiện ra thì tách như từ điển: LǐHuá thành Lǐ Huá, dǎdiànhuà thành dǎ diànhuà.
+  let apart;
+  TT.showPy = py => (apart ||= new Map(Object.values(TT.GLOSS).filter(g => g.py.includes(' ')).map(g => [g.py.replace(/ /g, ''), g.py]))).get(py) || py.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
   const sentenceQuiz = (word, pool, kind, rand) => {
     const [zh, py, vi] = word.ex, opts = [vi];
     for (const w of TT.shuffle(pool, rand)) if (opts.length < 4 && !opts.includes(w.ex[2]) && w.ex[1] !== py) opts.push(w.ex[2]);

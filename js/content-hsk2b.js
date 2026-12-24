@@ -56,7 +56,7 @@ TT.addLevel('hsk2', [
       ['向', 'xiàng', 'hướng', 'về phía', '向 前 走。', 'Đi về phía trước.'],
       ['左边', 'zuǒbian', 'tả biên', 'bên trái', '银行 在 左边。', 'Ngân hàng ở bên trái.'],
       ['右边', 'yòubian', 'hữu biên', 'bên phải', '超市 在 右边。', 'Siêu thị ở bên phải.'],
-      ['错', 'cuò', '', 'sai, nhầm', '你 走 错 了， 银行 在 左边。', 'Bạn đi nhầm rồi, ngân hàng ở bên trái.'],
+      ['错', 'cuò', '', 'sai, nhầm (đứng sau động từ: 走错 là đi nhầm)', '你 走 错 了， 银行 在 左边。', 'Bạn đi nhầm rồi, ngân hàng ở bên trái.'],
       ['进', 'jìn', 'tiến', 'vào', '请 进！', 'Mời vào!'],
       ['出', 'chū', 'xuất', 'ra', '他 出 门 了。', 'Anh ấy ra khỏi nhà rồi.'],
       ['门', 'mén', 'môn', 'cửa', '门 在 哪儿？', 'Cửa ở đâu?'],
@@ -168,7 +168,7 @@ TT.addLevel('hsk2', [
   {
     title: 'Chơi bóng rổ', sign: '篮球', goal: 'Nói làm giỏi hay dở, làm bao lâu, bao nhiêu lần.',
     words: [
-      ['打篮球', 'dǎlánqiú', '', 'chơi bóng rổ', '弟弟 喜欢 打篮球。', 'Em trai thích chơi bóng rổ.'],
+      ['打篮球', 'dǎ lánqiú', '', 'chơi bóng rổ', '弟弟 喜欢 打篮球。', 'Em trai thích chơi bóng rổ.'],
       ['得', 'de', '', '(nối động từ với lời nhận xét)', '他 跑 得 很 快。', 'Anh ấy chạy rất nhanh.'],
       ['小时', 'xiǎoshí', '', 'tiếng đồng hồ', '我 每天 工作 八 个 小时。', 'Mỗi ngày tôi làm việc tám tiếng.'],
       ['次', 'cì', 'thứ', 'lần', '我 去 过 两 次 北京。', 'Tôi đã đến Bắc Kinh hai lần.'],
@@ -181,7 +181,7 @@ TT.addLevel('hsk2', [
       ['希望', 'xīwàng', 'hy vọng', 'mong, hy vọng', '我 希望 明天 不 下雨。', 'Tôi mong ngày mai không mưa.'],
       ['为', 'wèi', 'vị', 'cho, vì (ai)', '妈妈 为 我们 准备 水果。', 'Mẹ chuẩn bị hoa quả cho chúng tôi.'],
       ['大家', 'dàjiā', 'đại gia', 'mọi người', '大家 好！', 'Chào mọi người!'],
-      ['踢足球', 'tīzúqiú', '', 'đá bóng', '他 每 个 星期 都 踢足球。', 'Tuần nào anh ấy cũng đá bóng.'],
+      ['踢足球', 'tī zúqiú', '', 'đá bóng', '他 每 个 星期 都 踢足球。', 'Tuần nào anh ấy cũng đá bóng.'],
     ],
     scene: 'Sau trận bóng rổ của công ty.',
     lines: [

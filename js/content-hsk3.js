@@ -251,7 +251,7 @@ TT.addLevel('hsk3', [
       ['开会', 'kāihuì', '', 'họp', '我们 下午 两 点 开会。', 'Hai giờ chiều chúng ta họp.'],
       ['建议', 'jiànyì', 'kiến nghị', 'góp ý, đề nghị', '谢谢 你 的 建议。', 'Cảm ơn góp ý của bạn.'],
       ['意见', 'yìjiàn', 'ý kiến', 'ý kiến', '我 没有 意见。', 'Tôi không có ý kiến gì.'],
-      ['办法', 'bànfǎ', 'biện pháp', 'cách, biện pháp', '你 有 好 办法 吗？', 'Bạn có cách nào hay không?'],
+      ['办法', 'bànfǎ', 'biện pháp', 'cách, biện pháp', '你 有 好 办法 吗？', 'Bạn có cách hay nào không?'],
       ['如果', 'rúguǒ', 'như quả', 'nếu', '如果 下雨， 我 就 不 去 了。', 'Nếu trời mưa thì tôi không đi nữa.'],
       ['认为', 'rènwéi', 'nhận vi', 'cho rằng', '他 认为 价格 太 高。', 'Anh ấy cho rằng giá quá cao.'],
       ['同意', 'tóngyì', 'đồng ý', 'đồng ý', '经理 同意 了。', 'Giám đốc đồng ý rồi.'],
@@ -310,12 +310,12 @@ TT.addLevel('hsk3', [
     grammar: [
       {
         title: 'Mời ai làm gì: 请', pattern: 'A + 请 + người + động từ',
-        body: 'Khi nói 请 ai ăn, uống thì người mời sẽ trả tiền.',
+        body: 'Khi mời ai đi ăn, uống bằng 请, thường người mời trả tiền.',
         ex: [['我 请 你 喝 茶。', 'Tôi mời bạn uống trà.'], ['经理 请 客户 吃 晚饭。', 'Giám đốc mời khách hàng ăn tối.']],
       },
       {
         title: 'Từ chối cho khéo', pattern: 'Cảm ơn + 可惜 + lý do + hẹn lần sau',
-        body: 'Người Trung Quốc ít nói “không” thẳng. Hãy cảm ơn, nêu lý do rồi hẹn dịp khác.',
+        body: 'Khi từ chối lời mời, người Trung Quốc thường tránh nói “không” thẳng. Hãy cảm ơn, nêu lý do rồi hẹn dịp khác.',
         ex: [['真 可惜， 我 周末 要 上班。', 'Tiếc quá, cuối tuần tôi phải đi làm.'], ['谢谢 你， 下次 我 一定 去。', 'Cảm ơn bạn, lần sau tôi nhất định đi.']],
       },
     ],
@@ -333,7 +333,7 @@ TT.addLevel('hsk3', [
       ['新年', 'xīnnián', 'tân niên', 'năm mới', '新年 快乐！', 'Chúc mừng năm mới!'],
       ['努力', 'nǔlì', 'nỗ lực', 'cố gắng, chăm chỉ', '她 学习 很 努力。', 'Cô ấy học rất chăm.'],
       ['干杯', 'gānbēi', '', 'cạn ly', '我们 一起 干杯！', 'Chúng ta cùng cạn ly nào!'],
-      ['只有', 'zhǐyǒu', 'chỉ hữu', 'chỉ có, chỉ khi', '只有 努力， 才 能 成功。', 'Chỉ có nỗ lực mới thành công được.'],
+      ['只有', 'zhǐyǒu', 'chỉ hữu', 'chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)', '只有 努力， 才 能 成功。', 'Chỉ có nỗ lực mới thành công được.'],
     ],
     scene: 'Bạn bè đến mừng ngày khai trương nhà hàng.',
     lines: [
@@ -347,7 +347,7 @@ TT.addLevel('hsk3', [
     grammar: [{
       title: 'Hai cách chúc: 恭喜 và 祝', pattern: '恭喜 + người + việc vui đã có   /   祝 + người + điều mong ước',
       body: '恭喜 mừng việc đã thành. 祝 chúc điều sắp tới. Sinh nhật và năm mới dùng 祝.',
-      ex: [['恭喜 你 毕业 了！', 'Chúc mừng bạn đã tốt nghiệp!'], ['祝 您 工作 顺利！', 'Chúc ông, bà công việc thuận lợi!'], ['祝 大家 新年 快乐！', 'Chúc mọi người năm mới vui vẻ!']],
+      ex: [['恭喜 你 毕业 了！', 'Chúc mừng bạn đã tốt nghiệp!'], ['祝 您 工作 顺利！', 'Chúc anh công việc thuận lợi!'], ['祝 大家 新年 快乐！', 'Chúc mọi người năm mới vui vẻ!']],
       note: 'Khi chúc, có thể bỏ luôn 祝你 và chỉ nói 新年快乐, 生日快乐.',
     }],
   },
@@ -440,7 +440,7 @@ TT.addLevel('hsk3', [
     ],
     scene: 'Nhân viên hết kỳ công tác, đến chào giám đốc.',
     lines: [
-      ['A', '王 经理， 我 明天 就 要 离开 上海 了。', 'Giám đốc Vương, ngày mai tôi sắp rời Thượng Hải rồi.'],
+      ['A', '王 经理， 我 明天 就 要 离开 上海 了。', 'Giám đốc Vương, ngày mai tôi rời Thượng Hải rồi.'],
       ['B', '真 快！ 你 已经 来 一 年 了。', 'Nhanh thật! Bạn đến đây đã một năm rồi.'],
       ['A', '感谢 您 的 照顾 和 帮助。', 'Cảm ơn ông đã chăm lo và giúp đỡ.'],
       ['B', '不客气。 多亏 你， 我们 的 合作 才 这么 顺利。', 'Đừng khách sáo. Nhờ có bạn mà việc hợp tác mới thuận lợi như vậy.'],

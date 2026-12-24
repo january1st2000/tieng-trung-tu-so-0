@@ -16,7 +16,7 @@ TT.addLevel('hsk1', [
       ['回', 'huí', 'hồi', 'về, quay lại', '我 想 回 家。', 'Tôi muốn về nhà.'],
       ['里', 'lǐ', 'lý', 'trong', '书 在 家 里。', 'Sách ở trong nhà.'],
       ['桌子', 'zhuōzi', '', 'cái bàn', '妹妹 在 桌子 前面 看 书。', 'Em gái đang đọc sách trước bàn.'],
-      ['椅子', 'yǐzi', '', 'cái ghế', '这个 椅子 是 爸爸 的。', 'Cái ghế này là của bố.'],
+      ['椅子', 'yǐzi', '', 'cái ghế (đếm bằng 把 hoặc 个)', '这个 椅子 是 爸爸 的。', 'Cái ghế này là của bố.'],
       ['狗', 'gǒu', 'cẩu', 'chó', '我 喜欢 狗。', 'Tôi thích chó.'],
       ['猫', 'māo', 'miêu', 'mèo', '你 喜欢 猫 吗？', 'Bạn có thích mèo không?'],
       ['爱', 'ài', 'ái', 'yêu', '我 爱 妈妈。', 'Con yêu mẹ.'],

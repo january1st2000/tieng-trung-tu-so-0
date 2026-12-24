@@ -110,7 +110,7 @@ def after_pause(w, rate):  # phần đứng sau chỗ im lặng dài nhất
 def say(job):
     text, dst, who = job
     best, heard = None, []; pre, only = CLIP.get(text, ("", None))
-    for v in [only] if only else [PICK[text]] * (text in PICK) + VOICES[who]:
+    for v in [only] if only else ([PICK[text]] if text in PICK else []) + VOICES[who]:
         a = tts.generate(pre + (text if text[-1] in "。！？" else text + "。"), sid=v, speed=1.0)
         w = np.array(a.samples, np.float32)
         if pre: w = after_pause(w, a.sample_rate)

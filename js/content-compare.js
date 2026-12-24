@@ -2,6 +2,11 @@
  *   mã bài: [[tên bảng, [công thức, câu ví dụ, nghĩa, khi nào dùng], …], …]
  */
 TT.addCompare({
+  'bai-10': [
+    ['Lời tả + 的 + người, vật',
+      ['Người + 的 + vật', '那 是 我 的 书。', 'Kia là sách của tôi.', '的 là “của”: vật của ai.'],
+      ['Việc làm + 的 + người', '昨天 下雨， 看 电影 的 人 很 少。', 'Hôm qua mưa, rất ít người đi xem phim.', 'Tả đó là người nào. Lời tả đứng trước, 的 ở giữa, ngược với tiếng Việt: 看电影的人 là “người xem phim”.']],
+  ],
   'bai-8': [
     ['几 và 多少',
       ['几 + lượng từ + danh từ', '你 买 几 本 书？', 'Bạn mua mấy quyển sách?', 'Khi đoán số nhỏ, thường dưới mười. Sau 几 cần có lượng từ.'],
@@ -21,9 +26,12 @@ TT.addCompare({
       ['Người khác + 也 + động từ', '我 也 要 一 个 鸡蛋。', 'Tôi cũng muốn một quả trứng.', 'Người này giống người kia, hoặc việc này giống việc kia.']],
   ],
   'hsk2-16': [
+    ['Tả rõ là người nào: … + 的 + người',
+      ['Tính từ + 的 + người', '前面 那个 很 高 的 男人 是 她 丈夫。', 'Người đàn ông cao cao phía trước là chồng cô ấy.', 'Tiếng Việt nói “người đàn ông rất cao”, tiếng Trung đặt lời tả lên trước: 很高的男人.'],
+      ['Việc đang làm + 的 + người', '是 正在 打电话 的 那 位 吗？', 'Là người đang gọi điện phải không?', 'Lời tả có thể là cả một việc: 正在打电话的那位 là “người đang gọi điện”.']],
     ['在, 正在, 着, 过, 了',
       ['在 + động từ', '他 在 洗 衣服。', 'Anh ấy đang giặt quần áo.', 'Việc đang làm, cách nói thường gặp nhất.'],
-      ['正在 + động từ + 呢', '他 正在 洗 衣服 呢。', 'Anh ấy đang giặt quần áo mà.', 'Nhấn đúng lúc này. 呢 ở cuối có cũng được, hay nghe khi nói chuyện.'],
+      ['正在 + động từ + 呢', '他 正在 洗 衣服 呢。', 'Anh ấy đang giặt quần áo đấy.', 'Nhấn đúng lúc này. 呢 ở cuối có cũng được, hay nghe khi nói chuyện.'],
       ['Động từ + 着', '他 穿 着 白 裤子。', 'Anh ấy đang mặc quần trắng.', 'Không phải đang làm mà là trạng thái giữ nguyên.'],
       ['Động từ + 过', '他 学习 过 汉语。', 'Anh ấy từng học tiếng Trung.', 'Đã từng, nói về trải nghiệm.'],
       ['Động từ + 了', '他 买 了 两 条 裤子。', 'Anh ấy đã mua hai cái quần.', 'Việc đã xảy ra, đã xong.']],

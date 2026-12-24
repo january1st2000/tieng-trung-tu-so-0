@@ -177,7 +177,7 @@
         <ol class="talk${showVi ? '' : ' no-vi'}">${l.dialog.lines.map(([who, zh, py, vi]) => `<li class="${who === 'A' ? 'a' : 'b'}">${sentence([zh, py, vi])}</li>`).join('')}</ol>${next(2)}`;
     } else if (step === 2) {
       el.innerHTML = `<div class="bar"><p>Đọc ví dụ thành tiếng, rồi thử thay từ của bạn vào.</p>${pinyinSwitch()}</div>${l.grammar.map(g => `<article class="gram"><h2>${g.title}</h2><p class="pat" lang="zh-Hans">${g.pattern}</p><p>${g.body}</p>${g.ex.map(sentence).join('')}${g.note ? `<p class="note"><b>Lưu ý:</b> ${g.note}</p>` : ''}
-        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Người Việt hay nói sai: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}${(l.compare || []).map(compare).join('')}
+        <p>${g.more}</p><div class="fix"><p><b aria-hidden="true">✗</b> <span>Dễ nhầm khi nói ý này: <s lang="zh-Hans">${g.fix.bad.replace(/ /g, '')}</s></span></p>${sentence([g.fix.zh, g.fix.py, g.fix.vi])}<p>${g.fix.why}</p></div></article>`).join('')}${(l.compare || []).map(compare).join('')}
         <section class="try" aria-label="Luyện ngữ pháp"><h2>Thử ngay</h2><div id="quiz"></div></section>${next(3)}`;
       quiz.quiz($('#quiz'), () => TT.grammarQuiz(l), { key: l.id + '/ngu-phap', cv: TT.runCv(l.id + '/ngu-phap'), start: false, log: { lesson: l.id, skill: 'np', type: 'ngu-phap' }, record: (t, run) => record(l.id + '/ngu-phap', t, run), end: () => '' });
     } else if (step === 3) {

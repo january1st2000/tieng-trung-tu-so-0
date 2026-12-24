@@ -49,7 +49,7 @@ TT.addLevel('hsk2', [
     grammar: [
       {
         title: 'Hỏi giá theo cân', pattern: 'Món hàng + 怎么卖？   →   Giá + 一斤',
-        body: 'Ở chợ và siêu thị, người ta hay hỏi “bán thế nào”. Hỏi 多少钱一斤 cũng được. Câu trả lời nói giá trước, đơn vị sau.',
+        body: 'Ở chợ và siêu thị, người ta hay hỏi “bán thế nào”. Hỏi 多少钱一斤 cũng được. Câu trả lời thường nói giá trước, đơn vị sau; nói 一斤十块钱 cũng đúng.',
         ex: [['水果 怎么 卖？', 'Hoa quả bán thế nào?'], ['十 块 钱 一 斤。', 'Mười tệ nửa ký.']],
         note: 'Một 斤 chỉ bằng nửa ký. Muốn mua một ký thì nói 两斤.',
       },
@@ -155,7 +155,7 @@ TT.addLevel('hsk2', [
       ['B', '你们 有 孩子 吗？', 'Hai người có con chưa?'],
       ['A', '有 两 个 孩子， 一 个 儿子， 一 个 女儿。', 'Có hai con, một trai một gái.'],
       ['B', '你 爸爸 妈妈 住 在 哪儿？', 'Bố mẹ bạn sống ở đâu?'],
-      ['A', '他们 都 住 在 河内。', 'Hai cụ đều sống ở Hà Nội.'],
+      ['A', '他们 都 住 在 河内。', 'Bố mẹ tôi đều sống ở Hà Nội.'],
     ],
     grammar: [
       {
