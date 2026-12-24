@@ -1,15 +1,16 @@
 /* Lưu dữ liệu học trên máy người học: tiến độ, phiên làm dở, sao lưu, khôi phục. Không gửi gì ra ngoài.
- * Hai ngăn chính:
+ * Ba ngăn chính:
  *   tieng-trung-v1  phần có từ bản đầu (lịch ôn, bài đã xong, điểm). Giữ nguyên hình dạng để bản cũ của trang vẫn đọc được.
  *   tieng-trung-v2  phần thêm (lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, cài đặt). Bản cũ không biết ngăn này nên không xóa mất.
- * Cách chuyển dữ liệu cũ và lý do không dùng IndexedDB: docs/audit-v2/DATA_MIGRATION.md */
+ *   tieng-trung-nhat-ky  từng câu đã trả lời (từ phiên bản dữ liệu 3). Nằm riêng để bản trước của trang có ghi cũng không làm mất.
+ * Cách chuyển dữ liệu cũ: docs/audit-v2/DATA_MIGRATION.md và docs/audit-v2.5/DATA_CONSISTENCY.md */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
-  const KEY = 'tieng-trung-v1', MORE = 'tieng-trung-v2', BACK = 'tieng-trung-truoc-khi-nhap';
+  const KEY = 'tieng-trung-v1', MORE = 'tieng-trung-v2', LOG = 'tieng-trung-nhat-ky', CLOCK = 'tieng-trung-dong-ho', BACK = 'tieng-trung-truoc-khi-nhap';
   const RUN = 'tieng-trung-phien/'; // mỗi phiên làm bài dở nằm ở một ngăn riêng, để hai tab không ghi đè lên nhau
-  TT.KEY = KEY; TT.MORE = MORE;
-  TT.VERSION = 2; // phiên bản dữ liệu
-  const CAP = { hist: 1500, wrong: 800, note: 1000, words: 3000 };
+  TT.KEY = KEY; TT.MORE = MORE; TT.LOG = LOG;
+  TT.VERSION = 3; // phiên bản dữ liệu
+  const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000, words: 3000 };
 
   /* ---------- Lọc dữ liệu đọc vào ---------- */
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -22,7 +23,7 @@
   const word = x => plain(x) && TT.LESSONS.some(l => l.words.some(w => w.zh === x));
   const wordsOf = v => [...new Set(Array.isArray(v) ? v.filter(word) : [])];
   const pair = v => (Array.isArray(v) && v.length === 2 && v.every(count) ? [v[0], v[1]] : undefined);
-  const score = t => (t && isDay(t.day) && ['right', 'wrong', 'skip', 'total'].every(k => count(t[k])) ? { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, day: t.day, passed: t.passed === true } : undefined);
+  const score = t => (t && isDay(t.day) && ['right', 'wrong', 'skip', 'total'].every(k => count(t[k])) ? { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(count(t.shown) && t.shown && { shown: t.shown }), ...(count(t.hint) && t.hint && { hint: t.hint }), day: t.day, passed: t.passed === true } : undefined);
   const safe = x => (typeof x === 'string' ? plain(x) : Array.isArray(x) ? x.length < 400 && x.every(safe) : x && typeof x === 'object' ? Object.entries(x).every(([k, v]) => KEYS.test(k) && safe(v)) : true);
   const ABIL = ['n', 'c', 'g', 'v', 't']; // nghĩa, mặt chữ, nghe, viết, tự chấm bằng thẻ
   const SKILLS = ['nghe', 'noi', 'doc', 'viet', 'np', 'the'];
@@ -34,7 +35,7 @@
   for (const k of ['order', 'xep']) SHAPE[k] = q => text(q, 'zh', 'py', 'vi') && Array.isArray(q.tiles) && q.tiles.every(x => typeof x === 'string');
   const wrongItem = w => {
     if (!w || !safe(w.q) || !Object.hasOwn(SHAPE, String(obj(w.q).kind)) || !SHAPE[w.q.kind](w.q) || !isDay(w.first) || !isDay(w.last) || !count(w.n) || !w.n || !obj(w.q).kind) return undefined;
-    return { q: w.q, mine: plain(w.mine) ? w.mine : '', right: plain(w.right) ? w.right : '', lesson: plain(w.lesson) ? w.lesson : '', skill: SKILLS.includes(w.skill) ? w.skill : 'doc', first: w.first, last: w.last, n: w.n, ok: count(w.ok) ? w.ok : 0, run: count(w.run) ? w.run : 0, ...(isDay(w.rev) && { rev: w.rev }), ...(isDay(w.fixed) && { fixed: w.fixed }) };
+    return { q: w.q, mine: plain(w.mine) ? w.mine : '', right: plain(w.right) ? w.right : '', lesson: plain(w.lesson) ? w.lesson : '', skill: SKILLS.includes(w.skill) ? w.skill : 'doc', first: w.first, last: w.last, n: w.n, ok: count(w.ok) ? w.ok : 0, run: count(w.run) ? w.run : 0, ...(count(w.goi) && w.goi && { goi: w.goi }), ...(count(w.sua) && w.sua && { sua: w.sua }), ...(isDay(w.rev) && { rev: w.rev }), ...(isDay(w.fixed) && { fixed: w.fixed }) };
   };
   const cleanMain = raw => {
     const o = obj(raw), str = k => (plain(o[k]) ? o[k] : '');
@@ -48,34 +49,61 @@
       last: str('last'), start: str('start'), from: str('from'), place: str('place'), pinyin: o.pinyin !== false,
     };
   };
-  const cleanMore = raw => {
-    const o = obj(raw), set = obj(o.set), plan = obj(o.plan);
+  // Một sự kiện trong nhật ký, xem record.js. Thiếu mã, thiếu ngày hoặc kết quả lạ thì bỏ.
+  const TEXTS = ['eventId', 'sessionId', 'lessonId', 'levelId', 'skill', 'exerciseType', 'questionId', 'wordId'], COUNTS = ['hintCount', 'attemptCount', 'durationMs'];
+  const event = e => {
+    if (!e || !plain(e.eventId) || !e.eventId || !isDay(e.day) || !Object.hasOwn(TT.RESULTS, String(e.firstResult)) || !Object.hasOwn(TT.RESULTS, String(e.finalResult)) || typeof e.timestamp !== 'string' || isNaN(Date.parse(e.timestamp))) return null;
+    const o = {}; for (const k of TEXTS) o[k] = plain(e[k]) ? e[k] : ''; for (const k of ['userAnswer', 'correctAnswer']) o[k] = typeof e[k] === 'string' ? e[k].slice(0, 120) : '';
+    o.firstResult = e.firstResult; o.finalResult = e.finalResult; for (const k of COUNTS) o[k] = count(e[k]) ? e[k] : 0;
+    return { ...o, timestamp: e.timestamp, day: e.day, ...(e.skipped === true && { skipped: true }) };
+  };
+  const cleanLog = x => { const seen = new Set(); return (Array.isArray(x) ? x : []).map(event).filter(e => e && !seen.has(e.eventId) && seen.add(e.eventId)); };
+  const task = i => i && ['taskId', 'exerciseType', 'skillId', 'at'].every(k => plain(i[k]) && i[k]) && plain(i.lessonId) && plain(i.levelId) && count(i.targetCount) && count(i.minutes) && isDay(i.date);
+  // Dữ liệu phiên bản 2: câu nghe chép đúng nhờ gợi ý bị ghi là sai với câu trả lời trống (lỗi BUG-01). Bản đó chỉ để trống đúng trong trường hợp này, nên sửa lại được.
+  const TYPED = ['han', 'py', 'thanh', 'fill', 'xep', 'type'];
+  const repair = raw => {
+    const o = JSON.parse(JSON.stringify(raw));
+    for (const [id, w] of Object.entries(obj(o.wrong))) {
+      if (w?.mine !== '' || !TYPED.includes(w.q?.kind) || !count(w.n) || !w.n) continue;
+      if (w.n > 1) { w.n--; continue; } // còn lần sai thật trước đó
+      if (w.ok) continue;
+      delete o.wrong[id]; const p = obj(obj(o.days)[w.last]).k?.[w.skill]; if (pair(p) && p[1] < p[0]) p[1]++;
+      const x = obj(o.words)[w.q.word], ab = x && pair(x[TT.abilityOf(w.q)]); if (ab && ab[1]) { x[TT.abilityOf(w.q)][1]--; x.goi = (count(x.goi) ? x.goi : 0) + 1; if (x.last === 's') x.last = 'g'; }
+    }
+    return o;
+  };
+  const cleanMore = (src, version) => {
+    const raw = src && (version ?? src.v ?? 2) < 3 ? repair(obj(src)) : src, o = obj(raw), set = obj(o.set), plan = obj(o.plan);
     return {
       begun: each(o.begun, day), // bài đã học thật, và ngày bắt đầu
       late: each(o.late, t => { const x = score(t); return x && { ...x, n: count(t.n) && t.n ? t.n : 1 }; }), // kết quả lần gần nhất, n là số lượt đã làm
       words: each(o.words, w => {
         if (!w || !isDay(w.a) || !isDay(w.l)) return undefined;
-        const r = { a: w.a, l: w.l, q: count(w.q) ? w.q : 0, run: count(w.run) ? w.run : 0, last: ['d', 's', 'q'].includes(w.last) ? w.last : 'q' };
+        const r = { a: w.a, l: w.l, q: count(w.q) ? w.q : 0, run: count(w.run) ? w.run : 0, last: ['d', 's', 'q', 'g'].includes(w.last) ? w.last : 'q', ...(count(w.goi) && w.goi && { goi: w.goi }), ...(count(w.xem) && w.xem && { xem: w.xem }) };
         for (const k of ABIL) { const p = pair(w[k]); if (p) r[k] = p; }
         return r;
       }),
-      days: each(o.days, d => ({ s: count(d?.s) ? Math.min(d.s, 86400) : 0, k: each(d?.k, pair, new RegExp(`^(${SKILLS.join('|')}|on|loi)$`)) }), /^\d{4}-\d\d-\d\d$/),
+      days: each(o.days, d => ({ s: count(d?.s) ? Math.min(d.s, 86400) : 0, k: each(d?.k, pair, new RegExp(`^(${SKILLS.join('|')}|on|loi)$`)), r: each(d?.r, n => (count(n) && n ? n : undefined), /^[A-Z_]+$/) }), /^\d{4}-\d\d-\d\d$/),
       hist: (Array.isArray(o.hist) ? o.hist : []).map(h => { const s = score(h); return s && plain(h.id) && plain(h.k) ? { id: h.id, k: h.k, ...s } : null; }).filter(Boolean),
       wrong: each(o.wrong, wrongItem),
       mix: each(o.mix, n => (count(n) && n ? n : undefined)), // “A|B”: số lần chọn B khi đáp án là A
+      met: each(o.met, day), // từ người học đã tự chạm tới, và ngày đầu tiên
+      log: cleanLog(o.log),
       fav: wordsOf(o.fav), mine: wordsOf(o.mine),
       notes: each(o.notes, t => (typeof t === 'string' && t.trim() ? t.slice(0, CAP.note) : undefined)), // chữ tự do, chỉ vẽ ra qua TT.esc
       set: { min: [5, 10, 15, 30, 60].includes(set.min) ? set.min : 15, speed: [0.75, 1, 1.25].includes(set.speed) ? set.speed : 1 },
-      plan: isDay(plan.day) && safe(plan) && Array.isArray(plan.items) && plan.items.every(i => i && plain(i.k) && count(i.n) && count(i.min) && plain(i.at)) ? { day: plan.day, min: plan.min, items: plan.items.map(i => ({ k: i.k, n: i.n, min: i.min, at: i.at, had: count(i.had) ? i.had : 0, ...(plain(i.t) && { t: i.t }), ...(i.off === true && { off: true }) })) } : null,
+      plan: isDay(plan.day) && count(plan.min) && Array.isArray(plan.items) && plan.items.every(task) ? { day: plan.day, min: plan.min, items: plan.items.map(i => ({ taskId: i.taskId, lessonId: i.lessonId, levelId: i.levelId, skillId: i.skillId, exerciseType: i.exerciseType, targetCount: i.targetCount, minutes: i.minutes, at: i.at, date: i.date, ...(i.off === true && { off: true }) })) } : null, // kế hoạch dạng cũ thì lập lại
     };
   };
   TT.esc = t => String(t).replace(/[&<>"'`]/g, c => `&#${c.charCodeAt(0)};`);
   TT.blank = () => ({ ...cleanMain(null), ...cleanMore(null) });
-  const clean = (main, more) => ({ ...cleanMain(main), ...cleanMore(more) });
+  const clean = (main, more, version) => ({ ...cleanMain(main), ...cleanMore(more, version) });
   const MAIN = Object.keys(cleanMain(null));
-  const split = st => [Object.fromEntries(MAIN.map(k => [k, st[k]])), { v: TT.VERSION, ...Object.fromEntries(Object.entries(st).filter(([k]) => !MAIN.includes(k))) }];
+  const BOXES = [KEY, MORE, LOG];
+  const split = st => [Object.fromEntries(MAIN.map(k => [k, st[k]])), { v: TT.VERSION, ...Object.fromEntries(Object.entries(st).filter(([k]) => k !== 'log' && !MAIN.includes(k))) }, { v: TT.VERSION, log: st.log }];
   // Lịch sử dài quá thì bỏ phần cũ nhất. Lỗi sai thì bỏ câu đã khắc phục trước.
   const trim = (st, cap = CAP) => {
+    if (st.log.length > cap.log) st.log = st.log.slice(-cap.log);
     if (st.hist.length > cap.hist) st.hist = st.hist.slice(-cap.hist);
     const ids = Object.keys(st.wrong);
     if (ids.length > cap.wrong) for (const id of ids.sort((a, b) => !st.wrong[a].fixed - !st.wrong[b].fixed || (st.wrong[a].last < st.wrong[b].last ? -1 : 1)).slice(0, ids.length - cap.wrong)) delete st.wrong[id];
@@ -86,7 +114,7 @@
     let was = []; // chữ đã đọc hoặc ghi lần cuối: không ai đổi thì khỏi đọc lại từ đầu
     const parse = (key, raw) => { try { return JSON.parse(raw); } catch { // hỏng thì cất bản gốc sang ngăn khác rồi bắt đầu lại, không xóa
       store.damaged = true; try { storage.setItem(key + '-hong', raw); } catch { /* hết chỗ */ } return null; } };
-    const read = () => { const now = [storage.getItem(KEY), storage.getItem(MORE)]; if (now[0] === was[0] && now[1] === was[1]) return store.state; was = now; return clean(parse(KEY, now[0]), parse(MORE, now[1])); };
+    const read = () => { const now = BOXES.map(k => storage.getItem(k)); if (now.every((x, i) => x === was[i])) return store.state; was = now; const [main, more, log] = BOXES.map((k, i) => parse(k, now[i])); return clean(main, more || log ? { v: TT.VERSION, ...more, ...(!more?.v && more && { v: 2 }), log: log?.log } : null); };
     try { store.state = read(); } catch { /* trình duyệt chặn */ }
     try { storage.setItem(KEY + '-thu', '1'); storage.removeItem(KEY + '-thu'); } catch { store.persistent = false; }
     // Lần đầu gặp dữ liệu của bản cũ: giữ một bản nguyên gốc trước khi ghi gì vào.
@@ -97,20 +125,23 @@
       let texts = split(store.state).map(x => JSON.stringify(x));
       // Hết dung lượng thì bỏ bớt phiên làm dở cũ nhất, rồi tới lịch sử cũ, vì tiến độ quan trọng hơn.
       for (let step = 0; ; ) try {
-        [KEY, MORE].forEach((k, i) => { if (storage.getItem(k) !== texts[i]) storage.setItem(k, texts[i]); });
+        BOXES.forEach((k, i) => { if (storage.getItem(k) !== texts[i]) storage.setItem(k, texts[i]); });
         was = texts;
         store.persistent = true; store.full = step > 1; return true;
       } catch {
         if (runs.dropOldest()) continue;
         if (++step > 2) { store.full = !!storage; return (store.persistent = false); }
         if (step === 1) { try { storage.removeItem(BACK); storage.removeItem(KEY + '-goc'); } catch { /* bị chặn */ } continue; }
-        trim(store.state, { hist: 200, wrong: 200 }); texts = split(store.state).map(x => JSON.stringify(x));
+        trim(store.state, { log: 300, hist: 200, wrong: 200 }); texts = split(store.state).map(x => JSON.stringify(x));
       }
     };
     store.reload = () => { if (store.persistent) try { store.state = read(); } catch { store.persistent = false; } };
     // Sửa tiến độ: đọc lại bản mới nhất trước khi ghi, vì tab khác có thể vừa ghi.
     store.update = fn => { store.reload(); fn(store.state); return store.save(); };
-    store.reset = () => { was = []; store.state = TT.blank(); runs.clear(); for (const k of [KEY, MORE]) try { storage.removeItem(k); } catch { store.persistent = false; } };
+    store.reset = () => { was = []; store.state = TT.blank(); runs.clear(); for (const k of [...BOXES, CLOCK]) try { storage.removeItem(k); } catch { store.persistent = false; } };
+
+    // Đồng hồ chung của mọi tab: khoảng thời gian nào đã có tab tính rồi thì tab khác không tính nữa. Trả về số mili giây được cộng.
+    store.tick = (ms, now = Date.now()) => { try { const last = +storage.getItem(CLOCK) || 0, from = Math.max(now - ms, last > now + 60000 ? 0 : last); if (now <= from) return 0; storage.setItem(CLOCK, String(now)); return now - from; } catch { return ms; } };
 
     /* ---------- Sao lưu và khôi phục ---------- */
     store.pack = (now = new Date()) => ({ app: 'tieng-trung-tu-so-0', version: TT.VERSION, savedAt: now.toISOString(), day: TT.today(now), state: store.state, runs: runs.all() });
@@ -125,8 +156,8 @@
       if (!old && x.version > TT.VERSION) return { error: 'Bản sao lưu này tạo từ bản mới hơn của trang. Hãy tải lại trang rồi nhập lại.' };
       const raw = old ? x : x.state;
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Bản sao lưu thiếu phần dữ liệu học.' };
-      const state = clean(raw, old ? null : raw), kept = {}; let lost = 0;
-      const size = r => ['cards', 'done', 'tests', 'words', 'wrong', 'days', 'notes', 'begun', 'late'].reduce((n, k) => n + Object.keys(obj(r[k])).length, 0) + ['hist', 'fav', 'mine'].reduce((n, k) => n + (Array.isArray(r[k]) ? r[k].length : 0), 0);
+      const state = clean(raw, old ? null : raw, old ? undefined : x.version), kept = {}; let lost = 0;
+      const size = r => ['cards', 'done', 'tests', 'words', 'wrong', 'days', 'notes', 'begun', 'late'].reduce((n, k) => n + Object.keys(obj(r[k])).length, 0) + ['hist', 'fav', 'mine', 'log'].reduce((n, k) => n + (Array.isArray(r[k]) ? r[k].length : 0), 0);
       lost += size(raw) - size(state);
       for (const [k, r] of Object.entries(obj(x.runs))) if (KEYS.test(k) && fits(r, k) && safe(r)) kept[k] = r; else lost++;
       if (!size(state) && !Object.keys(kept).length) return { error: lost ? 'Dữ liệu trong file sai cấu trúc, không khôi phục được mục nào.' : 'Bản sao lưu này chưa có tiến độ nào.' };
@@ -139,9 +170,9 @@
       try { storage.setItem(BACK, before); if (storage.getItem(BACK) !== before) throw Error('chưa ghi'); } catch { return { error: 'Máy hết chỗ để cất bản hiện tại. Hãy tải bản sao lưu về trước, rồi xóa bớt dữ liệu trình duyệt.' }; }
       const put = (st, list) => {
         was = [];
-        for (const k of [KEY, MORE]) storage.removeItem(k);
+        for (const k of BOXES) storage.removeItem(k);
         runs.clear();
-        split(st).forEach((x, i) => storage.setItem([KEY, MORE][i], JSON.stringify(x)));
+        split(st).forEach((x, i) => storage.setItem(BOXES[i], JSON.stringify(x)));
         for (const r of list) storage.setItem(RUN + r.key, JSON.stringify(r));
       };
       const own = runs.all(), now = store.state, next = how === 'thay' ? state : TT.merge(now, state);
@@ -174,9 +205,20 @@
   const top = (a = [0, 0], b = [0, 0]) => (a[0] + a[1] >= b[0] + b[1] ? a : b);
   const union = (a, b) => [...new Set([...a, ...b])];
   TT.better = (a, b) => !a || (b.passed !== a.passed ? b.passed : b.right / b.total !== a.right / a.total ? b.right / b.total > a.right / a.total : b.skip <= a.skip); // b có thay được a không
+  // Hai bản của cùng một sự kiện: giữ bản đã đi xa hơn (đã trả lời thay vì bỏ qua, thử nhiều lần hơn, đã sửa đúng).
+  const far = e => (e.firstResult === 'SKIPPED' ? 0 : 1) * 1e6 + (e.finalResult === 'CORRECT_AFTER_RETRY' ? 1e5 : 0) + e.attemptCount * 10 + (e.finalResult === 'REVEALED' ? 1 : 0);
+  TT.mergeLog = (a, b) => { const m = new Map(a.map(e => [e.eventId, e])); for (const e of b) { const x = m.get(e.eventId); if (!x || far(e) > far(x)) m.set(e.eventId, e); } return [...m.values()].sort((x, y) => (x.timestamp < y.timestamp ? -1 : x.timestamp > y.timestamp ? 1 : x.eventId < y.eventId ? -1 : 1)); };
+  // Hai máy học hai lượt khác nhau trong cùng ngày: đếm lại từ nhật ký đã gộp. Phần nào không còn nhật ký thì giữ số lớn hơn của hai bên.
+  const lift = st => {
+    const x = TT.fromLog(st.log), big = (o, p) => { for (const [k, v] of Object.entries(p)) o[k] = top(o[k], v); };
+    for (const [d, v] of Object.entries(x.days)) { const at = (st.days[d] ||= { s: 0, k: {}, r: {} }); big(at.k, v.k); at.r ||= {}; for (const [k, n] of Object.entries(v.r)) at.r[k] = Math.max(at.r[k] || 0, n); }
+    for (const [zh, v] of Object.entries(x.words)) if (st.words[zh]) big(st.words[zh], v);
+    for (const [id, n] of Object.entries(x.wrong)) if (st.wrong[id]) st.wrong[id].n = Math.max(st.wrong[id].n, n);
+    return st;
+  };
   TT.merge = (a, b) => {
     const when = (st, zh) => st.words[zh]?.l || '';
-    return {
+    return lift(structuredClone({
       cards: both(a.cards, b.cards, (x, y, zh) => { const s = when(a, zh), t = when(b, zh), z = s > t ? x : t > s ? y : x.level >= y.level ? x : y, miss = Math.max(x.miss || 0, y.miss || 0); return { level: z.level, due: z.due, ...(miss && { miss }) }; }),
       done: both(a.done, b.done, sooner), begun: both(a.begun, b.begun, sooner),
       skills: both(a.skills, b.skills, union), seen: both(a.seen, b.seen, union),
@@ -184,20 +226,22 @@
       late: both(a.late, b.late, (x, y) => ({ ...(y.day > x.day ? y : x), n: Math.max(x.n, y.n) })),
       speak: both(a.speak, b.speak, (x, y) => (x.cv?.[0] === y.cv?.[0] ? both(x, y, (p, q, k) => (k === 'cv' ? p : Array.from({ length: Math.max(p.length, q.length) }, (_, i) => union(p[i] || '', q[i] || '').join('')))) : x)),
       last: a.last || b.last, start: a.start || b.start, from: a.from || b.from, place: a.place || b.place, pinyin: a.pinyin,
-      words: both(a.words, b.words, (x, y) => { const z = y.l > x.l ? y : x, r = { a: sooner(x.a, y.a), l: later(x.l, y.l), q: Math.max(x.q, y.q), run: z.run, last: z.last }; for (const k of ABIL) if (x[k] || y[k]) r[k] = top(x[k], y[k]); return r; }),
-      days: both(a.days, b.days, (x, y) => ({ s: Math.max(x.s, y.s), k: both(x.k, y.k, top) })),
+      words: both(a.words, b.words, (x, y) => { const z = y.l > x.l ? y : x, r = { a: sooner(x.a, y.a), l: later(x.l, y.l), q: Math.max(x.q, y.q), run: z.run, last: z.last }; for (const k of ['goi', 'xem']) if (x[k] || y[k]) r[k] = Math.max(x[k] || 0, y[k] || 0); for (const k of ABIL) if (x[k] || y[k]) r[k] = top(x[k], y[k]); return r; }),
+      days: both(a.days, b.days, (x, y) => ({ s: Math.max(x.s, y.s), k: both(x.k, y.k, top), r: both(x.r || {}, y.r || {}, (p, q) => Math.max(p, q)) })),
       hist: [...new Map([...a.hist, ...b.hist].map(h => [h.id, h])).values()].sort((x, y) => (x.day < y.day ? -1 : x.day > y.day ? 1 : 0)),
-      wrong: both(a.wrong, b.wrong, (x, y) => { const z = y.last > x.last || (y.last === x.last && (y.rev || '') > (x.rev || '')) ? y : x, r = { ...z, first: sooner(x.first, y.first), n: Math.max(x.n, y.n), ok: Math.max(x.ok, y.ok) }; const rev = later(x.rev, y.rev); if (rev) r.rev = rev; return r; }),
+      wrong: both(a.wrong, b.wrong, (x, y) => { const z = y.last > x.last || (y.last === x.last && (y.rev || '') > (x.rev || '')) ? y : x, r = { ...z, first: sooner(x.first, y.first), n: Math.max(x.n, y.n), ok: Math.max(x.ok, y.ok) }; for (const k of ['goi', 'sua']) if (x[k] || y[k]) r[k] = Math.max(x[k] || 0, y[k] || 0); const rev = later(x.rev, y.rev); if (rev) r.rev = rev; return r; }),
       mix: both(a.mix, b.mix, (x, y) => Math.max(x, y)), fav: union(a.fav, b.fav), mine: union(a.mine, b.mine),
       notes: both(a.notes, b.notes, (x, y) => (x.includes(y) ? x : y.includes(x) ? y : `${x}\n${y}`.slice(0, CAP.note))),
+      met: both(a.met, b.met, sooner), log: TT.mergeLog(a.log, b.log),
       set: a.set, plan: a.plan || b.plan,
-    };
+    }));
   };
   // Vài con số để người học nhận ra bản sao lưu là của mình.
   TT.sum = st => ({ done: Object.keys(st.done).length, words: Object.keys(st.cards).length, days: Object.keys(st.days).length, tests: st.hist.length, wrong: Object.keys(st.wrong).length, notes: Object.keys(st.notes).length, fav: st.fav.length });
 
   /* ---------- Phiên làm bài ---------- */
   // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.
+  // ans còn có r là kết quả lần đầu, f là kết quả cuối cùng (xem TT.RESULTS). tr đếm số lần thử của từng câu. w là lúc làm việc thật gần nhất, at là lúc ghi gần nhất.
   // todo là các câu của lượt đang làm, i là vị trí trong lượt. re giữ câu trả lời khi làm lại câu sai, không tính vào điểm.
   const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
   const fits = (r, key) => !!r && r.key === key && typeof r.id === 'string' && Array.isArray(r.list) && Array.isArray(r.ans) && r.ans.length === r.list.length && Array.isArray(r.todo) && r.todo.every(k => Number.isInteger(k) && k in r.list) && count(r.i) && r.i <= r.todo.length && !!r.re && typeof r.re === 'object';
@@ -218,8 +262,9 @@
         try { r = JSON.parse(storage.getItem(RUN + key)) || r; } catch { /* hỏng hoặc bị chặn */ }
         return fits(r, key) && (cv === undefined || r.cv === cv) ? r : null; // giáo trình đã đổi thì phiên cũ không dùng nữa
       },
-      save(r) {
-        r.n = (r.n || 0) + 1; r.at = Date.now(); mem.set(r.key, JSON.parse(JSON.stringify(r)));
+      // idle: chỉ mở ra xem, chưa làm gì, nên không đổi thời điểm học gần nhất.
+      save(r, idle) {
+        r.n = (r.n || 0) + 1; r.at = Date.now(); if (!idle) r.w = r.at; mem.set(r.key, JSON.parse(JSON.stringify(r)));
         for (;;) try { storage.setItem(RUN + r.key, JSON.stringify(r)); break; } catch { let more = false; try { more = dropOldest(r.key); } catch { /* bị chặn */ } if (!more) return false; }
         if (keys().length > KEEP) dropOldest(r.key);
         return true;

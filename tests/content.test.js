@@ -37,7 +37,9 @@ test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () =
   assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
-    assert.ok(l.words.length >= 10 && l.words.length <= 13, l.id + ': ' + l.words.length + ' từ');
+    // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.
+    const [least, most] = { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }[l.level], all = l.words.length + (l.review || []).length;
+    assert.ok(l.words.length >= least && l.words.length <= most && all >= 10, `${l.id}: ${l.words.length} từ mới, ${all} từ cả bài`);
     assert.ok(l.dialog.lines.length >= 4 && l.dialog.lines.length <= 8, l.id + ' thoại');
     assert.ok(l.grammar.length >= 1);
   });

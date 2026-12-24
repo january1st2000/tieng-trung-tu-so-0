@@ -1,8 +1,11 @@
 // Nhật ký học, trạng thái, thống kê, sao lưu, tìm từ, nghe chép.  node --test tests/learn.test.js
 const test = require('node:test'), assert = require('node:assert/strict');
 for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
-for (const f of ['core', 'store', 'learn']) require(`../js/${f}.js`);
-const TT = globalThis.TT, D = '2026-12-24', add = n => TT.addDays(D, n), L = id => TT.LESSONS.find(l => l.id === id), ALL = TT.LESSONS.flatMap(l => l.words), W = zh => ALL.find(w => w.zh === zh);
+for (const f of ['core', 'store', 'learn', 'record', 'plan']) require(`../js/${f}.js`);
+const TT = globalThis.TT;
+// Một câu trả lời đơn giản để đếm: kỹ năng và đúng sai.
+TT.count = (st, day, skill, ok) => (skill === 'noi' ? TT.practiced(st, { id: `noi${Math.random()}`, lesson: 'bai-1', skill: 'noi', type: 'noi', question: 'x', day }) : TT.answer(st, { q: { kind: 'x', q: 'câu', zh: '', options: [{ label: 'a', ok: true }, { label: 'b' }] }, ok, p: ok ? 0 : 1, day, skill }));
+const D = '2026-12-24', add = n => TT.addDays(D, n), L = id => TT.LESSONS.find(l => l.id === id), ALL = TT.LESSONS.flatMap(l => l.words), W = zh => ALL.find(w => w.zh === zh);
 const fake = (init = {}, room = Infinity) => ({
   m: { ...init }, room, get length() { return Object.keys(this.m).length; }, key(i) { return Object.keys(this.m)[i] ?? null; }, getItem(k) { return this.m[k] ?? null; }, removeItem(k) { delete this.m[k]; },
   setItem(k, v) { const used = Object.entries(this.m).reduce((n, [a, b]) => n + (a === k ? 0 : a.length + b.length), 0); if (used + k.length + v.length > this.room) throw Error('QuotaExceededError'); this.m[k] = String(v); },
@@ -107,12 +110,15 @@ test('thống kê chỉ từ dữ liệu thật; ít câu thì chưa đánh giá
   TT.count(st, D, 'nghe', true); k = Object.fromEntries(TT.skillStats(st).map(x => [x.k, x])); assert.equal(k.nghe.rate, 11 / 20); assert.equal(TT.stats(st, D).answered, 20);
 });
 test('kế hoạch ngày: đủ phút, việc xong nhận ra từ nhật ký, người mới và người học dở', () => {
-  for (const min of [5, 10, 15, 30, 60]) { const p = TT.makePlan(TT.blank(), min, D); assert.equal(p.items.reduce((n, i) => n + i.min, 0), min, 'người mới ' + min); assert.equal(p.items[0].at, TT.INTRO[0].id); }
+  const sum = p => p.items.reduce((n, i) => n + i.minutes, 0), fine = (p, who) => { assert.equal(sum(p), p.min, `${who} ${p.min}`); assert.equal(new Set(p.items.map(i => i.taskId)).size, p.items.length); assert.ok(p.items.every(i => i.targetCount > 0 && i.minutes > 0 && TT.route('#' + i.at).view !== 'home'), JSON.stringify(p.items)); };
+  for (const min of TT.MINUTES) { const p = TT.makePlan(TT.blank(), min, D); fine(p, 'người mới'); assert.equal(p.items[0].at, TT.INTRO[0].id); }
   const st = TT.blank(); for (const l of TT.INTRO) st.done[l.id] = D; exam(st, L('bai-1'), () => true, add(-3)); exam(st, L('bai-2'), (q, i) => i < 5, add(-3)); st.done['bai-2'] = D; st.last = 'bai-2';
-  for (const min of [5, 10, 15, 30, 60]) { const p = TT.makePlan(st, min, D); assert.equal(p.items.reduce((n, i) => n + i.min, 0), min, 'đang học ' + min); assert.ok(p.items.every(i => i.n > 0 && TT.route('#' + i.at).view !== 'home'), JSON.stringify(p.items)); }
-  st.plan = TT.makePlan(st, 15, D); assert.deepEqual(st.plan.items.map(i => i.min), [3, 4, 3, 2, 2, 1]); assert.equal(TT.planView(st, add(1)), null);
-  const on = () => TT.planView(st, D).items[0]; assert.equal(on().did, 0); for (let i = 0; i < 4; i++) TT.answer(st, { q: { kind: 'meaning', word: W('你'), options: [] }, ok: true, day: D, plan: 'on' }); assert.equal(on().did, 4); assert.ok(!on().done);
-  for (let i = 0; i < 20; i++) TT.count(st, D, 'on', true); assert.ok(on().done);
+  for (const min of TT.MINUTES) fine(TT.makePlan(st, min, D), 'đang học');
+  const end = TT.blank(); for (const l of TT.path()) end.done[l.id] = add(-9); for (const w of ALL) end.cards[w.zh] = { level: 5, due: add(5) }; for (const min of TT.MINUTES) fine(TT.makePlan(end, min, D), 'học hết');
+  for (const l of TT.LESSONS) { const x = TT.blank(); for (const y of TT.path()) { if (y === l) break; x.done[y.id] = add(-3); } for (const min of TT.MINUTES) fine(TT.makePlan(x, min, D), 'tới ' + l.id); }
+  st.plan = TT.makePlan(st, 15, D); assert.equal(TT.planView(st, add(1)), null);
+  const on = () => TT.planView(st, D).items[0]; assert.equal(on().exerciseType, 'on-tap'); assert.equal(on().completedCount, 0); const go = i => TT.answer(st, { id: `on:${i}`, q: { kind: 'meaning', word: W('你'), options: [] }, ok: true, day: D, type: 'on-tap' });
+  for (let i = 0; i < 4; i++) go(i); go(3); assert.equal(on().completedCount, 4); assert.ok(!on().done); for (let i = 4; i < 40; i++) go(i); assert.ok(on().done); assert.equal(on().completedCount, on().targetCount);
 });
 
 /* ---------- Lưu, chuyển dữ liệu, sao lưu ---------- */
@@ -122,7 +128,7 @@ test('dữ liệu bản cũ: đọc đủ, giữ bản gốc, bản cũ của tr
   const old = JSON.stringify({ cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: D, passed: true } }, seen: { 'bai-2': ['tu'] }, skills: {}, speak: {}, last: 'bai-1', start: '', from: '', place: 'bai-2', pinyin: false });
   const m = fake({ 'tieng-trung-v1': old }), s = TT.createStore(m); assert.equal(m.getItem('tieng-trung-v1-goc'), old);
   assert.equal(TT.current(s.state), null, 'bài mới chỉ mở ra xem ở bản cũ không thành bài đang học'); s.update(st => TT.begin(st, 'bai-2', 'bai-2', D));
-  const v1 = JSON.parse(m.getItem('tieng-trung-v1')); assert.deepEqual(Object.keys(v1).sort(), Object.keys(JSON.parse(old)).sort()); assert.deepEqual(v1.cards, { 你: { level: 3, due: D } }); assert.equal(JSON.parse(m.getItem('tieng-trung-v2')).v, 2);
+  const v1 = JSON.parse(m.getItem('tieng-trung-v1')); assert.deepEqual(Object.keys(v1).sort(), Object.keys(JSON.parse(old)).sort()); assert.deepEqual(v1.cards, { 你: { level: 3, due: D } }); assert.equal(JSON.parse(m.getItem('tieng-trung-v2')).v, 3);
   m.setItem('tieng-trung-v1', JSON.stringify({ ...v1, last: 'bai-3' })); assert.equal(TT.createStore(m).state.begun['bai-2'], D, 'tab còn chạy bản cũ ghi vào thì phần mới không mất');
 });
 test('xuất rồi nhập ở máy khác: mọi thứ giống hệt', () => {
@@ -158,9 +164,9 @@ test('máy gần đầy: nhập không vừa thì trả lại nguyên trạng', 
   m.room = used() * 2 + 3000; const r = s.restore(s.check(text).data, 'thay'); assert.match(r.error || '', /trả lại/); assert.deepEqual(TT.createStore(m).state, JSON.parse(own)); assert.ok(TT.createStore(m).runs.load('bai-9/kiem-tra'));
 });
 test('ba năm học đều vẫn nhỏ hơn giới hạn 5 triệu ký tự của trình duyệt', () => {
-  const st = TT.blank(); let n = 0; for (let i = 0; i < 1100; i++) { TT.addTime(st, add(-i), 900); for (const k of ['nghe', 'noi', 'doc', 'viet', 'np', 'the', 'on', 'loi']) for (let j = 0; j < 3; j++) TT.count(st, add(-i), k, true); }
+  const st = TT.blank(); let n = 0; for (let i = 0; i < 1100; i++) { TT.addTime(st, add(-i), 900); st.days[add(-i)].k = Object.fromEntries(['nghe', 'noi', 'doc', 'viet', 'np', 'the', 'on', 'loi'].map(k => [k, [30, 20]])); st.days[add(-i)].r = { CORRECT: 90, INCORRECT: 30, SKIPPED: 5, CORRECT_WITH_HINT: 9 }; }
   for (const l of TT.LESSONS) for (let r = 0; r < 3; r++) exam(st, l, () => rand() > 0.4); for (const w of ALL) st.notes[w.zh] = 'ghi chú dài chừng này chữ cho mỗi từ'; while (st.hist.length < 1500) st.hist.push({ ...st.hist[n], id: 'h' + n++ });
-  const m = fake(), s = TT.createStore(m); s.state = st; s.save(); const size = s.size(); assert.ok(size < 1.5e6, String(size)); console.log(`# dữ liệu ba năm: ${size} ký tự`);
+  const m = fake(), s = TT.createStore(m); s.state = st; s.save(); const size = s.size(); assert.ok(size < 2.2e6, String(size)); console.log(`# dữ liệu ba năm: ${size} ký tự`);
   const t = performance.now(); for (let i = 0; i < 10; i++) s.update(x => { x.pinyin = !x.pinyin; }); console.log(`# mỗi lần ghi: ${((performance.now() - t) / 10).toFixed(1)} ms`);
 });
 test('hai tab cùng ghi: không tab nào đè mất phần của tab kia', () => { const m = fake(), a = TT.createStore(m), b = TT.createStore(m); a.update(s => { s.fav.push('你'); TT.count(s, D, 'nghe', true); }); b.update(s => { s.notes.好 = 'x'; TT.count(s, D, 'nghe', true); }); a.reload(); assert.deepEqual(a.state.fav, ['你']); assert.equal(a.state.notes.好, 'x'); assert.deepEqual(a.state.days[D].k.nghe, [2, 2]); });

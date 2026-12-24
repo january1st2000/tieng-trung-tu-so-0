@@ -460,7 +460,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       for (const q of TT.makeTest(l, W, { rand: rnd })) { const ok = rnd() < 0.7; TT.answer(st, { q, ok, p: q.options.findIndex(o => !!o.ok === ok), day: d, lesson: l.id, srs: 'co' }); }
       for (const q of TT.makeWriting(l, rnd).slice(0, 3)) TT.answer(st, { q, ok: rnd() < 0.6, typed: 'wo', day: d, lesson: l.id, skill: 'viet' });
       for (const q of TT.makeDictation(l, 'thanh', { rand: rnd, count: 2 })) TT.answer(st, { q, ok: rnd() < 0.5, typed: 'sai', day: d, lesson: l.id });
-      TT.count(st, d, 'noi'); TT.addTime(st, d, 400 + Math.floor(rnd() * 1800));
+      TT.practiced(st, { id: 'noi' + i, lesson: l.id, skill: 'noi', type: 'noi', question: 'noi/' + l.id, day: d }); TT.addTime(st, d, 400 + Math.floor(rnd() * 1800));
       if (i % 3 === 0 && i > 6) { st.done[l.id] = d; TT.result(st, l.id, { right: 9, wrong: 1, skip: 0, total: 10, passed: true }, 'r' + i, d); }
     }
     for (const l of all.slice(0, 4)) st.done[l.id] = TT.addDays(day, -41);

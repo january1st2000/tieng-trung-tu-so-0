@@ -344,6 +344,20 @@ fieldset button[aria-pressed=true], .pick button[aria-pressed=true] { background
 .tally dd { margin: 0; font-weight: 700 }
 .today h2 { margin-bottom: 18px }
 .today .bar { margin-bottom: 8px }
+.now-at { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; max-width: 860px }
+.now-at > div { flex: 1 1 280px }
+.now-at .where { font-weight: 700; font-size: 20px }
+.now-at .prog { margin: 12px 0 6px }
+.resume details { margin-top: 16px; max-width: 860px }
+.standing { margin: 16px 0 0; display: grid; max-width: 860px }
+.standing div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 20px; border-bottom: 1px solid var(--rule); align-items: start }
+.standing dt, .standing span { padding: 11px 0 }
+.standing dt { color: var(--soft) }
+.standing dd { margin: 0; display: grid }
+.standing a { display: inline-flex; align-items: center; min-height: 46px; font-weight: 700 }
+.again-h { margin-top: 48px }
+.word .role { color: var(--soft); font-size: 16px }
+.word .role a { display: inline-block; padding-block: 8px }
 .plan { list-style: none; margin: 0 0 16px; padding: 0; max-width: 860px }
 .plan li { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; min-height: 72px; padding: 8px 0; border-bottom: 2px solid var(--rule) }
 .plan b, .plan span { display: block }
@@ -427,7 +441,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .wrongs { list-style: none; margin: 28px 0 24px; padding: 0; display: grid; gap: 0 48px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)) }
 .wrongs li { display: grid; gap: 8px; align-content: start; padding: 20px 0; border-top: 2px solid var(--rule) }
 .wrongs h2 { font-size: 21px; font-weight: 600 }
-.wrongs .ask b { font-size: 28px; font-weight: 400 }
+.ab .big, .wrongs .ask b { font-size: 28px; font-weight: 400 }
 .ab { margin: 0; display: grid; gap: 4px }
 .ab div { display: grid; grid-template-columns: 110px minmax(0, 1fr) }
 .ab dd { margin: 0 }
@@ -505,6 +519,8 @@ dialog::backdrop { background: rgba(8, 28, 33, .62) }
   .toast { bottom: 76px }
   .plan li { grid-template-columns: 74px minmax(0, 1fr) }
   .plan .row { grid-column: 2 }
+  .standing div { grid-template-columns: minmax(0, 1fr); padding: 10px 0 }
+  .standing dt { padding: 0 }
   .hero { grid-template-columns: minmax(0, 1fr); padding-left: 0 }
   .hero::after { margin-left: 0; height: 26px; background: linear-gradient(var(--kerb) 6px, var(--road) 6px) }
   .say { padding: 28px 16px 8px; gap: 16px }
