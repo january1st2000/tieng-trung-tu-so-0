@@ -8,7 +8,7 @@ globalThis.TT.PAGES.push(ui => {
   const others = (list, n = 5) => (list.length ? `<ul class="tips">${list.slice(0, n).map(line).join('')}</ul>${list.length > n ? `<p class="hint">Và ${list.length - n} phần khác, xem ở <a href="#thong-ke">Thống kê</a>.</p>` : ''}` : '');
   const resume = open => {
     const [s, ...rest] = open; if (!s) return '';
-    return `<section class="band resume" id="phien-gan-nhat"><h2>Tiếp tục phiên học gần nhất</h2><div class="now-at"><div><p class="where">${title(s)}</p><p>${form(s) ? `${form(s)}. ` : ''}Đang làm ${unit(s)} ${s.at}/${s.total}</p>
+    return `<section class="band now-band" id="phien-gan-nhat"><h2>Tiếp tục phiên học gần nhất</h2><div class="now-at"><div><p class="where">${title(s)}</p><p>${form(s) ? `${form(s)}. ` : ''}Đang làm ${unit(s)} ${s.at}/${s.total}</p>
       <div class="prog" role="progressbar" aria-label="Tiến độ phiên học" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.done}"><i style="width:${100 * s.rate}%"></i></div><p class="hint">Tiến độ: ${rate(s.rate)}</p></div><a class="btn" href="#${TT.esc(s.hash)}">Tiếp tục học</a></div>
       ${rest.length ? `<details><summary>${rest.length} phần khác đang làm dở</summary>${others(rest)}</details>` : ''}</section>`;
   };

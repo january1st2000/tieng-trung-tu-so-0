@@ -93,6 +93,8 @@
     });
   };
 
+  // Tên người là một từ trong câu nhưng pinyin viết rời họ và tên: LǐHuá hiện thành Lǐ Huá.
+  TT.showPy = py => py.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2');
   const sentenceQuiz = (word, pool, kind, rand) => {
     const [zh, py, vi] = word.ex, opts = [vi];
     for (const w of TT.shuffle(pool, rand)) if (opts.length < 4 && !opts.includes(w.ex[2]) && w.ex[1] !== py) opts.push(w.ex[2]);
@@ -189,6 +191,7 @@
     if (id === 'xep-cap') return { view: 'placement', id };
     if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng|bo-sung)$/.test(sub) && { mode: sub }) };
     if (main === 'tu-vung') { let zh = ''; try { zh = decodeURIComponent(sub || ''); } catch { /* đường dẫn gõ sai */ } return { view: 'dict', id: main, ...(TT.lessonOf(zh) && { zh }) }; }
+    if (main === 'cum-tu') { const x = sub === 'nhom' ? { group: third || '' } : /^[a-z0-9-]+$/.test(sub || '') ? { phrase: sub } : {}; return { view: 'phrases', id: main, ...x }; }
     if (main === 'loi-sai') return { view: 'mistakes', id: main, ...(/^(luyen|chep)$/.test(sub) && { mode: sub }) };
     if (main === 'thong-ke') return { view: 'stats', id: main };
     if (main === 'cai-dat') return { view: 'settings', id: main };

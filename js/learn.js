@@ -178,15 +178,17 @@
     return out;
   };
   let index;
+  // Hai thanh 3 liền nhau thì tiếng trước nói thành thanh 2, nên gõ cách nào cũng tìm ra: shuǐguǒ, shuíguǒ.
+  const said = w => (TT.readPinyin(w.py) || []).map((p, i, ps) => ({ ...p, also: p.t === 3 && ps[i + 1]?.t === 3 ? 2 : 0 }));
   TT.searchWords = (query, list = TT.LESSONS.flatMap(l => l.words)) => {
     const q = query.trim(); if (!q) return list;
-    index ||= new Map(TT.LESSONS.flatMap(l => l.words).map(w => [w.zh, { vi: ' ' + flat(w.vi), viRaw: ' ' + w.vi.toLowerCase().normalize('NFC'), hv: ' ' + flat(w.hv || ''), hvRaw: ' ' + (w.hv || '').toLowerCase().normalize('NFC'), py: TT.readPinyin(w.py) || [] }]));
+    index ||= new Map(TT.LESSONS.flatMap(l => l.words).map(w => [w.zh, { vi: ' ' + flat(w.vi), viRaw: ' ' + w.vi.toLowerCase().normalize('NFC'), hv: ' ' + flat(w.hv || ''), hvRaw: ' ' + (w.hv || '').toLowerCase().normalize('NFC'), py: said(w) }]));
     if (/[\u4e00-\u9fff]/.test(q)) { const z = q.replace(/[^\u4e00-\u9fff]/g, ''); return list.filter(w => w.zh.includes(z)).sort((a, b) => (b.zh === z) - (a.zh === z) || a.zh.length - b.zh.length); }
     const low = q.toLowerCase().normalize('NFC'), bare = flat(q), marked = low.normalize('NFD') !== flat(q) || /đ/.test(low), ps = TT.readPinyin(q), toned = ps?.some(x => x.t), digits = /\d/.test(q);
     const score = w => {
       const x = index.get(w.zh); let s = 0;
       if (ps?.length && x.py.length >= ps.length) {
-        const same = (a, b) => (a.s === b.s || (a.s.replace(/v/g, 'u') === b.s.replace(/v/g, 'u') && !/v/.test(a.s))) && (!a.t || a.t === b.t || !b.t), all = x.py.map(p => p.s).join(''), qs = ps.map(p => p.s).join('');
+        const same = (a, b) => (a.s === b.s || (a.s.replace(/v/g, 'u') === b.s.replace(/v/g, 'u') && !/v/.test(a.s))) && (!a.t || a.t === b.t || !b.t || a.t === b.also), all = x.py.map(p => p.s).join(''), qs = ps.map(p => p.s).join('');
         if (ps.every((p, i) => same(p, x.py[i]))) s = x.py.length === ps.length ? 100 : 60;
         else if (!toned && all.replace(/v/g, 'u').startsWith(qs.replace(/v/g, 'u'))) s = 55;
         else if (toned && x.py.some((_, i) => i && ps.every((p, j) => x.py[i + j] && same(p, x.py[i + j])))) s = 40;

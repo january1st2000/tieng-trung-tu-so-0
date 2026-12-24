@@ -40,7 +40,7 @@
     const ps = py.split(' ');
     return `<span class="zh" lang="zh-Hans">${zh.split(' ').map((t, i) => {
       const w = TT.bare(t), rest = t.slice(w.length);
-      return `<span class="nw"><button class="tok" data-act="word" data-w="${w}"><ruby>${w}<rt lang="zh-Latn">${ps[i]}</rt></ruby></button>${rest}</span>`;
+      return `<span class="nw"><button class="tok" data-act="word" data-w="${w}"><ruby>${w}<rt lang="zh-Latn">${TT.showPy(ps[i])}</rt></ruby></button>${rest}</span>`;
     }).join('<wbr>')}</span>`; // Firefox chỉ xuống dòng giữa các từ khi có <wbr>
   };
   const sentence = ([zh, py, vi]) => `<div class="sent">${listen({ sentence: zh }, 'Nghe câu')}<div>${line(zh, py)}<p class="vi">${vi}</p></div></div>`;
@@ -332,7 +332,7 @@
   const openTip = btn => {
     // Chữ có hai âm (还 hái, huán) thì theo đúng âm đang ghi trên đầu chữ.
     const said = $('rt', btn)?.textContent, alt = TT.ALT[btn.dataset.w]?.find(x => x.py === said), w = { ...TT.GLOSS[btn.dataset.w], ...alt }, r = btn.getBoundingClientRect(), what = alt ? { syl: TT.sylOf(alt.py) } : { word: w.zh }; meet(w.zh);
-    tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${w.py}</span>${listen(what, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
+    tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${TT.showPy(w.py)}</span>${listen(what, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
     tip.hidden = false;
     const W = tip.offsetWidth, below = r.bottom + tip.offsetHeight + 16 < innerHeight;
     tip.style.left = Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) + 'px';
@@ -369,9 +369,9 @@
     skills.stop(); TT.audio.rate = 1;
     dictation.close();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === r.view || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };

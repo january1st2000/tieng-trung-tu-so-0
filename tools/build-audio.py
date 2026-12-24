@@ -15,6 +15,9 @@ lst, cmn, kok, asr = json.load(open(sys.argv[1])), Path(sys.argv[2]) / "64k", Pa
 out = Path(__file__).resolve().parent.parent / "audio"
 VOICES = {"A": [25, 30, 8, 5, 18], "B": [60, 64, 59, 98, 90]}  # A: nữ, B: nam; giọng đầu là giọng chính
 
+PICK = {"小心！": 3, "两天。": 45, "飞机几点起飞？": 15, "李华今天来吗？": 57}  # câu mà các giọng chính đọc chưa rõ, đã thử nhiều giọng để chọn
+# Câu quá ngắn thì máy đọc méo: để máy nói cả “谢谢，晚安！” rồi cắt lấy phần sau chỗ ngắt.
+CLIP = {"好吧！": ("谢谢，", 90), "晚安！": ("谢谢，", 90), "晚安": ("我知道了，", 30), "打包": ("我知道了，", 25)}
 HAN = re.compile("[\u4e00-\u9fff]")
 TONES = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
 def syl(py):  # 'hǎo' → 'hao3', không dấu là thanh 5
@@ -46,7 +49,8 @@ def split(py, n):  # 'gōngsī', 2 → ['gōng', 'sī']
     if n == 1: return [py] if SYL.fullmatch(syl(py)) else None
     for k in range(min(len(py) - 1, 6), 0, -1):
         if SYL.fullmatch(syl(py[:k])) and (r := split(py[k:].lstrip("’'"), n - 1)): return [py[:k]] + r
-FIX = {"长": ["ㄔ", "ㄤ"], "教": ["ㄐ", "要"]}  # hai chữ mà cách đọc khác hẳn từ điển, trang chỉ dùng cháng và jiāo
+# Chữ có cách đọc khác hẳn từ điển, chọn theo pinyin của câu: 长 cháng (từ điển ghi zhǎng), 教 jiāo, 还 huán.
+FIX = {("长", "chang"): ["ㄔ", "ㄤ"], ("教", "jiao"): ["ㄐ", "要"], ("还", "huan"): ["ㄏ", "万"]}
 
 def phones(zh, py):  # mỗi vế câu → (chữ, chuỗi âm đúng theo pinyin)
     out, cur, ph = [], "", []
@@ -57,7 +61,7 @@ def phones(zh, py):  # mỗi vế câu → (chữ, chuỗi âm đúng theo pinyi
         s = split(p[:-1] if erhua else p, len(g))
         assert s, f"không tách được âm tiết: {w} {p}"
         for x, y, c in zip(g, s, w):
-            if w in FIX: x[:-1] = FIX[w]
+            if (w, syl(y)[:-1]) in FIX: x[:-1] = FIX[w, syl(y)[:-1]]
             if c != "个": x[-1] = syl(y)[-1]
         for a, b in zip(g, g[1:]):
             if a[-1] == b[-1] == "3": a[-1] = "2"  # hai thanh 3 liền nhau trong một từ
@@ -98,12 +102,19 @@ def hear(w, rate):
     s = ear.create_stream(); s.accept_waveform(rate, np.concatenate([pad, w, pad])); ear.decode_stream(s)
     return plain(s.result.text)
 
+def after_pause(w, rate):  # phần đứng sau chỗ im lặng dài nhất
+    n = rate // 100; e = np.array([np.sqrt(np.mean(w[i:i + n] ** 2)) for i in range(0, len(w) - n, n)])
+    gaps = [m.span() for m in re.finditer("1+", "".join("01"[int(x < max(e) * .03)] for x in e)) if m.start() > 5 and m.end() < len(e) - 8]
+    a, b = max(gaps, key=lambda g: g[1] - g[0]); return w[max(0, b - 4) * n:]
+
 def say(job):
     text, dst, who = job
-    best, heard = None, []
-    for v in VOICES[who]:
-        a = tts.generate(text if text[-1] in "。！？" else text + "。", sid=v, speed=1.0)
-        w = np.array(a.samples, np.float32); h = hear(w, a.sample_rate)
+    best, heard = None, []; pre, only = CLIP.get(text, ("", None))
+    for v in [only] if only else [PICK[text]] * (text in PICK) + VOICES[who]:
+        a = tts.generate(pre + (text if text[-1] in "。！？" else text + "。"), sid=v, speed=1.0)
+        w = np.array(a.samples, np.float32)
+        if pre: w = after_pause(w, a.sample_rate)
+        h = hear(w, a.sample_rate)
         if h == plain(text): break
         # Không giọng nào khớp hẳn thì lấy bản ít lệch nhất: đủ số chữ trước, rồi tới số chữ khác nhau (thường chỉ là chữ đồng âm).
         off = abs(len(h) - len(plain(text))), sum(x != y for x, y in zip(h, plain(text)))
@@ -112,13 +123,13 @@ def say(job):
     else: w = best[1]
     with tempfile.NamedTemporaryFile(suffix=".wav") as f:
         sf.write(f.name, w, a.sample_rate); encode(f.name, dst, "atempo=0.88,")
-    return text, len(heard), heard if len(heard) == len(VOICES[who]) else None
+    return text, len(heard), heard if best and w is best[1] else None
 
 key = lambda zh: "-".join(f"{ord(c):x}" for c in zh)
 
 if __name__ == "__main__":
     copy = [(cmn / "syllabs" / f"cmn-{s}.mp3", out / "am" / f"{s}.mp3") for s in lst["syls"]]
-    jobs = [(v["text"], out / "cau" / f"{k}.mp3", v["voice"]) for k, v in lst["sent"].items()]
+    jobs = [(v["text"], out / "cau" / f"{k}.mp3", v["voice"]) for k, v in lst["sent"].items() if v["text"] != "早！"]
     for w, py in lst["words"]:
         # Chữ đơn nhiều cách đọc (了, 和, 的…) nên lấy theo pinyin, không lấy theo chữ.
         # 得, 地 trong kho đọc là děi, dì; bài dạy trợ từ “de” nên dùng chung bản thu của 的.
@@ -128,6 +139,8 @@ if __name__ == "__main__":
         dst = out / "tu" / f"{key(w)}.mp3"
         if src.exists() and w not in ("这个", "吧"): copy.append((src, dst))
         else: jobs.append((w, dst, "A"))
+    hi = next(((k, v) for k, v in lst["sent"].items() if v["text"] == "早！"), None)  # một tiếng: dùng bản thu người đọc
+    if hi: copy.append((cmn / "syllabs" / "cmn-zao3.mp3", out / "cau" / f"{hi[0]}.mp3"))
     copy = [c for c in copy if not c[1].exists()]
     jobs = [j for j in jobs if not j[1].exists()]
     with ThreadPoolExecutor(4) as ex: list(ex.map(lambda c: encode(*c), copy))
