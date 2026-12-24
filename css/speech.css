@@ -1,0 +1,44 @@
+/* Nhận xét phát âm: dùng ở phần Nói của bài học và màn Luyện phát âm. Màu và cỡ chữ lấy từ style.css. */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.speech > * + *, #pa > * + * { margin-top: 18px }
+.speech .say-box { margin-top: 24px }
+.choices { display: flex; flex-wrap: wrap; gap: 8px }
+.choices.in4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 760px }
+.choices.in2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px }
+.choice { position: relative; min-height: 48px; min-width: 60px; padding: 8px 16px; border-radius: 6px; text-align: center; box-shadow: inset 0 0 0 2px var(--rule) }
+.choice:hover { box-shadow: inset 0 0 0 2px var(--ink) }
+.choice[aria-pressed=true] { background: var(--wall2); box-shadow: inset 0 0 0 2px var(--ink) }
+.choice b { font-size: 21px; line-height: 1.4 }
+.in4 .choice, .in2 .choice { display: grid; align-content: start; justify-items: center; padding: 10px 6px }
+.in4 .choice b, .in2 .choice b { font-size: 26px }
+.choice span:not(.sr) { font-size: 16px; line-height: 1.4 }
+.choice.ok { background: var(--goodbg) }
+.choice i { position: absolute; bottom: 2px; right: 6px; font: 700 16px/1.3 Andika, sans-serif; color: var(--good) }
+.speech .card { min-height: 0; text-align: center }
+.speech .card .cnt { margin: 0 }
+.bigpy { font: 700 56px/1.1 Andika, sans-serif; color: var(--red) }
+.says { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 66ch }
+.notes > ul { margin-top: 10px }
+.notice-in { padding: 14px 18px; background: var(--wall2); border-radius: 6px }
+.take { display: grid; gap: 12px; padding: 18px 20px; border-radius: 6px; background: var(--wall2); scroll-margin: 80px 0 }
+.take.gan { background: var(--goodbg) }
+.pitch { margin: 0; width: 100%; max-width: 460px }
+.pitch svg { display: block; width: 100%; background: var(--bg); border-radius: 6px }
+.pitch path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.pitch .mid { stroke: var(--rule); stroke-width: 1.500 }
+.pitch path.mau { stroke: var(--soft); stroke-width: 4; stroke-dasharray: 1 7 }
+.pitch path.ban { stroke: var(--red); stroke-width: 5 }
+.pitch figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 16px }
+.pitch figcaption .mau::before, .pitch figcaption .ban::before { content: ""; display: inline-block; width: 26px; margin-right: 8px; vertical-align: middle; border-top: 4px dotted var(--soft) }
+.pitch figcaption .ban::before { border-top: 5px solid var(--red) }
+.syls { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none }
+.syls li { display: grid; justify-items: center; min-width: 40px; padding: 4px 8px; border-radius: 6px; background: var(--bg) }
+.syls b { font-size: 24px; line-height: 1.3 }
+.syls i { font: 700 16px/1.2 Andika, sans-serif }
+.syls .off { box-shadow: inset 0 0 0 2px var(--red) }
+@media (max-width: 480px) {
+  .in4 .choice { padding-inline: 2px; min-width: 0 }
+  .in4 .choice b, .in2 .choice b { font-size: 23px }
+  .take { padding: 16px 14px }
+  .speech .btn { flex: 1 1 100% }
+}

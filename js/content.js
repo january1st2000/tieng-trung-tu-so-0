@@ -528,6 +528,7 @@
           '一 (yī) đọc thành <b>yí</b> trước thanh 4, và <b>yì</b> trước thanh 1, 2, 3. Khi đứng một mình, đếm số, nói thứ tự hay nằm cuối một số lớn (十一, 二十一) thì vẫn là yī.',
         ] },
         { p: 'Chưa cần nhớ ngay. Trang này ghi sẵn cách đọc thật của 不 và 一. Riêng hai thanh 3 đi liền thì pinyin vẫn ghi dấu gốc, bạn tự đổi khi đọc.' },
+        { p: 'Muốn xem giọng mình lên xuống ra sao so với mẫu, mở <a href="#phat-am">Luyện phát âm</a>.' },
       ],
       quiz: [
         { q: 'Bạn nghe thấy thanh nào?', syl: 'ma1', options: ['mā', 'má', 'mǎ', 'mà'], a: 'mā', why: 'Thanh 1: cao và ngang.' },

@@ -46,7 +46,7 @@
   /* ---------- Luyện nói ---------- */
   // Dấu của một câu: x đã xem, n đã nghe hết câu mẫu, k máy không phát được mẫu, t tự xác nhận đã đọc to, g đã ghi âm, l đã nghe lại bản ghi.
   TT.said = f => /[nk]/.test(f || '') && /[tg]/.test(f || '');
-  TT.sayLabel = f => (!f ? 'Chưa luyện' : TT.said(f) ? (/g/.test(f) ? (/l/.test(f) ? 'Đã ghi âm và nghe lại' : 'Đã ghi âm') : 'Đã tự luyện') : /g/.test(f) ? 'Đã ghi âm, chưa nghe mẫu' : /n/.test(f) ? 'Đã nghe mẫu' : 'Đã xem');
+  TT.sayLabel = f => (!f ? 'Chưa luyện' : TT.said(f) ? (/m/.test(f) ? 'Đã ghi âm, gần mẫu' : /g/.test(f) ? (/l/.test(f) ? 'Đã ghi âm và nghe lại' : 'Đã ghi âm') : 'Đã tự luyện') : /g/.test(f) ? 'Đã ghi âm, chưa nghe mẫu' : /n/.test(f) ? 'Đã nghe mẫu' : 'Đã xem');
   TT.spoken = (lines, sp = {}) => {
     const of = (flags, own) => { const at = lines.map((_, i) => i).filter(own); return { total: at.length, done: at.filter(i => TT.said(flags?.[i])).length }; };
     const parts = { mau: of(sp.mau, () => true), A: of(sp.A, i => lines[i][0] === 'A'), B: of(sp.B, i => lines[i][0] === 'B') };
@@ -195,6 +195,7 @@
     if (main === 'tu-vung') { let zh = ''; try { zh = decodeURIComponent(sub || ''); } catch { /* đường dẫn gõ sai */ } return { view: 'dict', id: main, ...(TT.lessonOf(zh) && { zh }) }; }
     if (main === 'cum-tu') { const x = sub === 'nhom' ? { group: third || '' } : /^[a-z0-9-]+$/.test(sub || '') ? { phrase: sub } : {}; return { view: 'phrases', id: main, ...x }; }
     if (main === 'loi-sai') return { view: 'mistakes', id: main, ...(/^(luyen|chep)$/.test(sub) && { mode: sub }) };
+    if (main === 'phat-am') return { view: 'speech', id: main, part: /^(bien-dieu|am-van)$/.test(sub) ? sub : 'thanh' };
     if (main === 'thong-ke') return { view: 'stats', id: main };
     if (main === 'cai-dat') return { view: 'settings', id: main };
     return { view: 'home', id: 'trang-chu' };
