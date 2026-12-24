@@ -40,7 +40,7 @@ TT.addSkills({
     hear: [['A', '今天 下午 下雨 吗？', 'Chiều nay có mưa không?'], ['B', '早上 晴， 下午 可能 下雨。', 'Buổi sáng nắng, chiều có thể mưa.'], ['A', '我 没 带 雨伞！', 'Tôi không mang ô!'], ['B', '我 的 雨伞 给 你， 我 坐 地铁 回 家。', 'Tôi đưa bạn ô của tôi, tôi đi tàu điện ngầm về.']],
     hq: [['Buổi chiều thời tiết có thể thế nào?', 1, 'Mưa', 'Nắng', 'Có tuyết'], ['Người đàn ông làm gì để giúp?', 3, 'Đưa ô của mình', 'Lái xe đưa về', 'Đi mua ô']],
     read: [['最近 天气 越来越 冷。', 'Dạo này trời càng ngày càng lạnh.'], ['昨天 北京 下 雪 了， 现在 三 度。', 'Hôm qua Bắc Kinh có tuyết, bây giờ ba độ.'], ['河内 的 冬天 不 下 雪， 可是 风 很 大。', 'Mùa đông Hà Nội không có tuyết, nhưng gió to.'], ['我 喜欢 夏天， 不 喜欢 冬天。', 'Tôi thích mùa hè, không thích mùa đông.']],
-    rq: [['Mùa đông Hà Nội thế nào?', 2, 'Không có tuyết, gió to', 'Có nhiều tuyết', 'Rất nóng'], ['Người viết thích mùa nào?', 3, 'Mùa hè', 'Mùa đông', 'Cả hai']],
+    rq: [['Bây giờ Bắc Kinh bao nhiêu độ?', 1, '3 độ', '5 độ', '30 độ'], ['Người viết thích mùa nào?', 3, 'Mùa hè', 'Mùa đông', 'Cả hai']],
   },
   'hsk2-8': {
     hear: [['A', '这 条 裙子 漂亮 吗？', 'Cái váy này có đẹp không?'], ['B', '很 漂亮， 可是 太 大 了。', 'Rất đẹp, nhưng rộng quá.'], ['A', '有 小 的 吗？', 'Có cái nhỏ hơn không?'], ['B', '有， 小 的 是 红 的。', 'Có, cái nhỏ màu đỏ.'], ['A', '红 的 也 很 好， 我 买 了！', 'Màu đỏ cũng đẹp, tôi mua!']],

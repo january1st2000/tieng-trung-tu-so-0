@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiếng Trung từ số 0</title>
 <meta name="claude:search" content="Trang học tiếng Trung miễn phí cho người Việt chưa biết gì. Người học đi theo một con phố bài học: bốn bài làm quen với pinyin và thanh điệu, rồi 59 bài giao tiếp xếp theo HSK 1, HSK 2, HSK 3, có bài xếp cấp, bài kiểm tra cuối cấp, nghe phát âm, xem nét viết, trắc nghiệm và ôn từ theo lịch. Learn Chinese, Mandarin, HSK 1, HSK 2, HSK 3, business Chinese, flashcards.">
-<meta name="description" content="Học tiếng Trung từ con số 0 bằng tiếng Việt: pinyin, thanh điệu, 59 bài giao tiếp đủ từ vựng HSK 1 đến HSK 3, luyện nghe, nói, đọc, viết, có âm thanh, nét viết và lịch ôn từ. Miễn phí, không cần đăng ký.">
+<meta name="description" content="Học tiếng Trung từ con số 0 bằng tiếng Việt: pinyin, thanh điệu, 59 bài giao tiếp đủ từ vựng HSK 1 đến HSK 3 theo đề cương 6 cấp, luyện nghe, nói, đọc, viết, có âm thanh, nét viết và lịch ôn từ. Miễn phí, không cần đăng ký.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c3202f'/%3E%3Cpath d='M16 5v22M7 11h18v9H7z' fill='none' stroke='%23ffd23f' stroke-width='3.4'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/andika-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/andika-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,7 +31,7 @@
   </div>
   <div>
     <h2>Nguồn</h2>
-    <p>Giọng đọc từ và âm tiết: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez; đã cắt khoảng lặng và chỉnh âm lượng. Câu và một số từ đọc bằng máy, dùng <a href="https://github.com/hexgrad/kokoro">Kokoro</a>. Nét chữ: <a href="https://hanziwriter.org">Hanzi Writer</a>, dữ liệu Arphic (<a href="vendor/ARPHICPL.txt">giấy phép</a>). Font chữ: Andika và Phudu, giấy phép SIL OFL.</p>
+    <p>Cấp HSK trên trang theo đề cương 6 cấp (HSK 2.0), chưa phủ hết bậc 1 đến 3 của HSK 3.0. Giọng đọc từ và âm tiết: <a href="https://github.com/hugolpz/audio-cmn/">Audio-CMN</a> (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez; đã cắt khoảng lặng và chỉnh âm lượng. Câu và một số từ đọc bằng máy, dùng <a href="https://github.com/hexgrad/kokoro">Kokoro</a>. Nét chữ: <a href="https://hanziwriter.org">Hanzi Writer</a>, dữ liệu Arphic (<a href="vendor/ARPHICPL.txt">giấy phép</a>). Font chữ: Andika và Phudu, giấy phép SIL OFL.</p>
   </div>
 </footer>
 <dialog id="net-chu" aria-labelledby="net-ten"></dialog>
@@ -40,7 +40,7 @@
   <p>Các bài đã xong và lịch ôn từ sẽ mất, không lấy lại được.</p>
   <div class="row"><button class="btn quiet" data-act="close">Giữ lại</button><button class="btn" data-act="reset">Xóa tiến độ</button></div>
 </dialog>
-<div id="nghia" class="tip" hidden></div>
+<div id="nghia" class="tip" role="dialog" aria-label="Nghĩa của từ" hidden></div>
 <div id="loi" class="toast" role="status" hidden></div>
 <script src="js/content.js"></script>
 <script src="js/content-hsk1b.js"></script>

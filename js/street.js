@@ -2,7 +2,7 @@
 {
   const TT = (globalThis.TT = globalThis.TT || {});
 
-  // Nét chữ của Làm quen và HSK 1 có sẵn, HSK 2 và HSK 3 nằm ở file riêng (TT.NETS), gặp chữ nào thiếu mới tải.
+  // Nét chữ của trang chủ và Làm quen có sẵn, từ của từng cấp nằm ở file riêng (TT.NETS), gặp chữ nào thiếu mới tải.
   const loading = {};
   TT.addStrokes = more => {
     Object.assign(TT.STROKES, more);
@@ -17,11 +17,13 @@
     all.catch(() => {}); return all;
   };
 
+  // Lần mở đầu tiên: để bài học hiện đủ chữ đã rồi mới tải nét, mạng chậm không phải chờ.
+  let calm; const shown = () => (calm ||= (document.readyState === 'complete' ? Promise.resolve() : new Promise(ok => addEventListener('load', ok))).then(() => document.fonts?.ready).then(() => new Promise(ok => setTimeout(ok, 300))));
   // Một chữ, vẽ từ dữ liệu nét. x, y là góc trên trái, s là cạnh ô chữ.
   TT.glyph = (c, x, y, s, fill, cls = '') => {
     const d = TT.STROKES[c];
     // Chưa có nét thì hiện chữ thường, tải xong sẽ thay bằng chữ vẽ từ nét.
-    if (!d) { TT.needStrokes(c); return `<text x="${x}" y="${y + s * 0.86}" font-size="${s}" fill="${fill}" data-net="${[c, x, y, s, fill, cls].join('|')}">${c}</text>`; }
+    if (!d) { shown().then(() => TT.needStrokes(c)).catch(() => {}); return `<text x="${x}" y="${y + s * 0.86}" font-size="${s}" fill="${fill}" data-net="${[c, x, y, s, fill, cls].join('|')}">${c}</text>`; }
     const k = s / 1024;
     return `<g class="${cls}" fill="${fill}" transform="translate(${x} ${y + 900 * k}) scale(${k} ${-k})">${d.strokes.map((p, i) => `<path style="--i:${i}" d="${p}"/>`).join('')}</g>`;
   };

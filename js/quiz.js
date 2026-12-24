@@ -9,6 +9,11 @@ globalThis.TT.createQuiz = ui => {
   const behind = () => {
     if (!s.opt.key) return false;
     const now = runs.ahead(s.run); if (!now) return false;
+    if (now.ended) {
+      store.reload(); s.over = true;
+      s.el.innerHTML = '<div class="result"><h2 tabindex="-1">Lượt này đã làm xong ở một tab khác</h2><p>Kết quả ở tab kia đã được ghi, nên trang không chấm lại.</p><div class="row"><button class="btn" data-act="restart">Làm lượt mới</button><a class="btn quiet" href="#trang-chu">Về lộ trình</a></div></div>';
+      $('h2', s.el).focus({ preventScroll: true }); return true;
+    }
     const list = s.unpack(now); if (!list) return false;
     s.run = { ...now, list }; draw(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.');
     return true;
@@ -18,7 +23,7 @@ globalThis.TT.createQuiz = ui => {
     s = { type, el, opt, make, pack, unpack: r => { const l = r.list.map(unpack); return l.every(Boolean) ? l : null; } };
     const old = opt.key && runs.load(opt.key), kept = old && old.cv === opt.cv && s.unpack(old);
     if (kept) { s.run = { ...old, list: kept }; s.resumed = !old.closed && old.todo.length > 0 && (old.i > 0 || !!R.get(old)); }
-    else { s.run = R.create(opt.key, opt.cv, make(), { open: false }); if (old) { runs.drop(opt.key); s.changed = true; } save(); }
+    else { s.run = R.create(opt.key, opt.cv, make(), { open: false }); if (old) { runs.drop(opt.key); s.changed = !opt.daily; } save(); }
     draw(opt.start !== false);
   };
   const restart = () => { if (s.opt.key) runs.drop(s.opt.key); const { type, el, make, opt } = s; (type === 'cards' ? cards : quiz)(el, make, opt); el.scrollIntoView?.({ block: 'nearest' }); };
@@ -67,7 +72,7 @@ globalThis.TT.createQuiz = ui => {
     const face = ['meaning', 'tone'].includes(q.kind) ? (q.kind === 'tone' && opt.unsure ? '' : TT.hanzi(q.word.zh, { size: 112 })) : q.kind === 'reverse' ? `<p class="mean">${q.word.vi}</p>` : q.kind === 'read' ? `<p class="mean" lang="zh-Hans">${q.zh.replace(/ /g, '')}</p>` : '';
     const skips = snd || opt.needEar ? `<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button>${ui.noSound() ? '<button class="link" data-act="skip-all">Bỏ qua hết câu nghe, làm sau</button>' : ''}` : '';
     el.innerHTML = `<div class="quiz">${back()}<p class="cnt">Câu ${run.i + 1} trên ${opt.total ? `khoảng ${total}` : n}${at in run.re ? ', làm lại câu sai' : ''}</p><div class="prog" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${run.i}"><i style="width:${(100 * (run.i + (done ? 1 : 0))) / total}%"></i></div>
-      <h3 class="q">${q.q || ASK[q.kind]}</h3><div class="face">${face}${snd ? `<button class="hear huge" data-act="play"${attr(snd)} aria-label="Nghe lại">${SPEAKER}</button>` : ''}</div>
+      <h2 class="q">${q.q || ASK[q.kind]}</h2><div class="face">${face}${snd ? `<button class="hear huge" data-act="play"${attr(snd)} aria-label="Nghe lại">${SPEAKER}</button>` : ''}</div>
       <div class="opts${['reverse', 'listen'].includes(q.kind) ? ' hz-opts' : ''}${q.kind === 'np' ? ' long' : ''}">${q.options.map((o, i) => `<button data-act="pick" data-i="${i}" ${done ? 'disabled' : ''} class="${done && o.ok ? 'yes' : done && i === a.p ? 'no' : ''}"${/[\u4e00-\u9fff]/.test(o.label) ? ' lang="zh-Hans"' : ''}><kbd>${done && o.ok ? '✓' : done && i === a.p ? '✗' : i + 1}</kbd><span>${q.kind === 'np' ? o.label.replace(/ /g, '') : o.label}</span></button>`).join('')}</div>
       <div class="fb" aria-live="polite">${done ? `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b> ${explain(q, ok, a)}</p><button class="btn" data-act="next">${run.i + 1 < n || opt.more ? 'Câu tiếp' : 'Xem kết quả'}</button>${q.word && !q.zh ? `<div class="eg">${sentence(q.word.ex)}</div>` : ''}`
       : (opt.unsure ? `<button class="btn quiet" data-act="unsure">Tôi chưa biết</button>` : '') + skips}</div></div>`;
@@ -82,7 +87,7 @@ globalThis.TT.createQuiz = ui => {
     const extra = opt.end(t, missed, run);
     el.innerHTML = `<div class="result"><h2 tabindex="-1">${opt.title ? opt.title(t, run) : headline(t)}</h2>${opt.plain ? '' : board(t) + again(run)}${extra}</div>`;
     if (fresh) $('h2', el).focus({ preventScroll: true });
-    if (opt.once) runs.drop(opt.key);
+    if (opt.once) runs.end(run);
   };
   const put = v => { if (behind()) return false; if (!R.set(s.run, v)) return false; s.resumed = s.changed = false; return true; };
   const pick = p => {
@@ -108,7 +113,7 @@ globalThis.TT.createQuiz = ui => {
   const cards = (el, make, opt) => begin('cards', el, make, opt, w => w.zh, zh => byId[zh]);
   const drawCard = () => {
     const { el, run, opt } = s, w = run.list[R.cur(run)];
-    if (!w) { runs.drop(opt.key); el.innerHTML = `<div class="result"><h2 tabindex="-1">Hết thẻ rồi!</h2>${opt.end()}</div>`; $('h2', el).focus({ preventScroll: true }); return; }
+    if (!w) { runs.end(run); el.innerHTML = `<div class="result"><h2 tabindex="-1">Hết thẻ rồi!</h2>${opt.end()}</div>`; $('h2', el).focus({ preventScroll: true }); return; }
     el.innerHTML = `<div class="flash">${back()}<p class="cnt">Còn ${run.todo.length - run.i} thẻ</p><div class="card">${TT.hanzi(w.zh, { size: 132 })}
       ${run.open ? `<div class="back"><span class="py" lang="zh-Latn">${w.py}</span><p class="mean">${w.vi}</p>${hv(w)}${sentence(w.ex)}</div>` : ''}</div>
       <div class="row">${run.open ? '<button class="btn quiet" data-act="know" data-ok="0">Chưa nhớ</button><button class="btn" data-act="know" data-ok="1">Đã nhớ</button>' : '<button class="btn" data-act="flip">Lật thẻ</button>'}</div></div>`;
@@ -125,7 +130,7 @@ globalThis.TT.createQuiz = ui => {
   return {
     quiz, cards, board, again, headline,
     close: () => { s = null; },
-    keys: k => { if (s?.type === 'quiz' && s.opt.start !== false && R.cur(s.run) !== undefined && !R.get(s.run)) pick(k); },
+    keys: k => { if (s?.type === 'quiz' && !s.over && s.opt.start !== false && R.cur(s.run) !== undefined && !R.get(s.run)) pick(k); },
     act: {
       pick: b => pick(+b.dataset.i), unsure: () => pick(-1),
       next: () => { if (behind() || !R.get(s.run)) return; step(); save(); drawQuiz(); top(); },

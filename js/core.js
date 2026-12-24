@@ -76,12 +76,16 @@
   /* ---------- Phiên làm bài ---------- */
   // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.
   // todo là các câu của lượt đang làm, i là vị trí trong lượt. re giữ câu trả lời khi làm lại câu sai, không tính vào điểm.
-  const KEEP = 60; // số phiên giữ lại
+  const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
   const createRuns = storage => {
     const mem = new Map(); // dùng khi trình duyệt không cho lưu
     const keys = () => { const ks = []; try { for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k?.startsWith(RUN)) ks.push(k); } } catch { /* bị chặn */ } return ks; };
-    const age = k => { try { return JSON.parse(storage.getItem(k)).at || 0; } catch { return 0; } };
-    const dropOldest = () => { const ks = keys(); if (!ks.length) return false; storage.removeItem(ks.map(k => [age(k), k]).sort((a, b) => a[0] - b[0])[0][1]); return true; };
+    // Khi cần chỗ thì bỏ phiên mới mở mà chưa làm gì trước, rồi tới phiên đã làm trọn, cuối cùng mới tới phiên dở. Cùng loại thì bỏ cái cũ nhất.
+    const rank = k => { try {
+      const r = JSON.parse(storage.getItem(k)), idle = r.ended || !(r.i || r.pos || r.ans.some(Boolean) || r.pad?.tried || r.pad?.typed || r.pad?.tray.length);
+      return [idle ? 0 : r.closed && !r.ans.includes('s') ? 1 : 2, r.at || 0, k];
+    } catch { return [0, 0, k]; } };
+    const dropOldest = but => { const ks = keys().filter(k => k !== RUN + but).map(rank).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!ks.length) return false; storage.removeItem(ks[0][2]); return true; };
     return {
       dropOldest,
       load(key, cv) {
@@ -92,12 +96,14 @@
       },
       save(r) {
         r.n = (r.n || 0) + 1; r.at = Date.now(); mem.set(r.key, JSON.parse(JSON.stringify(r)));
-        for (;;) try { storage.setItem(RUN + r.key, JSON.stringify(r)); break; } catch { let more = false; try { more = dropOldest(); } catch { /* bị chặn */ } if (!more) return false; }
-        if (keys().length > KEEP) dropOldest();
+        for (;;) try { storage.setItem(RUN + r.key, JSON.stringify(r)); break; } catch { let more = false; try { more = dropOldest(r.key); } catch { /* bị chặn */ } if (!more) return false; }
+        if (keys().length > KEEP) dropOldest(r.key);
         return true;
       },
-      // Bản mới hơn do tab khác ghi, hoặc null.
-      ahead(r) { const now = this.load(r.key); return now && (now.id !== r.id || (now.n || 0) > (r.n || 0)) ? now : null; },
+      // Lượt ôn đã xong: để lại một dấu nhỏ, tab khác đang mở lượt này biết mà không chấm lại.
+      end(r) { mem.delete(r.key); try { storage.setItem(RUN + r.key, JSON.stringify({ key: r.key, id: r.id, ended: true, at: Date.now() })); } catch { this.drop(r.key); } },
+      // Bản mới hơn do tab khác ghi, dấu {ended} nếu tab khác đã làm xong, hoặc null.
+      ahead(r) { try { const raw = JSON.parse(storage.getItem(RUN + r.key)); if (raw?.ended) return raw; } catch { /* hỏng hoặc bị chặn */ } const now = this.load(r.key); return now && (now.id !== r.id || (now.n || 0) > (r.n || 0)) ? now : null; },
       drop(key) { mem.delete(key); try { storage.removeItem(RUN + key); } catch { /* bị chặn */ } },
       clear() { mem.clear(); for (const k of keys()) try { storage.removeItem(k); } catch { /* bị chặn */ } },
     };

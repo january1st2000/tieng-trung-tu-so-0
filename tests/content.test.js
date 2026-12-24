@@ -139,8 +139,8 @@ test('câu hỏi làm quen: đáp án nằm trong lựa chọn, không trùng', 
 test('mọi chữ có nét viết, mọi từ, âm và câu có file âm thanh', () => {
   const fs = require('node:fs'), path = require('node:path');
   require('../js/strokes.js'); globalThis.TT.addStrokes = more => { for (const c of Object.keys(more)) { assert.ok(!globalThis.TT.STROKES[c], c + ' lặp'); globalThis.TT.STROKES[c] = more[c]; } };
-  for (const l of LESSONS.filter(l => l.level === 'hsk1')) for (const c of l.sign + l.words.map(w => w.zh).join('')) assert.ok(globalThis.TT.STROKES[c], 'chữ HSK 1 phải có sẵn: ' + c);
-  for (const k of ['hsk2', 'hsk3']) { require(`../js/strokes-${k}.js`); for (const c of globalThis.TT.NETS[k]) assert.ok(globalThis.TT.STROKES[c], c); }
+  for (const l of [...globalThis.TT.INTRO, ...LESSONS.filter(l => l.level === 'hsk1')]) for (const c of l.sign) assert.ok(globalThis.TT.STROKES[c], 'chữ trên trang chủ phải có sẵn: ' + c);
+  for (const k of ['hsk1', 'hsk2', 'hsk3']) { require(`../js/strokes-${k}.js`); for (const c of globalThis.TT.NETS[k]) assert.ok(globalThis.TT.STROKES[c], c); }
   const list = JSON.parse(require('node:child_process').execFileSync('node', [path.join(__dirname, '../tools/audio-list.js')]));
   require('../js/core.js'); require('../js/audio.js');
   const { STROKES, wordKey } = globalThis.TT;

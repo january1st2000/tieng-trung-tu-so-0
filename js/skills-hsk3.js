@@ -10,7 +10,7 @@ TT.addSkills({
     hear: [['A', '这 种 箱子 是 用 什么 做 的？', 'Loại va li này làm bằng gì?'], ['B', '是 用 塑料 做 的， 很 轻。', 'Làm bằng nhựa, rất nhẹ.'], ['A', '质量 好 吗？ 贵 不 贵？', 'Chất lượng tốt không? Có đắt không?'], ['B', '质量 很 好， 价格 也 不 高。', 'Chất lượng rất tốt, giá cũng không cao.'], ['A', '好， 我 要 十 个。', 'Được, tôi lấy mười cái.']],
     hq: [['Va li làm bằng gì?', 1, 'Nhựa', 'Gỗ', 'Vải'], ['Người phụ nữ mua mấy cái?', 4, 'Mười cái', 'Bốn cái', 'Không mua']],
     read: [['我们 公司 的 产品 很 有名。', 'Sản phẩm của công ty chúng tôi rất nổi tiếng.'], ['最近 有 一 种 新 杯子， 是 用 塑料 做 的。', 'Gần đây có một loại cốc mới, làm bằng nhựa.'], ['它 很 轻， 颜色 也 很 漂亮。', 'Nó rất nhẹ, màu cũng đẹp.'], ['客户 都 说 质量 好， 但是 价格 有点儿 高。', 'Khách hàng đều nói chất lượng tốt, nhưng giá hơi cao.']],
-    rq: [['Sản phẩm mới là gì?', 1, 'Cốc nhựa', 'Va li nhựa', 'Bàn gỗ'], ['Khách hàng chê điều gì?', 3, 'Giá hơi đắt', 'Chất lượng kém', 'Màu xấu']],
+    rq: [['Sản phẩm mới là gì?', 1, 'Cốc nhựa', 'Va li nhựa', 'Bàn gỗ'], ['Khách hàng chê điều gì?', 3, 'Giá hơi cao', 'Chất lượng kém', 'Màu xấu']],
   },
   'hsk3-3': {
     hear: [['A', '你 喜欢 旧 房子 还是 新 房子？', 'Bạn thích nhà cũ hay nhà mới?'], ['B', '新 房子 更 干净， 但是 离 公司 很 远。', 'Nhà mới sạch hơn, nhưng xa công ty.'], ['A', '旧 的 呢？', 'Còn nhà cũ?'], ['B', '旧 的 比较 方便， 走路 五 分钟 到 公司。', 'Nhà cũ tiện hơn, đi bộ năm phút là đến công ty.'], ['A', '我 也 觉得 旧 的 更 好。', 'Tôi cũng thấy nhà cũ tốt hơn.']],
