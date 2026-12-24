@@ -8,7 +8,7 @@ globalThis.TT.createSkills = ui => {
   const doneOf = l => store.state.skills[l.id] || [];
   const mark = k => { if (!doneOf(lesson).includes(k)) store.update(st => { st.skills[lesson.id] = [...(st.skills[lesson.id] || []), k]; }); drawTabs(); };
   // Ghi điểm một kỹ năng. Còn câu bỏ qua thì chưa tính là đã luyện.
-  const record = (k, t) => { ui.record(`${lesson.id}/${k}`, t); if (t.complete) mark(k); else drawTabs(); };
+  const record = (k, t, r) => { ui.record(`${lesson.id}/${k}`, t, r); if (t.complete) mark(k); else drawTabs(); };
   // Dấu luyện nói chỉ dùng được với đúng đoạn hội thoại đã luyện, đoạn đã sửa thì bỏ.
   const said = st => { const sp = st.speak[lesson.id]; return sp?.cv?.[0] === TT.version(lesson.dialog) ? sp : undefined; };
   const spoken = () => TT.spoken(lesson.dialog.lines, said(store.state));
@@ -19,23 +19,26 @@ globalThis.TT.createSkills = ui => {
     return t.passed ? `Đạt ${t.right}/${t.total}` : t.skip ? `Còn ${t.skip} câu` : `Chưa đạt ${t.right}/${t.total}`;
   };
   const drawTabs = () => {
-    $('#ky-nang').innerHTML = KEYS.map(k => `<button data-act="skill" data-k="${k}" aria-pressed="${k === now}"><b>${NAMES[k]}</b><span>${label(k)}</span></button>`).join('');
+    $('#ky-nang').innerHTML = KEYS.map(k => `<button data-act="skill" data-k="${k}" aria-pressed="${k === (now === 'chep' ? 'nghe' : now)}"><b>${NAMES[k]}</b><span>${label(k)}</span></button>`).join('');
   };
   const onward = () => {
-    const n = KEYS[KEYS.indexOf(now) + 1];
+    const n = KEYS[Math.max(0, KEYS.indexOf(now)) + 1];
     return `<div class="row"><button class="btn" data-act="${n ? `skill" data-k="${n}` : 'step" data-i="4'}">Tiếp tục: ${n ? NAMES[n].toLowerCase() : 'kiểm tra'}</button></div>`;
   };
   const talk = (lines, hidden) => `<ol class="talk"${hidden ? ' hidden' : ''}>${lines.map(([who, zh, py, vi]) => `<li class="${who === 'A' ? 'a' : 'b'}">${sentence([zh, py, vi])}</li>`).join('')}</ol>`;
   const ask = (qs, lines) => qs.map(([q, at, ...o]) => ({ kind: 'intro', q, zh: lines[at].at(-3), py: lines[at].at(-2), options: TT.shuffle(o.map((label, i) => ({ label, ok: i === 0 }))) }));
-  const rate = () => `<button class="switch" data-act="rate" aria-pressed="${TT.audio.rate > 1}">Tốc độ tự nhiên</button>`;
+  const SPEEDS = [[0.75, 'Chậm'], [1, 'Vừa'], [1.25, 'Nhanh']];
+  const rate = () => `<span class="speeds" role="group" aria-label="Tốc độ đọc">${SPEEDS.map(([v, name]) => `<button class="switch" data-act="rate" data-v="${v}" aria-pressed="${TT.audio.rate === v}">${name} ${String(v).replace('.', ',')}x</button>`).join('')}</span>`;
+  const ways = on => !TT.createDictation ? '' : `<div class="bar ways"><button class="switch" data-act="skill" data-k="nghe" aria-pressed="${on === 'nghe'}">Nghe hiểu</button><button class="switch" data-act="skill" data-k="chep" aria-pressed="${on === 'chep'}">Nghe chép</button></div>`;
 
   /* ---------- Nghe ---------- */
   const hear = () => {
     const s = lesson.skills;
-    box.innerHTML = `<h2>Nghe hiểu</h2><p>Đây là đoạn hội thoại mới, bạn chưa đọc lần nào. Nghe mấy lần cũng được, rồi chọn câu trả lời.</p>
+    TT.audio.rate = store.state.set.speed;
+    box.innerHTML = `${ways('nghe')}<h2>Nghe hiểu</h2><p>Đây là đoạn hội thoại mới, bạn chưa đọc lần nào. Nghe mấy lần cũng được, rồi chọn câu trả lời.</p>
       <div class="bar"><button class="btn" data-act="play-all">${SPEAKER}Nghe cả đoạn</button>${rate()}<button class="switch" data-act="peek" aria-pressed="false">Hiện lời thoại</button></div>
       ${talk(s.hear, true)}<div id="quiz"></div>`;
-    quiz.quiz($('#quiz'), () => ask(s.hq, s.hear), { key: lesson.id + '/nghe', cv: TT.version(s), needEar: true, record: t => record('nghe', t), end: t => { if (t.complete) peek(true); return `<p>${t.complete ? 'Lời thoại đã hiện ở trên. Nghe lại một lần nữa, vừa nghe vừa nhìn chữ.' : 'Khi nào nghe được thì quay lại làm các câu đã bỏ qua.'}</p>${onward()}`; } });
+    quiz.quiz($('#quiz'), () => ask(s.hq, s.hear), { key: lesson.id + '/nghe', cv: TT.version(s), needEar: true, log: { lesson: lesson.id, skill: 'nghe' }, record: (t, r) => record('nghe', t, r), end: t => { if (t.complete) peek(true); return `<p>${t.complete ? 'Lời thoại đã hiện ở trên. Nghe lại một lần nữa, vừa nghe vừa nhìn chữ.' : 'Khi nào nghe được thì quay lại làm các câu đã bỏ qua.'}</p>${onward()}`; } });
   };
   const peek = on => { const t = $('.talk', box) || $('.trans', box), b = $('[data-act=peek]', box); t.hidden = !on; b.setAttribute('aria-pressed', on); };
 
@@ -46,7 +49,7 @@ globalThis.TT.createSkills = ui => {
       <div class="bar"><button class="switch" data-act="read-py" aria-pressed="false">Hiện pinyin</button><button class="switch" data-act="peek" aria-pressed="false">Hiện bản dịch</button></div>
       <div class="read bare">${s.read.map(([zh, py]) => line(zh, py)).join('')}</div>
       <div class="trans" hidden><p>${s.read.map(x => x[2]).join(' ')}</p><button class="btn quiet" data-act="play-read">${SPEAKER}Nghe đọc cả đoạn</button></div><div id="quiz"></div>`;
-    quiz.quiz($('#quiz'), () => ask(s.rq, s.read), { key: lesson.id + '/doc', cv: TT.version(s), record: t => record('doc', t), end: () => { peek(true); return `<p>Bản dịch đã hiện ở trên. Hãy đọc to cả đoạn một lần rồi nghe để so lại.</p>${onward()}`; } });
+    quiz.quiz($('#quiz'), () => ask(s.rq, s.read), { key: lesson.id + '/doc', cv: TT.version(s), log: { lesson: lesson.id, skill: 'doc' }, record: (t, r) => record('doc', t, r), end: () => { peek(true); return `<p>Bản dịch đã hiện ở trên. Hãy đọc to cả đoạn một lần rồi nghe để so lại.</p>${onward()}`; } });
   };
   const playRead = async btn => {
     const me = ++run, zs = [...box.querySelectorAll('.read .zh')];
@@ -71,7 +74,10 @@ globalThis.TT.createSkills = ui => {
   const part = () => (mode === 'mau' ? 'mau' : role), flags = (i = at) => said(store.state)?.[part()]?.[i] || '';
   const flag = f => {
     if (at >= lines().length || flags().includes(f)) return false;
+    const was = TT.said(flags());
     store.update(st => { const sp = (st.speak[lesson.id] = said(st) || {}), a = (sp[part()] ||= []); for (let i = 0; i <= at; i++) a[i] ||= ''; a[at] += f; sp.cv = [TT.version(lesson.dialog)]; });
+    if (f !== 'x' && f !== 'k') ui.touch(lesson); // mới xem thì chưa phải là học
+    if (!was && TT.said(flags())) ui.count('noi');
     if (spoken().complete) mark('noi'); else drawTabs();
     return true;
   };
@@ -160,10 +166,10 @@ globalThis.TT.createSkills = ui => {
   /* ---------- Viết ---------- */
   // Phiên viết dùng chung TT.run với trắc nghiệm. pad là phần đang làm dở của câu hiện tại: thẻ đã xếp, chữ đã gõ, đã sai chưa.
   let job = null;
-  const blank = () => ({ tray: [], typed: '', tried: false, how: '' }); // how: '' đang làm, 'sai' vừa chấm sai, 'dung' đúng, 'xem' đã xem đáp án
+  const blank = () => ({ tray: [], typed: '', tried: false, how: '', miss: '' }); // how: '' đang làm, 'sai' vừa chấm sai, 'dung' đúng, 'xem' đã xem đáp án
   const saveJob = () => runs.save(job);
   const write = fresh => {
-    const key = lesson.id + '/viet', cv = TT.version(lesson), old = !fresh && runs.load(key, cv);
+    const key = lesson.id + '/viet', cv = TT.version({ ...lesson, compare: undefined }), saved = !fresh && runs.load(key, cv), old = saved && Array.isArray(saved.pad?.tray) && saved.list.every(t => t.zh && t.py && (t.kind === 'type' || Array.isArray(t.tiles))) ? saved : null;
     job = old || R.create(key, cv, TT.makeWriting(lesson), { pad: blank() });
     job.resumed = !!old && !old.closed && (old.i > 0 || old.pad.tray.length > 0 || old.pad.typed !== '' || old.pad.tried);
     if (!old) saveJob();
@@ -173,7 +179,7 @@ globalThis.TT.createSkills = ui => {
   const drawTask = fresh => {
     const t = job.list[R.cur(job)], p = job.pad, n = job.todo.length;
     if (!t) {
-      const r = R.tally(job), first = !job.closed; if (first) { job.closed = true; saveJob(); record('viet', r); }
+      const r = R.tally(job), first = !job.closed; if (first) { job.closed = true; saveJob(); record('viet', r, job); }
       box.innerHTML = `<div class="result"><h2 tabindex="-1">Đúng ngay lần đầu ${r.right} trên ${r.total} câu</h2>${quiz.board(r)}${quiz.again(job).replace('data-act="redo"', 'data-act="task-redo"').replace('data-act="restart"', 'data-act="task-restart"')}<p>Muốn nhớ chữ, hãy chép lại các câu này ra giấy. Quên nét thì mở phần Từ mới, bấm vào chữ để xem cách viết.</p>${onward()}</div>`;
       if (first) $('h2', box).focus({ preventScroll: true }); return;
     }
@@ -195,7 +201,8 @@ globalThis.TT.createSkills = ui => {
     if (behind()) return;
     const t = job.list[R.cur(job)], p = job.pad; job.resumed = false;
     p.how = ok ? 'dung' : shown ? 'xem' : 'sai';
-    if (ok || shown) R.set(job, { ok: ok && !p.tried }); // chỉ đúng ngay lần đầu mới tính điểm
+    if (!ok) p.miss ||= t.kind === 'order' ? p.tray.map(i => t.tiles[i]).join(' ') : p.typed;
+    if ((ok || shown) && R.set(job, { ok: ok && !p.tried }) && !(R.cur(job) in job.re)) ui.answered({ q: t, ok: ok && !p.tried, typed: p.miss }, { lesson: lesson.id, skill: 'viet' }); // chỉ đúng ngay lần đầu mới tính điểm
     p.tried = true; saveJob(); drawTask();
     if (ok || shown) play({ sentence: t.zh }, null, true).catch(() => {});
     else $('#go', box)?.focus({ preventScroll: true });
@@ -211,16 +218,20 @@ globalThis.TT.createSkills = ui => {
     job.i++; job.pad = blank(); job.resumed = false; saveJob(); drawTask(true);
   };
 
-  const VIEW = { nghe: hear, noi: speak, doc: read, viet: write };
+  const chep = () => {
+    box.innerHTML = `${ways('chep')}<h2>Nghe chép</h2><p>Nghe từng câu rồi viết lại những gì nghe được. Sai chữ nào trang chỉ ra chữ đó.</p><div id="chep"></div>`;
+    ui.dictation.lesson($('#chep', box), lesson, { rate, record: (t, r) => ui.record(`${lesson.id}/chep`, t, r), onward });
+  };
+  const VIEW = { nghe: hear, ...(TT.createDictation && { chep }), noi: speak, doc: read, viet: write };
   const open = k => {
-    stop(); now = VIEW[k] ? k : 'nghe'; ui.setPath(now); quiz.close(); drawTabs();
+    stop(); now = VIEW[k] ? k : 'nghe'; ui.setPath(now); quiz.close(); ui.dictation.close(); TT.audio.rate = 1; drawTabs();
     if (now === 'noi') { const r = runs.load(lesson.id + '/noi', TT.version(lesson.dialog)); at = 0; hinted = false; if (r && r.pos < lines().length) { at = r.pos; mode = r.mode === 'vai' ? 'vai' : 'mau'; role = r.role === 'B' ? 'B' : 'A'; } }
     VIEW[now]();
   };
   const stop = () => { run++; release(); TT.audio.stop(); };
 
   return {
-    KEYS, NAMES, stop, heard,
+    KEYS, NAMES, stop, heard, rate,
     hush: () => mine?.pause(), // câu mẫu phát thì giọng mình phải im
     html: '<div class="signs skills" id="ky-nang" role="group" aria-label="Chọn kỹ năng"></div><div id="luyen"></div>',
     mount(l, k) { lesson = l; box = $('#luyen'); open(k || now); },
@@ -228,8 +239,8 @@ globalThis.TT.createSkills = ui => {
     // Chữ đang gõ dở cũng được giữ lại.
     typing: v => { if (now === 'viet' && job && !behind()) { job.pad.typed = v; saveJob(); } },
     act: {
-      skill: b => { open(b.dataset.k); $(`#ky-nang [data-k=${now}]`).focus({ preventScroll: true }); $('#phan').scrollIntoView({ block: 'start' }); },
-      rate: b => { TT.audio.rate = TT.audio.rate > 1 ? 1 : 1.15; b.setAttribute('aria-pressed', TT.audio.rate > 1); },
+      skill: b => { open(b.dataset.k); $(`#ky-nang [data-k=${now === 'chep' ? 'nghe' : now}]`).focus({ preventScroll: true }); $('#phan').scrollIntoView({ block: 'start' }); },
+      rate: b => { TT.audio.rate = +b.dataset.v; store.update(st => { st.set.speed = TT.audio.rate; }); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
       peek: b => peek(b.getAttribute('aria-pressed') !== 'true'),
       'read-py': b => { const off = $('.read', box).classList.toggle('bare'); b.setAttribute('aria-pressed', !off); },
       'play-read': playRead,

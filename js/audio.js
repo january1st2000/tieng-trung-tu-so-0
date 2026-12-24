@@ -17,7 +17,7 @@
 
   let el = null, now = null;
   TT.audio = {
-    rate: 1, // 1 là chậm rãi cho người học, 1.15 là tốc độ nói tự nhiên
+    rate: 1, // 1 là tốc độ của bản thu, chậm rãi cho người học; chọn được 0.75 và 1.25
     // x: {word:'你好'} | {syl:'ma1', say:'妈'} | {sentence:'你 好！'}. Trả về Promise, giá trị true khi phát hết câu, lỗi khi không phát được bằng cách nào.
     play(x, { slow = false } = {}) {
       TT.audio.stop();

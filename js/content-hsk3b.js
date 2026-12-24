@@ -87,7 +87,7 @@ TT.addLevel('hsk3', [
       },
       {
         title: 'Hơn nhiều, hơn một chút', pattern: 'A + 比 + B + tính từ + 得多 / 一点儿',
-        body: 'Phần chênh lệch luôn đứng sau tính từ.',
+        body: 'Trong câu có 比, phần chênh lệch đứng sau tính từ.',
         ex: [['今天 比 昨天 冷 得 多。', 'Hôm nay lạnh hơn hôm qua nhiều.'], ['哥哥 比 我 高 一点儿。', 'Anh trai cao hơn tôi một chút.']],
       },
     ],
@@ -106,6 +106,8 @@ TT.addLevel('hsk3', [
       ['邻居', 'línjū', 'lân cư', 'hàng xóm', '我 的 邻居 都 很 客气。', 'Hàng xóm của tôi đều rất lịch sự.'],
       ['关', 'guān', 'quan', 'đóng, tắt', '请 关 门。', 'Xin đóng cửa.'],
       ['放', 'fàng', 'phóng', 'đặt, để', '椅子 放 在 这儿 吧。', 'Để ghế ở đây nhé.'],
+      ['瓶子', 'píngzi', '', 'chai, lọ', '瓶子 里 没有 水 了。', 'Trong chai hết nước rồi.'],
+      ['饮料', 'yǐnliào', 'ẩm liệu', 'đồ uống', '冰箱 里 有 饮料。', 'Trong tủ lạnh có đồ uống.'],
     ],
     scene: 'Bạn đến chơi nhà mới.',
     lines: [
@@ -183,6 +185,7 @@ TT.addLevel('hsk3', [
       ['花', 'huā', 'hoa', 'hoa; tiêu (tiền)', '你 花 了 多少 钱？', 'Bạn tiêu hết bao nhiêu tiền?'],
       ['角', 'jiǎo', 'giác', 'hào (0,1 tệ)', '香蕉 三 元 五 角 一 斤。', 'Chuối ba tệ rưỡi nửa ký.'],
       ['满意', 'mǎnyì', 'mãn ý', 'hài lòng', '客户 很 满意。', 'Khách hàng rất hài lòng.'],
+      ['皮鞋', 'píxié', 'bì hài', 'giày da', '这 双 皮鞋 很 舒服。', 'Đôi giày da này rất êm chân.'],
     ],
     scene: 'Trong cửa hàng quần áo.',
     lines: [
@@ -223,6 +226,7 @@ TT.addLevel('hsk3', [
       ['黑板', 'hēibǎn', 'hắc bản', 'bảng đen', '老师 在 黑板 上 写 字。', 'Thầy cô viết chữ trên bảng.'],
       ['校长', 'xiàozhǎng', 'hiệu trưởng', 'hiệu trưởng', '校长 在 办公室 里。', 'Hiệu trưởng ở trong văn phòng.'],
       ['认真', 'rènzhēn', 'nhận chân', 'nghiêm túc, chăm chú', '她 工作 很 认真。', 'Cô ấy làm việc rất nghiêm túc.'],
+      ['笔记本', 'bǐjìběn', 'bút ký bản', 'quyển sổ; máy tính xách tay', '我 买 了 一 个 笔记本。', 'Tôi mua một quyển sổ.'],
     ],
     scene: 'Hai phụ huynh gặp nhau ở cổng trường.',
     lines: [
@@ -293,6 +297,7 @@ TT.addLevel('hsk3', [
       ['月亮', 'yuèliang', '', 'mặt trăng', '今天 晚上 的 月亮 真 漂亮。', 'Trăng tối nay đẹp thật.'],
       ['云', 'yún', 'vân', 'mây', '天 上 有 很 多 白 云。', 'Trên trời có nhiều mây trắng.'],
       ['刮', 'guā', '', 'thổi (gió)', '外面 刮 风 了。', 'Bên ngoài nổi gió rồi.'],
+      ['刮风', 'guāfēng', '', 'có gió, nổi gió', '今天 刮风， 多 穿 衣服。', 'Hôm nay có gió, mặc thêm áo vào.'],
     ],
     scene: 'Hai người đi dạo cuối thu.',
     lines: [
@@ -370,6 +375,7 @@ TT.addLevel('hsk3', [
       ['经过', 'jīngguò', 'kinh quá', 'đi qua', '这 辆 车 经过 学校 吗？', 'Xe này có đi qua trường học không?'],
       ['米', 'mǐ', 'mễ', 'mét', '我 弟弟 一 米 八。', 'Em trai tôi cao một mét tám.'],
       ['决定', 'juédìng', 'quyết định', 'quyết định', '我 决定 去 中国 学习。', 'Tôi quyết định sang Trung Quốc học.'],
+      ['个子', 'gèzi', '', 'vóc người, dáng người', '他 个子 很 高， 一 米 八。', 'Anh ấy dáng người cao, một mét tám.'],
     ],
     scene: 'Hai người bạn nói về chuyến đi sắp tới.',
     lines: [
@@ -408,6 +414,7 @@ TT.addLevel('hsk3', [
       ['关于', 'guānyú', 'quan vu', 'về (chủ đề gì)', '这 是 一 本 关于 历史 的 书。', 'Đây là quyển sách về lịch sử.'],
       ['一边', 'yìbiān', 'nhất biên', 'vừa (… vừa …)', '她 一边 听 音乐 一边 做饭。', 'Cô ấy vừa nghe nhạc vừa nấu ăn.'],
       ['经常', 'jīngcháng', 'kinh thường', 'thường xuyên', '我 经常 在 图书馆 学习。', 'Tôi thường xuyên học ở thư viện.'],
+      ['感兴趣', 'gǎnxìngqù', 'cảm hứng thú', 'quan tâm, thấy thích', '我 对 历史 很 感兴趣。', 'Tôi rất hứng thú với lịch sử.'],
     ],
     scene: 'Buổi tối, hai người bạn ở chung nhà.',
     lines: [
@@ -446,6 +453,7 @@ TT.addLevel('hsk3', [
       ['完成', 'wánchéng', 'hoàn thành', 'hoàn thành', '工作 都 完成 了。', 'Công việc đã hoàn thành hết.'],
       ['会议', 'huìyì', 'hội nghị', 'cuộc họp, hội nghị', '下午 有 一 个 会议。', 'Buổi chiều có một cuộc họp.'],
       ['结束', 'jiéshù', 'kết thúc', 'kết thúc', '会议 五 点 结束。', 'Cuộc họp kết thúc lúc năm giờ.'],
+      ['刷牙', 'shuāyá', '', 'đánh răng', '睡觉 以前 要 刷牙。', 'Trước khi ngủ phải đánh răng.'],
     ],
     scene: 'Hai đồng nghiệp nói về nếp sinh hoạt.',
     lines: [
@@ -484,6 +492,7 @@ TT.addLevel('hsk3', [
       ['别人', 'biéren', 'biệt nhân', 'người khác', '别 告诉 别人。', 'Đừng nói cho người khác biết.'],
       ['多么', 'duōme', '', 'biết bao', '多么 漂亮 的 画 啊！', 'Bức tranh đẹp biết bao!'],
       ['啊', 'a', '', 'à, quá, nhỉ (cuối câu)', '是 啊！', 'Đúng vậy!'],
+      ['黄河', 'Huánghé', 'Hoàng Hà', 'sông Hoàng Hà', '他 画 的 黄河 真 漂亮。', 'Anh ấy vẽ sông Hoàng Hà đẹp thật.'],
     ],
     scene: 'Phòng nhân sự tìm người góp tiết mục.',
     lines: [
@@ -521,6 +530,8 @@ TT.addLevel('hsk3', [
       ['相信', 'xiāngxìn', 'tương tín', 'tin, tin tưởng', '我 相信 你。', 'Tôi tin bạn.'],
       ['讲', 'jiǎng', 'giảng', 'kể, giảng', '奶奶 给 我 讲 故事。', 'Bà kể chuyện cho tôi nghe.'],
       ['地', 'de', '', '(nối tính từ với động từ phía sau)', '她 高兴 地 笑 了。', 'Cô ấy cười vui vẻ.'],
+      ['起来', 'qǐlái', 'khởi lai', 'dậy, lên; bắt đầu (sau động từ)', '听 了 故事， 她 笑 起来 了。', 'Nghe chuyện xong, cô ấy bật cười.'],
+      ['最后', 'zuìhòu', 'tối hậu', 'cuối cùng, sau cùng', '最后 我们 都 笑 了。', 'Cuối cùng tất cả chúng tôi đều cười.'],
     ],
     scene: 'Chị gái thấy em trai ngồi khóc.',
     lines: [
@@ -560,6 +571,7 @@ TT.addLevel('hsk3', [
       ['主要', 'zhǔyào', 'chủ yếu', 'chủ yếu, chính', '主要 的 问题 是 时间。', 'Vấn đề chính là thời gian.'],
       ['要求', 'yāoqiú', 'yêu cầu', 'yêu cầu', '客户 有 什么 要求？', 'Khách hàng có yêu cầu gì?'],
       ['解决', 'jiějué', 'giải quyết', 'giải quyết', '问题 已经 解决 了。', 'Vấn đề đã được giải quyết.'],
+      ['不但', 'búdàn', 'bất đãn', 'không những', '这个 工作 不但 有意思， 而且 离 我 家 很 近。', 'Công việc này không những thú vị mà còn gần nhà tôi.'],
     ],
     scene: 'Một người nhận được hai lời mời làm việc.',
     lines: [
@@ -581,6 +593,11 @@ TT.addLevel('hsk3', [
         body: '还是 dùng khi phải chọn một, kể cả trong câu có “không biết”: 我不知道今天去还是明天去. 或者 nói cái nào cũng được.',
         ex: [['你 喝 绿 茶 还是 喝 咖啡？', 'Bạn uống trà xanh hay cà phê?'], ['我 想 喝 茶 或者 咖啡。', 'Tôi muốn uống trà hoặc cà phê.']],
       },
+      {
+        title: 'Không những … mà còn …: 不但…而且…', pattern: 'A + 不但 + vế một， 而且 + vế hai',
+        body: 'Vế sau mạnh hơn hoặc thêm ý cho vế trước. Hai vế cùng nói về một người, một vật thì người, vật đó đứng trước 不但.',
+        ex: [['他 不但 会 说 汉语， 而且 说 得 很 流利。', 'Anh ấy không những biết nói tiếng Trung mà còn nói rất lưu loát.'], ['这个 房子 不但 大， 而且 很 便宜。', 'Căn nhà này không những rộng mà còn rẻ.']],
+      },
     ],
   },
   {
@@ -598,6 +615,7 @@ TT.addLevel('hsk3', [
       ['记得', 'jìde', 'ký đắc', 'nhớ, còn nhớ', '你 还 记得 我 吗？', 'Bạn còn nhớ tôi không?'],
       ['几乎', 'jīhū', 'cơ hồ', 'hầu như, gần như', '几乎 每 个 人 都 有 手机。', 'Hầu như ai cũng có điện thoại.'],
       ['低', 'dī', 'đê', 'thấp (giá, mức)', '今年 的 价格 比 去年 低。', 'Giá năm nay thấp hơn năm ngoái.'],
+      ['留学', 'liúxué', 'lưu học', 'du học', '她 去 中国 留学 了。', 'Cô ấy đi du học Trung Quốc rồi.'],
     ],
     scene: 'Hai người bạn học cũ nói chuyện.',
     lines: [
@@ -636,6 +654,7 @@ TT.addLevel('hsk3', [
       ['一般', 'yìbān', 'nhất ban', 'thường thì; bình thường', '我 一般 七 点 起床。', 'Tôi thường dậy lúc bảy giờ.'],
       ['信', 'xìn', 'tín', 'lá thư; tin', '这 是 谁 的 信？', 'Đây là thư của ai?'],
       ['段', 'duàn', 'đoạn', 'đoạn, quãng', '这 段 时间 我 很 忙。', 'Quãng thời gian này tôi rất bận.'],
+      ['发', 'fā', 'phát', 'gửi (thư, tin nhắn)', '我 给 你 发 了 电子邮件。', 'Tôi gửi email cho bạn rồi.'],
     ],
     scene: 'Giờ nghỉ trưa, hai người nói về đồng nghiệp mới.',
     lines: [
@@ -654,7 +673,7 @@ TT.addLevel('hsk3', [
       },
       {
         title: 'Khiến cho: 使', pattern: 'A + 使 + người + cảm xúc / thay đổi',
-        body: 'Khi nghĩa là “khiến cho” thì giống 让 nhưng trang trọng hơn, hay gặp trong văn viết. Bảo ai làm việc gì thì chỉ dùng 让, không dùng 使.',
+        body: 'Khi nghĩa là “khiến cho” thì giống 让 nhưng trang trọng hơn, hay gặp trong văn viết. Bảo ai làm việc gì thì dùng 让, mời hoặc nhờ thì dùng 请, không dùng 使.',
         ex: [['音乐 使 人 快乐。', 'Âm nhạc khiến con người vui vẻ.'], ['这个 工作 使 我 进步 很 大。', 'Công việc này giúp tôi tiến bộ nhiều.']],
       },
     ],
@@ -672,6 +691,7 @@ TT.addLevel('hsk3', [
       ['换', 'huàn', 'hoán', 'đổi, thay', '我 想 换 一 个 新 手机。', 'Tôi muốn đổi điện thoại mới.'],
       ['打扫', 'dǎsǎo', 'đả tảo', 'quét dọn', '我 每 个 周末 都 打扫 房间。', 'Cuối tuần nào tôi cũng dọn phòng.'],
       ['帮忙', 'bāngmáng', '', 'giúp một tay (không thêm người phía sau; “giúp tôi” là 帮我)', '谢谢 你 来 帮忙。', 'Cảm ơn bạn đến giúp.'],
+      ['嘴', 'zuǐ', 'chủy', 'miệng', '小 猫 的 嘴 里 有 一 条 鱼。', 'Trong miệng con mèo nhỏ có một con cá.'],
     ],
     scene: 'Về đến nhà, thấy bếp lộn xộn.',
     lines: [

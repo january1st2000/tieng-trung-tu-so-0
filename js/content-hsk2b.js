@@ -23,6 +23,7 @@ TT.addLevel('hsk2', [
       ['吧', 'ba', '', 'nhé, đi (rủ hoặc đề nghị)', '我们 走 吧！', 'Mình đi thôi!'],
       ['完', 'wán', 'hoàn', 'xong, hết', '我 看 完 书 了。', 'Tôi đọc xong sách rồi.'],
       ['第一', 'dìyī', 'đệ nhất', 'thứ nhất, đầu tiên', '他 是 第一 个 到 的。', 'Anh ấy là người đến đầu tiên.'],
+      ['对', 'duì', 'đối', 'đúng', '对， 她 是 我们 的 老师。', 'Đúng, cô ấy là cô giáo của chúng tôi.'],
     ],
     scene: 'Hai bạn cùng lớp nói chuyện sau giờ học.',
     lines: [
@@ -61,6 +62,7 @@ TT.addLevel('hsk2', [
       ['再', 'zài', 'tái', 'rồi hãy; lại, nữa', '明天 再 去 吧。', 'Để mai hãy đi.'],
       ['快', 'kuài', '', 'nhanh', '地铁 很 快。', 'Tàu điện ngầm rất nhanh.'],
       ['慢', 'màn', 'mạn', 'chậm', '公共汽车 太 慢 了。', 'Xe buýt chậm quá.'],
+      ['往', 'wǎng', 'vãng', 'tới, về hướng', '往 前 走， 银行 在 右边。', 'Đi về phía trước, ngân hàng ở bên phải.'],
     ],
     scene: 'Một khách du lịch hỏi đường trên phố.',
     lines: [
@@ -173,6 +175,7 @@ TT.addLevel('hsk2', [
       ['希望', 'xīwàng', 'hy vọng', 'mong, hy vọng', '我 希望 明天 不 下雨。', 'Tôi mong ngày mai không mưa.'],
       ['为', 'wèi', 'vị', 'cho, vì (ai)', '妈妈 为 我们 准备 水果。', 'Mẹ chuẩn bị hoa quả cho chúng tôi.'],
       ['大家', 'dàjiā', 'đại gia', 'mọi người', '大家 好！', 'Chào mọi người!'],
+      ['踢足球', 'tīzúqiú', '', 'đá bóng', '他 每 个 星期 都 踢足球。', 'Tuần nào anh ấy cũng đá bóng.'],
     ],
     scene: 'Sau trận bóng rổ của công ty.',
     lines: [

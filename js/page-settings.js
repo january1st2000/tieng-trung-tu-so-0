@@ -1,0 +1,39 @@
+/* Màn Cài đặt: sao lưu, khôi phục, cách học, xóa tiến độ. Kiểm tra file và ghi đè nằm ở store.js. */
+globalThis.TT.PAGES.push(ui => {
+  const { TT, $, store, main, say, today, st, num, head, select } = ui;
+  /* ---------- Cài đặt ---------- */
+  let ready = null; // bản sao lưu đã kiểm tra, chờ người học chọn gộp hay thay
+  const sumText = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.wrong} lỗi sai`, `${x.notes} ghi chú`, `${x.fav} từ yêu thích`].join(', ');
+  const settings = () => {
+    ready = null; const used = store.size(), s = st();
+    main.innerHTML = head('Cài đặt', 'Mọi thứ bạn học được lưu ngay trên trình duyệt này, không gửi đi đâu cả.') + `<div class="band part settings" id="phan" tabindex="-1">
+      <section><h2>Sao lưu</h2><p>Đổi máy, đổi trình duyệt hay xóa dữ liệu trình duyệt thì tiến độ sẽ mất. Thỉnh thoảng hãy tải một bản về giữ.</p><p>Trên máy đang có: ${sumText(TT.sum(s))}.</p><div class="row"><button class="btn" data-act="save-file">Tải bản sao lưu</button></div></section>
+      <section><h2>Khôi phục</h2><p>Chọn file sao lưu đã tải. Trang kiểm tra file và cho bạn xem trước, chưa thay đổi gì ngay.</p><label class="file"><span>File sao lưu</span><input type="file" id="chon-file" accept=".json,application/json"></label><div id="xem-truoc" role="status"></div>${store.canUndo() ? '<div class="row"><button class="btn quiet" data-act="undo-file">Hoàn tác lần khôi phục gần nhất</button></div>' : ''}</section>
+      <section><h2>Cách học</h2><div class="bar"><button class="switch" data-act="pinyin" aria-pressed="${s.pinyin}">Hiện pinyin</button></div><div class="filters">${select('cd-phut', 'Thời gian học mỗi ngày', [5, 10, 15, 30, 60].map(m => [String(m), `${m} phút`]), String(s.set.min))}${select('cd-toc', 'Tốc độ nghe', [['0.75', 'Chậm 0,75x'], ['1', 'Vừa 1x'], ['1.25', 'Nhanh 1,25x']], String(s.set.speed))}</div></section>
+      <section><h2>Dung lượng</h2><p>${store.persistent ? `Đang dùng khoảng ${num(Math.max(1, Math.round(used / 1000)))} nghìn ký tự. Trình duyệt thường cho mỗi trang khoảng 5 triệu.` : store.full ? 'Trình duyệt đã hết chỗ lưu. Hãy tải bản sao lưu về trước, rồi xóa bớt dữ liệu trang khác.' : 'Trình duyệt đang chặn lưu dữ liệu, có thể do chế độ ẩn danh. Đóng trang là mất tiến độ.'}</p></section>
+      <section><h2>Xóa tiến độ</h2><p>Xóa hết và học lại từ đầu. Nên tải bản sao lưu trước.</p><div class="row"><button class="btn quiet" data-act="ask-reset">Xóa tiến độ</button></div></section></div>`;
+  };
+  const preview = text => {
+    const box = $('#xem-truoc'), r = store.check(text); ready = r.data || null;
+    if (r.error) { box.innerHTML = `<p class="verdict bad"><b>!</b> ${r.error} Dữ liệu trên máy vẫn nguyên.</p>`; return; }
+    const i = r.info, empty = !Object.values(TT.sum(st())).some(Boolean);
+    box.innerHTML = `<div class="peek"><h3>File này có gì</h3><p>${i.at ? `Tạo lúc ${new Date(i.at).toLocaleString('vi-VN')}. ` : ''}Gồm ${sumText(i)}.</p>${i.lost ? `<p>Có ${i.lost} mục sai định dạng nên sẽ bỏ qua.</p>` : ''}<p>Trên máy đang có: ${sumText(TT.sum(st()))}.</p><p>${empty ? '' : 'Gộp thì giữ cả hai bên, nhập lại nhiều lần cũng không bị nhân đôi. Thay thì bỏ dữ liệu đang có trên máy. '}Cách nào cũng hoàn tác được một lần.</p>
+      <div class="row"><button class="btn" data-act="load-file" data-how="${empty ? 'thay' : 'gop'}">${empty ? 'Khôi phục' : 'Gộp vào dữ liệu đang có'}</button>${empty ? '' : '<button class="btn quiet" data-act="load-file" data-how="thay">Thay dữ liệu đang có</button>'}</div></div>`;
+  };
+  const after = (r, text) => { if (r.error) return say(r.error); ui.badge(); settings(); say(text); $('h1', main).focus({ preventScroll: true }); scrollTo(0, 0); };
+  return {
+    settings,
+    change: el => {
+      if (el.id === 'cd-toc') { store.update(s => { s.set.speed = +el.value; }); say('Đã đổi tốc độ nghe.'); }
+      if (el.id === 'chon-file' && el.files[0]) { const f = el.files[0]; if (f.size > 2e7) { ready = null; $('#xem-truoc').innerHTML = '<p class="verdict bad"><b>!</b> File quá lớn, không phải bản sao lưu của trang này.</p>'; return; } f.text().then(preview, () => preview('')); }
+    },
+    act: {
+      'save-file': () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(store.pack())], { type: 'application/json' })), a = document.createElement('a');
+        a.href = url; a.download = `tieng-trung-${today()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); say('Đã tạo bản sao lưu. Hãy giữ file ở chỗ dễ tìm.');
+      },
+      'load-file': b => { if (ready) after(store.restore(ready, b.dataset.how), b.dataset.how === 'gop' ? 'Đã gộp xong.' : 'Đã khôi phục xong.'); },
+      'undo-file': () => after(store.undo(), 'Đã trả lại dữ liệu trước lần khôi phục.'),
+    },
+  };
+});

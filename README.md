@@ -1,6 +1,6 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 595 từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); so với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); so với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Chạy thử
 
@@ -27,19 +27,27 @@ Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/cont
 
 Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy một phần: `CHI="nói|viết" npm run test:e2e`.
 
+## Các file chính
+
+- `js/core.js`: tạo câu hỏi, chấm, đường dẫn. `js/store.js`: lưu, sao lưu, khôi phục. `js/learn.js`: trạng thái bài, lịch ôn, thống kê, kế hoạch, tìm từ, chấm nghe chép.
+- `js/app.js`: trang chủ, bài học, ôn từ. `js/quiz.js`, `js/skills.js`, `js/dictation.js`: trắc nghiệm, bốn kỹ năng, nghe chép.
+- `js/page-*.js`: mỗi màn phụ một file. Gỡ một màn thì bỏ file, dòng `<script>` và mục trên thanh chuyển trong `index.html`.
+
 ## Dữ liệu của người học
 
 Tất cả nằm trong trình duyệt (localStorage):
 
 - `tieng-trung-v1`: bài đã xong, điểm kiểm tra, lịch ôn, dấu luyện nói. Bản cũ mở bằng bản mới vẫn đọc được, trường thiếu tự thêm.
+- `tieng-trung-v2`: lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, yêu thích, cài đặt, kế hoạch ngày.
+- `tieng-trung-v1-goc`: bản gốc chụp lại lúc chuyển từ bản cũ. `tieng-trung-truoc-khi-nhap`: bản trước lần khôi phục gần nhất, dùng để hoàn tác.
 - `tieng-trung-phien/…`: bài đang làm dở, giữ tối đa 400 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước. Nội dung bài đổi thì phiên cũ của bài đó bắt đầu lại, điểm và lịch ôn không mất.
 - `tieng-trung-v1-hong`: bản sao khi dữ liệu bị hỏng.
 
-Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ngưỡng xếp cấp nằm ở đầu `js/core.js` và trong `TT.PLACE`.
+Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ngưỡng xếp cấp nằm ở đầu `js/core.js`, `js/learn.js` và trong `TT.PLACE`.
 
 ## Hồ sơ kiểm định
 
-`docs/audit/`: soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
+`docs/audit-v2/` (giai đoạn 2) và `docs/audit/` (giai đoạn 1): soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
 
 ## Nguồn và giấy phép
 
