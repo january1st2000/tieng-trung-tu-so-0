@@ -26,10 +26,11 @@ const viaWebDriver = async kind => {
   const S = '/session/' + made.sessionId, js = (src, args) => call('POST', S + '/execute/sync', { script: `return (function(a){${src}})(arguments[0])`, args: [args ?? null] });
   const find = async q => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: q }))[0]; } catch (e) { if (i > 40) throw e; await wait(50); } } };
   const click = async q => { for (let i = 0; ; i++) { try { return await call('POST', `${S}/element/${await find(q)}/click`, {}); } catch (e) { if (i > 5) throw e; await js(`document.querySelector(a)?.scrollIntoView({block:'center'})`, q); await wait(80); } } };
+  const tabs = [await call('GET', S + '/window')]; // tự nhớ tên tab: danh sách của WebKit không theo thứ tự mở
   return { open: u => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), js, click,
     type: async (q, v) => { const el = await find(q); await js(`const e=document.querySelector(a);e.value='';e.focus()`, q); await call('POST', `${S}/element/${el}/value`, { text: v }); },
-    tab: async () => { const w = await call('POST', S + '/window/new', { type: 'tab' }); await call('POST', S + '/window', { handle: w.handle }); return (await call('GET', S + '/window/handles')).indexOf(w.handle); }, use: async i => call('POST', S + '/window', { handle: (await call('GET', S + '/window/handles'))[i] }),
-    shut: async () => { await call('DELETE', S + '/window'); await call('POST', S + '/window', { handle: (await call('GET', S + '/window/handles'))[0] }); }, name: async () => `${made.capabilities.browserName} ${made.capabilities.browserVersion}`, end: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); } };
+    tab: async () => { const w = await call('POST', S + '/window/new', { type: 'tab' }); await call('POST', S + '/window', { handle: w.handle }); return tabs.push(w.handle) - 1; }, use: async i => call('POST', S + '/window', { handle: tabs[i] }),
+    shut: async () => { await call('DELETE', S + '/window'); tabs.length = 1; await call('POST', S + '/window', { handle: tabs[0] }); }, name: async () => `${made.capabilities.browserName} ${made.capabilities.browserVersion}`, end: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); } };
 };
 
 (async () => {
