@@ -60,14 +60,14 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.goto(url + '#trang-chu'); await p.reload();
       assert.equal(await p.locator('.street .done').count(), 1);
       await p.clock.setSystemTime(new Date('2026-12-25T00:10:00+07:00')); await p.reload();
-      assert.equal(await text(p, '#dem-on'), '10');
-      await p.click('text=Ôn 10 từ hôm nay');
+      assert.equal(await text(p, '#dem-on'), '11');
+      await p.click('text=Ôn 11 từ hôm nay');
       await p.click('text=Ôn bằng thẻ');
       await p.click('[data-act=flip]'); await p.click('[data-ok="0"]'); // quên một từ, từ đó phải quay lại
-      for (let i = 0; i < 10; i++) { await p.click('[data-act=flip]'); await p.click('[data-ok="1"]'); }
+      for (let i = 0; i < 11; i++) { await p.click('[data-act=flip]'); await p.click('[data-ok="1"]'); }
       assert.match(await text(p, '.result'), /ôn hết từ của hôm nay/);
       const lv = await p.evaluate(() => Object.values(JSON.parse(localStorage['tieng-trung-v1']).cards).map(c => c.level + c.due).sort());
-      assert.deepEqual(lv, ['12026-12-26', ...Array(9).fill('22026-12-27')]);
+      assert.deepEqual(lv, ['12026-12-26', ...Array(10).fill('22026-12-27')]);
       assert.deepEqual(real(p), []);
     },
     'ôn bằng trắc nghiệm: câu sai được hỏi lại một lần': async () => {

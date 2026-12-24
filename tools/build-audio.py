@@ -1,7 +1,7 @@
 """Tạo các file âm thanh còn thiếu. Muốn làm lại file nào thì xóa file đó trước. Chạy 4 tiến trình song song.
   node tools/audio-list.js > list.json
   python tools/build-audio.py list.json <thư mục audio-cmn> <kokoro-multi-lang-v1_1> <sherpa-onnx-sense-voice…>
-Từ và âm tiết: Audio-CMN (CC BY-SA 4.0). Câu và từ còn thiếu: Kokoro v1.1-zh qua sherpa-onnx (Apache 2.0).
+Từ và âm tiết: Audio-CMN (CC BY-SA 4.0). Nhớ tải đủ thư mục 64k: từ nào thiếu file ở đó sẽ bị đọc bằng máy, kém rõ. Câu và từ còn thiếu: Kokoro v1.1-zh qua sherpa-onnx (Apache 2.0).
 Từ điển của Kokoro đọc sai vài chữ nhiều âm (教 jiào, 长 zhǎng) và bỏ thanh nhẹ, nên mỗi vế câu được nạp phát âm riêng, lấy từ pinyin của trang.
 Kokoro đôi khi thêm tiếng thừa ở đầu, cuối câu ngắn, nên câu nào cũng được máy nghe lại; lệch thì thử giọng khác.
 Cần: ffmpeg, pip install sherpa-onnx soundfile numpy
@@ -119,7 +119,8 @@ if __name__ == "__main__":
     jobs = [(v["text"], out / "cau" / f"{k}.mp3", v["voice"]) for k, v in lst["sent"].items()]
     for w, py in lst["words"]:
         # Chữ đơn nhiều cách đọc (了, 和, 的…) nên lấy theo pinyin, không lấy theo chữ.
-        src = cmn / "hsk" / f"cmn-{w}.mp3"
+        # 得, 地 trong kho đọc là děi, dì; bài dạy trợ từ “de” nên dùng chung bản thu của 的.
+        src = cmn / "hsk" / f"cmn-{'的' if w in '得地' and py == 'de' else w}.mp3"
         if len(w) == 1 and (cmn / "syllabs" / f"cmn-{syl(py)}.mp3").exists(): src = cmn / "syllabs" / f"cmn-{syl(py)}.mp3"
         dst = out / "tu" / f"{key(w)}.mp3"
         if src.exists() and w != "这个": copy.append((src, dst))
