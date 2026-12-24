@@ -30,6 +30,8 @@
     need: r => r.list.map((_, k) => k).filter(k => !r.list[k].again && (!r.ans[k] || r.ans[k] === 's' || (!r.ans[k].ok && !r.re[k]?.ok))),
     // Làm lại: câu bỏ qua được tính điểm như lần đầu, câu sai chỉ để luyện.
     redo(r) { r.todo = TT.run.need(r); r.i = 0; r.closed = false; for (const k of r.todo) if (r.ans[k]?.ok === false) r.re[k] = null; else r.ans[k] = null; },
+    // Lượt đang làm đã trả lời hết, chỉ còn xem kết quả.
+    full: r => r.todo.length > 0 && r.todo.every(k => TT.run.get(r, k)),
     tally(r) {
       const a = r.ans.filter((_, k) => !r.list[k].again), n = f => a.filter(f).length;
       const shown = n(x => x?.r === 'REVEALED'), t = TT.score({ total: a.length, right: n(x => x?.ok === true), wrong: n(x => x?.ok === false) - shown, skip: n(x => x === 's'), shown });
@@ -99,7 +101,7 @@
   const sentenceQuiz = (word, pool, kind, rand) => {
     const [zh, py, vi] = word.ex, opts = [vi];
     for (const w of TT.shuffle(pool, rand)) if (opts.length < 4 && !opts.includes(w.ex[2]) && w.ex[1] !== py) opts.push(w.ex[2]);
-    return { kind, word, zh, py, options: TT.shuffle(opts, rand).map(label => ({ label, ok: label === vi })) };
+    return { kind, word, zh, py, vi, options: TT.shuffle(opts, rand).map(label => ({ label, ok: label === vi })) };
   };
   // Lưu câu hỏi thì chỉ ghi chữ của từ, đọc lại thì nối về từ thật. Từ không còn trong giáo trình thì trả về null.
   TT.packQuiz = q => ({ ...q, ...(q.word && { word: q.word.zh }), options: q.options.map(({ word, ...o }) => (word ? { ...o, word: word.zh } : o)) });
