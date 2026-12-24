@@ -17,7 +17,7 @@ Nguyên tắc chung: không có tình huống nào tạo ra câu “sai”. Chư
 | Đổi câu, đổi màn khi đang ghi | Micro tắt | Không đổi, có thêm lúc ẩn trang và đóng trang | e2e, e2e-speech |
 | Mở câu mẫu khi đang ghi | Tiếng mẫu lọt vào bản ghi | Dừng ghi, báo lý do | e2e-speech |
 | Quên bấm dừng | Ghi mãi | Tự dừng: 5 giây một tiếng, 12 giây câu ngắn, 40 giây câu trong bài | e2e-speech |
-| Bấm ghi lại khi đang phân tích | Không có | Kết quả cũ bị bỏ | đọc mã `mic.js` |
+| Bấm ghi lại khi đang phân tích | Không có | Kết quả cũ bị bỏ | mới đọc mã `mic.js`, chưa có kiểm thử riêng |
 | Trình duyệt không giải mã được bản ghi | Không có | Nói rõ, vẫn nghe lại được, vẫn tính là đã ghi âm | e2e-speech |
 | Mất mạng, không tải được câu mẫu | Không có | “Chưa chắc”, không đoán | e2e-speech |
 | Ghi lại, tải lại trang, hai tab | Một lượt mỗi câu mỗi ngày | Không đổi, màn mới cũng vậy | speech.test, e2e-speech, regress-browser |
