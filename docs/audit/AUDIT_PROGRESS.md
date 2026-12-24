@@ -14,4 +14,4 @@
 | iPhone, Android, trình đọc màn hình thật | CHƯA XÁC MINH | Không có thiết bị |
 | Tốc độ, chất lượng mã | Xong | TEST_REPORT.md |
 | Soát lỗi độc lập lần cuối | Xong, 15 lỗi, đã sửa hết | BUG_REPORT.md |
-| Đưa lên trang đang chạy | Chờ chủ dự án cho phép | |
+| Đưa lên trang đang chạy | Xong 24/12/2026, chủ dự án đã cho phép | TEST_REPORT.md |

@@ -98,9 +98,9 @@ Xem [TEST_REPORT.md](TEST_REPORT.md). Logic 52 đạt, Chromium 55 đạt, Firef
 
 ## 6. Kết luận
 
-Bản trên nhánh `claude/kiem-dinh-toan-dien` **sẵn sàng để đưa lên**, trong phạm vi đã kiểm tra: không còn P0, P1; tiến độ cũ giữ nguyên; chấm điểm, lưu bài dở, lịch ôn và đường dẫn đều đạt kiểm thử.
+Bản này đã đưa lên trang đang chạy ngày 24/12/2026 sau khi chủ dự án cho phép. Trong phạm vi đã kiểm tra: không còn P0, P1; tiến độ cũ giữ nguyên; chấm điểm, lưu bài dở, lịch ôn và đường dẫn đều đạt kiểm thử.
 
-Chưa xác minh, và nên làm sau khi đưa lên:
+Chưa xác minh, nên làm tiếp:
 
 1. Người bản ngữ nghe âm thanh, bắt đầu từ 12 câu nêu trong TEST_REPORT.md.
 2. Giáo viên người Trung đọc lại nội dung.

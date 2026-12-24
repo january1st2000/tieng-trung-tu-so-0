@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-Đo ngày 24/12/2026 trên nhánh `claude/kiem-dinh-toan-dien`, trong máy chủ Linux 4 nhân. Bản đang chạy cho người học (commit d600d3b) chưa thay đổi.
+Đo ngày 24/12/2026 trên nhánh `claude/kiem-dinh-toan-dien`, trong máy chủ Linux 4 nhân. Bản cũ để so sánh là commit d600d3b.
 
 ## Tổng số
 
@@ -47,7 +47,16 @@ axe-core 4.10.3 chạy trên mọi loại màn hình, nền sáng và nền tố
 | Bài HSK 2 số 3, điện thoại | 93 | 100 | 100 | 100 | 3,1 giây | 0 | 607 KB |
 | Bài HSK 2 số 3, máy tính | 100 | 100 | 100 | 100 | 0,6 giây | 0 | 607 KB |
 
-Mục tiêu 90, 95, 95, 90 đều đạt. Thời gian hiện nội dung chính trên điện thoại chậm (3,1 giây) vẫn hơn mốc “tốt” 2,5 giây của Google. Bản đang chạy đo trong cùng máy tải 963 KB, điểm điện thoại khi 76, khi 99; máy thử không vào được Google Fonts nên không so công bằng về phông chữ. Chưa đo trên địa chỉ thật vì bản mới chưa được đưa lên.
+Mục tiêu 90, 95, 95, 90 đều đạt. Thời gian hiện nội dung chính trên điện thoại chậm (3,1 giây) vẫn hơn mốc “tốt” 2,5 giây của Google. Bản cũ đo trong cùng máy tải 963 KB, điểm điện thoại khi 76, khi 99; máy thử không vào được Google Fonts nên không so công bằng về phông chữ. 
+
+Sau khi đưa lên, đo trên địa chỉ thật:
+
+| Trang | Performance | Accessibility | Best Practices | SEO | LCP | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Trang chủ, điện thoại | 96 | 100 | 100 | 100 | 2,6 giây | 0 |
+| Trang chủ, máy tính | 100 | 100 | 100 | 100 | 0,6 giây | 0 |
+
+Cũng trên địa chỉ thật: mã, kiểu, phông chữ và một mẫu file âm thanh giống hệt kho mã; tiến độ lưu từ bản cũ còn nguyên; tải lại giữa bài kiểm tra vẫn đúng câu; nét chữ, âm thanh và phần nói mở được, không có lỗi trình duyệt.
 
 ## Âm thanh
 

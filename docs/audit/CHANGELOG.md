@@ -1,6 +1,6 @@
 # Thay đổi
 
-## Nhánh claude/kiem-dinh-toan-dien (chưa đưa lên trang đang chạy)
+## 24/12/2026, kiểm định và nâng cấp toàn diện (commit 197849b)
 
 ### Thêm
 
@@ -29,4 +29,4 @@
 
 ### Quay lại bản cũ
 
-Bản đang chạy là commit d600d3b trên `main`. Sau khi gộp, dùng `git revert` cho commit gộp là trang trở lại như trước.
+Bản trước là commit d600d3b. Chạy `git revert -m 1 197849b` rồi đẩy lên `main` là trang trở lại như trước.
