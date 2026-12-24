@@ -93,7 +93,7 @@
     const now = level || (nextLesson() || PATH.at(-1)).level;
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${progress().levels.map(v => {
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${v.done === v.all ? 'Đã xong cả cấp' : `Xong ${v.done} trên ${v.all} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a></div>`}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
@@ -367,11 +367,11 @@
     playing++; TT.audio.stop(); closeTip(); quiz.close();
     if (strokeBox.open) strokeBox.close();
     skills.stop(); TT.audio.rate = 1;
-    dictation.close();
+    dictation.close(); pages.stopMock?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };
@@ -400,7 +400,7 @@
     skip: () => main.focus(),
   };
   // Bấm đúp thật nhanh thì cú bấm thứ hai có thể rơi vào nút vừa hiện ra ở cùng chỗ, nên bỏ qua.
-  const ONCE = new Set(['pick', 'next', 'skip-q', 'task-skip', 'rec', 'know', 'flip', 'task-next', 'task-check', 'say-next', 'role-next', 'say-done', 'chep-next', 'chep-check', 'chep-skip', 'load-file', 'save-file']);
+  const ONCE = new Set(['mock-next', 'mock-prev', 'pick', 'next', 'skip-q', 'task-skip', 'rec', 'know', 'flip', 'task-next', 'task-check', 'say-next', 'role-next', 'say-done', 'chep-next', 'chep-check', 'chep-skip', 'load-file', 'save-file']);
   let last; // việc của cú bấm trước
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act], a'), does = b && (b.dataset.act || b.href), other = does !== last; last = does;

@@ -2,6 +2,12 @@
 
 Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). So với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
+## Thi thử HSK
+
+Mở **Của tôi → Thi thử HSK** hoặc chọn nút thi thử cuối mỗi cấp. HSK 1 có 40 câu trong 35 phút, HSK 2 có 60 câu trong 50 phút và HSK 3 có 80 câu trong 85 phút. Đề lấy ngữ liệu từ giáo trình, dùng gợi ý tiếng Việt và thay một số câu hỏi có tranh bằng chữ. Phần Viết HSK 3 cần bàn phím tiếng Trung.
+
+Đồng hồ chạy cả khi rời trang. Trang chủ cho phép tiếp tục đề đang làm. Mỗi kỹ năng tính theo tỷ lệ đúng, quy về 100 điểm và làm tròn. Thống kê hiển thị kết quả thi thử riêng với bài kiểm tra 30 câu và các bài luyện hằng ngày. Trình duyệt lưu tối đa năm điểm gần nhất mỗi cấp cùng lượt thi hiện tại.
+
 ## Chạy thử
 
 Bấm đúp vào `index.html`, hoặc:

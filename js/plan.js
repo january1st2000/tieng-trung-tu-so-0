@@ -8,7 +8,7 @@
   TT.runCv = (key, kind = '') => {
     const [id, part = ''] = key.split('/'), l = TT.path().find(x => x.id === id);
     if (id === 'xep-cap') return once(key, () => TT.version(TT.LESSONS.flatMap(x => x.words).map(w => w.zh)));
-    if (id.startsWith('thi-')) return once(key, () => TT.version(TT.LESSONS.filter(x => x.level === id.slice(4)).flatMap(x => x.words)));
+    if (/^thi-hsk[123]$/.test(id)) return once(key, () => TT.version(TT.LESSONS.filter(x => x.level === id.slice(4)).flatMap(x => x.words)));
     if (!l) return undefined;
     return once(`${id}/${part}/${kind}`, () => ({ '': () => TT.version(l.quiz), the: () => TT.version(l.words.map(w => w.zh)), 'ngu-phap': () => TT.version(l.grammar), nghe: () => TT.version(l.skills), doc: () => TT.version(l.skills), noi: () => TT.version(l.dialog), chep: () => TT.version([l.words, l.dialog]) + kind, viet: () => TT.version({ ...l, compare: undefined }), 'kiem-tra': () => TT.version({ ...l, compare: undefined }) }[part] || (() => undefined))());
   };
@@ -19,6 +19,14 @@
   TT.sessions = (runs, state, day) => Object.values(runs).map(r => {
     let [id, part = '', kind = ''] = r.key.split('/'); const l = TT.path().find(x => x.id === id), level = /^thi-/.test(id) && TT.LEVELS.find(v => 'thi-' + v.id === id), own = !l && !level;
     if (r.ended || r.closed) return null;
+    if (id === 'thi-thu') {
+      const info = TT.mock?.summary(part, r);
+      if (!info || info.score !== null) return null;
+      const { at, done, total } = info;
+      return { key: r.key, sessionId: r.id, lesson: null, lessonId: '', levelId: part, level: null,
+        name: `Thi thử HSK ${part[3]} · ${info.part}`, exerciseType: id, skillId: '', kind: '', questionId: r.key + '/' + at,
+        at, done, total, rate: done / total, hash: r.key, when: r.w || r.at || 0 };
+    }
     // Lượt nghe chép của bản trước ghi dạng bài trong dấu nội dung chứ không ở tên phiên.
     if (part === 'chep' && !kind) kind = Object.keys(TT.DICT).find(k => r.cv === TT.runCv(r.key, k)) || '';
     if (own && !['on-tap', 'loi-sai', 'xep-cap'].includes(id)) return null;

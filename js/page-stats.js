@@ -21,6 +21,16 @@ globalThis.TT.PAGES.push(ui => {
   };
 
   /* ---------- Thống kê ---------- */
+  const exams = () => {
+    if (!TT.mock) return '';
+    const rows = ['hsk1', 'hsk2', 'hsk3'].map(id => {
+      const key = TT.mock.key(id), exam = TT.mock.summary(id, ui.store.runs.load(key));
+      if (!exam) return '';
+      const active = exam.score === null;
+      return `<li><span>${ui.levelOf(id).name} · ${active ? `Đã làm ${exam.done}/${exam.total} câu` : `${exam.score}/${exam.max} điểm`}</span><a href="#${key}">${active ? 'Tiếp tục thi' : 'Xem kết quả'}</a></li>`;
+    }).join('');
+    return rows ? `<section id="diem-thi-thu"><h2>Thi thử HSK</h2><ul class="tips">${rows}</ul><p class="hint">Điểm ước tính của lượt gần nhất. Câu thi thử được chấm riêng với bài luyện hằng ngày.</p></section>` : '';
+  };
   let span = 7;
   // Năm nhóm tách riêng, vì phiên vừa học, bài đang dở, bài kế tiếp, bài cần ôn và bài chưa đạt có thể là năm bài khác nhau.
   const standing = (day, pg) => {
@@ -35,6 +45,7 @@ globalThis.TT.PAGES.push(ui => {
     const tips = TT.advice(st(), day);
     main.innerHTML = head('Thống kê', any ? `Số liệu tính từ những gì bạn đã làm trên máy này${s.days ? `, từ ngày ${vnDay(Object.keys(st().days).sort()[0])}` : ''}.` : s.before ? 'Bạn đã học từ trước khi trang ghi nhật ký. Bài đã xong và từ đã nhớ vẫn còn đủ, riêng ngày giờ và số câu của thời gian đó thì không có.' : 'Chưa có ngày học nào được ghi. Làm một bài bất kỳ, số liệu sẽ hiện ở đây.') + `<div class="band part stats" id="phan" tabindex="-1">
       <section><h2>Tiến độ bài học</h2>${tally(pg)}<p>Đã đạt bài kiểm tra: ${pg.passed} bài.</p>${standing(day, pg)}</section>
+      ${exams()}
       ${tips.length ? `<section><h2>Nên làm gì tiếp</h2><ul class="tips">${tips.map(t => `<li><span>${t.text}</span><a href="#${TT.esc(t.at)}">${t.act}</a></li>`).join('')}</ul></section>` : ''}
       <section><h2>Tổng quan</h2><dl class="board">${top.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="hint">Thời gian chỉ tính lúc bạn thao tác hoặc đang nghe, để trang mở không thì không tính. Từ chỉ tính là đã tiếp xúc khi bạn tự nghe, xem nghĩa, xem nét hoặc trả lời câu hỏi về từ đó.</p>${results(s)}</section>
       <section><h2>Bốn kỹ năng</h2>${skillBars()}</section>
