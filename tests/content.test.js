@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pinyin } = require('pinyin-pro');
-require('../js/content.js');
+const { pinyin, customPinyin } = require('pinyin-pro');
+for (const f of ['content', 'content-hsk2', 'content-hsk3']) require(`../js/${f}.js`);
 const { INTRO, LESSONS, EXTRA, GLOSS, bare } = globalThis.TT;
 
 const sentences = LESSONS.flatMap(l => [
@@ -11,16 +11,25 @@ const sentences = LESSONS.flatMap(l => [
 ]);
 // Thư viện ghi thanh gốc; từ điển chuẩn (现代汉语词典) ghi thanh nhẹ ở các từ này. Đã soát tay từng từ.
 const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'míngzi'], ['xuéshēng', 'xuésheng'],
-  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'], ['liǎo', 'le'], ['nàge', 'nàgè']];
-const flat = s => s.toLowerCase().replace(/[\s'’]/g, '');
+  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr']];
+// Thanh nhẹ hoặc chữ nhiều cách đọc mà thư viện chọn chưa đúng. Đã soát tay từng từ; mọi khác biệt khác đều bị báo lỗi.
+customPinyin({
+  东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
+  裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 上面: 'shàng mian', 里面: 'lǐ mian', 外面: 'wài mian',
+  箱子: 'xiāng zi', 舒服: 'shū fu', 事情: 'shì qing', 对不起: 'duì bu qǐ', 没关系: 'méi guān xi', 有空: 'yǒu kòng', 生意: 'shēng yi', 麻烦: 'má fan',
+  没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
+});
+const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè'); // 那个 đọc nàge hay nàgè đều đúng
 
-test('đủ 4 bài làm quen và 10 bài giao tiếp', () => {
+test('đủ 4 bài làm quen, 10 bài HSK 1, 12 bài HSK 2, 12 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
-  assert.equal(LESSONS.length, 10);
-  LESSONS.forEach((l, i) => {
-    assert.equal(l.id, 'bai-' + (i + 1));
+  // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
+  const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
+  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 10), ...ids('hsk2-', 12), ...ids('hsk3-', 12)]);
+  assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
+  LESSONS.forEach(l => {
     assert.ok(l.words.length >= 10 && l.words.length <= 13, l.id + ': ' + l.words.length + ' từ');
-    assert.ok(l.dialog.lines.length >= 4 && l.dialog.lines.length <= 7, l.id + ' thoại');
+    assert.ok(l.dialog.lines.length >= 4 && l.dialog.lines.length <= 8, l.id + ' thoại');
     assert.ok(l.grammar.length >= 1);
   });
 });
@@ -28,6 +37,23 @@ test('đủ 4 bài làm quen và 10 bài giao tiếp', () => {
 test('không từ nào bị dạy hai lần', () => {
   const ids = LESSONS.flatMap(l => l.words.map(w => w.zh));
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('trong một bài không có hai từ trùng nghĩa', () => {
+  for (const l of LESSONS) {
+    const all = l.words.map(w => w.vi.split(/[,;(]/)[0].trim());
+    assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), [], l.id);
+  }
+});
+
+test('câu trong bài chỉ dùng từ đã học, đang học hoặc từ phụ', () => {
+  // Từ của bài sau xuất hiện sớm thì vẫn bấm xem nghĩa được, nhưng không quá hai từ mỗi bài.
+  const seen = new Set(EXTRA.map(e => e[0]));
+  for (const l of LESSONS) {
+    l.words.forEach(w => seen.add(w.zh));
+    const early = new Set(sentences.filter(s => s[0].split(' ')[0] === l.id).flatMap(s => s[1].split(' ').map(bare)).filter(t => !seen.has(t)));
+    assert.ok(early.size <= 2, `${l.id}: ${[...early]}`);
+  }
 });
 
 test('mỗi từ có đủ pinyin, nghĩa, ví dụ chứa chính từ đó', () => {
@@ -47,8 +73,8 @@ test('số từ trong câu khớp số cụm pinyin, từ nào cũng có chú th
 test('pinyin khớp thư viện độc lập', () => {
   const bad = [];
   const check = (at, zh, py) => {
-    const text = bare(zh.replace(/\s/g, ''));
-    const want = NEUTRAL.reduce((t, [a, b]) => t.replaceAll(a, b), flat(pinyin(text, { separator: '' })));
+    const text = zh.replace(/\s/g, '');
+    const want = NEUTRAL.reduce((t, [a, b]) => t.replaceAll(a, b), flat(bare(pinyin(text, { separator: '' }))));
     if (want !== flat(py)) bad.push(`${at}: ${text}\n    viết  ${flat(py)}\n    chuẩn ${want}`);
   };
   for (const l of LESSONS) for (const w of l.words) check(l.id, w.zh, w.py);

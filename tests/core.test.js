@@ -99,3 +99,22 @@ test('hash lạ thì về trang chủ', () => {
   for (const h of ['', '#', '#bai-99', '#constructor', '#../x']) assert.equal(TT.route(h).view, 'home');
   assert.equal(TT.route('#on-tap').view, 'review');
 });
+
+test('bài kế tiếp: theo cấp đã xếp, hết thì quay về cấp dưới, cấp lạ thì từ đầu', () => {
+  const path = [{ id: 'a', level: 'lam-quen' }, { id: 'b', level: 'hsk1' }, { id: 'c', level: 'hsk2' }, { id: 'd', level: 'hsk2' }];
+  const next = (start, ...done) => TT.nextLesson(path, { start, done: Object.fromEntries(done.map(x => [x, D])) })?.id;
+  assert.equal(next(''), 'a'); assert.equal(next('', 'a'), 'b'); assert.equal(next('hsk2'), 'c');
+  assert.equal(TT.nextLesson(path, { start: '', last: 'b', done: { b: D } }).id, 'c');
+  assert.equal(next('hsk2', 'c', 'd'), 'a'); assert.equal(next('hsk9'), 'a'); assert.equal(next('', 'a', 'b', 'c', 'd'), undefined);
+});
+
+test('xếp cấp: đúng từ 4 trên 5 câu mới lên', () => {
+  assert.deepEqual(TT.placement([1]), { start: 'lam-quen' }); assert.deepEqual(TT.placement([3]), { start: 'hsk1' });
+  assert.deepEqual(TT.placement([4]), { more: 'hsk2' }); assert.deepEqual(TT.placement([5, 0]), { start: 'hsk2' });
+  assert.deepEqual(TT.placement([5, 4, 3]), { start: 'hsk3' }); assert.deepEqual(TT.placement([5, 4, 4]), { start: 'hsk3', above: true });
+});
+
+test('tiến độ lưu từ bản cũ (chưa có cấp) vẫn đọc được', () => {
+  const s = TT.createStore(fakeStorage({ 'tieng-trung-v1': JSON.stringify({ cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', pinyin: false }) }));
+  assert.deepEqual(s.state, { cards: { 你: { level: 3, due: D } }, done: { 'bai-1': D }, last: 'bai-1', start: '', pinyin: false });
+});

@@ -1,6 +1,6 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), 10 bài giao tiếp với 111 từ, có âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 34 bài giao tiếp xếp theo cấp: HSK 1 (10 bài), HSK 2 (12 bài), HSK 3 (12 bài). Có bài xếp cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Chạy thử
 
@@ -18,7 +18,7 @@ rồi mở http://localhost:8080.
 
 ## Sửa và thêm bài
 
-Toàn bộ nội dung nằm trong `js/content.js`, có ghi chú cách viết ở đầu file. Sau khi thêm từ hoặc câu mới:
+Nội dung nằm trong `js/content.js` (Làm quen, HSK 1), `js/content-hsk2.js` và `js/content-hsk3.js`; cách viết có ghi chú trong `js/content.js`. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
 
 1. `npm install`
 2. `npm run strokes` để lấy nét viết của chữ mới.
@@ -30,6 +30,7 @@ Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright).
 ## Nguồn và giấy phép
 
 - Giọng đọc từ và âm tiết: [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Đã cắt khoảng lặng và chỉnh âm lượng; các file này trong `audio/tu` và `audio/am` giữ giấy phép CC BY-SA 4.0.
-- Câu và 18 từ không có trong Audio-CMN: tổng hợp bằng [Kokoro](https://github.com/hexgrad/kokoro) v1.1-zh (Apache 2.0).
+- Câu và những từ không có trong Audio-CMN: tổng hợp bằng [Kokoro](https://github.com/hexgrad/kokoro) v1.1-zh (Apache 2.0).
+- “星期一” (`audio/tu/661f-671f-4e00.mp3`) ghép tay từ hai bản thu 星期 và 一 của Audio-CMN.
 - Nét chữ: [Hanzi Writer](https://hanziwriter.org) (MIT), dữ liệu Arphic Public License, xem `vendor/`.
 - Phông chữ: Andika và Phudu (SIL Open Font License), tải từ Google Fonts.

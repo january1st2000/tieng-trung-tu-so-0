@@ -33,7 +33,7 @@
     for (const [id, c] of Object.entries(obj(o.cards)))
       if (c && isDay(c.due) && Number.isInteger(c.level) && c.level >= 1 && c.level <= GAPS.length) cards[id] = { level: c.level, due: c.due };
     for (const [id, d] of Object.entries(obj(o.done))) if (isDay(d)) done[id] = d;
-    return { cards, done, last: typeof o.last === 'string' ? o.last : '', pinyin: o.pinyin !== false };
+    return { cards, done, last: typeof o.last === 'string' ? o.last : '', start: typeof o.start === 'string' ? o.start : '', pinyin: o.pinyin !== false };
   };
 
   TT.createStore = storage => {
@@ -81,11 +81,27 @@
     });
   };
 
+  // Bài kế tiếp: bài chưa học đầu tiên tính từ cấp đã xếp hoặc từ bài vừa học, hết rồi mới quay về các bài trước.
+  TT.nextLesson = (path, state) => {
+    const open = path.filter(l => !state.done[l.id]), from = Math.max(path.findIndex(l => l.level === state.start), path.findIndex(l => l.id === state.last));
+    return open.find(l => path.indexOf(l) >= from) || open[0];
+  };
+
+  // Xếp cấp: rights là số câu đúng lần lượt ở HSK 1, 2, 3 (mỗi cấp 5 câu). Đúng từ 4 câu thì lên cấp kế.
+  const PASS = 4, STAGES = ['hsk1', 'hsk2', 'hsk3'];
+  TT.placement = rights => {
+    const i = rights.length - 1, passed = rights[i] >= PASS;
+    if (passed && STAGES[i + 1]) return { more: STAGES[i + 1] };
+    if (passed) return { start: STAGES[i], above: true };
+    return { start: i === 0 && rights[0] < 2 ? 'lam-quen' : STAGES[i] };
+  };
+
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, '');
     const intro = TT.INTRO.find(l => l.id === id), lesson = TT.LESSONS.find(l => l.id === id);
     if (intro) return { view: 'intro', id, lesson: intro };
     if (lesson) return { view: 'lesson', id, lesson };
+    if (id === 'xep-cap') return { view: 'placement', id };
     return id === 'on-tap' ? { view: 'review', id } : { view: 'home', id: 'trang-chu' };
   };
 }

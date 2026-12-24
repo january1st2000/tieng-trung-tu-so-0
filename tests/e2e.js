@@ -22,6 +22,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
   const text = (p, q) => p.locator(q).first().innerText();
   // Trả lời hết bài kiểm tra. good(q) trả về vị trí nút cần bấm.
   const answerAll = async (p, wrongFirst = 0) => {
+    await p.waitForSelector('[data-act=pick]');
     for (let i = 0; await p.locator('[data-act=pick]').count(); i++) {
       const n = await p.evaluate(w => {
         const TT = globalThis.TT, opts = [...document.querySelectorAll('[data-act=pick] span')].map(x => x.textContent);
@@ -78,7 +79,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       assert.deepEqual(real(p), []);
     },
     'xóa tiến độ': async () => {
-      const p = await open({}, p => p.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage['tieng-trung-v1'] = '{"cards":{"你":{"level":2,"due":"2020-01-01"}},"done":{"bai-1":"2020-01-01"}}'; } }));
+      const p = await open({}, p => p.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage['tieng-trung-v1'] = '{"cards":{"你":{"level":2,"due":"2020-01-01"}},"done":{"bai-1":"2020-01-01"},"last":"bai-1"}'; } }));
       assert.equal(await p.locator('.street .done').count(), 1);
       await p.click('[data-act=ask-reset]'); await p.click('text=Giữ lại'); assert.equal(await p.locator('.street .done').count(), 1);
       await p.click('[data-act=ask-reset]'); await p.click('[data-act=reset]'); assert.equal(await p.locator('.street .done').count(), 0);
@@ -126,11 +127,41 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
         d.syl ? `am/${d.syl}` : d.sentence ? `cau/${TT.sentenceKey(d.sentence)}` : `tu/${TT.wordKey(d.word || d.w)}`))).forEach(f => need.add(f));
       for (const id of ['trang-chu', ...(await p.evaluate(() => [...TT.INTRO, ...TT.LESSONS].map(l => l.id)))]) {
         await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await grab();
-        if (id.startsWith('bai')) for (let s = 1; s < 3; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
+        if (!/^(trang|on-tap|xep|lam-quen)/.test(id)) for (let s = 1; s < 3; s++) { await p.locator('.steps button').nth(s).click(); await grab(); }
       }
       const have = { am: dir('am'), tu: dir('tu'), cau: dir('cau') };
-      assert.ok(need.size > 300, String(need.size));
+      assert.ok(need.size > 1000, String(need.size));
       assert.deepEqual([...need].filter(f => !have[f.split('/')[0]].has(f.split('/')[1] + '.mp3')), []);
+    },
+    'xếp cấp: giỏi HSK 1, chưa biết HSK 2 thì bắt đầu ở HSK 2': async () => {
+      const p = await open(); await p.click('text=Đã biết một ít');
+      const right = async () => { // trả lời đúng một câu, trả về cấp của câu đó
+        const [n, lv] = await p.evaluate(() => {
+          const G = TT.LESSONS.flatMap(l => l.words.map(w => [w, l.level])), opts = [...document.querySelectorAll('[data-act=pick] span')].map(x => x.textContent);
+          const hz = document.querySelector('.face .hz')?.getAttribute('aria-label'), mean = document.querySelector('.face .mean')?.textContent;
+          const [w, l] = G.find(([x]) => (hz ? x.zh === hz : x.vi === mean && opts.includes(x.zh)));
+          return [opts.indexOf(hz ? w.vi : w.zh), l];
+        });
+        await p.locator('[data-act=pick]').nth(n).click(); await p.click('[data-act=next]'); return lv;
+      };
+      for (let i = 0; i < 5; i++) assert.equal(await right(), 'hsk1');
+      assert.equal(await right(), 'hsk2');
+      for (let i = 0; i < 4; i++) { await p.click('[data-act=unsure]'); await p.click('[data-act=next]'); }
+      assert.match(await text(p, '.result h2'), /bắt đầu từ HSK 2/i);
+      assert.equal(await p.evaluate(() => Object.keys(JSON.parse(localStorage['tieng-trung-v1']).cards).length), 0);
+      await p.click('text=Xem lộ trình'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/);
+      await p.reload(); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/); assert.equal(await p.locator('.street li').count(), 12);
+      await p.click('.btn.gold'); await p.waitForURL(/#hsk2-1$/); assert.match(await text(p, 'h1'), /Bài 1. Đi siêu thị/i);
+      assert.deepEqual(real(p), []);
+    },
+    'chọn cấp trên trang chủ, học bài cuối HSK 1 thì sang HSK 2': async () => {
+      const p = await open(); assert.equal(await p.locator('.street li').count(), 4);
+      await p.click('[data-act=level][data-v=hsk3]'); assert.equal(await p.locator('.street li').count(), 12);
+      await p.click('.street a >> nth=11'); await p.waitForURL(/#hsk3-12$/);
+      await p.click('.plate a'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 3/);
+      await p.goto(url + '#bai-10'); await p.click('.steps button >> nth=3'); await answerAll(p);
+      assert.match(await text(p, '.result .btn'), /Sang HSK 2/i); await p.click('.result .btn >> nth=0'); await p.waitForURL(/#hsk2-1$/);
+      assert.deepEqual(real(p), []);
     },
     'hash lạ về trang chủ': async () => { const p = await open(); await p.goto(url + '#bai-99'); assert.ok(await p.locator('.hero').isVisible()); },
   };
@@ -144,9 +175,9 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
           small: [...document.querySelectorAll('button:not(.tok), .btn, nav a')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.height < 44 || b.width < 44); }).map(e => e.outerHTML.slice(0, 60)) }));
         assert.ok(r.over <= 0 && !r.out, `${at}: tràn ${r.over} / ${r.out}`); assert.deepEqual(r.small, [], at);
       };
-      for (const id of ['trang-chu', 'on-tap', ...ids]) {
+      for (const id of ['trang-chu', 'on-tap', 'xep-cap', ...ids]) {
         await p.goto(url + '#' + id); await p.waitForFunction(i => location.hash === '#' + i, id); await check(id);
-        if (id.startsWith('bai')) for (let s = 1; s < 4; s++) { await p.locator('.steps button').nth(s).click(); await check(id + ' phần ' + s); }
+        if (!/^(trang|on-tap|xep|lam-quen)/.test(id)) for (let s = 1; s < 4; s++) { await p.locator('.steps button').nth(s).click(); await check(id + ' phần ' + s); }
       }
       assert.deepEqual(real(p), []);
     };

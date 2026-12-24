@@ -310,7 +310,7 @@
         w('钱', 'qián', 'tiền', 'tiền', '我 没有 钱。', 'wǒ méiyǒu qián', 'Tôi không có tiền.'),
         w('块', 'kuài', '', 'đồng, tệ (cách nói thường ngày)', '十 块 钱', 'shí kuài qián', 'mười tệ'),
         w('这', 'zhè', '', 'này, đây', '这 是 什么？', 'zhè shì shénme', 'Đây là cái gì?'),
-        w('那', 'nà', '', 'kia, đó', '那 是 我 的 书。', 'nà shì wǒ de shū', 'Kia là sách của tôi.'),
+        w('那', 'nà', '', 'kia, đó; vậy thì', '那 是 我 的 书。', 'nà shì wǒ de shū', 'Kia là sách của tôi.'),
         w('本', 'běn', 'bản', 'quyển (đếm sách vở)', '一 本 书', 'yì běn shū', 'một quyển sách'),
         w('书', 'shū', 'thư', 'sách', '我 想 买 书。', 'wǒ xiǎng mǎi shū', 'Tôi muốn mua sách.'),
         w('衣服', 'yīfu', 'y phục', 'quần áo', '妈妈 买 衣服。', 'māma mǎi yīfu', 'Mẹ mua quần áo.'),
@@ -353,7 +353,7 @@
         w('火车站', 'huǒchēzhàn', 'hỏa xa trạm', 'ga tàu hỏa', '火车站 在 前面。', 'huǒchēzhàn zài qiánmiàn', 'Ga tàu ở phía trước.'),
         w('坐', 'zuò', 'tọa', 'ngồi; đi (bằng xe, tàu)', '我 坐 火车。', 'wǒ zuò huǒchē', 'Tôi đi tàu hỏa.'),
         w('出租车', 'chūzūchē', '', 'taxi', '他 坐 出租车。', 'tā zuò chūzūchē', 'Anh ấy đi taxi.'),
-        w('怎么', 'zěnme', '', 'thế nào, bằng cách nào', '你 怎么 去？', 'nǐ zěnme qù', 'Bạn đi bằng gì?'),
+        w('怎么', 'zěnme', '', 'thế nào, bằng cách nào; sao', '你 怎么 去？', 'nǐ zěnme qù', 'Bạn đi bằng gì?'),
         w('前面', 'qiánmiàn', 'tiền diện', 'phía trước', '他 在 前面。', 'tā zài qiánmiàn', 'Anh ấy ở phía trước.'),
       ],
       dialog: {
@@ -435,7 +435,7 @@
     ['李华', 'LǐHuá', 'Lý Hoa', 'tên người'],
     ['阮明', 'RuǎnMíng', 'Nguyễn Minh', 'tên người'],
     ['国', 'guó', 'quốc', 'nước, quốc gia'],
-    ['会', 'huì', 'hội', 'biết (làm gì đó nhờ học)'],
+    ['会', 'huì', 'hội', 'biết (làm gì đó nhờ học); sẽ'],
     ['两', 'liǎng', 'lưỡng', 'hai (khi đếm người, đồ vật)'],
     ['十一', 'shíyī', 'thập nhất', '11'],
     ['二十', 'èrshí', 'nhị thập', '20'],
@@ -576,6 +576,51 @@
 
   TT.bare = t => t.replace(/[。，、！？：…\s]/g, '');
   TT.GLOSS = {};
-  for (const [zh, py, hv, vi] of TT.EXTRA) TT.GLOSS[zh] = { zh, py, hv, vi };
-  for (const l of TT.LESSONS) for (const x of l.words) TT.GLOSS[x.zh] = x;
+  const gloss = (lessons, extra) => {
+    for (const [zh, py, hv, vi] of extra) TT.GLOSS[zh] = { zh, py, hv, vi };
+    for (const l of lessons) for (const x of l.words) TT.GLOSS[x.zh] = x;
+  };
+  TT.LESSONS.forEach((l, i) => { l.level = 'hsk1'; l.no = i + 1; });
+  gloss(TT.LESSONS, TT.EXTRA);
+
+  // Các cấp trên trang chủ. note là câu giới thiệu ngắn.
+  TT.LEVELS = [
+    { id: 'lam-quen', name: 'Làm quen', note: 'Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.' },
+    { id: 'hsk1', name: 'HSK 1', note: 'Chào hỏi, giới thiệu, ăn uống, mua sắm, hỏi đường. Đủ dùng cho những câu chuyện đầu tiên.' },
+    { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, kế hoạch nghỉ phép.' },
+    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: giới thiệu sản phẩm, so sánh, xin nghỉ, xin lỗi, góp ý, mời khách, cảm ơn.' },
+  ];
+
+  /* ---------- Thêm bài cho cấp trên ----------
+   * Từ HSK 2 trở đi không cần gõ pinyin cho câu: trang tự ghép từ pinyin của từng từ, và tự đổi thanh cho 不, 一.
+   *   words:   [chữ, pinyin, âm Hán Việt, nghĩa, câu ví dụ, nghĩa câu]
+   *   lines:   [người nói, câu, nghĩa]        ex: [câu, nghĩa]
+   *   extra:   [chữ, pinyin, âm Hán Việt, nghĩa] cho từ có trong câu mà không phải học
+   */
+  const toneOf = py => { for (const c of py.normalize('NFD')) { const t = '\u0304\u0301\u030c\u0300'.indexOf(c); if (t >= 0) return t + 1; } return 0; };
+  TT.pinyinOf = zh => {
+    const ts = zh.split(' ');
+    return ts.map((t, i) => {
+      const x = TT.bare(t), g = TT.GLOSS[x], next = t === x && ts[i + 1] && TT.GLOSS[TT.bare(ts[i + 1])];
+      if (!g) throw new Error(`Thiếu chú thích cho “${x}” trong câu: ${zh}`);
+      if (next && x === '不') return toneOf(next.py) === 4 ? 'bú' : 'bù';
+      if (next && x === '一') return toneOf(next.py) === 4 ? 'yí' : 'yì';
+      return g.py.replace(/ /g, '');
+    }).join(' ');
+  };
+  TT.addLevel = (level, extra, lessons) => {
+    TT.EXTRA.push(...extra);
+    lessons.forEach((l, i) => {
+      l.id = `${level}-${i + 1}`; l.level = level; l.no = i + 1;
+      l.words = l.words.map(([zh, py, hv, vi, ...ex]) => ({ zh, py, hv, vi, ex }));
+    });
+    gloss(lessons, extra);
+    const full = ([zh, vi]) => [zh, TT.pinyinOf(zh), vi];
+    for (const l of lessons) {
+      for (const x of l.words) x.ex = full(x.ex);
+      l.dialog = { scene: l.scene, lines: l.lines.map(([who, zh, vi]) => [who, ...full([zh, vi])]) };
+      for (const g of l.grammar) g.ex = g.ex.map(full);
+    }
+    TT.LESSONS.push(...lessons);
+  };
 }

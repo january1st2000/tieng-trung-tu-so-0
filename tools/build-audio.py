@@ -1,7 +1,8 @@
-"""Tạo toàn bộ âm thanh. Chạy 4 tiến trình song song.
+"""Tạo các file âm thanh còn thiếu. Muốn làm lại file nào thì xóa file đó trước. Chạy 4 tiến trình song song.
   node tools/audio-list.js > list.json
   python tools/build-audio.py list.json <thư mục audio-cmn> <kokoro-multi-lang-v1_1> <sherpa-onnx-sense-voice…>
 Từ và âm tiết: Audio-CMN (CC BY-SA 4.0). Câu và từ còn thiếu: Kokoro v1.1-zh qua sherpa-onnx (Apache 2.0).
+Từ điển của Kokoro đọc sai vài chữ nhiều âm (教 jiào, 长 zhǎng) và bỏ thanh nhẹ, nên mỗi vế câu được nạp phát âm riêng, lấy từ pinyin của trang.
 Kokoro đôi khi thêm tiếng thừa ở đầu, cuối câu ngắn, nên câu nào cũng được máy nghe lại; lệch thì thử giọng khác.
 Cần: ffmpeg, pip install sherpa-onnx soundfile numpy
 """
@@ -14,12 +15,72 @@ lst, cmn, kok, asr = json.load(open(sys.argv[1])), Path(sys.argv[2]) / "64k", Pa
 out = Path(__file__).resolve().parent.parent / "audio"
 VOICES = {"A": [25, 30, 8, 5, 18], "B": [60, 64, 59, 98, 90]}  # A: nữ, B: nam; giọng đầu là giọng chính
 
+HAN = re.compile("[\u4e00-\u9fff]")
+TONES = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
+def syl(py):  # 'hǎo' → 'hao3', không dấu là thanh 5
+    tone, s = 5, ""
+    for c in unicodedata.normalize("NFD", py.lower()).replace("u\u0308", "v"):
+        if c in TONES: tone = TONES[c]
+        else: s += c
+    return f"{s}{tone}"
+
+LEX = {}
+for l in open(kok / "lexicon-zh.txt", encoding="utf8"):
+    p = l.split()
+    if p: LEX.setdefault(p[0], p[1:])
+def groups(ps):  # tách chuỗi âm của từ điển thành từng âm tiết, mỗi âm tiết kết thúc bằng số thanh
+    out, cur = [], []
+    for p in ps:
+        cur.append(p)
+        if p in "12345": out.append(cur); cur = []
+    return out
+def engine(text):  # máy sẽ đọc ra sao nếu không can thiệp: ghép cụm dài nhất
+    out, i = [], 0
+    while i < len(text):
+        n = next(n for n in range(min(10, len(text) - i), 0, -1) if text[i:i + n] in LEX)
+        out += groups(LEX[text[i:i + n]]); i += n
+    return out
+
+SYL = re.compile(r"(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?([iu]?ang|i?ong|[ieo]ng|[iuv]?an|ang|i?ao|u?ai|[ei]n|[uv]n|ei|ou|i[aeu]|u[aoie]|ve|er|[aoeiuv])[1-5]")
+def split(py, n):  # 'gōngsī', 2 → ['gōng', 'sī']
+    if n == 1: return [py] if SYL.fullmatch(syl(py)) else None
+    for k in range(min(len(py) - 1, 6), 0, -1):
+        if SYL.fullmatch(syl(py[:k])) and (r := split(py[k:].lstrip("’'"), n - 1)): return [py[:k]] + r
+FIX = {"长": ["ㄔ", "ㄤ"], "教": ["ㄐ", "要"]}  # hai chữ mà cách đọc khác hẳn từ điển, trang chỉ dùng cháng và jiāo
+
+def phones(zh, py):  # mỗi vế câu → (chữ, chuỗi âm đúng theo pinyin)
+    out, cur, ph = [], "", []
+    for t, p in zip(zh.split(" "), py.split(" ")):
+        w = "".join(HAN.findall(t)); erhua = len(w) > 1 and w[-1] == "儿" and p[-1] == "r" and not p.endswith("ér")
+        g = [list(x) for x in groups(LEX.get(w) or [a for c in (w[:-1] if erhua else w) for a in LEX[c]])]
+        if erhua and w not in LEX: g[-1].insert(-1, "R")
+        s = split(p[:-1] if erhua else p, len(g))
+        assert s, f"không tách được âm tiết: {w} {p}"
+        for x, y, c in zip(g, s, w):
+            if w in FIX: x[:-1] = FIX[w]
+            if c != "个": x[-1] = syl(y)[-1]
+        for a, b in zip(g, g[1:]):
+            if a[-1] == b[-1] == "3": a[-1] = "2"  # hai thanh 3 liền nhau trong một từ
+        cur += w; ph += g
+        if not HAN.match(t[-1]): out.append((cur, ph)); cur, ph = "", []
+    if cur: out.append((cur, ph))
+    for text, ph in out:  # giữ biến thanh 3-3 giữa các từ mà từ điển đã có, như 你好
+        for i, e in enumerate(engine(text) if not ("儿" in text) else []):
+            if e[-1] == "2" and ph[i][-1] == "3" and i + 1 < len(ph) and ph[i + 1][-1] == "3": ph[i][-1] = "2"
+    return out
+
+def lexicon():  # từ điển gốc, thêm phát âm riêng cho từng vế
+    own = {}
+    for zh, py in [(v["zh"], v["py"]) for v in lst["sent"].values()] + [(w, p.replace(" ", "")) for w, p in lst["words"]]:
+        for text, ph in phones(zh, py): own[text] = " ".join(a for g in ph for a in g)
+    return own
+
 tts = ear = None
-def load():
+def load(lexfile):
     global tts, ear
     m = sherpa_onnx.OfflineTtsKokoroModelConfig(
         model=str(kok / "model.onnx"), voices=str(kok / "voices.bin"), tokens=str(kok / "tokens.txt"),
-        lexicon=f"{kok}/lexicon-us-en.txt,{kok}/lexicon-zh.txt", data_dir=str(kok / "espeak-ng-data"), dict_dir=str(kok / "dict"))
+        lexicon=f"{kok}/lexicon-us-en.txt,{lexfile}", data_dir=str(kok / "espeak-ng-data"), dict_dir=str(kok / "dict"))
     tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(kokoro=m, num_threads=1)))
     ear = sherpa_onnx.OfflineRecognizer.from_sense_voice(
         model=str(asr / "model.int8.onnx"), tokens=str(asr / "tokens.txt"), num_threads=1, language="zh", use_itn=False)
@@ -52,13 +113,6 @@ def say(job):
     return text, len(heard), heard if len(heard) == len(VOICES[who]) else None
 
 key = lambda zh: "-".join(f"{ord(c):x}" for c in zh)
-TONES = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
-def syl(py):  # 'hǎo' → 'hao3'
-    tone, s = 5, ""
-    for c in unicodedata.normalize("NFD", py.lower()):
-        if c in TONES: tone = TONES[c]
-        else: s += "v" if c == "\u0308" else c
-    return f"{s}{tone}"
 
 if __name__ == "__main__":
     copy = [(cmn / "syllabs" / f"cmn-{s}.mp3", out / "am" / f"{s}.mp3") for s in lst["syls"]]
@@ -70,9 +124,14 @@ if __name__ == "__main__":
         dst = out / "tu" / f"{key(w)}.mp3"
         if src.exists() and w != "这个": copy.append((src, dst))
         else: jobs.append((w, dst, "A"))
+    copy = [c for c in copy if not c[1].exists()]
+    jobs = [j for j in jobs if not j[1].exists()]
     with ThreadPoolExecutor(4) as ex: list(ex.map(lambda c: encode(*c), copy))
-    with ProcessPoolExecutor(4, initializer=load) as ex:
-        R = list(ex.map(say, jobs, chunksize=4))
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf8") as f:
+        own = lexicon()
+        f.write("".join(f"{w} {p}\n" for w, p in own.items()) + "".join(f"{w} {' '.join(p)}\n" for w, p in LEX.items() if w not in own)); f.flush()
+        with ProcessPoolExecutor(4, initializer=load, initargs=(f.name,)) as ex:
+            R = list(ex.map(say, jobs, chunksize=4))
     print(len(copy), "file người đọc,", len(jobs), "file Kokoro,", sum(1 for r in R if r[1]), "câu phải đổi giọng")
     for t, _, h in R:
         if h: print("CHƯA KHỚP", t, h)

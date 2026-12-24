@@ -6,8 +6,13 @@
   let storage = null;
   try { storage = globalThis.localStorage; } catch { /* trình duyệt chặn */ }
   const store = TT.createStore(storage);
+  for (const l of TT.INTRO) l.level = 'lam-quen';
+  for (const l of TT.LESSONS) for (const w of l.words) w.level = l.level;
   const ALL = TT.LESSONS.flatMap(l => l.words), byId = Object.fromEntries(ALL.map(w => [w.zh, w]));
-  const PATH = [...TT.INTRO, ...TT.LESSONS];
+  const PATH = [...TT.INTRO, ...TT.LESSONS], levelOf = id => TT.LEVELS.find(v => v.id === id);
+  // Đáp án nhiễu lấy trong những cấp người học đang gặp, để không lòi ra chữ quá lạ.
+  const poolFor = words => ALL.filter(x => words.some(w => w.level === x.level));
+  let level = null; // cấp đang mở trên trang chủ, null là cấp của bài kế tiếp
   let noSound = false, session = null, step = 0, showVi = true;
 
   /* ---------- Âm thanh ---------- */
@@ -47,30 +52,40 @@
     <p class="mean">${w.vi}</p>${hv(w)}</div>${sentence(w.ex)}</article>`;
 
   const doneCount = () => PATH.filter(l => store.state.done[l.id]).length;
-  const nextLesson = () => PATH.find(l => !store.state.done[l.id]);
+  const nextLesson = () => TT.nextLesson(PATH, store.state);
   const due = () => TT.dueIds(store.state, TT.today());
   const learned = () => ALL.filter(w => store.state.cards[w.zh]);
 
   /* ---------- Trang chủ ---------- */
-  const street = (list, from) => `<ol class="street${from ? '' : ' four'}">${list.map((l, i) => {
+  const street = list => `<ol class="street${list.length === 4 ? ' four' : list.length === 12 ? ' six' : ''}">${list.map((l, i) => {
     const done = !!store.state.done[l.id], now = nextLesson()?.id === l.id;
-    return `<li><a href="#${l.id}" class="${done ? 'done' : ''}${now ? ' now' : ''}">${TT.house(l.sign, from + i, done)}<span class="lt">${l.id.startsWith('bai') ? `Bài ${i + 1}. ` : ''}${l.title}</span>${done ? '<span class="tag">Đã xong</span>' : now ? `<span class="tag">${doneCount() ? 'Học tiếp' : 'Bắt đầu ở đây'}</span>` : ''}</a></li>`;
+    return `<li><a href="#${l.id}" class="${done ? 'done' : ''}${now ? ' now' : ''}">${TT.house(l.sign, PATH.indexOf(l), done)}<span class="lt">${l.no ? `Bài ${l.no}. ` : ''}${l.title}</span>${done ? '<span class="tag">Đã xong</span>' : now ? `<span class="tag">${doneCount() ? 'Học tiếp' : 'Bắt đầu ở đây'}</span>` : ''}</a></li>`;
   }).join('')}</ol>`;
 
+  // Mỗi cấp một con phố. Chọn phố bằng biển tên đường.
+  const levelBlock = () => {
+    const now = level || (nextLesson() || PATH.at(-1)).level;
+    $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${TT.LEVELS.map(v => {
+      const ls = PATH.filter(l => l.level === v.id), n = ls.filter(l => store.state.done[l.id]).length;
+      return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b><span>${n === ls.length ? 'Đã xong' : n ? `Xong ${n} trên ${ls.length} bài` : `${ls.length} bài`}</span></button>`;
+    }).join('')}</div><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}`;
+  };
+
   const home = () => {
-    const next = nextLesson(), n = due().length, started = doneCount() > 0;
+    const next = nextLesson(), n = due().length, started = doneCount() > 0 || !!store.state.start;
     const lead = !started
       ? 'Chưa biết chữ nào cũng học được. Bài học ngắn, giải thích bằng tiếng Việt, miễn phí và không cần đăng ký.'
-      : next ? `Bạn đã xong ${doneCount()} trên ${PATH.length} bài. Bài tiếp theo: ${next.title}.` : 'Bạn đã học hết con phố. Hãy ôn từ mỗi ngày để nhớ lâu.';
+      : next ? `Bạn đang học ${levelOf(next.level).name}${doneCount() ? `, đã xong ${doneCount()} bài` : ''}. Bài tiếp theo: ${next.title}.` : 'Bạn đã học hết con phố. Hãy ôn từ mỗi ngày để nhớ lâu.';
     main.innerHTML = `<section class="hero"><div class="say">
         <h1 tabindex="-1">Tiếng Trung từ số 0</h1><p>${lead}</p>
         <div class="row">${next ? `<a class="btn gold" href="#${next.id}">${started ? 'Học tiếp' : 'Bắt đầu từ bài đầu tiên'}</a>` : ''}
+        ${started ? '' : '<a class="btn white" href="#xep-cap">Đã biết một ít? Xếp cấp</a>'}
         ${n ? `<a class="btn white" href="#on-tap">Ôn ${n} từ hôm nay</a>` : ''}
         ${!n && !next ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="Nghe 你好, xin chào">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>
-      <section class="band walk"><h2>Làm quen</h2><p>Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.</p>${street(TT.INTRO, 0)}</section>
-      <section class="band walk two"><h2>Giao tiếp</h2><p>Mười bài theo tình huống thật. Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn.</p>${street(TT.LESSONS, 4)}</section>`;
+      <section class="band walk"><h2>Chọn con phố của bạn</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>`;
+    levelBlock();
   };
 
   /* ---------- Bài làm quen ---------- */
@@ -99,8 +114,9 @@
     el.innerHTML = `<button class="out" data-act="play" data-syl="${mix.i}${mix.f}${mix.t}" aria-label="Nghe ${py}"><b lang="zh-Latn">${py}</b>${SPEAKER}</button><div>${pick('i', 'Phụ âm', TT.MIXER.initials)}${pick('f', 'Vần', Object.keys(TT.MIXER.finals))}${pick('t', 'Thanh', [1, 2, 3, 4])}</div>`;
   };
 
-  const plate = (l, sub) => `<header class="plate"><div><a href="#trang-chu">Về lộ trình</a><h1 tabindex="-1">${sub}${l.title}</h1><p>${l.goal}</p></div>${TT.hanzi(l.sign, { grid: false, size: 96 })}</header>`;
+  const plate = (l, sub) => `<header class="plate"><div><a href="#trang-chu">Về lộ trình ${levelOf(l.level).name}</a><h1 tabindex="-1">${sub}${l.title}</h1><p>${l.goal}</p></div>${TT.hanzi(l.sign, { grid: false, size: 96 })}</header>`;
   const introView = l => {
+    level = l.level;
     main.innerHTML = plate(l, '') + `<div class="band prose">${l.blocks.map(block).join('')}</div><section class="band quizband"><h2>Kiểm tra nhanh</h2><div id="quiz"></div></section>`;
     mixer();
     startQuiz($('#quiz'), l.quiz.map(q => ({ kind: 'intro', q: q.q, syl: q.syl, why: q.why, options: (q.options.length === 4 ? x => x : TT.shuffle)(q.options.map(o => ({ label: o, ok: o === q.a }))) })), {
@@ -111,7 +127,8 @@
   /* ---------- Bài giao tiếp ---------- */
   const STEPS = ['Từ mới', 'Hội thoại', 'Ngữ pháp', 'Kiểm tra'];
   const lessonView = l => {
-    main.innerHTML = plate(l, `Bài ${TT.LESSONS.indexOf(l) + 1}. `) +
+    level = l.level;
+    main.innerHTML = plate(l, `Bài ${l.no}. `) +
       `<nav class="steps" aria-label="Các phần của bài">${STEPS.map((s, i) => `<button data-act="step" data-i="${i}"${i === step ? ' aria-current="step"' : ''}>${s}</button>`).join('')}</nav><div class="band part" id="phan" tabindex="-1"></div>`;
     const el = $('#phan');
     const next = i => `<div class="row fwd"><button class="btn" data-act="step" data-i="${i}">Tiếp tục: ${STEPS[i].toLowerCase()}</button></div>`;
@@ -125,7 +142,7 @@
       el.innerHTML = `<div class="bar"><p>Đọc ví dụ thành tiếng, rồi thử thay từ của bạn vào.</p>${pinyinSwitch()}</div>${l.grammar.map(g => `<article class="gram"><h2>${g.title}</h2><p class="pat" lang="zh-Hans">${g.pattern}</p><p>${g.body}</p>${g.ex.map(sentence).join('')}${g.note ? `<p class="note"><b>Lưu ý:</b> ${g.note}</p>` : ''}</article>`).join('')}${next(3)}`;
     } else {
       el.innerHTML = '<div id="quiz"></div>';
-      startQuiz($('#quiz'), TT.makeQuiz(l.words, ALL, { count: 8, audio: !noSound }), {
+      startQuiz($('#quiz'), TT.makeQuiz(l.words, poolFor(l.words), { count: 8, audio: !noSound }), {
         answer: (q, ok) => score(q.word, ok),
         end: wrong => {
           for (const w of l.words) if (!store.state.cards[w.zh]) store.state.cards[w.zh] = TT.grade(undefined, true, TT.today());
@@ -139,8 +156,8 @@
   const finish = l => { store.state.done[l.id] ||= TT.today(); store.state.last = l.id; store.save(); badge(); };
   const wrongList = ws => (ws.length ? `<h3>Xem lại mấy từ này nhé</h3><ul class="again">${ws.map(w => `<li>${listen({ word: w.zh }, 'Nghe ' + w.zh)}<b lang="zh-Hans">${w.zh}</b> <span lang="zh-Latn">${w.py}</span> ${w.vi}</li>`).join('')}</ul>` : '');
   const ending = (l, extra) => {
-    const n = PATH[PATH.indexOf(l) + 1];
-    return `${extra}<div class="row">${n ? `<a class="btn" href="#${n.id}">Bài tiếp: ${n.title}</a>` : '<a class="btn" href="#on-tap">Tới phần ôn từ</a>'}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`;
+    const n = PATH[PATH.indexOf(l) + 1], up = n && n.level !== l.level;
+    return `${extra}<div class="row">${n ? `<a class="btn" href="#${n.id}">${up ? `Sang ${levelOf(n.level).name}` : 'Bài tiếp'}: ${n.title}</a>` : '<a class="btn" href="#on-tap">Tới phần ôn từ</a>'}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`;
   };
 
   /* ---------- Trắc nghiệm ---------- */
@@ -150,32 +167,54 @@
   const drawQuiz = (auto = true) => {
     const s = session, q = s.list[s.i], done = s.picked !== null;
     if (!q) {
+      const more = s.opt.more?.();
+      if (more) { s.list.push(...more); return drawQuiz(); }
       const extra = s.opt.end([...new Set(s.wrong)]);
-      s.el.innerHTML = `<div class="result"><h2 tabindex="-1">${s.right === s.list.length ? 'Đúng hết rồi!' : `Đúng ${s.right} trên ${s.list.length} câu`}</h2>${extra}</div>`;
+      s.el.innerHTML = `<div class="result"><h2 tabindex="-1">${s.opt.title ? s.opt.title() : s.right === s.list.length ? 'Đúng hết rồi!' : `Đúng ${s.right} trên ${s.list.length} câu`}</h2>${extra}</div>`;
       $('h2', s.el).focus({ preventScroll: true });
       return;
     }
     const snd = quizSound(q), hanziOpt = q.kind === 'reverse' || q.kind === 'listen';
     const face = q.kind === 'meaning' ? TT.hanzi(q.word.zh, { size: 112 }) : q.kind === 'reverse' ? `<p class="mean">${q.word.vi}</p>` : q.kind === 'tone' ? TT.hanzi(q.word.zh, { size: 112 }) : '';
-    const right = q.options.find(o => o.ok), ok = done && q.options[s.picked].ok;
-    s.el.innerHTML = `<div class="quiz"><div class="prog" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${s.list.length}" aria-valuenow="${s.i}"><i style="width:${(100 * (s.i + (done ? 1 : 0))) / s.list.length}%"></i></div>
+    const right = q.options.find(o => o.ok), ok = done && !!q.options[s.picked]?.ok;
+    s.el.innerHTML = `<div class="quiz"><div class="prog" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${s.opt.total || s.list.length}" aria-valuenow="${s.i}"><i style="width:${(100 * (s.i + (done ? 1 : 0))) / (s.opt.total || s.list.length)}%"></i></div>
       <h3 class="q">${q.q || ASK[q.kind]}</h3><div class="face">${face}${snd ? `<button class="hear huge" data-act="play"${attr(snd)} aria-label="Nghe lại">${SPEAKER}</button>` : ''}</div>
       <div class="opts${hanziOpt ? ' hz-opts' : ''}">${q.options.map((o, i) => `<button data-act="pick" data-i="${i}" ${done ? 'disabled' : ''} class="${done && o.ok ? 'yes' : done && i === s.picked ? 'no' : ''}"${/[\u4e00-\u9fff]/.test(o.label) ? ' lang="zh-Hans"' : ''}><kbd>${i + 1}</kbd><span>${o.label}</span></button>`).join('')}</div>
-      <div class="fb" aria-live="polite">${done ? `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b> ${q.why ? (ok ? '' : `Đáp án là ${right.label}. `) + q.why : `<span lang="zh-Hans">${q.word.zh}</span> <span lang="zh-Latn">${q.word.py}</span>: ${q.word.vi}.`}</p><button class="btn" data-act="next">${s.i + 1 < s.list.length ? 'Câu tiếp' : 'Xem kết quả'}</button>`
-      : snd ? '<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button>' : ''}</div></div>`;
+      <div class="fb" aria-live="polite">${done ? `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b> ${q.why ? (ok ? '' : `Đáp án là ${right.label}. `) + q.why : `<span lang="zh-Hans">${q.word.zh}</span> <span lang="zh-Latn">${q.word.py}</span>: ${q.word.vi}.`}</p><button class="btn" data-act="next">${s.i + 1 < s.list.length || s.opt.more ? 'Câu tiếp' : 'Xem kết quả'}</button>`
+      : s.opt.unsure ? '<button class="btn quiet" data-act="unsure">Tôi chưa biết từ này</button>' : snd ? '<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button>' : ''}</div></div>`;
     if (done) $('[data-act=next]', s.el).focus({ preventScroll: true });
     else if (snd && auto) play(snd, $('.huge', s.el), true).catch(() => {});
   };
   const pick = i => {
     const s = session, q = s.list[s.i];
-    if (!q || s.picked !== null || !q.options[i]) return;
+    if (!q || s.picked !== null || (i >= 0 && !q.options[i])) return;
     s.picked = i;
-    const ok = q.options[i].ok;
+    const ok = !!q.options[i]?.ok; // i = -1 là “chưa biết”
     if (ok) s.right++; else if (q.word) s.wrong.push(q.word);
     if (!q.again) s.opt.answer?.(q, ok);
     if (!ok && s.opt.repeat && !q.again) { s.list.push({ ...q, again: true, options: TT.shuffle(q.options) }); }
     drawQuiz();
     if (q.word && q.kind !== 'listen' && q.kind !== 'tone') play({ word: q.word.zh }, null, true).catch(() => {});
+  };
+
+  /* ---------- Xếp cấp ---------- */
+  const placementView = () => {
+    main.innerHTML = '<header class="plate flat"><div><a href="#trang-chu">Về lộ trình</a><h1 tabindex="-1">Xếp cấp</h1><p>Từ 5 đến 15 câu. Bạn trả lời đúng thì câu hỏi lên cấp cao hơn. Từ nào chưa biết cứ bấm “chưa biết”, đừng đoán.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>';
+    const rights = [0];
+    const ask5 = id => { const ws = ALL.filter(w => w.level === id); return TT.makeQuiz(ws, ws, { count: 5, audio: false }); };
+    let at = null;
+    startQuiz($('#quiz'), ask5('hsk1'), {
+      unsure: true, total: 15,
+      answer: (q, ok) => { if (ok) rights[rights.length - 1]++; },
+      more: () => { at = TT.placement(rights); if (!at.more) return null; rights.push(0); return ask5(at.more); },
+      title: () => (at.above ? 'Bạn đã vững HSK 3' : `Bạn nên bắt đầu từ ${levelOf(at.start).name}`),
+      end: () => {
+        store.state.start = level = at.start; store.state.last = ''; store.save();
+        const n = nextLesson();
+        return `<p>${at.above ? 'Trang hiện dạy tới HSK 3. Bạn vẫn có thể học phần HSK 3 để luyện nói trong công việc.' : levelOf(at.start).note} Đây chỉ là gợi ý, bài nào bạn cũng mở được.</p>
+          <div class="row">${n ? `<a class="btn" href="#${n.id}">Học bài: ${n.title}</a>` : ''}<a class="btn quiet" href="#trang-chu">Xem lộ trình</a></div>`;
+      },
+    });
   };
 
   /* ---------- Thẻ ghi nhớ ---------- */
@@ -218,7 +257,7 @@
     const ids = due(), words = ids.length ? ids.map(id => byId[id]) : TT.shuffle(learned()).slice(0, 15), el = $('#phan');
     const end = () => `<p>${due().length ? `Còn ${due().length} từ cần ôn hôm nay.` : 'Bạn đã ôn hết từ của hôm nay.'}</p><div class="row"><a class="btn" href="#trang-chu">Về lộ trình</a><button class="btn quiet" data-act="again">Xem lịch ôn</button></div>`;
     if (mode === 'cards') startCards(el, words, { answer: score, end });
-    else startQuiz(el, TT.makeQuiz(words, ALL, { audio: !noSound }), { repeat: true, answer: (q, ok) => score(q.word, ok), end: ws => wrongList(ws) + end() });
+    else startQuiz(el, TT.makeQuiz(words, poolFor(words), { audio: !noSound }), { repeat: true, answer: (q, ok) => score(q.word, ok), end: ws => wrongList(ws) + end() });
     el.focus({ preventScroll: true });
   };
 
@@ -290,7 +329,7 @@
     playing++; TT.audio.stop(); closeTip(); session = null;
     if (strokeBox.open) strokeBox.close();
     if (!keepStep) step = 0;
-    ({ home, review: reviewView, intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, review: reviewView, placement: placementView, intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === r.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
@@ -309,6 +348,8 @@
     vi: b => { showVi = !showVi; b.setAttribute('aria-pressed', showVi); $('.talk').classList.toggle('no-vi', !showVi); },
     step: b => { step = +b.dataset.i; go(true); toPart(); },
     cards: () => { const l = TT.route(location.hash).lesson; startCards($('#phan'), l.words, { end: () => '<div class="row"><button class="btn" data-act="step" data-i="1">Tiếp tục: hội thoại</button><button class="btn quiet" data-act="step" data-i="0">Xem lại từ mới</button></div>' }); toPart(); },
+    level: b => { level = b.dataset.v; levelBlock(); $(`[data-act=level][data-v=${level}]`).focus({ preventScroll: true }); },
+    unsure: () => pick(-1),
     pick: b => pick(+b.dataset.i),
     next: () => { session.i++; session.picked = null; drawQuiz(); },
     'skip-q': () => { session.list.splice(session.i, 1); drawQuiz(); },
@@ -318,7 +359,7 @@
     again: () => go(),
     mix: b => { const { k, v } = b.dataset; mix[k] = k === 't' ? +v : v; mixer(); $(`.mixer [data-k="${k}"][data-v="${v}"]`).focus(); play({ syl: mix.i + mix.f + mix.t }, $('.out'), false).catch(() => {}); },
     'ask-reset': () => ask.showModal(),
-    reset: () => { store.reset(); ask.close(); if (TT.route(location.hash).view === 'home') { go(); scrollTo(0, 0); } else location.hash = 'trang-chu'; },
+    reset: () => { store.reset(); level = null; ask.close(); if (TT.route(location.hash).view === 'home') { go(); scrollTo(0, 0); } else location.hash = 'trang-chu'; },
     skip: () => main.focus(),
   };
   document.addEventListener('click', e => {
