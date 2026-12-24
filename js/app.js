@@ -67,8 +67,8 @@
     const now = level || (nextLesson() || PATH.at(-1)).level;
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${TT.LEVELS.map(v => {
       const ls = PATH.filter(l => l.level === v.id), n = ls.filter(l => store.state.done[l.id]).length;
-      return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b><span>${n === ls.length ? 'Đã xong' : n ? `Xong ${n} trên ${ls.length} bài` : `${ls.length} bài`}</span></button>`;
-    }).join('')}</div><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}`;
+      return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${n === ls.length ? 'Đã xong' : n ? `Xong ${n} trên ${ls.length} bài` : `${ls.length} bài`}</span></button>`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}`;
   };
 
   const home = () => {
