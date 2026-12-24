@@ -25,6 +25,7 @@
         w('谢谢', 'xièxie', 'tạ tạ', 'cảm ơn', '谢谢 您！', 'xièxie nín', 'Cảm ơn ông, cảm ơn bà!'),
         w('不客气', 'bú kèqi', 'bất khách khí', 'không có gì, đừng khách sáo', '不客气！', 'búkèqi', 'Không có gì!'),
         w('再见', 'zàijiàn', 'tái kiến', 'tạm biệt', '再见！', 'zàijiàn', 'Tạm biệt!'),
+        w('呢', 'ne', '', 'còn … thì sao? (hỏi ngược lại)', '我 很 好， 你 呢？', 'wǒ hěn hǎo nǐ ne', 'Tôi rất khỏe, còn bạn?'),
       ],
       dialog: {
         scene: 'Hai người quen gặp nhau trên phố.',
@@ -99,6 +100,7 @@
         w('工作', 'gōngzuò', 'công tác', 'công việc, làm việc', '你 做 什么 工作？', 'nǐ zuò shénme gōngzuò', 'Bạn làm nghề gì?'),
         w('说', 'shuō', 'thuyết', 'nói', '老师 说 汉语。', 'lǎoshī shuō Hànyǔ', 'Thầy cô nói tiếng Trung.'),
         w('汉语', 'Hànyǔ', 'Hán ngữ', 'tiếng Trung', '我 会 说 汉语。', 'wǒ huì shuō Hànyǔ', 'Tôi biết nói tiếng Trung.'),
+        w('会', 'huì', 'hội', 'biết (làm gì đó nhờ học); sẽ', '他 会 说 汉语 吗？', 'tā huì shuō Hànyǔ ma', 'Anh ấy biết nói tiếng Trung không?'),
       ],
       dialog: {
         scene: 'Hai người ngồi cạnh nhau trên chuyến bay.',
@@ -189,6 +191,7 @@
         w('的', 'de', '', 'của', '他 是 我 的 老师。', 'tā shì wǒ de lǎoshī', 'Thầy ấy là giáo viên của tôi.'),
         w('个', 'gè', '', 'cái, người (từ dùng để đếm)', '两 个 妹妹', 'liǎng gè mèimei', 'hai em gái'),
         w('口', 'kǒu', 'khẩu', 'miệng; người (đếm người trong nhà)', '我 家 有 五 口 人。', 'wǒ jiā yǒu wǔ kǒu rén', 'Nhà tôi có năm người.'),
+        w('两', 'liǎng', 'lưỡng', 'hai (khi đếm người, đồ vật)', '我 有 两 个 哥哥。', 'wǒ yǒu liǎng gè gēge', 'Tôi có hai anh trai.'),
       ],
       dialog: {
         scene: 'Minh và Hoa kể về gia đình mình.',
@@ -278,6 +281,7 @@
         w('要', 'yào', 'yếu', 'muốn lấy, cần; sẽ', '我 要 一 个 苹果。', 'wǒ yào yí gè píngguǒ', 'Cho tôi một quả táo.'),
         w('饭店', 'fàndiàn', 'phạn điếm', 'nhà hàng', '他 家 有 一 个 饭店。', 'tā jiā yǒu yí gè fàndiàn', 'Nhà anh ấy có một nhà hàng.'),
         w('好吃', 'hǎochī', '', 'ngon', '很 好吃！', 'hěn hǎochī', 'Ngon lắm!'),
+        w('和', 'hé', 'hòa', 'và; với', '我 要 水 和 苹果。', 'wǒ yào shuǐ hé píngguǒ', 'Tôi lấy nước và táo.'),
       ],
       dialog: {
         scene: 'Hai người bạn vào quán ăn.',
@@ -316,6 +320,8 @@
         w('衣服', 'yīfu', 'y phục', 'quần áo', '妈妈 买 衣服。', 'māma mǎi yīfu', 'Mẹ mua quần áo.'),
         w('太', 'tài', 'thái', 'quá, lắm', '太 好 了！', 'tài hǎo le', 'Tốt quá!'),
         w('贵', 'guì', 'quý', 'đắt', '衣服 很 贵。', 'yīfu hěn guì', 'Quần áo rất đắt.'),
+        w('件', 'jiàn', 'kiện', 'cái, chiếc (đếm quần áo)', '我 买 一 件 衣服。', 'wǒ mǎi yí jiàn yīfu', 'Tôi mua một cái áo.'),
+        w('了', 'le', '', 'rồi (đặt cuối câu); 太…了 là “… quá!”', '我 买 书 了。', 'wǒ mǎi shū le', 'Tôi mua sách rồi.'),
       ],
       dialog: {
         scene: 'Trong cửa hàng.',
@@ -431,24 +437,18 @@
 
   // Từ xuất hiện trong câu nhưng không nằm trong danh sách phải học. Bấm vào vẫn hiện nghĩa.
   TT.EXTRA = [
-    ['呢', 'ne', '', 'còn … thì sao? (hỏi ngược lại)'],
     ['李华', 'LǐHuá', 'Lý Hoa', 'tên người'],
     ['阮明', 'RuǎnMíng', 'Nguyễn Minh', 'tên người'],
     ['国', 'guó', 'quốc', 'nước, quốc gia'],
-    ['会', 'huì', 'hội', 'biết (làm gì đó nhờ học); sẽ'],
-    ['两', 'liǎng', 'lưỡng', 'hai (khi đếm người, đồ vật)'],
     ['十一', 'shíyī', 'thập nhất', '11'],
     ['二十', 'èrshí', 'nhị thập', '20'],
     ['二十一', 'èrshíyī', 'nhị thập nhất', '21'],
     ['三十', 'sānshí', 'tam thập', '30'],
     ['九十九', 'jiǔshíjiǔ', 'cửu thập cửu', '99'],
     ['九百', 'jiǔbǎi', 'cửu bách', '900'],
-    ['和', 'hé', 'hòa', 'và'],
     ['见', 'jiàn', 'kiến', 'gặp'],
     ['星期三', 'xīngqīsān', 'tinh kỳ tam', 'thứ Tư'],
     ['这个', 'zhège', '', 'cái này, … này'],
-    ['件', 'jiàn', 'kiện', 'cái, chiếc (đếm quần áo)'],
-    ['了', 'le', '', 'từ cuối câu; 太…了 nghĩa là “… quá!”'],
     ['火车', 'huǒchē', 'hỏa xa', 'tàu hỏa'],
   ];
 
@@ -576,8 +576,8 @@
 
   TT.bare = t => t.replace(/[。，、！？：…\s]/g, '');
   TT.GLOSS = {};
-  const gloss = (lessons, extra) => {
-    for (const [zh, py, hv, vi] of extra) TT.GLOSS[zh] = { zh, py, hv, vi };
+  const gloss = (lessons, extra) => { // từ đã dạy trong bài thì từ phụ trùng chữ không ghi đè
+    for (const [zh, py, hv, vi] of extra) if (!TT.GLOSS[zh]?.ex) TT.GLOSS[zh] = { zh, py, hv, vi };
     for (const l of lessons) for (const x of l.words) TT.GLOSS[x.zh] = x;
   };
   TT.LESSONS.forEach((l, i) => { l.level = 'hsk1'; l.no = i + 1; });
@@ -587,12 +587,12 @@
   TT.LEVELS = [
     { id: 'lam-quen', name: 'Làm quen', note: 'Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.' },
     { id: 'hsk1', name: 'HSK 1', note: 'Chào hỏi, giới thiệu, ăn uống, mua sắm, hỏi đường. Đủ dùng cho những câu chuyện đầu tiên.' },
-    { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, kế hoạch nghỉ phép.' },
-    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: giới thiệu sản phẩm, so sánh, xin nghỉ, xin lỗi, góp ý, mời khách, cảm ơn.' },
+    { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, rồi lớp học, hỏi đường, tả người.' },
+    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc.' },
   ];
 
   /* ---------- Thêm bài cho cấp trên ----------
-   * Từ HSK 2 trở đi không cần gõ pinyin cho câu: trang tự ghép từ pinyin của từng từ, và tự đổi thanh cho 不, 一.
+   * Gọi TT.addLevel thì không cần gõ pinyin cho câu: trang tự ghép từ pinyin của từng từ, và tự đổi thanh cho 不, 一.
    *   words:   [chữ, pinyin, âm Hán Việt, nghĩa, câu ví dụ, nghĩa câu]
    *   lines:   [người nói, câu, nghĩa]        ex: [câu, nghĩa]
    *   extra:   [chữ, pinyin, âm Hán Việt, nghĩa] cho từ có trong câu mà không phải học
@@ -603,6 +603,7 @@
     return ts.map((t, i) => {
       const x = TT.bare(t), g = TT.GLOSS[x], next = t === x && ts[i + 1] && TT.GLOSS[TT.bare(ts[i + 1])];
       if (!g) throw new Error(`Thiếu chú thích cho “${x}” trong câu: ${zh}`);
+      if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂
       if (next && x === '不') return toneOf(next.py) === 4 ? 'bú' : 'bù';
       if (next && x === '一') return toneOf(next.py) === 4 ? 'yí' : 'yì';
       return g.py.replace(/ /g, '');
@@ -610,8 +611,9 @@
   };
   TT.addLevel = (level, extra, lessons) => {
     TT.EXTRA.push(...extra);
+    const had = TT.LESSONS.filter(l => l.level === level).length; // gọi lần nữa cho cùng cấp thì đánh số tiếp
     lessons.forEach((l, i) => {
-      l.id = `${level}-${i + 1}`; l.level = level; l.no = i + 1;
+      l.level = level; l.no = had + i + 1; l.id = `${level === 'hsk1' ? 'bai' : level}-${l.no}`;
       l.words = l.words.map(([zh, py, hv, vi, ...ex]) => ({ zh, py, hv, vi, ex }));
     });
     gloss(lessons, extra);

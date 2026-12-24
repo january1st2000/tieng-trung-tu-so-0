@@ -1,0 +1,2 @@
+// Các file nội dung, theo thứ tự nạp. index.html cũng nạp đúng thứ tự này.
+module.exports = ['content', 'content-hsk1b', 'content-hsk2', 'content-hsk2b', 'content-hsk3', 'content-hsk3b'];

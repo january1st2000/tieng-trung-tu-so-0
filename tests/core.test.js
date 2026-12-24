@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-require('../js/content.js');
+for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
 require('../js/core.js');
 const TT = globalThis.TT;
 
@@ -82,6 +82,25 @@ test('câu hỏi: 4 lựa chọn khác nhau, có đáp án, chỉ một đáp á
   }
 });
 
+test('kiểm tra cuối cấp: 30 câu, không trùng từ, mỗi câu một đáp án đúng, 10 câu nghe', () => {
+  for (const v of ['hsk1', 'hsk2', 'hsk3']) for (let i = 0; i < 40; i++) {
+    const words = TT.LESSONS.filter(l => l.level === v).flatMap(l => l.words), exam = TT.makeExam(words);
+    assert.equal(exam.length, 30); assert.equal(new Set(exam.map(q => q.word.zh)).size, 30);
+    for (const q of exam) {
+      assert.equal(new Set(q.options.map(o => o.label)).size, 4, q.word.zh); assert.equal(q.options.filter(o => o.ok).length, 1);
+      if (q.zh) assert.equal(q.options.find(o => o.ok).label, q.word.ex[2]);
+    }
+    assert.equal(exam.filter(q => q.kind === 'hear').length, 10);
+    assert.ok(TT.makeExam(words, { audio: false }).every(q => !['hear', 'listen', 'tone'].includes(q.kind)));
+  }
+});
+
+test('từ gần nghĩa không cùng nằm trong một câu hỏi', () => {
+  const W = Object.fromEntries(TT.LESSONS.flatMap(l => l.words).map(w => [w.zh, w]));
+  for (const [a, b] of [['懂', '明白'], ['会', '要'], ['二', '两']]) assert.ok(TT.sameSense(W[a], W[b]), a + b);
+  assert.ok(!TT.sameSense(W['二'], W['满意'])); // “hai” và “hài lòng”
+});
+
 test('他 và 她 đọc giống nhau nên không bao giờ cùng nằm trong một câu nghe', () => {
   const l = TT.LESSONS[1], ta = l.words.filter(x => x.py === 'tā');
   assert.equal(ta.length, 2);
@@ -98,6 +117,8 @@ test('hash lạ thì về trang chủ', () => {
   assert.equal(TT.route('#bai-3').id, 'bai-3');
   for (const h of ['', '#', '#bai-99', '#constructor', '#../x']) assert.equal(TT.route(h).view, 'home');
   assert.equal(TT.route('#on-tap').view, 'review');
+  assert.equal(TT.route('#thi-hsk2').level.id, 'hsk2');
+  for (const h of ['#thi-', '#thi-lam-quen', '#thi-hsk9']) assert.equal(TT.route(h).view, 'home');
 });
 
 test('bài kế tiếp: theo cấp đã xếp, hết thì quay về cấp dưới, cấp lạ thì từ đầu', () => {

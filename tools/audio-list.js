@@ -1,5 +1,5 @@
 // In ra danh sách âm thanh cần có, dạng JSON.  Tên file câu là mã băm của chữ, xem TT.sentenceKey trong js/audio.js
-for (const f of ['content', 'content-hsk2', 'content-hsk3']) require(`../js/${f}.js`); require('../js/audio.js');
+for (const f of require('./content-files.js')) require(`../js/${f}.js`); require('../js/audio.js');
 const TT = globalThis.TT, words = new Map(), syls = new Set(), sent = {};
 const zh = (t, py, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(t); if (!sent[k]) sent[k] = { text, voice: v, zh: t, py }; };
 for (const l of TT.LESSONS) {

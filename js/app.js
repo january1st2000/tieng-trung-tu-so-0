@@ -57,7 +57,7 @@
   const learned = () => ALL.filter(w => store.state.cards[w.zh]);
 
   /* ---------- Trang chủ ---------- */
-  const street = list => `<ol class="street${list.length === 4 ? ' four' : list.length === 12 ? ' six' : ''}">${list.map((l, i) => {
+  const street = list => `<ol class="street${list.length === 4 ? ' four' : list.length > 10 ? ' six' : ''}">${list.map((l, i) => {
     const done = !!store.state.done[l.id], now = nextLesson()?.id === l.id;
     return `<li><a href="#${l.id}" class="${done ? 'done' : ''}${now ? ' now' : ''}">${TT.house(l.sign, PATH.indexOf(l), done)}<span class="lt">${l.no ? `Bài ${l.no}. ` : ''}${l.title}</span>${done ? '<span class="tag">Đã xong</span>' : now ? `<span class="tag">${doneCount() ? 'Học tiếp' : 'Bắt đầu ở đây'}</span>` : ''}</a></li>`;
   }).join('')}</ol>`;
@@ -68,7 +68,7 @@
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${TT.LEVELS.map(v => {
       const ls = PATH.filter(l => l.level === v.id), n = ls.filter(l => store.state.done[l.id]).length;
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${n === ls.length ? 'Đã xong' : n ? `Xong ${n} trên ${ls.length} bài` : `${ls.length} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a></div>`}`;
   };
 
   const home = () => {
@@ -161,9 +161,9 @@
   };
 
   /* ---------- Trắc nghiệm ---------- */
-  const ASK = { meaning: 'Từ này nghĩa là gì?', reverse: 'Chữ nào có nghĩa này?', listen: 'Bạn nghe thấy từ nào?', tone: 'Từ này đọc thanh nào?' };
+  const ASK = { meaning: 'Từ này nghĩa là gì?', reverse: 'Chữ nào có nghĩa này?', listen: 'Bạn nghe thấy từ nào?', tone: 'Từ này đọc thanh nào?', hear: 'Câu bạn nghe có nghĩa là gì?', read: 'Câu này nghĩa là gì?' };
   const startQuiz = (el, list, opt) => { session = { type: 'quiz', el, list, opt, i: 0, right: 0, wrong: [], picked: null }; drawQuiz(opt.start !== false); };
-  const quizSound = q => (q.kind === 'intro' ? q.syl && { syl: q.syl } : (q.kind === 'listen' || q.kind === 'tone') && { word: q.word.zh });
+  const quizSound = q => (q.kind === 'intro' ? q.syl && { syl: q.syl } : q.kind === 'hear' ? { sentence: q.zh } : (q.kind === 'listen' || q.kind === 'tone') && { word: q.word.zh });
   const drawQuiz = (auto = true) => {
     const s = session, q = s.list[s.i], done = s.picked !== null;
     if (!q) {
@@ -175,12 +175,12 @@
       return;
     }
     const snd = quizSound(q), hanziOpt = q.kind === 'reverse' || q.kind === 'listen';
-    const face = q.kind === 'meaning' ? TT.hanzi(q.word.zh, { size: 112 }) : q.kind === 'reverse' ? `<p class="mean">${q.word.vi}</p>` : q.kind === 'tone' ? TT.hanzi(q.word.zh, { size: 112 }) : '';
+    const face = q.kind === 'meaning' ? TT.hanzi(q.word.zh, { size: 112 }) : q.kind === 'reverse' ? `<p class="mean">${q.word.vi}</p>` : q.kind === 'tone' ? TT.hanzi(q.word.zh, { size: 112 }) : q.kind === 'read' ? `<p class="mean" lang="zh-Hans">${q.zh.replace(/ /g, '')}</p>` : '';
     const right = q.options.find(o => o.ok), ok = done && !!q.options[s.picked]?.ok;
     s.el.innerHTML = `<div class="quiz"><div class="prog" role="progressbar" aria-label="Tiến độ" aria-valuemin="0" aria-valuemax="${s.opt.total || s.list.length}" aria-valuenow="${s.i}"><i style="width:${(100 * (s.i + (done ? 1 : 0))) / (s.opt.total || s.list.length)}%"></i></div>
       <h3 class="q">${q.q || ASK[q.kind]}</h3><div class="face">${face}${snd ? `<button class="hear huge" data-act="play"${attr(snd)} aria-label="Nghe lại">${SPEAKER}</button>` : ''}</div>
       <div class="opts${hanziOpt ? ' hz-opts' : ''}">${q.options.map((o, i) => `<button data-act="pick" data-i="${i}" ${done ? 'disabled' : ''} class="${done && o.ok ? 'yes' : done && i === s.picked ? 'no' : ''}"${/[\u4e00-\u9fff]/.test(o.label) ? ' lang="zh-Hans"' : ''}><kbd>${i + 1}</kbd><span>${o.label}</span></button>`).join('')}</div>
-      <div class="fb" aria-live="polite">${done ? `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b> ${q.why ? (ok ? '' : `Đáp án là ${right.label}. `) + q.why : `<span lang="zh-Hans">${q.word.zh}</span> <span lang="zh-Latn">${q.word.py}</span>: ${q.word.vi}.`}</p><button class="btn" data-act="next">${s.i + 1 < s.list.length || s.opt.more ? 'Câu tiếp' : 'Xem kết quả'}</button>`
+      <div class="fb" aria-live="polite">${done ? `<p class="${ok ? 'good' : 'bad'}"><b>${ok ? 'Đúng rồi.' : 'Chưa đúng.'}</b> ${q.zh ? `${line(q.zh, q.py)} ${right.label}` : q.why ? (ok ? '' : `Đáp án là ${right.label}. `) + q.why : `<span lang="zh-Hans">${q.word.zh}</span> <span lang="zh-Latn">${q.word.py}</span>: ${q.word.vi}.`}</p><button class="btn" data-act="next">${s.i + 1 < s.list.length || s.opt.more ? 'Câu tiếp' : 'Xem kết quả'}</button>`
       : s.opt.unsure ? '<button class="btn quiet" data-act="unsure">Tôi chưa biết từ này</button>' : snd ? '<button class="link" data-act="skip-q">Không nghe được? Bỏ qua câu này</button>' : ''}</div></div>`;
     if (done) $('[data-act=next]', s.el).focus({ preventScroll: true });
     else if (snd && auto) play(snd, $('.huge', s.el), true).catch(() => {});
@@ -194,7 +194,7 @@
     if (!q.again) s.opt.answer?.(q, ok);
     if (!ok && s.opt.repeat && !q.again) { s.list.push({ ...q, again: true, options: TT.shuffle(q.options) }); }
     drawQuiz();
-    if (q.word && q.kind !== 'listen' && q.kind !== 'tone') play({ word: q.word.zh }, null, true).catch(() => {});
+    if (q.word && !['listen', 'tone', 'hear'].includes(q.kind)) play(q.zh ? { sentence: q.zh } : { word: q.word.zh }, null, true).catch(() => {});
   };
 
   /* ---------- Xếp cấp ---------- */
@@ -213,6 +213,21 @@
         const n = nextLesson();
         return `<p>${at.above ? 'Trang hiện dạy tới HSK 3. Bạn vẫn có thể học phần HSK 3 để luyện nói trong công việc.' : levelOf(at.start).note} Đây chỉ là gợi ý, bài nào bạn cũng mở được.</p>
           <div class="row">${n ? `<a class="btn" href="#${n.id}">Học bài: ${n.title}</a>` : ''}<a class="btn quiet" href="#trang-chu">Xem lộ trình</a></div>`;
+      },
+    });
+  };
+
+  /* ---------- Kiểm tra cuối cấp ---------- */
+  const examView = v => {
+    level = v.id;
+    main.innerHTML = `<header class="plate flat"><div><a href="#trang-chu">Về lộ trình ${v.name}</a><h1 tabindex="-1">Kiểm tra cuối ${v.name}</h1><p>30 câu, lấy ngẫu nhiên từ các bài ${v.name}: nghe câu, đọc câu và từ vựng. Đúng từ 24 câu là bạn nắm chắc cấp này.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>`;
+    const s = TT.makeExam(ALL.filter(w => w.level === v.id), { audio: !noSound }), n = TT.LEVELS[TT.LEVELS.indexOf(v) + 1];
+    startQuiz($('#quiz'), s, {
+      answer: (q, ok) => { if (!ok) score(q.word, false); },
+      end: wrong => {
+        const good = session.right >= session.list.length * 0.8, first = n && PATH.find(l => l.level === n.id);
+        return `<p>${good ? `Bạn nắm chắc phần ${v.name} rồi.` : 'Bạn nên ôn thêm rồi thử lại, lần sau câu hỏi sẽ khác.'}${wrong.length ? ' Từ trong những câu sai đã vào lịch ôn, mai trang sẽ nhắc bạn.' : ''}</p>${wrongList(wrong)}
+          <div class="row">${good && first ? `<a class="btn" href="#${first.id}">Sang ${n.name}: ${first.title}</a>` : ''}<button class="btn quiet" data-act="again">Làm bài khác</button><a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`;
       },
     });
   };
@@ -329,7 +344,7 @@
     playing++; TT.audio.stop(); closeTip(); session = null;
     if (strokeBox.open) strokeBox.close();
     if (!keepStep) step = 0;
-    ({ home, review: reviewView, placement: placementView, intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, review: reviewView, placement: placementView, exam: () => examView(r.level), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === r.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };

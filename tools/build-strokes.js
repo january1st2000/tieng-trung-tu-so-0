@@ -1,6 +1,6 @@
 // Gom nét viết của mọi chữ Hán có trong nội dung vào js/strokes.js.  Chạy: node tools/build-strokes.js
 const fs = require('fs'), path = require('path');
-for (const f of ['content', 'content-hsk2', 'content-hsk3']) require(`../js/${f}.js`);
+for (const f of require('./content-files.js')) require(`../js/${f}.js`);
 const { LESSONS, INTRO, EXTRA } = globalThis.TT;
 const text = [
   ...LESSONS.flatMap(l => [l.sign, ...l.words.map(w => w.zh)]), ...EXTRA.map(e => e[0]),

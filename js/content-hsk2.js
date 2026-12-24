@@ -39,8 +39,8 @@ TT.addLevel('hsk2', [
     lines: [
       ['A', '您 好！ 您 想 买 什么 东西？', 'Chào anh! Anh muốn mua gì ạ?'],
       ['B', '苹果 怎么 卖？', 'Táo bán thế nào?'],
-      ['A', '八 块 钱 一 斤， 很 便宜。', 'Tám tệ một cân, rẻ lắm.'],
-      ['B', '我 要 两 斤 苹果 和 一 个 杯子。 一共 多少 钱？', 'Cho tôi hai cân táo và một cái cốc. Tổng cộng bao nhiêu?'],
+      ['A', '八 块 钱 一 斤， 很 便宜。', 'Tám tệ nửa ký, rẻ lắm.'],
+      ['B', '我 要 两 斤 苹果 和 一 个 杯子。 一共 多少 钱？', 'Cho tôi một ký táo và một cái cốc. Tổng cộng bao nhiêu?'],
       ['A', '一共 二十 块。', 'Tổng cộng hai mươi tệ.'],
       ['B', '给 您 三十 块。', 'Gửi chị ba mươi tệ.'],
       ['A', '找 您 十 块， 谢谢！', 'Thối lại anh mười tệ, cảm ơn anh!'],
@@ -49,7 +49,7 @@ TT.addLevel('hsk2', [
       {
         title: 'Hỏi giá theo cân', pattern: 'Món hàng + 怎么卖？   →   Giá + 一斤',
         body: 'Ở chợ và siêu thị, người ta hỏi “bán thế nào” thay vì “bao nhiêu tiền”. Câu trả lời nói giá trước, đơn vị sau.',
-        ex: [['水果 怎么 卖？', 'Hoa quả bán thế nào?'], ['十 块 钱 一 斤。', 'Mười tệ một cân.']],
+        ex: [['水果 怎么 卖？', 'Hoa quả bán thế nào?'], ['十 块 钱 一 斤。', 'Mười tệ nửa ký.']],
         note: 'Một 斤 chỉ bằng nửa ký. Muốn mua một ký thì nói 两斤.',
       },
       {
@@ -187,7 +187,7 @@ TT.addLevel('hsk2', [
     lines: [
       ['A', '服务员， 请 给 我 菜单。', 'Em ơi, cho tôi xin thực đơn.'],
       ['B', '给 您。 您 想 吃 什么？', 'Của chị đây ạ. Chị muốn ăn gì?'],
-      ['A', '来 一 斤 羊肉 和 两 杯 啤酒。', 'Cho một cân thịt cừu và hai ly bia.'],
+      ['A', '来 一 斤 羊肉 和 两 杯 啤酒。', 'Cho nửa ký thịt cừu và hai ly bia.'],
       ['B', '您 要 辣 的 吗？', 'Chị có ăn cay không?'],
       ['A', '要， 不 要 太 辣。', 'Có, đừng cay quá.'],
       ['A', '服务员， 买单！', 'Em ơi, tính tiền!'],

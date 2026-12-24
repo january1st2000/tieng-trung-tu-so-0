@@ -96,6 +96,8 @@ h1:focus, h2:focus, main:focus, .part:focus { outline: 0 }
 .signs [aria-pressed=true] { background: var(--gold); color: #17343a; box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 5px #17343a }
 .street { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 32px 0 }
 @media (min-width: 900px) { .street.four { grid-template-columns: repeat(4, minmax(0, 1fr)) } .street.six { grid-template-columns: repeat(6, minmax(0, 1fr)) } }
+.row.exam { margin-top: 36px; align-items: center }
+.row.exam p { margin: 0 }
 .street li { display: flex }
 .street a { flex: 1; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; align-content: start; text-align: center; text-decoration: none }
 .street svg { display: block; width: 100%; max-width: 212px; transition: transform .18s }

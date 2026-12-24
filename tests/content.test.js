@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { pinyin, customPinyin } = require('pinyin-pro');
-for (const f of ['content', 'content-hsk2', 'content-hsk3']) require(`../js/${f}.js`);
+for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
 const { INTRO, LESSONS, EXTRA, GLOSS, bare } = globalThis.TT;
 
 const sentences = LESSONS.flatMap(l => [
@@ -11,21 +11,23 @@ const sentences = LESSONS.flatMap(l => [
 ]);
 // Thư viện ghi thanh gốc; từ điển chuẩn (现代汉语词典) ghi thanh nhẹ ở các từ này. Đã soát tay từng từ.
 const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'míngzi'], ['xuéshēng', 'xuésheng'],
-  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr']];
+  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr'], ['huìer', 'huìr'], ['huìér', 'huìr']];
 // Thanh nhẹ hoặc chữ nhiều cách đọc mà thư viện chọn chưa đúng. Đã soát tay từng từ; mọi khác biệt khác đều bị báo lỗi.
 customPinyin({
   东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
   裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 上面: 'shàng mian', 里面: 'lǐ mian', 外面: 'wài mian',
   箱子: 'xiāng zi', 舒服: 'shū fu', 事情: 'shì qing', 对不起: 'duì bu qǐ', 没关系: 'méi guān xi', 有空: 'yǒu kòng', 生意: 'shēng yi', 麻烦: 'má fan',
-  没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
+  没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng',
+  喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
+  明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
 });
 const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè'); // 那个 đọc nàge hay nàgè đều đúng
 
-test('đủ 4 bài làm quen, 10 bài HSK 1, 12 bài HSK 2, 12 bài HSK 3', () => {
+test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
   // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
   const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
-  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 10), ...ids('hsk2-', 12), ...ids('hsk3-', 12)]);
+  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
     assert.ok(l.words.length >= 10 && l.words.length <= 13, l.id + ': ' + l.words.length + ' từ');
@@ -37,6 +39,11 @@ test('đủ 4 bài làm quen, 10 bài HSK 1, 12 bài HSK 2, 12 bài HSK 3', () =
 test('không từ nào bị dạy hai lần', () => {
   const ids = LESSONS.flatMap(l => l.words.map(w => w.zh));
   assert.equal(new Set(ids).size, ids.length);
+});
+
+test('index.html nạp đủ các file nội dung, đúng thứ tự', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.html'), 'utf8');
+  assert.deepEqual([...html.matchAll(/js\/(content[^"]*)\.js/g)].map(m => m[1]), require('../tools/content-files.js'));
 });
 
 test('trong một bài không có hai từ trùng nghĩa', () => {

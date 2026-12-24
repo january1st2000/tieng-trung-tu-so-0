@@ -2,7 +2,7 @@
 // Trang chính không cần bước này, chỉ dùng khi nơi chứa giới hạn số file.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.resolve(process.argv[2]);
-for (const f of ['css/style.css', 'vendor/hanzi-writer.min.js', 'vendor/hanzi-writer-LICENSE.txt', 'vendor/ARPHICPL.txt', ...['content', 'content-hsk2', 'content-hsk3', 'strokes', 'core', 'audio', 'street', 'app'].map(x => `js/${x}.js`)]) {
+for (const f of ['css/style.css', 'vendor/hanzi-writer.min.js', 'vendor/hanzi-writer-LICENSE.txt', 'vendor/ARPHICPL.txt', ...[...require('./content-files.js'), 'strokes', 'core', 'audio', 'street', 'app'].map(x => `js/${x}.js`)]) {
   fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(out, f));
 }
 fs.mkdirSync(path.join(out, 'audio'), { recursive: true });

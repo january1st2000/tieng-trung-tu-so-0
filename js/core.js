@@ -60,6 +60,10 @@
     return [1, 2, 3, 4].map(t => [...py].map((c, i) => (i === at ? row[t] : c)).join(''));
   };
 
+  // Hai từ có chung một nghĩa (会, 要: “sẽ”) hoặc nghĩa này mở đầu nghĩa kia (懂 “hiểu”, 明白 “hiểu rõ”) thì không để cùng một câu hỏi.
+  const senses = vi => vi.toLowerCase().split(/[,;()]/).map(x => x.trim() + ' ').filter(x => x !== ' ');
+  TT.sameSense = (a, b) => senses(a.vi).some(x => senses(b.vi).some(y => x.startsWith(y) || y.startsWith(x)));
+
   // kind: meaning (chữ → nghĩa), reverse (nghĩa → chữ), listen (nghe → chữ), tone (nghe → thanh)
   TT.makeQuiz = (words, pool, { count = words.length, audio = true, rand = Math.random } = {}) => {
     const picked = TT.shuffle(words, rand).slice(0, count);
@@ -74,11 +78,22 @@
       const near = TT.shuffle(words, rand), far = TT.shuffle(pool, rand), opts = [word];
       for (const w of [...near, ...far]) {
         if (opts.length === 4) break;
-        if (opts.some(o => o.zh === w.zh || o.py === w.py || o.vi === w.vi)) continue;
+        if (opts.some(o => o.zh === w.zh || o.py === w.py || TT.sameSense(o, w))) continue;
         opts.push(w);
       }
       return { kind, word, options: TT.shuffle(opts, rand).map(w => ({ label: label(w), ok: w === word, word: w })) };
     });
+  };
+
+  // Bài kiểm tra cuối cấp: 10 câu nghe, 10 câu đọc, 10 từ. Không có âm thanh thì phần nghe đổi thành đọc.
+  TT.makeExam = (words, { audio = true, rand = Math.random } = {}) => {
+    const picked = TT.shuffle(words, rand).slice(0, 30);
+    const sentences = picked.slice(0, 20).map((word, i) => {
+      const [zh, py, vi] = word.ex, opts = [vi];
+      for (const w of TT.shuffle(words, rand)) if (opts.length < 4 && !opts.includes(w.ex[2]) && w.ex[1] !== py) opts.push(w.ex[2]);
+      return { kind: audio && i < 10 ? 'hear' : 'read', word, zh, py, options: TT.shuffle(opts, rand).map(label => ({ label, ok: label === vi })) };
+    });
+    return [...sentences, ...TT.makeQuiz(picked.slice(20), words, { audio: false, rand })];
   };
 
   // Bài kế tiếp: bài chưa học đầu tiên tính từ cấp đã xếp hoặc từ bài vừa học, hết rồi mới quay về các bài trước.
@@ -101,6 +116,8 @@
     const intro = TT.INTRO.find(l => l.id === id), lesson = TT.LESSONS.find(l => l.id === id);
     if (intro) return { view: 'intro', id, lesson: intro };
     if (lesson) return { view: 'lesson', id, lesson };
+    const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
+    if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
     return id === 'on-tap' ? { view: 'review', id } : { view: 'home', id: 'trang-chu' };
   };
