@@ -1,0 +1,503 @@
+STT	trang in	cấp	mục	âm	trước	bài dẫn	xử lý	đích	chữ	nghĩa cần soạn	thẻ trước
+1	77	1	爱	ài	the	bai-11	giữ	bai-11	爱	–	bai-11
+2	77	1	八	bā	the	bai-4	giữ	bai-4	八	–	bai-4
+3	77	1	爸爸	bàba	the	bai-5	giữ	bai-5	爸爸	–	bai-5
+4	77	1	吧	ba	the	bai-20	giữ	bai-20	吧	–	bai-20
+5	77	1	白天	báitiān	the	bai-13	giữ	bai-13	白天	–	bai-13
+6	77	1	百	bǎi	the	bai-22	giữ	bai-22	百	–	bai-22
+7	77	1	半	bàn	the	bai-13	giữ	bai-13	半	–	bai-13
+8	77	1	包子	bāozi	the	bai-16	giữ	bai-16	包子	–	bai-16
+9	77	1	杯子	bēizi	the	bai-7	giữ	bai-7	杯子	–	bai-7
+10	77	1	本1	běn	the	bai-8	giữ	bai-8	本	–	bai-8
+11	77	1	边	biān	the	bai-14	giữ	bai-14	边	–	bai-14
+12	77	1	病	bìng	the	bai-20	giữ	bai-20	病	–	bai-20
+13	77	1	不	bù	the	bai-3	giữ	bai-3	不	–	bai-3
+14	77	1	不客气	bú kèqi	the	bai-1	giữ	bai-1	不客气	–	bai-1
+15	77	1	不要	búyào	the	bai-20	giữ	bai-20	不要	–	bai-20
+16	77	1	菜	cài	the	bai-7	giữ	bai-7	菜	–	bai-7
+17	77	1	茶	chá	the	bai-7	giữ	bai-7	茶	–	bai-7
+18	77	1	唱	chàng	the	bai-21	giữ	bai-21	唱	–	bai-21
+19	77	1	超市	chāoshì	the	bai-15	giữ	bai-15	超市	–	bai-15
+20	77	1	车	chē	the	bai-19	giữ	bai-19	车	–	bai-19
+21	77	1	吃	chī	the	bai-7	giữ	bai-7	吃	–	bai-7
+22	77	1	出租车	chūzūchē	the	bai-9	giữ	bai-9	出租车	–	bai-9
+23	77	1	穿	chuān	the	bai-16	giữ	bai-16	穿	–	bai-16
+24	77	1	打电话	dǎ diànhuà	the	bai-11	giữ	bai-11	打电话	–	bai-11
+25	77	1	大	dà	the	bai-8	giữ	bai-8	大	–	bai-8
+26	77	1	大家	dàjiā	the	bai-18	giữ	bai-18	大家	–	bai-18
+27	77	1	大学	dàxué	the	bai-17	giữ	bai-17	大学	–	bai-17
+28	77	1	大学生	dàxuéshēng	the	bai-17	giữ	bai-17	大学生	–	bai-17
+29	77	1	到	dào	the	bai-19	giữ	bai-19	到	–	bai-19
+30	77	1	的	de	the	bai-5	giữ	bai-5	的	–	bai-5
+31	77	1	弟弟	dìdi	the	bai-5	giữ	bai-5	弟弟	–	bai-5
+32	77	1	第	dì	the	bai-17	giữ	bai-17	第	–	bai-17
+33	77	1	点1	diǎn	the	bai-6	giữ	bai-6	点	–	bai-6
+34	77	1	电话	diànhuà	the	bai-19	giữ	bai-19	电话	–	bai-19
+35	77	1	电脑	diànnǎo	the	bai-11	giữ	bai-11	电脑	–	bai-11
+36	77	1	电视	diànshì	the	bai-11	giữ	bai-11	电视	–	bai-11
+37	77	1	电影	diànyǐng	the	bai-10	giữ	bai-10	电影	–	bai-10
+38	77	1	电影院	diànyǐngyuàn	the	bai-21	giữ	bai-21	电影院	–	bai-21
+39	77	1	店	diàn	the	bai-15	giữ	bai-15	店	–	bai-15
+40	77	1	东西	dōngxi	the	bai-8	giữ	bai-8	东西	–	bai-8
+41	78	1	都	dōu	the	bai-3	giữ	bai-3	都	–	bai-3
+42	78	1	读	dú	the	bai-12	giữ	bai-12	读	–	bai-12
+43	78	1	读书	dúshū	the	bai-17	giữ	bai-17	读书	–	bai-17
+44	78	1	对	duì	the	bai-20	giữ	bai-20	对	–	bai-20
+45	78	1	对不起	duìbuqǐ	the	bai-1	giữ	bai-1	对不起	–	bai-1
+46	78	1	多	duō	the	bai-10	giữ	bai-10	多	–	bai-10
+47	78	1	多少	duōshao	the	bai-8	giữ	bai-8	多少	–	bai-8
+48	78	1	儿子	érzi	the	bai-5	giữ	bai-5	儿子	–	bai-5
+49	78	1	二	èr	the	bai-4	giữ	bai-4	二	–	bai-4
+50	78	1	饭	fàn	the	bai-16	giữ	bai-16	饭	–	bai-16
+51	78	1	饭店	fàndiàn	the	bai-7	giữ	bai-7	饭店	–	bai-7
+52	78	1	房间	fángjiān	the	bai-19	giữ	bai-19	房间	–	bai-19
+53	78	1	飞机	fēijī	the	bai-9	giữ	bai-9	飞机	–	bai-9
+54	78	1	非常	fēicháng	the	bai-21	giữ	bai-21	非常	–	bai-21
+55	78	1	分	fēn	the	bai-6	giữ	bai-6	分	–	bai-6
+56	78	1	分钟	fēnzhōng	the	bai-9	giữ	bai-9	分钟	–	bai-9
+57	78	1	高兴	gāoxìng	the	bai-2	giữ	bai-2	高兴	–	bai-2
+58	78	1	哥哥	gēge	the	bai-5	giữ	bai-5	哥哥	–	bai-5
+59	78	1	歌	gē	the	bai-21	giữ	bai-21	歌	–	bai-21
+60	78	1	个	gè	the	bai-5	giữ	bai-5	个	–	bai-5
+61	78	1	给	gěi	the	bai-15	giữ	bai-15	给	–	bai-15
+62	78	1	工作	gōngzuò	the	bai-3	giữ	bai-3	工作	–	bai-3
+63	78	1	公司	gōngsī	the	bai-19	giữ	bai-19	公司	–	bai-19
+64	78	1	狗	gǒu	the	bai-11	giữ	bai-11	狗	–	bai-11
+65	78	1	贵	guì	the	bai-8	giữ	bai-8	贵	–	bai-8
+66	78	1	国	guó	the	bai-22	giữ	bai-22	国	–	bai-22
+67	78	1	还	hái	the	bai-20	giữ	bai-20	还	–	bai-20
+68	78	1	孩子	háizi	the	bai-18	giữ	bai-18	孩子	–	bai-18
+69	78	1	汉语	Hànyǔ	the	bai-3	giữ	bai-3	汉语	–	bai-3
+70	78	1	汉字	Hànzì	the	bai-17	giữ	bai-17	汉字	–	bai-17
+71	78	1	好	hǎo	the	bai-1	giữ	bai-1	好	–	bai-1
+72	78	1	好吃	hǎochī	the	bai-7	giữ	bai-7	好吃	–	bai-7
+73	78	1	好看	hǎokàn	the	bai-21	giữ	bai-21	好看	–	bai-21
+74	78	1	好听	hǎotīng	the	bai-21	giữ	bai-21	好听	–	bai-21
+75	78	1	好玩儿	hǎowánr	the	bai-21	giữ	bai-21	好玩儿	–	bai-21
+76	78	1	号	hào	the	bai-6	giữ	bai-6	号	–	bai-6
+77	78	1	喝	hē	the	bai-7	giữ	bai-7	喝	–	bai-7
+78	78	1	和1	hé	the	bai-7	giữ	bai-7	和	–	bai-7
+79	78	1	很	hěn	the	bai-1	giữ	bai-1	很	–	bai-1
+80	78	1	后	hòu	the	bai-14	giữ	bai-14	后	–	bai-14
+81	79	1	回	huí	the	bai-11	giữ	bai-11	回	–	bai-11
+82	79	1	会1	huì	the	bai-3	giữ	bai-3	会	–	bai-3
+83	79	1	火车	huǒchē	the	bai-19	giữ	bai-19	火车	–	bai-19
+84	79	1	鸡蛋	jīdàn	the	bai-16	giữ	bai-16	鸡蛋	–	bai-16
+85	79	1	几	jǐ	the	bai-4	giữ	bai-4	几	–	bai-4
+86	79	1	家	jiā	the	bai-5	giữ	bai-5	家	–	bai-5
+87	79	1	家人	jiārén	the	bai-18	giữ	bai-18	家人	–	bai-18
+88	79	1	见	jiàn	the	bai-21	giữ	bai-21	见	–	bai-21
+89	79	1	件	jiàn	the	bai-8	giữ	bai-8	件	–	bai-8
+90	79	1	饺子	jiǎozi	the	bai-16	giữ	bai-16	饺子	–	bai-16
+91	79	1	叫	jiào	the	bai-2	giữ	bai-2	叫	–	bai-2
+92	79	1	姐姐	jiějie	the	bai-5	giữ	bai-5	姐姐	–	bai-5
+93	79	1	今年	jīnnián	the	bai-22	giữ	bai-22	今年	–	bai-22
+94	79	1	今天	jīntiān	the	bai-6	giữ	bai-6	今天	–	bai-6
+95	79	1	九	jiǔ	the	bai-4	giữ	bai-4	九	–	bai-4
+96	79	1	觉得	juéde	the	bai-16	giữ	bai-16	觉得	–	bai-16
+97	79	1	开	kāi	the	bai-12	giữ	bai-12	开	–	bai-12
+98	79	1	开车	kāichē	the	bai-19	giữ	bai-19	开车	–	bai-19
+99	79	1	看	kàn	the	bai-10	giữ	bai-10	看	–	bai-10
+100	79	1	看病	kànbìng	the	bai-20	giữ	bai-20	看病	–	bai-20
+101	79	1	看见	kànjiàn	the	bai-11	giữ	bai-11	看见	–	bai-11
+102	79	1	可以	kěyǐ	the	bai-16	giữ	bai-16	可以	–	bai-16
+103	79	1	课	kè	the	bai-17	giữ	bai-17	课	–	bai-17
+104	79	1	口	kǒu	the	bai-5	giữ	bai-5	口	–	bai-5
+105	79	1	块	kuài	the	bai-8	giữ	bai-8	块	–	bai-8
+106	79	1	来	lái	the	bai-6	giữ	bai-6	来	–	bai-6
+107	79	1	老师	lǎoshī	the	bai-2	giữ	bai-2	老师	–	bai-2
+108	79	1	了	le	the	bai-8	giữ	bai-8	了	–	bai-8
+109	79	1	冷	lěng	the	bai-10	giữ	bai-10	冷	–	bai-10
+110	79	1	里	lǐ	the	bai-11	giữ	bai-11	里	–	bai-11
+111	79	1	两1	liǎng	the	bai-5	giữ	bai-5	两	–	bai-5
+112	79	1	零	líng	the	bai-12	giữ	bai-12	零	–	bai-12
+113	79	1	六	liù	the	bai-4	giữ	bai-4	六	–	bai-4
+114	79	1	妈妈	māma	the	bai-5	giữ	bai-5	妈妈	–	bai-5
+115	79	1	吗	ma	the	bai-1	giữ	bai-1	吗	–	bai-1
+116	79	1	买	mǎi	the	bai-8	giữ	bai-8	买	–	bai-8
+117	79	1	卖	mài	the	bai-15	giữ	bai-15	卖	–	bai-15
+118	79	1	忙	máng	the	bai-19	giữ	bai-19	忙	–	bai-19
+119	79	1	猫	māo	the	bai-11	giữ	bai-11	猫	–	bai-11
+120	79	1	没关系	méi guānxi	the	bai-1	giữ	bai-1	没关系	–	bai-1
+121	80	1	没事	méishì	the	bai-19	giữ	bai-19	没事	–	bai-19
+122	80	1	没有	méiyǒu	the	bai-5	giữ	bai-5	没有	–	bai-5
+123	80	1	妹妹	mèimei	the	bai-5	giữ	bai-5	妹妹	–	bai-5
+124	80	1	们	men	the	bai-18	giữ	bai-18	们	–	bai-18
+125	80	1	米饭	mǐfàn	the	bai-7	giữ	bai-7	米饭	–	bai-7
+126	80	1	面包	miànbāo	the	bai-16	giữ	bai-16	面包	–	bai-16
+127	80	1	面条儿	miàntiáor	the	bai-16	giữ	bai-16	面条	–	bai-16
+128	80	1	名字	míngzi	the	bai-2	giữ	bai-2	名字	–	bai-2
+129	80	1	明年	míngnián	the	bai-22	giữ	bai-22	明年	–	bai-22
+130	80	1	明天	míngtiān	the	bai-6	giữ	bai-6	明天	–	bai-6
+131	80	1	哪	nǎ	the	bai-3	giữ	bai-3	哪	–	bai-3
+132	80	1	哪个	nǎge	the	bai-14	giữ	bai-14	哪个	–	bai-14
+133	80	1	哪里	nǎlǐ	the	bai-14	giữ	bai-14	哪里	–	bai-14
+134	80	1	哪儿	nǎr	the	bai-9	giữ	bai-9	哪儿	–	bai-9
+135	80	1	哪些	nǎxiē	the	bai-15	giữ	bai-15	哪些	–	bai-15
+136	80	1	那	nà	the	bai-8	giữ	bai-8	那	–	bai-8
+137	80	1	那边	nàbiān	the	bai-14	giữ	bai-14	那边	–	bai-14
+138	80	1	那个	nàge	the	bai-14	giữ	bai-14	那个	–	bai-14
+139	80	1	那里	nàlǐ	the	bai-14	giữ	bai-14	那里	–	bai-14
+140	80	1	那儿	nàr	the	bai-14	giữ	bai-14	那儿	–	bai-14
+141	80	1	那些	nàxiē	the	bai-15	giữ	bai-15	那些	–	bai-15
+142	80	1	男	nán	the	bai-18	giữ	bai-18	男	–	bai-18
+143	80	1	男朋友	nánpéngyou	the	bai-18	giữ	bai-18	男朋友	–	bai-18
+144	80	1	呢	ne	the	bai-1	giữ	bai-1	呢	–	bai-1
+145	80	1	能	néng	the	bai-10	giữ	bai-10	能	–	bai-10
+146	80	1	你	nǐ	the	bai-1	giữ	bai-1	你	–	bai-1
+147	80	1	你好	nǐ hǎo	the	bai-22	giữ	bai-22	你好	–	bai-22
+148	80	1	你们	nǐmen	the	bai-18	giữ	bai-18	你们	–	bai-18
+149	80	1	年	nián	the	bai-6	giữ	bai-6	年	–	bai-6
+150	80	1	您	nín	the	bai-1	giữ	bai-1	您	–	bai-1
+151	80	1	牛奶	niúnǎi	the	bai-16	giữ	bai-16	牛奶	–	bai-16
+152	80	1	女	nǚ	the	bai-18	giữ	bai-18	女	–	bai-18
+153	80	1	女儿	nǚ’ér	the	bai-5	giữ	bai-5	女儿	–	bai-5
+154	80	1	女朋友	nǚpéngyou	the	bai-18	giữ	bai-18	女朋友	–	bai-18
+155	80	1	女士	nǚshì	the	bai-18	giữ	bai-18	女士	–	bai-18
+156	80	1	朋友	péngyou	the	bai-10	giữ	bai-10	朋友	–	bai-10
+157	80	1	便宜	piányi	the	bai-15	giữ	bai-15	便宜	–	bai-15
+158	80	1	漂亮	piàoliang	the	bai-10	giữ	bai-10	漂亮	–	bai-10
+159	80	1	苹果	píngguǒ	the	bai-7	giữ	bai-7	苹果	–	bai-7
+160	80	1	七	qī	the	bai-4	giữ	bai-4	七	–	bai-4
+161	81	1	起床	qǐchuáng	the	bai-13	giữ	bai-13	起床	–	bai-13
+162	81	1	千	qiān	the	bai-22	giữ	bai-22	千	–	bai-22
+163	81	1	前	qián	the	bai-14	giữ	bai-14	前	–	bai-14
+164	81	1	钱	qián	the	bai-8	giữ	bai-8	钱	–	bai-8
+165	81	1	请	qǐng	the	bai-7	giữ	bai-7	请	–	bai-7
+166	81	1	请问	qǐngwèn	the	bai-20	giữ	bai-20	请问	–	bai-20
+167	81	1	去	qù	the	bai-9	giữ	bai-9	去	–	bai-9
+168	81	1	去年	qùnián	the	bai-22	giữ	bai-22	去年	–	bai-22
+169	81	1	热	rè	the	bai-10	giữ	bai-10	热	–	bai-10
+170	81	1	人	rén	the	bai-3	giữ	bai-3	人	–	bai-3
+171	81	1	认识	rènshi	the	bai-2	giữ	bai-2	认识	–	bai-2
+172	81	1	日	rì	the	bai-12	giữ	bai-12	日	–	bai-12
+173	81	1	三	sān	the	bai-4	giữ	bai-4	三	–	bai-4
+174	81	1	商店	shāngdiàn	the	bai-9	giữ	bai-9	商店	–	bai-9
+175	81	1	上	shàng	the	bai-12	giữ	bai-12	上	–	bai-12
+176	81	1	上班	shàngbān	the	bai-19	giữ	bai-19	上班	–	bai-19
+177	81	1	上课	shàngkè	the	bai-17	giữ	bai-17	上课	–	bai-17
+178	81	1	上午	shàngwǔ	the	bai-6	giữ	bai-6	上午	–	bai-6
+179	81	1	上学	shàngxué	the	bai-17	giữ	bai-17	上学	–	bai-17
+180	81	1	少	shǎo	the	bai-10	giữ	bai-10	少	–	bai-10
+181	81	1	谁	shéi/shuí	the	bai-11	giữ	bai-11	谁	–	bai-11
+182	81	1	什么	shénme	the	bai-2	giữ	bai-2	什么	–	bai-2
+183	81	1	生病	shēngbìng	the	bai-20	giữ	bai-20	生病	–	bai-20
+184	81	1	十	shí	the	bai-4	giữ	bai-4	十	–	bai-4
+185	81	1	时候	shíhou	the	bai-6	giữ	bai-6	时候	–	bai-6
+186	81	1	时间	shíjiān	the	bai-13	giữ	bai-13	时间	–	bai-13
+187	81	1	事	shì	the	bai-19	giữ	bai-19	事	–	bai-19
+188	81	1	是	shì	the	bai-2	giữ	bai-2	是	–	bai-2
+189	81	1	手机	shǒujī	the	bai-19	giữ	bai-19	手机	–	bai-19
+190	81	1	书	shū	the	bai-8	giữ	bai-8	书	–	bai-8
+191	81	1	书店	shūdiàn	the	bai-15	giữ	bai-15	书店	–	bai-15
+192	81	1	水	shuǐ	the	bai-7	giữ	bai-7	水	–	bai-7
+193	81	1	水果	shuǐguǒ	the	bai-7	giữ	bai-7	水果	–	bai-7
+194	81	1	睡	shuì	the	bai-13	giữ	bai-13	睡	–	bai-13
+195	81	1	睡觉	shuìjiào	the	bai-11	giữ	bai-11	睡觉	–	bai-11
+196	81	1	说	shuō	the	bai-3	giữ	bai-3	说	–	bai-3
+197	81	1	说话	shuōhuà	the	bai-12	giữ	bai-12	说话	–	bai-12
+198	81	1	四	sì	the	bai-4	giữ	bai-4	四	–	bai-4
+199	81	1	岁	suì	the	bai-4	giữ	bai-4	岁	–	bai-4
+200	81	1	他	tā	the	bai-2	giữ	bai-2	他	–	bai-2
+201	82	1	他们	tāmen	the	bai-18	giữ	bai-18	他们	–	bai-18
+202	82	1	它	tā	the	bai-18	giữ	bai-18	它	–	bai-18
+203	82	1	它们	tāmen	the	bai-18	giữ	bai-18	它们	–	bai-18
+204	82	1	她	tā	the	bai-2	giữ	bai-2	她	–	bai-2
+205	82	1	她们	tāmen	the	bai-18	giữ	bai-18	她们	–	bai-18
+206	82	1	太	tài	the	bai-8	giữ	bai-8	太	–	bai-8
+207	82	1	天	tiān	the	bai-13	giữ	bai-13	天	–	bai-13
+208	82	1	天气	tiānqì	the	bai-10	giữ	bai-10	天气	–	bai-10
+209	82	1	听	tīng	the	bai-10	giữ	bai-10	听	–	bai-10
+210	82	1	听见	tīngjiàn	the	bai-20	giữ	bai-20	听见	–	bai-20
+211	82	1	同学	tóngxué	the	bai-12	giữ	bai-12	同学	–	bai-12
+212	82	1	外	wài	the	bai-14	giữ	bai-14	外	–	bai-14
+213	82	1	外边	wàibian	the	bai-14	giữ	bai-14	外边	–	bai-14
+214	82	1	玩	wán	the	bai-21	giữ	bai-21	玩	–	bai-21
+215	82	1	晚	wǎn	the	bai-13	giữ	bai-13	晚	–	bai-13
+216	82	1	晚饭	wǎnfàn	the	bai-13	giữ	bai-13	晚饭	–	bai-13
+217	82	1	晚上	wǎnshang	the	bai-13	giữ	bai-13	晚上	–	bai-13
+218	82	1	喂1	wèi	the	bai-11	giữ	bai-11	喂	–	bai-11
+219	82	1	问	wèn	the	bai-20	giữ	bai-20	问	–	bai-20
+220	82	1	问题	wèntí	the	bai-20	giữ	bai-20	问题	–	bai-20
+221	82	1	我	wǒ	the	bai-1	giữ	bai-1	我	–	bai-1
+222	82	1	我们	wǒmen	the	bai-12	giữ	bai-12	我们	–	bai-12
+223	82	1	五	wǔ	the	bai-4	giữ	bai-4	五	–	bai-4
+224	82	1	午饭	wǔfàn	the	bai-13	giữ	bai-13	午饭	–	bai-13
+225	82	1	喜欢	xǐhuan	the	bai-10	giữ	bai-10	喜欢	–	bai-10
+226	82	1	下	xià	the	bai-12	giữ	bai-12	下	–	bai-12
+227	82	1	下班	xiàbān	the	bai-19	giữ	bai-19	下班	–	bai-19
+228	82	1	下课	xiàkè	the	bai-17	giữ	bai-17	下课	–	bai-17
+229	82	1	下午	xiàwǔ	the	bai-6	giữ	bai-6	下午	–	bai-6
+230	82	1	下雨	xià yǔ	the	bai-10	giữ	bai-10	下雨	–	bai-10
+231	82	1	先生	xiānsheng	the	bai-2	giữ	bai-2	先生	–	bai-2
+232	82	1	现在	xiànzài	the	bai-6	giữ	bai-6	现在	–	bai-6
+233	82	1	想	xiǎng	the	bai-7	giữ	bai-7	想	–	bai-7
+234	82	1	小	xiǎo	the	bai-8	giữ	bai-8	小	–	bai-8
+235	82	1	小朋友	xiǎopéngyǒu	the	bai-18	giữ	bai-18	小朋友	–	bai-18
+236	82	1	小时	xiǎoshí	the	bai-19	giữ	bai-19	小时	–	bai-19
+237	82	1	小学	xiǎoxué	the	bai-17	giữ	bai-17	小学	–	bai-17
+238	82	1	小学生	xiǎoxuéshēng	the	bai-17	giữ	bai-17	小学生	–	bai-17
+239	82	1	些	xiē	the	bai-12	giữ	bai-12	些	–	bai-12
+240	82	1	写	xiě	the	bai-12	giữ	bai-12	写	–	bai-12
+241	83	1	谢谢	xièxie	the	bai-1	giữ	bai-1	谢谢	–	bai-1
+242	83	1	新	xīn	the	bai-16	giữ	bai-16	新	–	bai-16
+243	83	1	星期	xīngqī	the	bai-6	giữ	bai-6	星期	–	bai-6
+244	83	1	星期日	xīngqīrì	the	bai-22	giữ	bai-22	星期日	–	bai-22
+245	83	1	星期天	xīngqītiān	the	bai-22	giữ	bai-22	星期天	–	bai-22
+246	83	1	休息	xiūxi	the	bai-13	giữ	bai-13	休息	–	bai-13
+247	83	1	学	xué	the	bai-17	giữ	bai-17	学	–	bai-17
+248	83	1	学生	xuéshēng	the	bai-2	giữ	bai-2	学生	–	bai-2
+249	83	1	学习	xuéxí	the	bai-9	giữ	bai-9	学习	–	bai-9
+250	83	1	学校	xuéxiào	the	bai-9	giữ	bai-9	学校	–	bai-9
+251	83	1	雪	xuě	the	bai-21	giữ	bai-21	雪	–	bai-21
+252	83	1	要	yào	the	bai-7	giữ	bai-7	要	–	bai-7
+253	83	1	也	yě	the	bai-1	giữ	bai-1	也	–	bai-1
+254	83	1	一	yī	the	bai-4	giữ	bai-4	一	–	bai-4
+255	83	1	一半	yíbàn	the	bai-22	giữ	bai-22	一半	–	bai-22
+256	83	1	一点儿	yìdiǎnr	the	bai-3	giữ	bai-3	一点儿	–	bai-3
+257	83	1	一下	yíxià	the	bai-16	giữ	bai-16	一下	–	bai-16
+258	83	1	一些	yìxiē	the	bai-15	giữ	bai-15	一些	–	bai-15
+259	83	1	衣服	yīfu	the	bai-8	giữ	bai-8	衣服	–	bai-8
+260	83	1	医生	yīshēng	the	bai-3	giữ	bai-3	医生	–	bai-3
+261	83	1	医院	yīyuàn	the	bai-9	giữ	bai-9	医院	–	bai-9
+262	83	1	椅子	yǐzi	the	bai-11	giữ	bai-11	椅子	–	bai-11
+263	83	1	有	yǒu	the	bai-5	giữ	bai-5	有	–	bai-5
+264	83	1	有的	yǒude	the	bai-15	giữ	bai-15	有的	–	bai-15
+265	83	1	有点儿	yǒudiǎnr	the	bai-16	giữ	bai-16	有点儿	–	bai-16
+266	83	1	有些	yǒuxiē	the	bai-15	giữ	bai-15	有些	–	bai-15
+267	83	1	雨	yǔ	the	bai-21	giữ	bai-21	雨	–	bai-21
+268	83	1	元	yuán	the	bai-15	giữ	bai-15	元	–	bai-15
+269	83	1	月	yuè	the	bai-6	giữ	bai-6	月	–	bai-6
+270	83	1	再	zài	the	bai-20	giữ	bai-20	再	–	bai-20
+271	83	1	再见	zàijiàn	the	bai-1	giữ	bai-1	再见	–	bai-1
+272	83	1	在	zài	the	bai-9	giữ	bai-9	在	–	bai-9
+273	83	1	早	zǎo	the	bai-13	giữ	bai-13	早	–	bai-13
+274	83	1	早饭	zǎofàn	the	bai-13	giữ	bai-13	早饭	–	bai-13
+275	83	1	早上	zǎoshang	the	bai-13	giữ	bai-13	早上	–	bai-13
+276	83	1	怎么	zěnme	the	bai-9	giữ	bai-9	怎么	–	bai-9
+277	83	1	怎么样	zěnmeyàng	the	bai-10	giữ	bai-10	怎么样	–	bai-10
+278	83	1	找	zhǎo	the	bai-21	giữ	bai-21	找	–	bai-21
+279	83	1	这	zhè	the	bai-8	giữ	bai-8	这	–	bai-8
+280	83	1	这边	zhèbiān	the	bai-14	giữ	bai-14	这边	–	bai-14
+281	84	1	这个	zhège	the	bai-14	giữ	bai-14	这个	–	bai-14
+282	84	1	这里	zhèlǐ	the	bai-14	giữ	bai-14	这里	–	bai-14
+283	84	1	这儿	zhèr	the	bai-14	giữ	bai-14	这儿	–	bai-14
+284	84	1	这些	zhèxiē	the	bai-15	giữ	bai-15	这些	–	bai-15
+285	84	1	真	zhēn	the	bai-21	giữ	bai-21	真	–	bai-21
+286	84	1	正在	zhèngzài	the	bai-20	giữ	bai-20	正在	–	bai-20
+287	84	1	只	zhī	ke	bai-15	giữ	bai-15	只	–	hsk3-27
+288	84	1	知道	zhīdào	the	bai-20	giữ	bai-20	知道	–	bai-20
+289	84	1	中国	Zhōngguó	the	bai-3	giữ	bai-3	中国	–	bai-3
+290	84	1	中文	Zhōngwén	the	bai-17	giữ	bai-17	中文	–	bai-17
+291	84	1	中午	zhōngwǔ	the	bai-6	giữ	bai-6	中午	–	bai-6
+292	84	1	中学	zhōngxué	the	bai-17	giữ	bai-17	中学	–	bai-17
+293	84	1	中学生	zhōngxuéshēng	the	bai-17	giữ	bai-17	中学生	–	bai-17
+294	84	1	住	zhù	the	bai-9	giữ	bai-9	住	–	bai-9
+295	84	1	桌子	zhuōzi	the	bai-11	giữ	bai-11	桌子	–	bai-11
+296	84	1	字	zì	the	bai-12	giữ	bai-12	字	–	bai-12
+297	84	1	昨天	zuótiān	the	bai-6	giữ	bai-6	昨天	–	bai-6
+298	84	1	坐	zuò	the	bai-9	giữ	bai-9	坐	–	bai-9
+299	84	1	做	zuò	the	bai-3	giữ	bai-3	做	–	bai-3
+300	84	1	做饭	zuò fàn	the	bai-16	giữ	bai-16	做饭	–	bai-16
+301	84	2	啊	a	the	hsk3-25	chuyển	hsk2-23	啊	trợ từ cuối câu	hsk3-25
+302	84	2	爱好	àihào	the	hsk2-9	giữ	hsk2-9	爱好	–	hsk2-9
+303	84	2	白色	báisè	khong	–	thêm	hsk2-18	白色	màu trắng	–
+304	84	2	班	bān	the	hsk3-18	chuyển	hsk2-18	班	lớp học	hsk3-18
+305	84	2	帮	bāng	the	hsk3-5	chuyển	hsk2-19	帮	giúp ai	hsk3-5
+306	84	2	帮忙	bāngmáng	the	hsk3-30	chuyển	hsk2-21	帮忙	giúp đỡ	hsk3-30
+307	84	2	包	bāo	the	hsk3-17	chuyển	hsk2-23	包	túi, gói đồ, một gói	hsk3-17
+308	84	2	本子	běnzi	the	hsk2-1	giữ	hsk2-1	本子	–	hsk2-1
+309	84	2	比	bǐ	the	hsk2-11	giữ	hsk2-11	比	–	hsk2-11
+310	84	2	笔	bǐ	khong	–	thêm	hsk2-18	笔	bút	–
+311	84	2	别1	bié	the	hsk2-16	giữ	hsk2-16	别	–	hsk2-16
+312	84	2	不错	búcuò	the	hsk2-15	giữ	hsk2-15	不错	–	hsk2-15
+313	84	2	不好意思	bù hǎoyìsi	the	hsk3-6	chuyển	hsk2-21	不好意思	xin lỗi, ngại quá	hsk3-6
+314	84	2	长	cháng	the	hsk2-8	giữ	hsk2-8	长	–	hsk2-8
+315	84	2	车站	chēzhàn	cau	–	thêm	hsk2-20	车站	bến xe, nhà ga	–
+316	84	2	出	chū	the	hsk2-14	giữ	hsk2-14	出	–	hsk2-14
+317	84	2	出国	chūguó	khong	–	thêm	hsk2-20	出国	ra nước ngoài	–
+318	84	2	出来	chūlái	khong	–	thêm	hsk2-19	出来	ra đây	–
+319	84	2	出门	chūmén	the	hsk2-2	giữ	hsk2-2	出门	–	hsk2-2
+320	84	2	出去	chūqù	cau	–	thêm	hsk2-19	出去	ra đó	–
+321	85	2	床	chuáng	khong	–	thêm	hsk2-19	床	giường	–
+322	85	2	词	cí	the	hsk2-13	giữ	hsk2-13	词	–	hsk2-13
+323	85	2	次	cì	the	hsk2-17	giữ	hsk2-17	次	–	hsk2-17
+324	85	2	从	cóng	the	hsk2-2	giữ	hsk2-2	从	–	hsk2-2
+325	85	2	从小	cóngxiǎo	the	hsk2-10	giữ	hsk2-10	从小	–	hsk2-10
+326	85	2	错	cuò	the	hsk2-14	giữ	hsk2-14	错	–	hsk2-14
+327	85	2	打1	dǎ	cau	–	thêm	hsk2-22	打	đánh, chơi bóng	–
+328	85	2	打车	dǎchē	the	hsk2-2	giữ	hsk2-2	打车	–	hsk2-2
+329	85	2	打开	dǎkāi	khong	–	thêm	hsk2-18	打开	mở	–
+330	85	2	但	dàn	khong	–	thêm	hsk2-24	但	nhưng	–
+331	85	2	但是	dànshì	the	hsk2-15	giữ	hsk2-15	但是	–	hsk2-15
+332	85	2	地	de	the	hsk3-26	chuyển	hsk2-22	地	trợ từ nối trạng ngữ với động từ	hsk3-26
+333	85	2	得	de	the	hsk2-17	giữ	hsk2-17	得	–	hsk2-17
+334	85	2	等1	děng	the	hsk2-3	giữ	hsk2-3	等	–	hsk2-3
+335	85	2	地铁	dìtiě	the	hsk2-6	giữ	hsk2-6	地铁	–	hsk2-6
+336	85	2	点2	diǎn	khong	–	giảng	hsk2-23	点	gọi món, điểm danh	bai-6
+337	85	2	懂	dǒng	the	hsk2-13	giữ	hsk2-13	懂	–	hsk2-13
+338	85	2	动	dòng	khong	–	thêm	hsk2-22	动	cử động	–
+339	85	2	饭馆	fànguǎn	the	bai-12	giữ	bai-12	饭馆	–	bai-12
+340	85	2	飞	fēi	khong	–	thêm	hsk2-20	飞	bay	–
+341	85	2	高	gāo	the	hsk2-16	giữ	hsk2-16	高	–	hsk2-16
+342	85	2	高中	gāozhōng	the	hsk2-10	giữ	hsk2-10	高中	–	hsk2-10
+343	85	2	告诉	gàosu	the	hsk2-17	giữ	hsk2-17	告诉	–	hsk2-17
+344	85	2	个子	gèzi	the	hsk3-22	chuyển	hsk2-22	个子	vóc dáng	hsk3-22
+345	85	2	跟	gēn	the	hsk2-12	giữ	hsk2-12	跟	–	hsk2-12
+346	85	2	公交车	gōngjiāochē	the	hsk2-2	giữ	hsk2-2	公交车	–	hsk2-2
+347	85	2	过	guò	ke	hsk3-25	giảng	hsk2-23	过	đón lễ, trải qua, đi qua	hsk2-10
+348	85	2	过来	guòlái	khong	–	thêm	hsk2-20	过来	qua đây	–
+349	85	2	过年	guònián	khong	–	thêm	hsk2-23	过年	ăn Tết	–
+350	85	2	过去1	guòqù	khong	–	giảng	hsk2-20	过去	đi qua bên kia	hsk3-28
+351	85	2	过	guo	the	hsk2-10	giữ	hsk2-10	过	–	hsk2-10
+352	85	2	还是	háishi	the	hsk2-9	giữ	hsk2-9	还是	–	hsk2-9
+353	85	2	黑色	hēisè	khong	–	thêm	hsk2-18	黑色	màu đen	–
+354	85	2	红茶	hóngchá	the	hsk2-1	giữ	hsk2-1	红茶	–	hsk2-1
+355	85	2	红色	hóngsè	khong	–	thêm	hsk2-18	红色	màu đỏ	–
+356	85	2	后面	hòumiàn	the	bai-12	giữ	bai-12	后面	–	bai-12
+357	85	2	花1	huā	the	hsk3-17	chuyển	hsk2-23	花	tiêu tiền, tốn thời gian	hsk3-17
+358	85	2	花2	huā	the	hsk3-17	chuyển	hsk2-23	花	hoa	hsk3-17
+359	85	2	画	huà	the	hsk3-25	chuyển	hsk2-18	画	vẽ và bức tranh	hsk3-25
+360	85	2	坏	huài	the	hsk3-10	chuyển	hsk2-24	坏	hỏng, xấu	hsk3-10
+361	86	2	回来	huílái	the	hsk2-2	giữ	hsk2-2	回来	–	hsk2-2
+362	86	2	回去	huíqù	khong	–	thêm	hsk2-20	回去	quay về đó	–
+363	86	2	机场	jīchǎng	the	hsk2-6	giữ	hsk2-6	机场	–	hsk2-6
+364	86	2	机票	jīpiào	khong	–	thêm	hsk2-20	机票	vé máy bay	–
+365	86	2	记得	jìde	the	hsk3-28	chuyển	hsk2-21	记得	nhớ	hsk3-28
+366	86	2	间	jiān	the	hsk2-11	giữ	hsk2-11	间	–	hsk2-11
+367	86	2	教	jiāo	the	hsk3-11	chuyển	hsk2-18	教	dạy	hsk3-11
+368	86	2	教室	jiàoshì	the	hsk2-13	giữ	hsk2-13	教室	–	hsk2-13
+369	86	2	介绍	jièshào	the	hsk2-3	giữ	hsk2-3	介绍	–	hsk2-3
+370	86	2	进	jìn	the	hsk2-14	giữ	hsk2-14	进	–	hsk2-14
+371	86	2	进来	jìnlái	cau	–	thêm	hsk2-19	进来	vào đây	–
+372	86	2	进去	jìnqù	khong	–	thêm	hsk2-19	进去	vào đó	–
+373	86	2	近	jìn	the	hsk2-6	giữ	hsk2-6	近	–	hsk2-6
+374	86	2	经常	jīngcháng	the	hsk3-23	chuyển	hsk2-22	经常	thường xuyên	hsk3-23
+375	86	2	酒店	jiǔdiàn	khong	–	thêm	hsk2-20	酒店	khách sạn	–
+376	86	2	就	jiù	the	hsk2-6	giữ	hsk2-6	就	–	hsk2-6
+377	86	2	咖啡	kāfēi	the	hsk2-15	giữ	hsk2-15	咖啡	–	hsk2-15
+378	86	2	开始	kāishǐ	the	hsk2-10	giữ	hsk2-10	开始	–	hsk2-10
+379	86	2	开学	kāixué	the	hsk2-10	giữ	hsk2-10	开学	–	hsk2-10
+380	86	2	考	kǎo	cau	–	thêm	hsk2-18	考	thi hoặc kiểm tra	–
+381	86	2	考试	kǎoshì	the	hsk2-13	giữ	hsk2-13	考试	–	hsk2-13
+382	86	2	可能	kěnéng	the	hsk2-7	giữ	hsk2-7	可能	–	hsk2-7
+383	86	2	裤子	kùzi	the	hsk2-8	giữ	hsk2-8	裤子	–	hsk2-8
+384	86	2	快	kuài	the	hsk2-14	giữ	hsk2-14	快	–	hsk2-14
+385	86	2	快乐	kuàilè	the	hsk2-4	giữ	hsk2-4	快乐	–	hsk2-4
+386	86	2	快要	kuàiyào	neu	hsk3-12	thêm	hsk2-20	快要	sắp	–
+387	86	2	篮球	lánqiú	khong	–	thêm	hsk2-22	篮球	bóng rổ	–
+388	86	2	累	lèi	the	hsk2-2	giữ	hsk2-2	累	–	hsk2-2
+389	86	2	离	lí	the	hsk2-6	giữ	hsk2-6	离	–	hsk2-6
+390	86	2	里面	lǐmiàn	the	hsk3-1	chuyển	hsk2-19	里面	bên trong	hsk3-1
+391	86	2	楼	lóu	the	hsk3-15	chuyển	hsk2-21	楼	tòa nhà, tầng	hsk3-15
+392	86	2	路	lù	the	hsk2-14	giữ	hsk2-14	路	–	hsk2-14
+393	86	2	路上	lùshang	the	hsk2-2	giữ	hsk2-2	路上	–	hsk2-2
+394	86	2	旅游	lǚyóu	the	hsk2-9	giữ	hsk2-9	旅游	–	hsk2-9
+395	86	2	绿茶	lǜchá	the	hsk2-1	giữ	hsk2-1	绿茶	–	hsk2-1
+396	86	2	绿色	lǜsè	khong	–	thêm	hsk2-18	绿色	màu xanh lá	–
+397	86	2	慢	màn	the	hsk2-14	giữ	hsk2-14	慢	–	hsk2-14
+398	86	2	没意思	méi yìsi	khong	–	thêm	hsk2-24	没意思	chán, tẻ nhạt	–
+399	86	2	每	měi	the	hsk2-17	giữ	hsk2-17	每	–	hsk2-17
+400	86	2	门	mén	the	hsk2-14	giữ	hsk2-14	门	–	hsk2-14
+401	87	2	门口	ménkǒu	the	hsk2-1	giữ	hsk2-1	门口	–	hsk2-1
+402	87	2	门票	ménpiào	khong	–	thêm	hsk2-20	门票	vé vào cửa	–
+403	87	2	面1	miàn	khong	–	thêm	hsk2-19	面	hậu tố chỉ phía	–
+404	87	2	名	míng	the	hsk2-11	giữ	hsk2-11	名	–	hsk2-11
+405	87	2	拿	ná	the	hsk3-30	chuyển	hsk2-19	拿	cầm, lấy	hsk3-30
+406	87	2	那么	nàme	khong	–	thêm	hsk2-23	那么	đến thế kia, vậy thì	–
+407	87	2	那样	nàyàng	khong	–	thêm	hsk2-22	那样	như thế kia	–
+408	87	2	奶茶	nǎichá	the	hsk2-1	giữ	hsk2-1	奶茶	–	hsk2-1
+409	87	2	奶奶	nǎinai	the	hsk3-14	chuyển	hsk2-23	奶奶	bà nội	hsk3-14
+410	87	2	男孩儿	nánháir	the	hsk2-11	giữ	hsk2-11	男孩儿	–	hsk2-11
+411	87	2	鸟	niǎo	the	hsk3-20	chuyển	hsk2-23	鸟	chim	hsk3-20
+412	87	2	女孩儿	nǚháir	the	hsk2-11	giữ	hsk2-11	女孩儿	–	hsk2-11
+413	87	2	旁边	pángbiān	the	hsk2-4	giữ	hsk2-4	旁边	–	hsk2-4
+414	87	2	跑	pǎo	cau	–	thêm	hsk2-22	跑	chạy	–
+415	87	2	跑步	pǎobù	the	hsk2-9	giữ	hsk2-9	跑步	–	hsk2-9
+416	87	2	票	piào	the	hsk2-12	giữ	hsk2-12	票	–	hsk2-12
+417	87	2	妻子	qīzi	the	hsk2-4	giữ	hsk2-4	妻子	–	hsk2-4
+418	87	2	起来	qǐlái	the	hsk3-26	chuyển	hsk2-21	起来	từ thấp lên cao	hsk3-26
+419	87	2	前面	qiánmiàn	the	bai-9	giữ	bai-9	前面	–	bai-9
+420	87	2	晴	qíng	the	hsk2-7	giữ	hsk2-7	晴	–	hsk2-7
+421	87	2	球	qiú	khong	–	thêm	hsk2-22	球	quả bóng	–
+422	87	2	让	ràng	the	hsk2-17	giữ	hsk2-17	让	–	hsk2-17
+423	87	2	肉	ròu	the	hsk2-5	giữ	hsk2-5	肉	–	hsk2-5
+424	87	2	商场	shāngchǎng	the	hsk2-1	giữ	hsk2-1	商场	–	hsk2-1
+425	87	2	上来	shànglái	khong	–	thêm	hsk2-21	上来	lên đây	–
+426	87	2	上面	shàngmiàn	the	hsk3-1	chuyển	hsk2-19	上面	phía trên	hsk3-1
+427	87	2	上去	shàngqù	khong	–	thêm	hsk2-21	上去	lên đó	–
+428	87	2	上网	shàngwǎng	the	hsk3-23	chuyển	hsk2-24	上网	lên mạng	hsk3-23
+429	87	2	身体	shēntǐ	the	hsk2-4	giữ	hsk2-4	身体	–	hsk2-4
+430	87	2	生日	shēngrì	the	hsk2-4	giữ	hsk2-4	生日	–	hsk2-4
+431	87	2	时	shí	khong	–	thêm	hsk2-23	时	khi, lúc	–
+432	87	2	事情	shìqing	the	hsk2-10	giữ	hsk2-10	事情	–	hsk2-10
+433	87	2	手	shǒu	the	hsk2-15	giữ	hsk2-15	手	–	hsk2-15
+434	87	2	手表	shǒubiǎo	the	hsk2-16	giữ	hsk2-16	手表	–	hsk2-16
+435	87	2	书包	shūbāo	khong	–	thêm	hsk2-18	书包	cặp sách	–
+436	87	2	舒服	shūfu	the	hsk3-3	chuyển	hsk2-24	舒服	dễ chịu	hsk3-3
+437	87	2	送	sòng	the	hsk2-1	giữ	hsk2-1	送	–	hsk2-1
+438	87	2	虽然	suīrán	the	hsk2-15	giữ	hsk2-15	虽然	–	hsk2-15
+439	87	2	所以	suǒyǐ	the	hsk2-7	giữ	hsk2-7	所以	–	hsk2-7
+440	87	2	疼	téng	the	hsk3-13	chuyển	hsk2-24	疼	đau	hsk3-13
+441	88	2	踢	tī	the	hsk2-9	giữ	hsk2-9	踢	–	hsk2-9
+442	88	2	题	tí	the	hsk2-13	giữ	hsk2-13	题	–	hsk2-13
+443	88	2	条	tiáo	the	hsk2-8	giữ	hsk2-8	条	–	hsk2-8
+444	88	2	跳舞	tiàowǔ	the	hsk2-9	giữ	hsk2-9	跳舞	–	hsk2-9
+445	88	2	头	tóu	the	hsk2-16	giữ	hsk2-16	头	–	hsk2-16
+446	88	2	外国	wàiguó	the	hsk2-11	giữ	hsk2-11	外国	–	hsk2-11
+447	88	2	外面	wàimiàn	cau	–	thêm	hsk2-19	外面	bên ngoài	–
+448	88	2	完	wán	the	hsk2-13	giữ	hsk2-13	完	–	hsk2-13
+449	88	2	万	wàn	the	hsk2-11	giữ	hsk2-11	万	–	hsk2-11
+450	88	2	网上	wǎngshang	the	hsk2-1	giữ	hsk2-1	网上	–	hsk2-1
+451	88	2	往	wǎng	the	hsk2-14	giữ	hsk2-14	往	–	hsk2-14
+452	88	2	忘	wàng	the	hsk3-4	chuyển	hsk2-21	忘	quên	hsk3-4
+453	88	2	为什么	wèi shénme	the	hsk2-6	giữ	hsk2-6	为什么	–	hsk2-6
+454	88	2	位	wèi	the	hsk2-3	giữ	hsk2-3	位	–	hsk2-3
+455	88	2	希望	xīwàng	the	hsk2-17	giữ	hsk2-17	希望	–	hsk2-17
+456	88	2	洗	xǐ	the	hsk2-15	giữ	hsk2-15	洗	–	hsk2-15
+457	88	2	洗手间	xǐshǒujiān	the	hsk3-15	chuyển	hsk2-21	洗手间	nhà vệ sinh	hsk3-15
+458	88	2	下来	xiàlái	khong	–	thêm	hsk2-21	下来	xuống đây	–
+459	88	2	下面	xiàmiàn	khong	–	thêm	hsk2-19	下面	phía dưới	–
+460	88	2	下去	xiàqù	khong	–	thêm	hsk2-21	下去	xuống đó	–
+461	88	2	小孩儿	xiǎoháir	the	hsk2-16	giữ	hsk2-16	小孩儿	–	hsk2-16
+462	88	2	小时候	xiǎoshíhou	khong	–	thêm	hsk2-23	小时候	lúc nhỏ	–
+463	88	2	笑	xiào	the	hsk2-16	giữ	hsk2-16	笑	–	hsk2-16
+464	88	2	姓	xìng	the	hsk2-3	giữ	hsk2-3	姓	–	hsk2-3
+465	88	2	姓名	xìngmíng	the	hsk2-3	giữ	hsk2-3	姓名	–	hsk2-3
+466	88	2	颜色	yánsè	the	hsk2-8	giữ	hsk2-8	颜色	–	hsk2-8
+467	88	2	眼睛	yǎnjing	the	hsk2-16	giữ	hsk2-16	眼睛	–	hsk2-16
+468	88	2	药	yào	the	hsk2-17	giữ	hsk2-17	药	–	hsk2-17
+469	88	2	药店	yàodiàn	khong	–	thêm	hsk2-24	药店	hiệu thuốc	–
+470	88	2	爷爷	yéye	the	hsk3-14	chuyển	hsk2-23	爷爷	ông nội	hsk3-14
+471	88	2	一会儿	yíhuìr	the	hsk3-24	chuyển	hsk2-24	一会儿	một lát	hsk3-24
+472	88	2	一起	yìqǐ	the	hsk2-9	giữ	hsk2-9	一起	–	hsk2-9
+473	88	2	已经	yǐjīng	the	hsk2-10	giữ	hsk2-10	已经	–	hsk2-10
+474	88	2	意思	yìsi	the	hsk2-13	giữ	hsk2-13	意思	–	hsk2-13
+475	88	2	因为	yīnwèi	the	hsk2-7	giữ	hsk2-7	因为	–	hsk2-7
+476	88	2	阴	yīn	the	hsk2-7	giữ	hsk2-7	阴	–	hsk2-7
+477	88	2	游	yóu	khong	–	thêm	hsk2-22	游	bơi	–
+478	88	2	游泳	yóuyǒng	the	hsk2-9	giữ	hsk2-9	游泳	–	hsk2-9
+479	88	2	有时	yǒushí	the	hsk2-2	giữ	hsk2-2	有时	–	hsk2-2
+480	88	2	有意思	yǒu yìsi	cau	–	thêm	hsk2-24	有意思	thú vị	–
+481	89	2	右	yòu	cau	–	thêm	hsk2-20	右	phải	–
+482	89	2	右边	yòubian	the	hsk2-14	giữ	hsk2-14	右边	–	hsk2-14
+483	89	2	鱼	yú	the	hsk2-5	giữ	hsk2-5	鱼	–	hsk2-5
+484	89	2	远	yuǎn	the	hsk2-6	giữ	hsk2-6	远	–	hsk2-6
+485	89	2	运动	yùndòng	the	hsk2-9	giữ	hsk2-9	运动	–	hsk2-9
+486	89	2	站1	zhàn	the	hsk3-21	chuyển	hsk2-20	站	trạm, ga	hsk3-21
+487	89	2	丈夫	zhàngfu	the	hsk2-4	giữ	hsk2-4	丈夫	–	hsk2-4
+488	89	2	这么	zhème	cau	–	thêm	hsk2-23	这么	đến thế này	–
+489	89	2	这样	zhèyàng	khong	–	thêm	hsk2-22	这样	như thế này	–
+490	89	2	着	zhe	the	hsk2-16	giữ	hsk2-16	着	–	hsk2-16
+491	89	2	正	zhèng	khong	–	thêm	hsk2-24	正	đang, đúng lúc	–
+492	89	2	周	zhōu	the	hsk2-2	giữ	hsk2-2	周	–	hsk2-2
+493	89	2	准备	zhǔnbèi	the	hsk2-12	giữ	hsk2-12	准备	–	hsk2-12
+494	89	2	自己	zìjǐ	the	hsk3-24	chuyển	hsk2-18	自己	bản thân, tự mình	hsk3-24
+495	89	2	走	zǒu	the	hsk2-14	giữ	hsk2-14	走	–	hsk2-14
+496	89	2	走路	zǒulù	the	hsk2-6	giữ	hsk2-6	走路	–	hsk2-6
+497	89	2	足球	zúqiú	the	hsk2-9	giữ	hsk2-9	足球	–	hsk2-9
+498	89	2	最	zuì	the	hsk2-8	giữ	hsk2-8	最	–	hsk2-8
+499	89	2	左	zuǒ	cau	–	thêm	hsk2-20	左	trái	–
+500	89	2	左边	zuǒbian	the	hsk2-14	giữ	hsk2-14	左边	–	hsk2-14
+771	96	3	名单	míngdān	khong	–	bù	hsk3-1	名单	danh sách tên	–
+537	90	3	病人	bìngrén	khong	–	bù	hsk3-5	病人	người bệnh	–
