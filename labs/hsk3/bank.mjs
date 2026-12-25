@@ -6,6 +6,8 @@ export function check(condition, reason) {
 export const validId = x => typeof x==='string' && /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(x);
 const text = s => typeof s==='string' && !!s.trim();
 const file = s => text(s) && /^[\w./-]+$/.test(s) && !s.startsWith('/') && !s.split('/').includes('..');
+// Ảnh SVG có thể dùng một mảnh định danh cho từng hình trong cùng tệp.
+const picture = s => file(s) || (text(s) && /^[^#]+\.svg#[a-z][a-z0-9-]*$/i.test(s) && file(s.split('#')[0]));
 const ms = n => Number.isSafeInteger(n) && n>=0;
 const normalize = s => s.normalize('NFC').toLowerCase().replace(/[\s\p{P}]/gu,'');
 const shared = new Set(['dialog-picture','text-picture','match','gap','component']);
@@ -27,14 +29,23 @@ export function prepare(paper) {
       const a=q.audio;
       check(file(a?.src) && ms(a.atMs) && ms(a.durationMs) && a.durationMs>0 && ms(a.gapMs),fail('thiếu âm thanh hoặc lịch'));
       check(a.atMs>=end,fail('lịch nghe chồng nhau'));
+      const clips=a.clips??[{src:a.src,durationMs:a.durationMs}];
+      check(Array.isArray(clips) && clips[0]?.src===a.src && clips.every(c=>file(c?.src) && ms(c.durationMs) && c.durationMs>0),
+        fail('đoạn thu không hợp lệ'));
+      const pause=a.pauseMs??0;
+      check(ms(pause) && clips.reduce((n,c)=>n+c.durationMs,0)+pause*(clips.length-1)===a.durationMs,
+        fail('thời lượng đoạn thu không khớp'));
       for (let turn=1; turn<=2; turn++) {
-        const start=a.atMs+(turn-1)*(a.durationMs+a.gapMs);
-        end=start+a.durationMs;
-        schedule.push({index:i,turn,src:a.src,start,end});
+        let start=a.atMs+(turn-1)*(a.durationMs+a.gapMs);
+        for (const clip of clips) {
+          end=start+clip.durationMs;
+          schedule.push({index:i,turn,src:clip.src,start,end});
+          start=end+pause;
+        }
       }
       check(end<=format.stages[0].minutes*60000,fail('vượt giờ nghe'));
     } else check(q.audio===undefined,fail('âm thanh ngoài phần nghe'));
-    const signature=JSON.stringify([q.kind,normalize(q.prompt),q.audio?.src,q.image,q.word,q.pinyin]);
+    const signature=JSON.stringify([q.kind,normalize(q.prompt),q.audio?.clips?.map(c=>c.src)??q.audio?.src,q.image,q.word,q.pinyin]);
     check(!bodies.has(signature),fail('trùng nội dung'));
     bodies.add(signature);
     if (q.kind==='sentence' || q.kind==='hanzi') {
@@ -42,7 +53,7 @@ export function prepare(paper) {
     }
     if (q.kind!=='hanzi') check(q.accepted===undefined,fail('sai loại đáp án'));
     if (q.kind==='sentence') {
-      check(file(q.image) && text(q.word),fail('thiếu tranh hoặc từ'));
+      check(picture(q.image) && text(q.word),fail('thiếu tranh hoặc từ'));
     } else if (q.kind==='hanzi') {
       check(text(q.pinyin) && Array.isArray(q.accepted) && q.accepted.length &&
         q.accepted.every(c=>text(c) && /^\p{Script=Han}$/u.test(c)),fail('thiếu pinyin hoặc chữ'));
@@ -51,8 +62,8 @@ export function prepare(paper) {
       check(Array.isArray(opts) && opts.length>=2 && opts.every(x=>text(x) && normalize(x)) &&
         new Set(opts.map(normalize)).size===opts.length && Number.isInteger(q.key) && q.key>=0 && q.key<opts.length,
         fail('lựa chọn hoặc đáp án không hợp lệ'));
-      if (q.kind.endsWith('picture')) check(opts.every(file),fail('đường dẫn tranh'));
-      if (q.kind==='component') check(file(q.image),fail('thiếu hình chữ khuyết'));
+      if (q.kind.endsWith('picture')) check(opts.every(picture),fail('đường dẫn tranh'));
+      if (q.kind==='component') check(picture(q.image),fail('thiếu hình chữ khuyết'));
       if (shared.has(q.kind)) {
         const batch=[slot.skill,slot.part,Math.floor((slot.within-1)/5)].join('/');
         const group=groups.get(batch);

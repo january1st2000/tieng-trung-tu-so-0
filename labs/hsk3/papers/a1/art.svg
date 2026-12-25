@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-90 -66 180 132" width="360" height="264" stroke="#19344a" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" fill="#fff">
+ <style>
+  svg > g {display:none}
+  svg > g:target {display:inline}
+  .red{fill:#f8715c}.blue{fill:#76b9ec}.aqua{fill:#54c4af}.sun{fill:#ffcf62}.ink{fill:#19344a}.paper{fill:#fff}.line{fill:none}
+ </style>
+ <rect x="-90" y="-66" width="180" height="132" rx="14" stroke="none" fill="#f1f6fa"/>
+ <defs>
+  <g id="_apple">
+   <path class="red" d="M0-22C-35-42-46-2-24 27Q-15 39 0 32Q15 39 24 27C46-2 35-42 0-22Z"/>
+   <path d="M0-22Q0-36-7-42M0-28Q0-46 22-43Q20-28 0-28" fill="#79c684"/>
+   <path d="M-22-4Q-22-11-16-13" stroke="#fff" fill="none" stroke-width="5"/>
+  </g>
+  <g id="_pc">
+   <rect x="-43" y="-33" width="86" height="57" rx="5" class="ink"/>
+   <path class="blue" d="M-37-27H37V17H-37Z"/>
+   <path class="line" stroke="#fff" d="M-26-6L-17-15M-23 1L-7-15"/>
+   <path d="M-43 24H43L54 34Q52 39 47 39H-47Q-52 39-54 34Z" fill="#bebfd7"/>
+   <path d="M-7 30H7"/>
+  </g>
+  <g id="_phone">
+   <rect x="-24" y="-44" width="48" height="88" rx="8" class="ink"/>
+   <rect x="-20" y="-40" width="40" height="80" rx="5" class="aqua" stroke="none"/>
+   <path d="M-7-36H7M-6 35H6M-11-5L2-18M-6 1L10-15"/>
+  </g>
+  <g id="_train">
+   <rect x="-37" y="-46" width="74" height="81" rx="16" class="blue"/>
+   <rect x="-28" y="-30" width="56" height="32" rx="5"/>
+   <path d="M0-30V2M-10-38H10M-25 35L-40 53M25 35L40 53M-29 42H29M-36 50H36"/>
+   <circle cx="-22" cy="18" r="6" class="sun"/><circle cx="22" cy="18" r="6" class="sun"/>
+  </g>
+  <g id="_desk">
+   <path fill="#d4996d" d="M-45 2H-36V49H-45ZM36 2H45V49H36Z"/>
+   <rect x="-52" y="-5" width="104" height="12" rx="3" fill="#ffc185"/>
+  </g>
+  <g id="_chair">
+   <path class="sun" d="M-30-43H29V0H-30Z"/>
+   <path d="M-31 2L-36 44M32 2L37 44M-18 6L-18 33M18 6L18 33"/>
+   <rect x="-37" y="-4" width="74" height="13" rx="5" fill="#ec9862"/>
+  </g>
+  <g id="_book">
+   <rect x="-33" y="-39" width="66" height="80" rx="5" class="red"/>
+   <path d="M-26 25H29V37H-26Q-35 30-26 25Z"/>
+   <path d="M-23-38V23M-9-22H20M-9-14H12"/>
+   <path class="sun" d="M6 30H16V50L11 45L6 50Z"/>
+  </g>
+  <g id="_cloud"><path d="M-42 8C-65 6-63-27-40-29C-36-62 9-66 18-37C33-43 43-35 43-23C66-22 67 8 43 8Z" fill="#b8d4ec"/></g>
+  <g id="_rain"><use xlink:href="#_cloud"/><path stroke="#4588d0" stroke-width="5" d="M-35 19L-42 33M-8 19L-15 33M19 19L12 33M46 19L39 33M-19 39L-25 51M9 39L3 51"/></g>
+  <g id="_bag">
+   <path d="M-13-33Q0-62 13-33" class="line"/>
+   <rect x="-37" y="-36" width="74" height="81" rx="19" class="aqua"/>
+   <rect x="-26" y="5" width="52" height="32" rx="7" class="sun"/>
+   <path d="M-25 16H25M15 16V23M-9-19H9"/>
+  </g>
+  <g id="_pants">
+   <path d="M-29-44H29L39 43H9L0-12L-9 43H-39Z"/>
+   <path d="M-29-32H29M0-32V-21M-29-15L-15-32M29-15L15-32"/>
+  </g>
+  <g id="_egg"><path d="M0-43C-29-43-50 40 0 40C50 40 29-43 0-43Z" fill="#ffe1b4"/></g>
+  <g id="_watch">
+   <path class="red" d="M-14-45H14V45H-14Z"/>
+   <circle r="27"/><path d="M0-16V0L10 6" class="line"/>
+  </g>
+  <g id="_coffee">
+   <path d="M29-10C70-23 66 23 31 19"/>
+   <path fill="#dfa570" d="M-38-17H38Q37 35 0 35T-38-17"/>
+   <ellipse cy="-17" rx="38" ry="9" fill="#75462e"/>
+   <path class="line" d="M-50 36H50M-10-34Q-18-40-10-48M11-34Q3-40 11-48"/>
+  </g>
+  <g id="_face">
+   <ellipse rx="42" ry="34" fill="#ffcd80"/>
+   <circle cx="-16" cy="-3" r="3" class="ink"/><circle cx="16" cy="-3" r="3" class="ink"/>
+   <path class="ink" d="M-5 5H5L0 10Z"/><path class="line" d="M-10 14Q-4 19 0 10Q4 19 10 14"/>
+  </g>
+  <g id="_cat">
+   <path fill="#ffcd80" d="M-35-12L-33-44L-8-26M35-12L33-44L8-26"/>
+   <use xlink:href="#_face"/>
+   <path d="M-24 7L-54 0M-24 12L-55 16M24 7L54 0M24 12L55 16"/>
+  </g>
+  <g id="_bird">
+   <path class="sun" d="M29-19L54-12L29-6Z"/>
+   <path class="blue" d="M-54 0Q-15 9-8-19C3-49 40-34 37-8C35 36-19 46-54 0Z"/>
+   <path d="M-27 9Q-1-13 5 9Q-6 30-27 9ZM-8 31V43M8 31V43"/>
+   <circle cx="21" cy="-18" r="3" class="ink"/>
+  </g>
+  <g id="_clock">
+   <circle r="55" fill="#f4b959"/><circle r="49"/>
+   <path d="M0-43V-38M0 43V38M43 0H38M-43 0H-38M21-37L19-33M37-21L33-19M37 21L33 19M21 37L19 33M-21 37L-19 33M-37 21L-33 19M-37-21L-33-19M-21-37L-19-33"/>
+  </g>
+  <g id="_ball">
+   <circle r="44"/>
+   <path class="ink" d="M0-16L16-5L10 13H-10L-16-5ZM-11-42L0-32L11-42ZM41-15L32-10L42 10ZM-41-15L-32-10L-42 10ZM13 41L20 28L33 29ZM-13 41L-20 28L-33 29Z"/>
+   <path d="M0-16V-32M16-5L32-10M-16-5L-32-10M10 13L20 28M-10 13L-20 28"/>
+  </g>
+  <g id="_kid">
+   <path d="M-10 18V39M10 18V39M-14 0L-27 14M14 0L27 14" stroke-width="7"/>
+   <path class="blue" d="M-12-6H12L18 22H-18Z"/>
+   <circle cy="-23" r="22" fill="#ffdbaf"/>
+   <path class="ink" d="M-21-28Q0-61 21-28L7-36Q-4-26-21-28Z"/>
+   <path d="M-7-21V-20M7-21V-20M-4-13Q0-10 4-13"/>
+  </g>
+  <g id="_fridge">
+   <rect x="-31" y="-44" width="62" height="91" rx="6" class="blue"/>
+   <path d="M-31-9H31M-21-28V-18M-21 1V17M-22 47V51M22 47V51"/>
+  </g>
+  <g id="_bowl"><path d="M-28-10H28Q24 15 0 15T-28-10Z"/><ellipse cy="-10" rx="28" ry="5" class="aqua"/><path d="M-12 15H12"/></g>
+  <g id="_tree"><path d="M0-6V25" stroke-width="6"/><path d="M0-39L-21-7H-12L-24 8H24L12-7H21Z" fill="#65bb87"/></g>
+  <g id="_grid">
+   <rect x="-55" y="-55" width="110" height="110" rx="4" stroke="#aac2d3" stroke-width="1"/>
+   <path stroke="#aac2d3" stroke-dasharray="3 4" stroke-width="1" d="M0-55V55M-55 0H55"/>
+   <rect x="-48" y="-41" width="33" height="82" rx="5" stroke="#d56e40" stroke-dasharray="5 5" fill="#fff1e6"/>
+  </g>
+ </defs>
+ <g id="apple1"><use xlink:href="#_apple"/></g>
+ <g id="apple2"><use xlink:href="#_apple" x="-38"/><use xlink:href="#_apple" x="38"/></g>
+ <g id="apple3"><g transform="scale(.73)"><use xlink:href="#_apple" x="-73"/><use xlink:href="#_apple"/><use xlink:href="#_apple" x="73"/></g></g>
+ <g id="laptop"><use xlink:href="#_pc"/></g>
+ <g id="phone"><use xlink:href="#_phone"/></g>
+ <g id="tv"><path d="M-22 44H22M0 32V44M-16-51L0-36L16-51" class="line"/><rect x="-60" y="-36" width="120" height="70" rx="6" class="ink"/><rect x="-55" y="-31" width="110" height="60" class="aqua"/><path d="M-8-15L14 0L-8 15Z"/></g>
+ <g id="train"><use xlink:href="#_train"/></g>
+ <g id="metro"><path d="M-67 48V0A67 59 0 0 1 67 0V48Z" fill="#b7cbd4"/><path d="M-56 48V0A56 49 0 0 1 56 0V48Z" class="ink"/><use xlink:href="#_train" transform="scale(.88)"/></g>
+ <g id="taxi"><path class="sun" d="M-65 22V0L-42-7L-23-29H22L44-6L65 1V22Z"/><path d="M-31-7L-18-23H-5V-7ZM3-23H18L33-7H3Z"/><path class="red" d="M-12-29V-39H12V-29Z"/><circle class="ink" cx="-39" cy="22" r="11"/><circle class="ink" cx="39" cy="22" r="11"/><path d="M-14 8H15" stroke-width="6" stroke-dasharray="4 6"/></g>
+ <g id="plane" transform="rotate(-28)"><path d="M-60-30H-48L-32-9H-6L-26-54H-11L22-9H53Q78 0 53 9H22L-11 54H-26L-6 9H-32L-48 30H-60L-53 0Z"/><path d="M-30 0H35" stroke="#3888c9" stroke-width="6" stroke-dasharray="2 10"/></g>
+ <g id="tea"><path class="aqua" d="M-34-14H34L26 37H-26Z"/><ellipse cy="-14" rx="34" ry="8" fill="#c4d878"/><path d="M7-12Q40-40 44 8" class="line"/><rect x="36" y="8" width="16" height="18" class="sun"/><path d="M-15-32Q-24-39-15-47" class="line"/></g>
+ <g id="water"><path fill="#b1dff7" d="M-33-40H33L24 42H-24Z"/><path d="M-32-39H32L29-10Q14-17 0-10T-29-10Z"/><circle cx="9" cy="10" r="5"/><circle cx="-9" cy="22" r="3"/></g>
+ <g id="milk"><path d="M-29-26L-15-45H16L30-26V45H-29Z"/><path class="blue" d="M-29-26H30V-8H-29ZM-29 29H30V45H-29Z"/><path fill="#76b9ec" d="M0-3Q-21 23 0 23T0-3Z"/></g>
+ <g id="cat"><use xlink:href="#_cat"/></g>
+ <g id="dog"><use xlink:href="#_face"/><path fill="#a76b46" d="M-23-27Q-52-49-54 10Q-32 32-23-27ZM23-27Q52-49 54 10Q32 32 23-27Z"/><path class="red" d="M-6 17V24Q0 34 6 24V17Z"/></g>
+ <g id="bird"><use xlink:href="#_bird"/></g>
+ <g id="rain"><use xlink:href="#_rain"/></g>
+ <g id="book"><use xlink:href="#_book"/></g>
+ <g id="clock310"><use xlink:href="#_clock"/><path d="M0 0L27 2" stroke-width="6"/><path d="M0 0L33-19" stroke="#d74735" stroke-width="4"/><circle r="3"/></g>
+ <g id="clock830"><use xlink:href="#_clock"/><path d="M0 0L-26 7" stroke-width="6"/><path d="M0 0V38" stroke="#d74735" stroke-width="4"/><circle r="3"/></g>
+ <g id="clock8"><use xlink:href="#_clock"/><path d="M0 0L-23 14" stroke-width="6"/><path d="M0 0V-38" stroke="#d74735" stroke-width="4"/><circle r="3"/></g>
+ <g id="clock515"><use xlink:href="#_clock"/><path d="M0 0L10 25" stroke-width="6"/><path d="M0 0H38" stroke="#d74735" stroke-width="4"/><circle r="3"/></g>
+ <g id="chair"><use xlink:href="#_chair"/></g>
+ <g id="egg"><use xlink:href="#_egg" x="-35"/><use xlink:href="#_egg" x="35"/></g>
+ <g id="phonechair"><use xlink:href="#_chair"/><use xlink:href="#_phone" transform="translate(0 -23) scale(.43)"/></g>
+ <g id="phoneunder"><use xlink:href="#_chair"/><use xlink:href="#_phone" transform="translate(0 46) rotate(90) scale(.48)"/></g>
+ <g id="phonetable"><use xlink:href="#_desk"/><use xlink:href="#_phone" transform="translate(0 -31) scale(.57)"/></g>
+ <g id="chairdesk"><use xlink:href="#_desk" transform="translate(-32 0) scale(.85)"/><use xlink:href="#_chair" transform="translate(47 8) scale(.8)"/></g>
+ <g id="laptopdesk"><use xlink:href="#_desk"/><use xlink:href="#_pc" transform="translate(0 -32) scale(.68)"/></g>
+ <g id="laptop2"><use xlink:href="#_desk" transform="scale(1.36 1)"/><use xlink:href="#_pc" transform="translate(34 -28) scale(.58)"/><use xlink:href="#_pc" transform="translate(-34 -28) scale(.58)"/></g>
+ <g id="pants" class="blue"><use xlink:href="#_pants"/></g>
+ <g id="pants2" class="blue"><g transform="scale(.89)"><use xlink:href="#_pants" x="-43"/><use xlink:href="#_pants" x="43"/></g></g>
+ <g id="pants3" class="blue"><g transform="scale(.63)"><use xlink:href="#_pants" x="-85"/><use xlink:href="#_pants"/><use xlink:href="#_pants" x="85"/></g></g>
+ <g id="whitepants"><use xlink:href="#_pants"/></g>
+ <g id="soccer"><use xlink:href="#_ball"/></g>
+ <g id="basketball"><circle r="45" fill="#f79a4b"/><path class="line" d="M-45 0H45M0-45V45M-28-35Q0 0-28 35M28-35Q0 0 28 35"/></g>
+ <g id="swim"><circle cx="28" cy="-11" r="16" fill="#ffd3a4"/><path class="blue" d="M-50 16L-14-7L-31-23L-47-8Q-59-5-54-19L-33-40L17 3L1 20Z"/><path stroke="#2686be" stroke-width="6" class="line" d="M-64 17Q-48 2-32 17T0 17T32 17T64 17M-64 35Q-48 20-32 35T0 35T32 35T64 35"/></g>
+ <g id="phonewatch"><use xlink:href="#_phone" x="-33"/><use xlink:href="#_watch" x="33"/></g>
+ <g id="sun"><circle r="30" class="sun"/><path d="M0-53V-40M0 53V40M-53 0H-40M53 0H40M-37-37L-28-28M37 37L28 28M37-37L28-28M-37 37L-28 28" stroke="#ee9c43" stroke-width="7"/></g>
+ <g id="kids"><use xlink:href="#_kid" x="-32"/><use xlink:href="#_kid" x="32"/><path class="red" d="M20-5H44L55 26H9Z"/><circle cx="54" cy="-36" r="7" class="ink"/></g>
+ <g id="coffee"><use xlink:href="#_coffee"/></g>
+ <g id="bookunder"><use xlink:href="#_desk" y="-18"/><use xlink:href="#_book" transform="translate(0 22) rotate(90) scale(.65)"/></g>
+ <g id="bag"><use xlink:href="#_bag"/></g>
+ <g id="snow"><use xlink:href="#_cloud"/><path d="M-30 19V43M-42 31H-18M-39 22L-21 40M-39 40L-21 22M18 28V52M6 40H30M9 31L27 49M9 49L27 31M36 12V28M28 20H44" stroke="#3888c9"/></g>
+ <g id="elevator"><path class="blue" d="M-51-43H37V47H-51Z"/><path d="M-43-22H29V47H-43ZM-7-22V47"/><path class="ink" d="M-22-28L-16-36L-10-28ZM-3-36H9L3-28ZM48 0L55-10L62 0ZM48 10H62L55 20Z"/></g>
+ <g id="shoesbag"><use xlink:href="#_bag" x="37"/><path class="red" d="M-69-35H-47Q-37-19-15-19L-9-3H-69ZM-69 6H-47Q-37 22-15 22L-9 38H-69Z"/><path d="M-69-10H-13M-69 31H-13"/></g>
+ <g id="breadbanana"><path class="sun" d="M-51-19C-88-51-23-62-10-39Q2-31-12-19V20H-51Z"/><path d="M-40-26L-30-37M-26-25L-20-32"/><path fill="#ffdf58" d="M43-34L52-39L58-19Q67 49-36 43L-40 37Q51 18 43-34Z"/></g>
+ <g id="broken"><use xlink:href="#_cat" transform="translate(-30 -15) scale(.89)"/><path d="M27 9L20 24L33 32L19 47Q-27 18 27 9ZM43 8L36 24L49 33L34 51Q98 39 68 13Z"/><path d="M-17 37L-7 51L-30 52Z" class="aqua"/></g>
+ <g id="bowlfridge"><use xlink:href="#_fridge" transform="translate(0 14) scale(.86)"/><use xlink:href="#_bowl" transform="translate(0 -37) scale(.85)"/></g>
+ <g id="park"><rect x="-74" y="-49" width="148" height="98" rx="6" fill="#fff8e8"/><path d="M-20-49Q10-7-16 9T-15 49" stroke="#469dc8" stroke-width="18" class="line"/><use xlink:href="#_tree" transform="translate(26 4) scale(.83)"/><use xlink:href="#_tree" transform="translate(51 17) scale(.64)"/><path class="red" d="M-56-37L-46-9L-56-14L-66-9Z"/><path d="M-56-14V-1M-63 23V7L-49 23V7" class="line"/></g>
+ <g id="music"><use xlink:href="#_pc" x="-20" y="10"/><path stroke-width="6" class="line" d="M29-4C22-57 79-57 69-4M-39 6V-9L-19-13V2"/><circle cx="-43" cy="6" r="5" class="ink"/><circle cx="-23" cy="2" r="5" class="ink"/><rect x="22" y="-13" width="16" height="29" rx="6" class="red"/><rect x="60" y="-13" width="16" height="29" rx="6" class="red"/></g>
+ <g id="umbrella"><path d="M0-51V37Q0 59 20 46L22 37" class="line" stroke-width="6"/><path class="red" d="M-58 3C-54-56 54-56 58 3Q38-11 20 3Q0-11-20 3Q-38-11-58 3Z"/><path d="M-20 3Q-16-25 0-40Q16-25 20 3" class="line"/></g>
+ <g id="books"><use xlink:href="#_book" transform="translate(-32 -5) scale(1.18)"/><use xlink:href="#_book" transform="translate(48 14) scale(.65)"/></g>
+ <g id="door"><use xlink:href="#_grid"/><path class="line" stroke-width="6" d="M-6-42L1-32M-4-21V42M10-36H42V40H29"/></g>
+ <g id="horse"><use xlink:href="#_grid"/><path class="line" stroke-width="6" d="M-6-37H32L27-3M3-24L-2-3H43L37 39H23M-9 16H26"/></g>
+ <g id="again"><use xlink:href="#_grid"/><path class="line" stroke-width="6" d="M-6-30H36Q25 20-10 39M-2-12Q10 20 44 39"/></g>
+ <g id="child"><use xlink:href="#_grid"/><path class="line" stroke-width="6" d="M-6-37H39L16-15V40H4M-9 0H45"/></g>
+ <g id="inch"><use xlink:href="#_grid"/><path class="line" stroke-width="6" d="M-8-17H46M29-43V39H15M-3-2L8 13"/></g>
+</svg>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duyệt đề A · HSK 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#152a42;font:16px/1.55 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:26px}
+header,nav,.row,.choices,.tracks{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:20px}
+h1{margin:2px 0;font-size:clamp(23px,4vw,32px);letter-spacing:-.7px}
+small,summary{color:#176254;font-weight:700}
+nav{position:sticky;top:0;background:#f4f6fa;z-index:2;border-bottom:1px solid #cfd8e1;padding:12px 0}
+select,button{color:inherit;border:1px solid #bac9d5;background:white;border-radius:9px;font:inherit;padding:8px;min-height:44px}
+button,summary,select{cursor:pointer}
+label{display:flex;align-items:center;gap:8px}
+#count{margin-left:auto}
+article{background:white;border:1px solid #dce4ed;border-radius:16px;padding:22px;margin:18px 0;break-inside:avoid}
+h2{font-size:20px;line-height:1.45;margin:0 0 15px;font-weight:600}
+.meta{font-size:14px;font-weight:650;color:#45607a;margin-bottom:10px}
+.choices{align-items:stretch}
+.choice{min-width:95px;flex:1;background:#f4f6fa;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:9px;font-size:19px}
+.choice b{font-size:13px;color:#43637d}
+.choice.pic{flex-flow:column;gap:2px}
+.choice img{width:100%;max-width:150px}
+.prompt{width:164px}
+[lang=zh]{font-family:'Noto Sans CJK SC','Microsoft Yahei',sans-serif}
+summary{padding:14px 0 2px}
+.notes{white-space:pre-line;border-left:3px solid #38a08b;padding:4px 14px;margin-top:8px;overflow-wrap:anywhere}
+.tracks{margin:14px 0}
+audio{height:40px;width:245px;max-width:100%}
+strong{color:#11624e}
+@media(max-width:620px){main{padding:14px}article{padding:15px}.choice{flex:1 1 39%}#count{margin-left:0}nav{position:static}.tracks audio{width:100%}}
+@media print{nav,.tracks,button{display:none}article{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>HSK 3.0　/　ĐỀ LUYỆN A</small><h1>Phiếu duyệt nội dung</h1></div>
+<label>Cấp <select id="level"><option value="hsk1">HSK 1</option><option value="hsk2">HSK 2</option><option value="hsk3">HSK 3</option></select></label></header>
+<div id="info">Mở trang bằng máy chủ HTTP tại thư mục gốc dự án.</div>
+<nav><select id="skill" aria-label="Kỹ năng"></select><button id="toggle">Mở lời giải</button><span id="count" role="status"></span></nav>
+<section id="items"></section>
+</main>
+<script type="module">
+import {practicePapers} from './index.mjs';
+import {prepare} from '../../bank.mjs';
+const papers=practicePapers();
+const byId=id=>document.getElementById(id);
+const level=byId('level'), filter=byId('skill'), toggle=byId('toggle'), section=byId('items');
+const skills={listen:'Nghe',read:'Đọc',write:'Viết'};
+const types={'sound-picture':'Chọn tranh',reply:'Chọn lời đáp','dialog-picture':'Ghép hội thoại với tranh',
+'sentence-question':'Nghe câu','dialog-question':'Nghe hội thoại','talk-question':'Nghe đoạn nói',
+'text-picture':'Ghép câu với tranh',match:'Ghép câu',gap:'Điền từ',reading:'Đọc hiểu',
+component:'Bộ phận còn thiếu',hanzi:'Viết chữ Hán',sentence:'Đặt câu theo tranh'};
+const url=file=>new URL('../../../../'+file,location.href).href;
+const letter=i=>'ABCDEF'[i];
+const add=(parent,tag,content='',cls='')=>{
+ const e=document.createElement(tag);
+ e.textContent=content;
+ e.className=cls;
+ parent.append(e);
+ return e;
+};
+function picture(parent,path,alt,cls=''){
+ const el=add(parent,'img','',cls);
+ el.src=url(path);
+ el.alt=alt;
+}
+let opened=false;
+function render(changeLevel){
+ document.querySelectorAll('audio').forEach(a=>a.pause());
+ const paper=papers.find(p=>p.level===level.value);
+ const {format,slots}=prepare(paper);
+ if(changeLevel){
+   filter.replaceChildren(new Option('Tất cả kỹ năng','all'));
+   for(const s of new Set(slots.map(x=>x.skill))) filter.add(new Option(skills[s],s));
+ }
+ byId('info').textContent=paper.questions.length+' câu · '+format.minutes+' phút · Bản soạn thử. Các đoạn thu tách riêng để nghe lại.';
+ section.replaceChildren();
+ paper.questions.forEach((q,i)=>{
+   const {part,skill}=slots[i];
+   if(filter.value!=='all'&&filter.value!==skill)return;
+   const card=add(section,'article');
+   add(card,'div','Câu '+(i+1)+'　/　'+skills[skill]+' '+part+'　·　'+types[q.kind],'meta');
+   const h=add(card,'h2',q.prompt);
+   if(!/[a-z]/i.test(q.prompt))h.lang='zh';
+   if(q.image)picture(card,q.image,'Hình của câu '+(i+1),'prompt');
+   if(q.pinyin)add(card,'p',q.pinyin);
+   if(q.audio){
+     const tracks=add(card,'div','','tracks');
+     q.audio.clips.forEach((c,j)=>{
+       const a=add(tracks,'audio');
+       a.controls=true;
+       a.preload='none';
+       a.src=url(c.src);
+       a.setAttribute('aria-label','Câu '+(i+1)+', đoạn '+(j+1));
+     });
+   }
+   if(q.options){
+     const choices=add(card,'div','','choices');
+     const pic=q.kind.endsWith('picture');
+     q.options.forEach((s,j)=>{
+       const box=add(choices,'div','',pic?'choice pic':'choice');
+       add(box,'b',letter(j));
+       if(pic)picture(box,s,'Tranh '+letter(j));
+       else add(box,'span',s).lang='zh';
+     });
+   }
+   const detail=add(card,'details');
+   detail.open=opened;
+   add(detail,'summary','Đáp án và giải thích');
+   const answer=q.accepted?.join(' / ')??(q.kind==='sentence'?'Chờ người chấm':letter(q.key));
+   add(detail,'strong',answer);
+   add(detail,'div',q.explanation,'notes');
+ });
+ byId('count').textContent=section.children.length+' câu';
+ window.scrollTo(0,0);
+}
+document.addEventListener('play',e=>{
+ if(e.target.tagName==='AUDIO')document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()});
+},true);
+toggle.onclick=()=>{
+ opened=!opened;
+ section.querySelectorAll('details').forEach(e=>e.open=opened);
+ toggle.textContent=opened?'Đóng lời giải':'Mở lời giải';
+};
+level.onchange=()=>render(true);
+filter.onchange=()=>render(false);
+render(true);
+</script>
+</body>
+</html>
