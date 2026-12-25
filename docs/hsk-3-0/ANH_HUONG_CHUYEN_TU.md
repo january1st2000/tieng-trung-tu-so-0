@@ -70,6 +70,118 @@ Tên bài và cách chia có thể đổi khi soạn.
 | bai-22 | Số và năm | 10 | 百 千 一半 今年 去年 | 明年 星期日 星期天 国 你好 |
 | Cộng | | 137 | 61 thẻ | 77 mục |
 
+## Nghĩa của các mục phải soạn
+
+105 mục của nhóm 2 và nhóm 3 đều đã ghi nghĩa. **Nghĩa do AI soạn, chưa có giáo viên duyệt.** 95 nghĩa bổ sung sau cùng đã so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT), trừ năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Đây mới là nghĩa để soạn bài: câu mẫu, âm thanh, cách viết chưa có, và chưa có mục nào trong bảng được đưa lên trang.
+
+| Nhóm | Mục | Pinyin | Cấp | Nghĩa | Bài |
+| --- | --- | --- | --- | --- | --- |
+| 2, soạn thẻ | 早 | zǎo | 1 | sớm | bai-13 |
+| 2, soạn thẻ | 晚 | wǎn | 1 | muộn | bai-13 |
+| 2, soạn thẻ | 早饭 | zǎofàn | 1 | bữa sáng | bai-13 |
+| 2, soạn thẻ | 午饭 | wǔfàn | 1 | bữa trưa | bai-13 |
+| 2, soạn thẻ | 白天 | báitiān | 1 | ban ngày | bai-13 |
+| 2, soạn thẻ | 睡 | shuì | 1 | ngủ | bai-13 |
+| 2, soạn thẻ | 天 | tiān | 1 | ngày | bai-13 |
+| 2, soạn thẻ | 这个 | zhège | 1 | cái này | bai-14 |
+| 2, soạn thẻ | 那个 | nàge | 1 | cái kia | bai-14 |
+| 2, soạn thẻ | 哪个 | nǎge | 1 | cái nào | bai-14 |
+| 2, soạn thẻ | 这里 | zhèlǐ | 1 | ở đây, chỗ này | bai-14 |
+| 2, soạn thẻ | 那里 | nàlǐ | 1 | ở kia, chỗ kia | bai-14 |
+| 2, soạn thẻ | 这儿 | zhèr | 1 | ở đây (khẩu ngữ) | bai-14 |
+| 2, soạn thẻ | 那儿 | nàr | 1 | ở kia (khẩu ngữ) | bai-14 |
+| 2, soạn thẻ | 这边 | zhèbiān | 1 | bên này | bai-14 |
+| 2, soạn thẻ | 那边 | nàbiān | 1 | bên kia | bai-14 |
+| 2, soạn thẻ | 外边 | wàibian | 1 | bên ngoài | bai-14 |
+| 2, soạn thẻ | 边 | biān | 1 | bên, phía | bai-14 |
+| 2, soạn thẻ | 前 | qián | 1 | trước | bai-14 |
+| 2, soạn thẻ | 后 | hòu | 1 | sau | bai-14 |
+| 2, soạn thẻ | 这些 | zhèxiē | 1 | những cái này | bai-15 |
+| 2, soạn thẻ | 那些 | nàxiē | 1 | những cái kia | bai-15 |
+| 2, soạn thẻ | 哪些 | nǎxiē | 1 | những cái nào | bai-15 |
+| 2, soạn thẻ | 一些 | yìxiē | 1 | một ít, một vài | bai-15 |
+| 2, soạn thẻ | 有些 | yǒuxiē | 1 | có những | bai-15 |
+| 2, soạn thẻ | 有的 | yǒude | 1 | có (người, cái) thì | bai-15 |
+| 2, chỉ giảng | 只 | zhī | 1 | con, chiếc (để đếm) | bai-15 |
+| 2, soạn thẻ | 店 | diàn | 1 | cửa hàng, tiệm | bai-15 |
+| 2, soạn thẻ | 书店 | shūdiàn | 1 | hiệu sách | bai-15 |
+| 2, soạn thẻ | 包子 | bāozi | 1 | bánh bao | bai-16 |
+| 2, soạn thẻ | 饺子 | jiǎozi | 1 | sủi cảo | bai-16 |
+| 2, soạn thẻ | 饭 | fàn | 1 | cơm; bữa ăn | bai-16 |
+| 2, soạn thẻ | 有点儿 | yǒudiǎnr | 1 | hơi (điều không vừa ý) | bai-16 |
+| 2, soạn thẻ | 上学 | shàngxué | 1 | đi học | bai-17 |
+| 2, soạn thẻ | 上课 | shàngkè | 1 | vào học, lên lớp | bai-17 |
+| 2, soạn thẻ | 下课 | xiàkè | 1 | tan học, hết tiết | bai-17 |
+| 2, soạn thẻ | 小学 | xiǎoxué | 1 | trường tiểu học | bai-17 |
+| 2, soạn thẻ | 中学 | zhōngxué | 1 | trường trung học | bai-17 |
+| 2, soạn thẻ | 小学生 | xiǎoxuéshēng | 1 | học sinh tiểu học | bai-17 |
+| 2, soạn thẻ | 中学生 | zhōngxuéshēng | 1 | học sinh trung học | bai-17 |
+| 2, soạn thẻ | 大学生 | dàxuéshēng | 1 | sinh viên | bai-17 |
+| 2, soạn thẻ | 读书 | dúshū | 1 | đọc sách; đi học | bai-17 |
+| 2, soạn thẻ | 学 | xué | 1 | học | bai-17 |
+| 2, soạn thẻ | 汉字 | Hànzì | 1 | chữ Hán | bai-17 |
+| 2, soạn thẻ | 第 | dì | 1 | thứ (đứng trước số) | bai-17 |
+| 2, soạn thẻ | 男朋友 | nánpéngyou | 1 | bạn trai (người yêu) | bai-18 |
+| 2, soạn thẻ | 女朋友 | nǚpéngyou | 1 | bạn gái (người yêu) | bai-18 |
+| 2, soạn thẻ | 小朋友 | xiǎopéngyǒu | 1 | em nhỏ, bạn nhỏ | bai-18 |
+| 2, soạn thẻ | 家人 | jiārén | 1 | người nhà | bai-18 |
+| 2, soạn thẻ | 女士 | nǚshì | 1 | bà, cô (lịch sự) | bai-18 |
+| 2, soạn thẻ | 你们 | nǐmen | 1 | các bạn | bai-18 |
+| 2, soạn thẻ | 他们 | tāmen | 1 | họ | bai-18 |
+| 2, soạn thẻ | 她们 | tāmen | 1 | họ (toàn nữ) | bai-18 |
+| 2, soạn thẻ | 它们 | tāmen | 1 | chúng nó (vật, con vật) | bai-18 |
+| 2, soạn thẻ | 们 | men | 1 | (chỉ nhiều người) | bai-18 |
+| 2, soạn thẻ | 事 | shì | 1 | việc, chuyện | bai-19 |
+| 2, soạn thẻ | 没事 | méishì | 1 | không sao; rảnh | bai-19 |
+| 2, soạn thẻ | 车 | chē | 1 | xe | bai-19 |
+| 2, soạn thẻ | 火车 | huǒchē | 1 | tàu hỏa | bai-19 |
+| 2, soạn thẻ | 病 | bìng | 1 | bệnh; ốm | bai-20 |
+| 2, soạn thẻ | 看病 | kànbìng | 1 | đi khám bệnh | bai-20 |
+| 2, soạn thẻ | 请问 | qǐngwèn | 1 | cho hỏi, xin hỏi | bai-20 |
+| 2, soạn thẻ | 听见 | tīngjiàn | 1 | nghe thấy | bai-20 |
+| 2, soạn thẻ | 不要 | búyào | 1 | đừng | bai-20 |
+| 2, soạn thẻ | 好玩儿 | hǎowánr | 1 | vui, thú vị | bai-21 |
+| 2, soạn thẻ | 好看 | hǎokàn | 1 | đẹp; hay (phim, sách) | bai-21 |
+| 2, soạn thẻ | 好听 | hǎotīng | 1 | hay, êm tai | bai-21 |
+| 2, soạn thẻ | 唱 | chàng | 1 | hát | bai-21 |
+| 2, soạn thẻ | 歌 | gē | 1 | bài hát | bai-21 |
+| 2, soạn thẻ | 电影院 | diànyǐngyuàn | 1 | rạp chiếu phim | bai-21 |
+| 2, soạn thẻ | 雨 | yǔ | 1 | mưa | bai-21 |
+| 2, soạn thẻ | 见 | jiàn | 1 | gặp; thấy | bai-21 |
+| 2, soạn thẻ | 明年 | míngnián | 1 | sang năm | bai-22 |
+| 2, soạn thẻ | 星期日 | xīngqīrì | 1 | Chủ nhật | bai-22 |
+| 2, soạn thẻ | 星期天 | xīngqītiān | 1 | Chủ nhật (khẩu ngữ) | bai-22 |
+| 2, soạn thẻ | 国 | guó | 1 | nước, quốc gia | bai-22 |
+| 2, soạn thẻ | 你好 | nǐ hǎo | 1 | xin chào | bai-22 |
+| 3, từ bù | 商场 | shāngchǎng | 2 | trung tâm mua sắm | hsk2-1 |
+| 3, từ bù | 门口 | ménkǒu | 2 | cửa ra vào, trước cửa | hsk2-1 |
+| 3, từ bù | 红茶 | hóngchá | 2 | hồng trà, trà đen | hsk2-1 |
+| 3, từ bù | 绿茶 | lǜchá | 2 | trà xanh | hsk2-1 |
+| 3, từ bù | 奶茶 | nǎichá | 2 | trà sữa | hsk2-1 |
+| 3, từ bù | 网上 | wǎngshang | 2 | trên mạng | hsk2-1 |
+| 3, từ bù | 本子 | běnzi | 2 | quyển vở | hsk2-1 |
+| 3, từ bù | 公交车 | gōngjiāochē | 2 | xe buýt | hsk2-2 |
+| 3, từ bù | 打车 | dǎchē | 2 | bắt taxi, gọi xe | hsk2-2 |
+| 3, từ bù | 路上 | lùshang | 2 | trên đường | hsk2-2 |
+| 3, từ bù | 出门 | chūmén | 2 | ra khỏi nhà | hsk2-2 |
+| 3, từ bù | 回来 | huílái | 2 | về, quay lại (phía người nói) | hsk2-2 |
+| 3, từ bù | 有时 | yǒushí | 2 | có lúc, đôi khi | hsk2-2 |
+| 3, từ bù | 周 | zhōu | 2 | tuần | hsk2-2 |
+| 3, từ bù | 姓名 | xìngmíng | 2 | họ tên | hsk2-3 |
+| 3, từ bù | 高中 | gāozhōng | 2 | trường cấp ba | hsk2-10 |
+| 3, từ bù | 开学 | kāixué | 2 | khai giảng, vào năm học | hsk2-10 |
+| 3, từ bù | 从小 | cóngxiǎo | 2 | từ nhỏ | hsk2-10 |
+| 3, từ bù | 名 | míng | 2 | vị, người (đếm người) | hsk2-11 |
+| 3, từ bù | 间 | jiān | 2 | gian, phòng (đếm phòng) | hsk2-11 |
+| 3, từ bù | 男孩儿 | nánháir | 2 | bé trai | hsk2-11 |
+| 3, từ bù | 女孩儿 | nǚháir | 2 | bé gái | hsk2-11 |
+| 3, từ bù | 外国 | wàiguó | 2 | nước ngoài | hsk2-11 |
+| 3, từ bù | 词 | cí | 2 | từ (trong câu) | hsk2-13 |
+| 3, từ bù | 不错 | búcuò | 2 | khá tốt, không tệ | hsk2-15 |
+| 3, từ bù | 手 | shǒu | 2 | tay, bàn tay | hsk2-15 |
+| 3, từ bù | 小孩儿 | xiǎoháir | 2 | trẻ con | hsk2-16 |
+| 3, từ bù | 头 | tóu | 2 | đầu | hsk2-16 |
+
 ## Số thẻ từng cấp
 
 | Cấp | Bài bây giờ | Thẻ bây giờ | Chuyển đi hoặc đến | Thẻ soạn mới | Bài sau chặng 2 | Thẻ sau chặng 2 |

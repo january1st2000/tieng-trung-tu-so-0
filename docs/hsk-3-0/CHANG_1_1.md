@@ -1,6 +1,6 @@
 # Chặng 1.1: sửa sau khi Codex đánh giá PR 8
 
-Ngày 25/12/2026. Nhánh `claude/hsk-3-0-chang-1-1`, từ `main` ở `d87b444`. Chưa gộp, chưa lên trang. Chưa chuyển từ nào của chặng 2, nội dung 63 bài không đổi.
+Ngày 25/12/2026. Nhánh `claude/hsk-3-0-chang-1-1`, từ `main` ở `d87b444`. Chưa gộp, chưa lên trang. Chưa chuyển từ nào của chặng 2. Nội dung 63 bài chỉ đổi một chỗ: bảng phân biệt ở hsk3-26 thêm một dòng và một câu mẫu cho 起来 chỉ hướng (P1-03).
 
 ## Kết quả kiểm từng phát hiện
 
@@ -104,6 +104,33 @@ Codex xác nhận năm điểm của lần ba đã sửa xong, và tìm ra P0-03
 
 **Kiểm thử thêm:** bốn mức 0, 10, 120, 300 ký tự, có và không có bản hoàn tác; lần lượt từng ngăn trong năm ngăn không ghi được; quét 301 mức trống từ 0 đến 900 ký tự; và cả luồng trên trang với bộ nhớ thật của ba trình duyệt.
 
+## Lần nghiệm thu thứ năm của Codex (QA `6a8eecd`, chạy trên `ec1c9d3`)
+
+QA này chạy trên `ec1c9d3`. P0-03 đã sửa ở `c72f158`, xem mục trên. Ca `atomic-answer` của Codex chạy trên bản này đạt. Ba điểm còn lại đều đúng, tái hiện được trên `c72f158`.
+
+| Phát hiện | Trước (`c72f158`) | Sau |
+|---|---|---|
+| P0-04. Hai tab cùng phiên nghe chép, tab A hết chỗ gõ 你好吗, tab B lưu 明天, cùng n = 3 | Có chỗ lại, A ghi bù đè mất 明天 | 明天 còn nguyên từng chữ. Tab A chuyển sang bản đó và nhắc lại chữ 你好吗 chưa lưu |
+| P1-03. HSK 2 mục 51 và HSK 3 mục 59 dùng chung 孩子突然哭起来了 | Mục chỉ hướng có câu mẫu chỉ sự bắt đầu | Mục 51 dùng 老师来了，大家都站起来了, mục 59 giữ câu cũ. Hai mục vẫn là “Giảng chưa đủ” |
+| P2-03. 95 dòng của `moves-2.tsv` thiếu nghĩa (68 mục thêm, 27 từ bù) | Công cụ không báo | Đủ nghĩa cả 166 dòng. Tài liệu in bảng 105 mục phải soạn. Dòng nào thiếu nghĩa thì công cụ dừng và báo |
+
+**P0-04, nguyên nhân.** Trang chỉ so số lần ghi `n`. Hai tab cùng đi từ một bản thì `n` bằng nhau, nên trang tưởng không ai ghi thêm. Nếu tab A ghi hỏng nhiều lần thì `n` của A còn lớn hơn, cũng đè.
+
+**P0-04, cách sửa.** Mỗi tab nhớ nguyên chữ của bản trên máy mà nó dựa vào. Trước khi ghi bù, mở lại, sao lưu hay nhận thao tác mới, trang so chữ trên máy với bản gốc đó:
+- Không ai ghi thêm, hoặc tab kia chỉ mở ra xem: ghi bù phần của tab này.
+- Tab kia đã làm thêm: bản của tab kia ở lại trên máy, tab này chuyển sang bản đó.
+- Đề thi thử còn cùng một phần thi: giữ đáp án của cả hai tab. Cùng một câu thì theo bản đã lưu trên máy.
+
+**P0-04, giới hạn cần biết.**
+- Khi hai bài luyện tập xung đột, vị trí và câu trả lời trong lượt theo tab đã lưu được. Trang chỉ nhắc lại chữ đang gõ, không ghép hai lượt.
+- WebKitGTK báo thay đổi giữa hai tab chậm khoảng 40 đến 60 mili giây khi bộ nhớ đầy. Trong khoảng đó tab này vẫn đọc thấy bản cũ, nên không có cách nào phát hiện bằng localStorage. Ca kiểm thử đợi tab A đọc được bản của B rồi mới đi tiếp.
+
+**P1-03.** Bảng “Động từ + 来, 去, 起来” ở hsk3-26 tách 起来 thành hai dòng: hướng lên, và bắt đầu. Câu mới có âm thanh, tạo bằng cùng công cụ và giọng với các câu khác, máy nghe lại khớp đủ chữ; chưa có người bản ngữ nghe. `tools/build-grammar.js` nay kiểm nghĩa của câu mẫu ở mọi mục về bổ ngữ xu hướng (HSK 2 mục 49, 51; HSK 3 mục 58, 59). Đã liệt kê các câu mẫu dùng chung cho hai mục trở lên: ngoài cặp này còn 14 câu, không cặp nào khác về bổ ngữ xu hướng.
+
+**P2-03.** Nghĩa do AI soạn, so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT). Năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Chưa có giáo viên duyệt. Câu mẫu, âm thanh, cách viết của 105 mục là việc của chặng 2, chưa làm.
+
+**QA của Codex chạy trên bản này**, từ bản chép riêng, không sửa: `academic.js` không còn lỗi; `data.test.js` 12 trên 12; `audit.test.js` 14 trên 14; `audit.js` thường và mô phỏng đều không có lỗi, còn 297 mục cần người xem; `quota-browser.js` trên Chromium 17 trên 17, gồm `two-tabs`. Chưa chạy `quota-browser.js` trên Firefox và WebKit của Playwright, vì máy này không có; hai trình duyệt đó dùng ca tương đương trong `tests/regress-browser.js`.
+
 ## Số liệu trước và sau
 
 | | Trước (PR 8) | Sau |
@@ -161,11 +188,12 @@ Các cảnh báo còn lại, đã đọc từng dòng trừ ba nhóm lệch cấ
 
 | Bộ | Kết quả |
 |---|---|
-| `npm test` | 213 trên 213 |
+| `npm test` | 219 trên 219 |
 | Màn hình, bản thường | 90 trên 90 |
 | Màn hình, bản đóng gói | 90 trên 90. Hai ca âm thanh có giới hạn giờ từng trượt khi máy tải nặng: một ca quá giờ, một ca đếm dư một tiếng. Chạy lại trọn bộ, mỗi lượt hai phần, thì đạt đủ |
 | Ghi âm | 15 trên 15 khi chạy riêng. Lần trước có việc khác chạy cùng thì trượt 2 |
-| Hồi quy trên Chromium, Firefox, WebKitGTK | 28 trên 28 ở mỗi trình duyệt, gồm ba ca P0 với bộ nhớ thật của trình duyệt. Riêng ca ghi âm 3.2 trên WebKitGTK chập chờn: chạy riêng năm lần thì trượt một lần, ở cả `ec1c9d3` lẫn bản này. Chưa rõ nguyên nhân |
+| Hồi quy trên Chromium, Firefox, WebKitGTK | 29 trên 29 ở mỗi trình duyệt, gồm bốn ca P0 với bộ nhớ thật của trình duyệt. Lần này ca ghi âm 3.2 trên WebKitGTK đạt, nhưng ở lần trước nó chập chờn: chạy riêng năm lần thì trượt một lần, ở cả `ec1c9d3` lẫn bản này. Chưa rõ nguyên nhân |
+| Phép thử của lần năm chạy trên mã của `c72f158` | Trượt như mong đợi: 4 phép thử về hai tab (một trong đó chỉ trượt vì hàm mới chưa có), 2 phép thử về P1-03 và P2-03, và ca hai tab trên Chromium |
 | Phép thử P0-03 chạy trên mã của `ec1c9d3` | Trượt như mong đợi: 4 phép thử tính toán và 1 ca trên Chromium |
 | Dữ liệu tạo bằng `d87b444` rồi mở bằng nhánh này | Không khóa nào mất hay đổi, thêm một ngăn điểm. Lượt thi xong, lượt thi dở, bài dở, ghi chú, yêu thích còn đủ |
 | Phép thử mới chạy trên mã của `5669785` | Trượt như mong đợi: 11 phép thử tính toán (6 về bộ nhớ, 5 về từ, ngữ pháp, cách gọi số liệu) và cả 2 ca P0 trên Chromium |
@@ -179,5 +207,5 @@ Các cảnh báo còn lại, đã đọc từng dòng trừ ba nhóm lệch cấ
 - Giáo viên bản ngữ chưa xem bảng nghĩa và bảng ngữ pháp. AI đọc và ghi.
 - Danh sách 250 chữ viết tay chưa so với file gốc.
 - Đề mẫu chính thức và cấu trúc thi nói HSK 3: chưa tiếp cận được.
-- Chất lượng âm thanh không kiểm lại, vì chặng này không đổi file tiếng nào.
+- Chất lượng âm thanh không kiểm lại toàn kho. Chặng này thêm đúng một file tiếng, cho câu mẫu mới ở hsk3-26.
 - Chưa thử ghép với PR 4 và PR 7. Cả hai cũng sửa `js/mock.js`.

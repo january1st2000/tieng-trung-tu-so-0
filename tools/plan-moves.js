@@ -14,8 +14,10 @@ const impact = (lessons = baseline()) => {
   for (const m of moves) if (!match.HSK3.some(x => x.word === m.word && x.py === m.py && x.level === m.level) || m.level !== (m.kind === 'bu' ? 2 : 1)) bad.push(`${m.name}: không đúng mục HSK ${m.level} của đề cương`);
   // Thẻ chuyển đi phải đúng chữ, đúng cách đọc, đúng nghĩa và đúng bài ở bản mốc.
   for (const m of up) { const c = cardOf(m.zh); if (c?.lesson !== m.from || !reads(bare(m.word), m.py, c.w.py) || c.w.vi !== m.vi) bad.push(`${m.name}: không khớp thẻ ở ${m.from} của bản mốc`); }
+  // Mục nào cũng phải có nghĩa, vì người soạn bài và lần đối chiếu sau đều dựa vào đó để biết là nghĩa nào của chữ.
+  for (const m of moves) if (!m.vi) bad.push(`${m.name}: chưa ghi nghĩa`);
   // Mục mới trùng chữ với thẻ đang có thì khác nghĩa hoặc khác cách đọc: không được chuyển thẻ kia, cũng không được tạo thẻ thứ hai, vì lịch ôn lưu theo chữ.
-  const same = [...add, ...fills].filter(m => cardOf(m.zh)).map(m => ({ ...m, card: cardOf(m.zh) })); for (const m of same) if (reads(bare(m.word), m.py, m.card.w.py) && !m.vi) bad.push(`${m.name}: trang đã có thẻ, phải ghi rõ khác nghĩa thế nào`);
+  const same = [...add, ...fills].filter(m => cardOf(m.zh)).map(m => ({ ...m, card: cardOf(m.zh) })); for (const m of same) if (reads(bare(m.word), m.py, m.card.w.py) || m.vi === m.card.w.vi) bad.push(`${m.name}: trang đã có thẻ cùng cách đọc hoặc cùng nghĩa, không phải mục mới`);
   const isCard = m => !same.some(x => x.name === m.name);
   const table = lessons.filter(l => up.some(m => m.from === l.id)).map(l => {
     const out = up.filter(m => m.from === l.id).map(m => m.zh), rev = (l.review || []).length, before = l.words.length, after = before - out.length, [least, most] = LIMIT[l.level], fill = fills.filter(m => m.to === l.id).map(m => m.zh);
@@ -52,6 +54,8 @@ if (require.main === module) {
     ...table.map(t => `| ${t.id} | ${t.title} | ${t.before} | ${t.out.length} | ${t.low ? `**${t.after}**` : t.after} | ${t.least} | ${t.fill.length || ''} | ${t.end} | ${t.out.join(' ')} | ${t.fill.join(' ')} |`), `| Cộng | ${table.length} bài | | ${up.length} | | | ${fills.length} | | | |`, '',
     'Từ chuyển đi vẫn xuất hiện ở bài cũ trong mục gặp lại, có câu mẫu, không tạo thẻ thứ hai. Hội thoại và bài đọc cũ giữ nguyên.', '',
     `## Nhóm 1 và nhóm 2: ${fresh.length} bài HSK 1 đề xuất`, '', 'Tên bài và cách chia có thể đổi khi soạn.', '', '| Bài | Chủ đề | Từ mới của bài | Thẻ chuyển lên | Mục phải soạn |', '| --- | --- | --- | --- | --- |', ...fresh.map(l => `| ${l.id} | ${l.title} | ${l.n} | ${list(l.up)} | ${l.add.map(m => m.word + (isCard(m) ? '' : ` (${m.py}, chỉ giảng)`)).join(' ')} |`), `| Cộng | | ${up.length + newCards} | ${up.length} thẻ | ${add.length} mục |`, '',
+    '## Nghĩa của các mục phải soạn', '', `${add.length + fills.length} mục của nhóm 2 và nhóm 3 đều đã ghi nghĩa. **Nghĩa do AI soạn, chưa có giáo viên duyệt.** 95 nghĩa bổ sung sau cùng đã so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT), trừ năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Đây mới là nghĩa để soạn bài: câu mẫu, âm thanh, cách viết chưa có, và chưa có mục nào trong bảng được đưa lên trang.`, '',
+    '| Nhóm | Mục | Pinyin | Cấp | Nghĩa | Bài |', '| --- | --- | --- | --- | --- | --- |', ...[...add, ...fills].map(m => `| ${m.kind === 'bu' ? '3, từ bù' : isCard(m) ? '2, soạn thẻ' : '2, chỉ giảng'} | ${m.word} | ${m.py} | ${m.level} | ${m.vi} | ${m.to} |`), '',
     '## Số thẻ từng cấp', '', '| Cấp | Bài bây giờ | Thẻ bây giờ | Chuyển đi hoặc đến | Thẻ soạn mới | Bài sau chặng 2 | Thẻ sau chặng 2 |', '| --- | --- | --- | --- | --- | --- | --- |',
     ...[['hsk1', up.length, newCards, fresh.length], ['hsk2', -gone('hsk2'), fills.length, 0], ['hsk3', -gone('hsk3'), 0, 0]].map(([v, m, n, k]) => `| HSK ${v[3]} | ${at(v).length} | ${cards(v)} | ${m > 0 ? '+' : ''}${m} | ${n || ''} | ${at(v).length + k} | ${cards(v) + m + n} |`), '',
     `HSK 2 còn ${spare - fills.length} mục để lại cho chặng 3.`, ''];

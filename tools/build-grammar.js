@@ -19,6 +19,10 @@ const NUM = '[一两三四五六七八九十]+[个本张条杯件位只家]', FO
   '2.66': /^.+(请|让|叫)(我们|我|你|他|同事|朋友|客户)(喝|吃|看|写)(茶|咖啡|药|晚饭|书|电影|作业)/, '2.72': /(开|坐|站|穿|拿)着/, '3.61': /(听|看|买|吃|做)(得|不)(懂|见|到|完)/, '3.63': /.(极了|坏了)/, '3.67': /把.+(放|挂|写|送)(在|到)./,
   '3.70': /^.+被[^了]+(走|完|吃|坏)了/, '3.72': /(坐|站|笑|听)着(看|说|吃|做)/, '3.75': /(跟|和).+一样(高|大|热|冷|贵)/, '3.81': /(唱|做|写|说|打|开).{1,3}\1得./,
 };
+// Cùng một chữ 来, 去, 起来 mà ba nhóm mục dùng ba nghĩa khác nhau: chỉ hướng, bắt đầu, kéo dài. Câu mẫu phải đúng nghĩa của mục, nên động từ được ghi tay. Mục loại này có câu mẫu mà chưa ghi mẫu thì báo lỗi.
+const TO = '(出来|出去|过来|过去|回来|回去|进来|进去|起来|上来|上去|下来|下去)', MOVE = '[站走跑拿带搬跳飞坐爬送寄]', SENSE = {
+  '2.49': /[进出上下回过]([来去])/, '2.51': new RegExp(MOVE + TO), '3.58': /收下/, '3.59': /[哭笑唱说下吃跑聊]起来|爱上/,
+};
 const audit = lessons => {
   const by = Object.fromEntries(lessons.map(l => [l.id, l])), all = lessons.flatMap(l => sentences(l).map(t => [l.id, t])), level = l => +by[l].level.slice(3), bad = [];
   const out = rows.map(r => {
@@ -33,6 +37,7 @@ const audit = lessons => {
       const form = FORM[`${r['cấp']}.${r['mục']}`]; if (!form) err('mục công thức có bài tập mà chưa ghi mẫu để kiểm');
       else for (const t of [...drills.map(d => d.zh), flat(r['câu mẫu'].split(': ')[1] || '')]) if (!form.test(t.replace(/[，。？！]/g, ''))) err(`“${t}” thiếu thành phần của công thức`);
     }
+    if (/趋向补语\d?：.*(意义|引申)用法/.test(r['nội dung']) && r['câu mẫu']) { const form = SENSE[`${r['cấp']}.${r['mục']}`], t = flat(r['câu mẫu'].split(': ')[1] || ''); if (!form) err('mục về bổ ngữ xu hướng có câu mẫu mà chưa ghi mẫu nghĩa để kiểm'); else for (const x of [t, ...drills.map(d => d.zh)]) if (!form.test(x)) err(`“${x}” không đúng nghĩa của mục`); }
     if (drills.length && !refs.length) err('có bài tập mà không có chỗ giảng');
     if (!ST[st]) err(`tình trạng lạ ${st}`);
     if (['da-giang', 'giang-muon', 'chua-du'].includes(st) && !refs.length) err('thiếu chỗ giảng'); if (['moi-gap', 'chua-co'].includes(st) && refs.length) err('đã có chỗ giảng thì không thể ghi là mới gặp hoặc chưa có');
@@ -45,7 +50,7 @@ const audit = lessons => {
   });
   return { rows: out, bad };
 };
-module.exports = { audit, ST, FORM };
+module.exports = { audit, ST, FORM, SENSE };
 if (require.main === module) {
   for (const f of require('./content-files.js')) require(`../js/${f}.js`);
   const { rows: got, bad } = audit(globalThis.TT.LESSONS); if (bad.length) { console.error(bad.join('\n')); process.exit(1); }

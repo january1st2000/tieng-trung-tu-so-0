@@ -154,7 +154,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 48 | 结果补语1：动词+错/懂/好/会/完 | Giảng chưa đủ | hsk2-13: phần giảng “Làm xong: 完”<br>hsk3-6: phần giảng “Kết quả của việc làm: 错, 到”<br>hsk3-16: phần giảng “Ăn no, làm xong: 饱, 好”<br>hsk3-19: bảng “Ba kiểu bổ ngữ” | hsk2-13: 你做完工作了吗？ | hsk2-13: 她喝完茶了。<br>hsk3-6: 你坐错地方了。<br>hsk3-16: 蛋糕做好了。<br>hsk3-22: 晚饭还没做好。 | Thiếu 会 (学会). 错, 好, 懂 ở HSK 3 |
 | 49 | 趋向补语1：简单趋向补语的趋向意义用法：动词+来/去 | Giảng muộn | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 外面很冷，快进来吧。 | Chưa có bài tập riêng | Mới có bảng phân biệt, chưa có bài tập |
 | 50 | 趋向补语1：简单趋向补语的趋向意义用法：动词+上/下/进/出/过/回 | Chưa có |  |  |  |  |
-| 51 | 趋向补语1：复合趋向补语的趋向意义用法：动词+出来/出去/过来/过去/回来/回去/进来/进去/起来/上来/上去/下来/下去 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 孩子突然哭起来了。 | Chưa có bài tập riêng | Mới nói 起来. Thiếu 出来, 回去, 上来… chỉ hướng |
+| 51 | 趋向补语1：复合趋向补语的趋向意义用法：动词+出来/出去/过来/过去/回来/回去/进来/进去/起来/上来/上去/下来/下去 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 老师来了，大家都站起来了。 | Chưa có bài tập riêng | Mới giảng hướng lên của 起来 (站起来). Thiếu 出来, 出去, 回来, 回去, 上来, 下去… |
 | 52 | 状态补语1：动词+得+形容词性短语 | Đã giảng | hsk2-17: phần giảng “Làm hay, làm dở: 得” | hsk2-17: 他唱歌唱得很好听。 | hsk2-17: 哥哥唱歌唱得不好听。<br>hsk3-11: 我的字写得不漂亮。 |  |
 | 53 | 数量补语2：表示动作持续的时间 | Đã giảng | hsk2-6: phần giảng “Mất bao lâu”<br>hsk2-17: phần giảng “Bao nhiêu lần, bao lâu” | hsk2-17: 我们玩了两个小时。 | hsk2-17: 我们休息了一个小时。 |  |
 | 54 | 数量补语2：形容词+数量补语 | Đã giảng | hsk2-11: phần giảng “Hơn: 比” | hsk2-11: 姐姐比我大三岁。 | Chưa có bài tập riêng |  |
@@ -245,7 +245,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 56 | 多项定语 | Giảng chưa đủ | hsk2-8: phần giảng “Màu đứng trước đồ vật”<br>hsk2-16: bảng “Tả rõ là người nào: … + 的 + người” | hsk2-16: 前面那个很高的男人是她丈夫。 | hsk2-8: 这条黑裤子很贵。 | Có nói số lượng đứng trước màu. Thiếu thứ tự khi có nhiều lời tả |
 | 57 | 结果补语2：动词+到/住/走/上 | Giảng chưa đủ | hsk3-6: phần giảng “Kết quả của việc làm: 错, 到”<br>hsk3-30: phần giảng “Xử lý một vật: 把” | hsk3-30: 请把门关上。 | Chưa có bài tập riêng | Thiếu 住 (记住). 走 mới gặp trong 借走 |
 | 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Mới gặp |  | hsk3-12: 这是我送您的小礼物，请收下。 |  | Mới gặp 收下. Chưa có 出, 起 |
-| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 孩子突然哭起来了。 | Chưa có bài tập riêng | Thiếu 上 (爱上) |
+| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 孩子突然哭起来了。 | Chưa có bài tập riêng | Đã giảng 起来 chỉ sự bắt đầu. Thiếu 上 (爱上) |
 | 60 | 趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来 | Chưa có |  |  |  |  |
 | 61 | 可能补语1：动词+得/不+动词/形容词 | Đã giảng | hsk3-19: phần giảng “Được hay không được: 听得懂, 听不懂”<br>hsk3-19: bảng “Ba kiểu bổ ngữ” | hsk3-19: 你听得懂吗？ | hsk3-19: 这本书我看不懂。 |  |
 | 62 | 程度补语1：形容词+得很 | Chưa có |  |  |  |  |

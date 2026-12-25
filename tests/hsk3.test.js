@@ -102,6 +102,22 @@ test('số mục và số thẻ không lẫn: 614 mục có thẻ nằm trên 61
   assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('| HSK 3 | 1000 | 614 | 613 | 12 | 626 |')); assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes('| HSK 3 | 1.000 | 614 | 613 | 12 | 626 |'));
   for (const f of ['CHANG_1_1', 'KE_HOACH', 'ANH_HUONG_CHUYEN_TU']) assert.ok(!/614 thẻ|77 mục HSK 1 cần bổ sung|HSK 1 trang chưa có/.test(read(`docs/hsk-3-0/${f}.md`)), f);
 });
+test('P1-03: 起来 chỉ hướng và 起来 chỉ sự bắt đầu có câu mẫu riêng; đổi lẫn hai câu thì công cụ báo', () => {
+  const G = require('../tools/build-grammar.js'), rows = G.audit(world().LESSONS).rows, at = (l, n) => rows.find(r => +r['cấp'] === l && +r['mục'] === n), doc = read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md').split('\n');
+  assert.equal(at(2, 51)['câu mẫu'], 'hsk3-26: 老师来了，大家都站起来了。'); assert.equal(at(3, 59)['câu mẫu'], 'hsk3-26: 孩子突然哭起来了。'); assert.deepEqual([at(2, 51).st, at(3, 59).st], ['chua-du', 'chua-du']);
+  assert.ok(!G.SENSE['2.51'].test('孩子突然哭起来了。')); assert.ok(!G.SENSE['3.59'].test('老师来了，大家都站起来了。')); assert.ok(G.SENSE['2.51'].test('他从房间里走出来了。'));
+  assert.equal(doc.filter(l => l.includes('孩子突然哭起来了。')).length, 1); assert.ok(doc.some(l => l.startsWith('| 51 | 趋向') && l.includes('大家都站起来了')));
+  // Chạy đúng công cụ trên bảng ghi tay bị trả về như cũ: phải báo lỗi.
+  const Module = require('module'), fs = require('fs'), path = require('path'), file = path.join(__dirname, '../tools/build-grammar.js'), real = fs.readFileSync, m = new Module(file); m.filename = file; m.paths = module.paths;
+  try { fs.readFileSync = (f, ...a) => { const t = real(f, ...a); return String(f).endsWith('grammar.tsv') ? String(t).replace('老师来了，大家都站起来了。', '孩子突然哭起来了。') : t; }; m._compile(real(file, 'utf8'), file); } finally { fs.readFileSync = real; }
+  assert.ok(m.exports.audit(world().LESSONS).bad.some(b => /HSK 2 mục 51: .*không đúng nghĩa/.test(b)));
+  const c = world().LESSONS.find(l => l.id === 'hsk3-26').compare[2].rows; assert.equal(c.length, 4); assert.match(c[2].when, /Hướng/); assert.match(c[3].when, /bắt đầu/);
+});
+test('P2-03: cả 166 mục của danh sách chặng 2 đều có nghĩa, tài liệu in đủ 105 mục phải soạn; thiếu nghĩa thì công cụ báo', () => {
+  const { impact, moves } = require('../tools/plan-moves.js'), doc = read('docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md'); assert.equal(moves.length, 166); assert.deepEqual(moves.filter(m => !m.vi.trim()).map(m => m.name), []);
+  const mine = moves.filter(m => m.kind !== 'chuyen'); assert.equal(mine.length, 105); for (const m of mine) assert.ok(doc.includes(`| ${m.word} | ${m.py} | ${m.level} | ${m.vi} | ${m.to} |`), m.name); assert.match(doc, /chưa có giáo viên duyệt/);
+  const m = moves.find(x => x.name === '早饭 zǎofàn'), was = m.vi; try { m.vi = ''; assert.deepEqual(impact().bad, ['早饭 zǎofàn: chưa ghi nghĩa']); } finally { m.vi = was; } assert.deepEqual(impact().bad, []);
+});
 test('ảnh hưởng của chặng 2: đúng 61 từ, 19 bài, 8 bài thiếu; bản đề xuất bù đủ mà không hạ mức tối thiểu', () => {
   const { impact, agree, baseline, LIMIT, ALL } = require('../tools/plan-moves.js'), x = impact(), doc = read('docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md'); assert.deepEqual(x.bad, []);
   // Ba nhóm khóa theo nghĩa trên bản mốc, khớp với kết quả đối chiếu từng nghĩa.
