@@ -1,5 +1,23 @@
 # Kiểm định độc lập cho chặng chuyển HSK 1–3
 
+## Chạy nghiệm thu theo phiên bản
+
+Dùng Node 22 trở lên, thư mục mã nguồn đầy đủ và tin cậy. Cài các phụ thuộc phát triển trong bản đích, Playwright và ba trình duyệt trên máy QA. Cần hệ âm thanh hoạt động cho test ghi, có thể dùng thiết bị ảo. Thư mục QA và các bài kiểm thử của bản đích đều cần tìm được Playwright. Chạy từ gốc nhánh QA.
+
+```sh
+node tools/qa-hsk3/run-all.js --target ../pr9 --baseline ../main --simulate --report
+```
+
+- Mặc định chạy A, B, C. Chọn --group A hoặc B hoặc C. Có thể ghép bằng dấu phẩy. UNIT chạy tự kiểm, dữ liệu, audit, đối chiếu chặng và npm test. QUOTA chạy tương thích nghe chép và giới hạn lưu trữ. UI chạy trang thường và preview. AUDIO chạy thu và phát lại. E2E chạy bộ Chromium của dự án. --browser firefox,webkit chỉ giới hạn các bước trình duyệt.
+- --stage 1 là mặc định. --simulate chỉ dùng ở chặng 1. Chặng 2 dùng --stage 2, bỏ --simulate. Xem NEXT.md cho chặng 3–5. Tự kiểm audit.test.js và ca chuyển giả trong dictation.js cần bố cục trước chặng 2.
+- Báo cáo có dấu thời gian trong tools/qa-hsk3/reports hoặc đường dẫn --out DIR. Dùng --sha và --base-sha với bản giải nén đã xác minh SHA. Khi dùng Git, kiểm tra mỗi thư mục là bản sạch trước khi chạy. Lệnh chạy riêng từng nhóm chỉ kết luận trong nhóm đã chọn. Không cộng dồn các lượt chạy trùng.
+- Ca bắt buộc trượt hoặc bỏ qua cho mã thoát khác 0. Bản ghi lỗi chứa lệnh và đầu ra chẩn đoán. Đọc cả các mục review trong JSON. Thống kê cũ của audit.js là ước lượng từ thẻ. Đối chiếu có xét nghĩa và bài giảng nằm ở academic.js. Lỗi direction được gắn vào dữ liệu gốc. Không sửa kiểm thử để công nhận ví dụ sai.
+- Nếu máy quá tải khi chạy đồng thời, giữ báo cáo lỗi ban đầu và chạy lại từng ca bằng CHI với biểu thức chính quy khớp chính xác tên ca của tests/e2e.js hoặc tests/e2e-speech.js ở bản đích. Không coi lượt không chọn được ca nào là đạt. Bản preview được đóng gói vào thư mục tạm và dọn sau khi chạy.
+- playback.js dùng luồng thử lấy từ phát âm ba1, kiểm micro đã tắt, bấm nghe so sánh và đợi sự kiện hết bản ghi. recorder.js kiểm thêm đường ghi, giải mã và phát lại luồng im lặng. WebKit Playwright trên Linux khác WebKitGTK và Safari.
+
+## Công cụ kiểm tra riêng
+
+
 Dùng Node 22 trở lên và các gói phát triển của dự án. Chạy từ thư mục gốc trên hai bản mã nguồn tin cậy. Các lệnh chỉ đọc bài học. Báo cáo mặc định là Markdown, thêm `--json` để lọc theo mã. Lỗi trả mã 1. Cảnh báo cần người kiểm tra chỉ trả mã 1 khi dùng `--strict`.
 
 ```sh
@@ -56,4 +74,4 @@ node tools/qa-hsk3/recorder.js chromium
 
 Ca nghe chép chuyển 晚上 sang bai-6 trong bộ nhớ trước khi khởi động bản mới, kiểm cả khóa cũ và khóa có đuôi /han từ trang chủ và đường dẫn bài. Kiểm chữ đang gõ, sau đó gõ thêm, tải lại và so mã phiên, chỉ số câu, danh sách và chữ đã lưu. Dùng bản đích trước chặng 2.
 
-Ca ghi âm chỉ thử khả năng ghi và giải mã luồng im lặng của trình duyệt, không xin quyền micro. Mã thoát dựa trên định dạng mặc định. Trên Linux có thể cần thiết bị âm thanh ảo. WebKit của Playwright không đại diện cho Safari trên máy Apple.
+Ca recorder.js thử khả năng ghi, giải mã và phát lại luồng im lặng của trình duyệt, không xin quyền micro. Mã thoát dựa trên định dạng mặc định. Trên Linux có thể cần thiết bị âm thanh ảo. WebKit của Playwright không đại diện cho Safari trên máy Apple.

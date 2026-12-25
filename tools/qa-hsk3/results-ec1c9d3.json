@@ -1,0 +1,481 @@
+{
+  "target": "ec1c9d3299ec4d725b6af8ecf2bd113318f8d53f",
+  "baseline": "d87b4441a715557cbd0207d49607a4bf2f30fe3f",
+  "environment": [
+    "linux",
+    "6.18.64",
+    "x64",
+    "v24.24.0"
+  ],
+  "playwright": "1.62.1",
+  "groupedRuns": [
+    {
+      "groups": [
+        "UNIT",
+        "B"
+      ],
+      "browsers": {},
+      "totals": {
+        "total": 240,
+        "pass": 238,
+        "fail": 2,
+        "skip": 0
+      },
+      "suites": [
+        {
+          "name": "A/qa",
+          "pass": 14,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "A/data",
+          "pass": 11,
+          "fail": 1,
+          "skip": 0,
+          "exit": 1
+        },
+        {
+          "name": "A/baseline",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "A/--simulate",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "B/academic",
+          "pass": 0,
+          "fail": 1,
+          "skip": 0,
+          "exit": 1
+        },
+        {
+          "name": "B/structure",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "C/stages",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "C/project",
+          "pass": 209,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        }
+      ],
+      "issues": [
+        {
+          "severity": "P0",
+          "code": "atomic-answer",
+          "source": "js/store.js:167–185",
+          "reproduce": "Còn 2 ký tự, trả lời sai 晚上 sau khi có phiên đã đóng",
+          "actual": "✖ atomic-answer (4.262382ms)   AssertionError [ERR_ASSERTION]: Ghi dở khi hết chỗ: tieng-trung-v1, tieng-trung-phien/bai-2/the   + actual - expected      + [",
+          "expected": "Ghi trọn hoặc trả nguyên các ngăn",
+          "fix": "Chụp trước lần ghi đầu và hoàn tác cả dữ liệu đã bỏ."
+        },
+        {
+          "severity": "P2",
+          "code": "plan-gloss",
+          "source": "docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md:5",
+          "reproduce": "Đếm cột nghĩa trống trong moves-2.tsv",
+          "actual": 95,
+          "expected": "Tài liệu khớp số dòng có nghĩa",
+          "fix": "Bổ sung nghĩa hoặc ghi rõ phần chưa soạn."
+        },
+        {
+          "severity": "P1",
+          "code": "direction",
+          "source": "tools/hsk3/grammar.tsv:122",
+          "reproduce": "Đọc ví dụ 2#51 và 3#59",
+          "actual": [
+            122,
+            "2#51",
+            "hsk3-26: 孩子突然哭起来了。"
+          ],
+          "expected": "Ví dụ 2#51 biểu thị hướng",
+          "fix": "Thêm câu chỉ hướng thực vào bài và sinh lại bảng."
+        }
+      ]
+    },
+    {
+      "groups": [
+        "AUDIO"
+      ],
+      "browsers": {
+        "firefox": "153.0",
+        "webkit": "26.5"
+      },
+      "totals": {
+        "total": 4,
+        "pass": 2,
+        "fail": 0,
+        "skip": 2
+      },
+      "suites": [
+        {
+          "name": "C/recorder/firefox",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "C/playback/firefox",
+          "pass": 1,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "C/recorder/webkit",
+          "pass": 0,
+          "fail": 0,
+          "skip": 1,
+          "exit": 1
+        },
+        {
+          "name": "C/playback/webkit",
+          "pass": 0,
+          "fail": 0,
+          "skip": 1,
+          "exit": 1
+        }
+      ],
+      "issues": [
+        {
+          "severity": "P1",
+          "code": "recorder",
+          "source": "tools/qa-hsk3/recorder.js:5",
+          "reproduce": "Mở MediaRecorder và phát lại",
+          "actual": "webkit chưa có MediaRecorder",
+          "expected": "Có âm thanh giải mã và phát xong",
+          "fix": "Chạy lại trên bản trình duyệt hỗ trợ thu âm."
+        },
+        {
+          "severity": "P1",
+          "code": "recorder",
+          "source": "tools/qa-hsk3/recorder.js:5",
+          "reproduce": "Mở MediaRecorder và phát lại",
+          "actual": "webkit chưa có MediaRecorder",
+          "expected": "Có âm thanh giải mã và phát xong",
+          "fix": "Chạy lại trên bản trình duyệt hỗ trợ thu âm."
+        }
+      ]
+    },
+    {
+      "groups": [
+        "QUOTA"
+      ],
+      "browsers": {
+        "chromium": "141.0.7390.0",
+        "firefox": "153.0",
+        "webkit": "26.5"
+      },
+      "totals": {
+        "total": 63,
+        "pass": 60,
+        "fail": 3,
+        "skip": 0
+      },
+      "suites": [
+        {
+          "name": "A/chromium/dictation",
+          "pass": 4,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "A/chromium/quota-browser",
+          "pass": 16,
+          "fail": 1,
+          "skip": 0,
+          "exit": 1
+        },
+        {
+          "name": "A/firefox/dictation",
+          "pass": 4,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "A/firefox/quota-browser",
+          "pass": 16,
+          "fail": 1,
+          "skip": 0,
+          "exit": 1
+        },
+        {
+          "name": "A/webkit/dictation",
+          "pass": 4,
+          "fail": 0,
+          "skip": 0,
+          "exit": 0
+        },
+        {
+          "name": "A/webkit/quota-browser",
+          "pass": 16,
+          "fail": 1,
+          "skip": 0,
+          "exit": 1
+        }
+      ],
+      "issues": [
+        {
+          "severity": "P0",
+          "code": "two-tabs",
+          "source": "js/store.js:339,370",
+          "reproduce": "A đầy máy gõ 你好吗, B lưu 明天, A có chỗ và rời trang",
+          "actual": "FAIL two-tabs Expected values to be strictly equal: '你好吗' !== '明天'  ",
+          "expected": "Sau tải lại vẫn là 明天",
+          "fix": "So bản gốc trên đĩa, xử lý hai nội dung có cùng n."
+        },
+        {
+          "severity": "P0",
+          "code": "two-tabs",
+          "source": "js/store.js:339,370",
+          "reproduce": "A đầy máy gõ 你好吗, B lưu 明天, A có chỗ và rời trang",
+          "actual": "FAIL two-tabs Expected values to be strictly equal: '你好吗' !== '明天'  ",
+          "expected": "Sau tải lại vẫn là 明天",
+          "fix": "So bản gốc trên đĩa, xử lý hai nội dung có cùng n."
+        },
+        {
+          "severity": "P0",
+          "code": "two-tabs",
+          "source": "js/store.js:339,370",
+          "reproduce": "A đầy máy gõ 你好吗, B lưu 明天, A có chỗ và rời trang",
+          "actual": "FAIL two-tabs Expected values to be strictly equal: '你好吗' !== '明天'  ",
+          "expected": "Sau tải lại vẫn là 明天",
+          "fix": "So bản gốc trên đĩa, xử lý hai nội dung có cùng n."
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "chromium": {
+      "version": "141.0.7390.0",
+      "source": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "preview": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "recordAndPlay": "OK"
+    },
+    "firefox": {
+      "version": "153.0",
+      "source": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "preview": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "recordAndPlay": "OK"
+    },
+    "webkit": {
+      "version": "26.5",
+      "source": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "preview": {
+        "pass": 17,
+        "fail": 0,
+        "words": 723
+      },
+      "recordAndPlay": "unavailable"
+    }
+  },
+  "chromiumE2E": {
+    "source": {
+      "first": 64,
+      "failFirst": 26,
+      "uniquePassedAfterRetries": 90
+    },
+    "preview": {
+      "first": 63,
+      "failFirst": 27,
+      "uniquePassedAfterRetries": 90
+    }
+  },
+  "isolatedSpeechChromium": 15,
+  "stages": {
+    "stage": 1,
+    "before": {
+      "lessons": 63,
+      "cards": 723,
+      "senses": null,
+      "examples": 944,
+      "explanations": 109,
+      "drills": 109,
+      "questions": 236,
+      "coverage": {
+        "hsk1": [
+          162,
+          300
+        ],
+        "hsk2": [
+          307,
+          500
+        ],
+        "hsk3": [
+          615,
+          1000
+        ]
+      }
+    },
+    "after": {
+      "lessons": 63,
+      "cards": 723,
+      "senses": 40,
+      "examples": 944,
+      "explanations": 109,
+      "drills": 109,
+      "questions": 236,
+      "coverage": {
+        "hsk1": [
+          165,
+          300,
+          162
+        ],
+        "hsk2": [
+          310,
+          500,
+          307
+        ],
+        "hsk3": [
+          626,
+          1000,
+          614
+        ]
+      }
+    },
+    "levels": [
+      27,
+      29,
+      23
+    ],
+    "issues": [],
+    "manual": []
+  },
+  "plan": {
+    "moves": 61,
+    "sources": 19,
+    "additions": 77,
+    "newCards": 76,
+    "fill": 28,
+    "fillLessons": 8,
+    "format": "tsv"
+  },
+  "mockBefore": [
+    {
+      "level": "hsk1",
+      "seeds": 100,
+      "failed": 0
+    },
+    {
+      "level": "hsk2",
+      "seeds": 100,
+      "failed": 0
+    },
+    {
+      "level": "hsk3",
+      "seeds": 100,
+      "failed": 0
+    }
+  ],
+  "mockSimulated": [
+    {
+      "level": "hsk1",
+      "seeds": 100,
+      "failed": 0
+    },
+    {
+      "level": "hsk2",
+      "seeds": 100,
+      "failed": 0
+    },
+    {
+      "level": "hsk3",
+      "seeds": 100,
+      "failed": 0
+    }
+  ],
+  "words": {
+    "rows": 1000,
+    "cumulative": [
+      165,
+      310,
+      626
+    ],
+    "withCard": 614,
+    "cards": 613,
+    "extra": 12,
+    "late": 92,
+    "lateCards": 91,
+    "sentenceOnly": 41,
+    "exceptions": {
+      "same": [
+        "面条儿",
+        "聊天儿"
+      ],
+      "other": [],
+      "pinyin": [
+        "喂",
+        "学生",
+        "别人",
+        "聪明",
+        "关系",
+        "边"
+      ]
+    }
+  },
+  "grammar": {
+    "rows": 244,
+    "refs": 323,
+    "examples": 193,
+    "counts": {
+      "moi-gap": 21,
+      "giang-muon": 38,
+      "chua-du": 55,
+      "da-giang": 79,
+      "chua-co": 51
+    },
+    "topics": 118,
+    "drills": 152,
+    "shared": 44
+  },
+  "decision": "HOLD",
+  "limits": [
+    "No physical devices or Safari",
+    "No teacher sign-off",
+    "No handwriting verification",
+    "Separate runs overlap. Do not sum."
+  ]
+}

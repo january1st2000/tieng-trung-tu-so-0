@@ -33,6 +33,16 @@ async function probe() {
         entry.mime = rec.mimeType;
         entry.bytes = blob.size;
         entry.seconds = (await context.decodeAudioData(await blob.arrayBuffer())).duration;
+        const url=URL.createObjectURL(blob),player=new Audio(url);
+        try {
+          await new Promise((resolve,reject)=>{
+            limit=setTimeout(()=>reject(Error('Không phát được bản ghi')),5000);
+            player.onended=resolve;
+            player.onerror=()=>reject(Error('Lỗi phát lại'));
+            player.play().catch(reject);
+          });
+          entry.played=player.currentTime>0;
+        } finally {clearTimeout(limit);player.pause();URL.revokeObjectURL(url)}
       } catch(e) { entry.error = e.name+' '+e.message; }
       finally { clearTimeout(timer); clearTimeout(limit); }
     }
@@ -54,7 +64,7 @@ async function main(name) {
     await page.click('button');
     const rows = await page.evaluate(()=>window.result);
     console.log(name,browser.version(),rows);
-    if (!(rows[0].seconds>0)) process.exitCode=1;
+    if (!(rows[0].seconds>0 && rows[0].played)) process.exitCode=1;
   } finally { server.close(); await browser.close(); }
 }
 const timeout = setTimeout(()=>{console.error('Quá 30 giây'); process.exit(1);},30000);

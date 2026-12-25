@@ -21,3 +21,26 @@ Tiếp theo kiểm định B, sau đó giao diện và công cụ C. Chưa đủ
 - P1 tools/hsk3/grammar.tsv dòng 122 và 208, js/content-compare.js dòng 94. 孩子突然哭起来了 minh họa bắt đầu hành động ở 3#59, không thể làm bằng chứng chỉ hướng ở 2#51. Lời giảng có 站起来 nhưng cần một câu mẫu chỉ hướng thật trong bài, liên kết đúng và sinh lại báo cáo. Không tự động đổi hết trạng thái chỉ vì sai câu.
 
 Tiếp theo C. Chưa có giáo viên xác nhận, chưa so đầy đủ danh sách chữ viết tay.
+
+## C • Sau B tại 518a6bb4af92ba7fd377c238a472e10e234ba775
+
+Đã chạy trên Linux x64, Node 24.24.0, Playwright 1.62.1. Dùng bản Chromium 141.0.7390.0 riêng với đường dẫn thực thi cục bộ, Firefox 153.0 và WebKit 26.5 của Playwright, thiết bị âm thanh ảo. Tệp results-ec1c9d3.json tổng hợp các lần chạy theo nhóm, không cộng các nhóm có ca trùng nhau.
+
+| Kiểm thử | Chromium | Firefox | WebKit Linux |
+|---|---:|---:|---:|
+| Nghe chép tương thích | 4/4 | 4/4 | 4/4 |
+| Nghe chép, tải lại và khởi động lại | 16/16 | 16/16 | 16/16 |
+| Hai tab cùng phiên khi thiếu chỗ | Trượt | Trượt | Trượt |
+| UI nguồn | 17/17 | 17/17 | 17/17 |
+| UI preview | 17/17 | 17/17 | 17/17 |
+| Ghi và phát lại, gồm nút so sánh của ứng dụng | Đạt | Đạt | Bỏ qua, thiếu MediaRecorder |
+
+- Mỗi lượt UI gồm trang chủ, danh sách bài, tìm và lọc chéo hai phiên bản, yêu thích, luyện tập, ôn, nghe chép, thi, lịch sử và gộp sao lưu. Kiểm 723 trang từ ở 360 px sáng qua bộ định tuyến, các luồng chính chạy thêm ở 1280 px tối. Không suy rộng thành kiểm mọi tổ hợp. Trong lúc phát triển, ca thi cần nộp đủ hai phần HSK 2. WebKit từ chối hơn 100 lượt replaceState liên tiếp, đã chia 80 từ mỗi trang. Chạy lại đủ sáu tổ hợp sau điều chỉnh.
+- npm test trên PR đạt 209/209, bộ regress-browser trên Chromium đạt 27/27. Bản thường và preview ban đầu lần lượt đạt 64/90 và 63/90 khi chạy đồng thời, có lỗi tiến trình trình duyệt và chờ quá hạn. Chạy lại ca thiếu theo nhóm tối đa bốn, mỗi bản đạt đủ 90 tên ca khác nhau qua các lượt. Chưa xác nhận ổn định khi chạy đồng thời.
+- Trên Firefox và WebKit chạy thêm sáu ca ứng dụng mỗi bản qua Playwright, đều đạt sau khi bỏ tham số khởi động riêng của Chromium trên WebKit. Không chạy trọn 90 ca của ứng dụng trên hai trình duyệt này. Bộ nói Chromium chạy riêng từng ca đạt 15/15. Firefox chạy thêm hai ca của ứng dụng, đạt cả hai. Không suy ra chất lượng phát âm từ luồng thử.
+- Đã chạy run-all.js theo nhóm UNIT,B (238 đạt, 2 lỗi), QUOTA (60 đạt, 3 lỗi cùng nguyên nhân) và AUDIO giới hạn Firefox,WebKit (2 đạt, 2 bỏ qua). Cả ba lượt xuất Markdown và JSON, trả mã 1. UI, Chromium ghi âm và E2E chạy riêng. Chưa chạy một lượt mặc định xuyên suốt. Tất cả lệnh chính trong README. NEXT.md mô tả bước kiểm tra còn cần người thực hiện.
+- Đếm đủ 3.202 tệp âm thanh cần dùng, chưa kiểm lại chất lượng tín hiệu toàn kho. Chưa thử máy thật, Safari, WebKitGTK, chữ viết tay, chưa có xác nhận của giáo viên. Chưa triển khai hoặc nghiệm thu chặng 2–5. Chưa đụng PR 4, 7, 9 và main.
+
+## Kết luận
+
+Giữ PR 9. Hai lỗi P0 đủ để chặn phát hành. Sửa cả bằng chứng ngữ pháp P1 và thống nhất tài liệu P2. Có thể soạn nháp ngoài nhánh, chưa chuyển dữ liệu chặng 2. Sau khi sửa, chạy lại với đúng SHA mới, đặc biệt ba ca two-tabs, atomic-answer, 2#51 và các ca nâng cấp đề. Ghi riêng chỗ chưa kiểm. Mã commit của mỗi phần nằm trong lịch sử Git của PROGRESS.md, xem bằng git log --format="%H %s" -- tools/qa-hsk3/PROGRESS.md.
