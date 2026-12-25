@@ -6,13 +6,14 @@
   let storage = null;
   try { storage = globalThis.localStorage; } catch { /* trình duyệt chặn */ }
   const store = TT.createStore(storage);
-  for (const l of TT.INTRO) l.level = 'lam-quen';
-  for (const l of TT.LESSONS) for (const w of l.words) w.level = l.level;
   let seconds = 0, active = 0; // giây học chưa ghi, và lần thao tác gần nhất
-  const ALL = TT.LESSONS.flatMap(l => l.words), byId = Object.fromEntries(ALL.map(w => [w.zh, w]));
-  const PATH = [...TT.INTRO, ...TT.LESSONS], levelOf = id => TT.LEVELS.find(v => v.id === id);
+  const { words: ALL, wordById: byId, path: PATH, byLevel, hsk } = TT.catalog;
+  const levelOf = id => TT.LEVELS.find(v => v.id === id);
   // Đáp án nhiễu lấy trong những cấp người học đang gặp, để không lòi ra chữ quá lạ.
-  const poolFor = words => ALL.filter(x => words.some(w => w.level === x.level));
+  const poolFor = words => {
+    const levels = new Set(words.map(w => w.level));
+    return ALL.filter(x => levels.has(x.level));
+  };
   let level = null; // cấp đang mở trên trang chủ, null là cấp của bài kế tiếp
   let noSound = false, step = 0, inCards = false, showVi = true;
 
@@ -82,23 +83,37 @@
   const learned = () => ALL.filter(w => store.state.cards[w.zh]);
 
   /* ---------- Trang chủ ---------- */
-  const street = list => `<ol class="street${list.length === 4 ? ' four' : list.length > 10 ? ' six' : ''}">${list.map((l, i) => {
-    const st = statusOf(l), done = !!store.state.done[l.id], now = (place()?.l || nextLesson())?.id === l.id;
-    const tag = now && ['moi', 'xem', 'dang'].includes(st) ? (progress().total.done || st === 'dang' ? 'Học tiếp' : 'Bắt đầu ở đây') : !done && TT.waiting(tested(l)) ? 'Còn câu nghe chưa làm' : st === 'moi' ? '' : TT.STATUS[st];
+  const street = (list, pg, current) => `<ol class="street${list.length === 4 ? ' four' : list.length > 10 ? ' six' : ''}">${list.map((l, i) => {
+    const st = pg.status[l.id], done = !!store.state.done[l.id], now = current?.id === l.id;
+    const tag = now && ['moi', 'xem', 'dang'].includes(st) ? (pg.total.done || st === 'dang' ? 'Học tiếp' : 'Bắt đầu ở đây') : !done && TT.waiting(tested(l)) ? 'Còn câu nghe chưa làm' : st === 'moi' ? '' : TT.STATUS[st];
     return `<li><a href="#${l.id}" class="${done ? 'done' : ''}${now ? ' now' : ''}">${TT.house(l.sign, PATH.indexOf(l), done)}<span class="lt">${l.no ? `Bài ${l.no}. ` : ''}${l.title}</span>${tag ? `<span class="tag ${st}">${tag}</span>` : ''}</a></li>`;
   }).join('')}</ol>`;
 
   // Mỗi cấp một con phố. Chọn phố bằng biển tên đường.
-  const levelBlock = () => {
-    const now = level || (nextLesson() || PATH.at(-1)).level;
-    $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${progress().levels.map(v => {
+  const levelBlock = (pg = progress(), selected) => {
+    const current = pg.now || nextLesson(), now = level || (current || PATH.at(-1)).level;
+    const list = byLevel.get(now), size = 30;
+    // Chỉ vẽ một nhóm nhà ở những cấp dài. Mặc định mở nhóm có bài đang học.
+    const page = selected ?? Math.floor(Math.max(0, list.indexOf(current)) / size);
+    const ranges = list.length <= size ? '' : `<div class="row lesson-ranges" role="group" aria-label="Chọn nhóm bài">
+      ${Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+        `<button class="switch" data-act="lesson-range" data-i="${i}" aria-pressed="${page === i}">Bài ${1 + size * i}–${Math.min(size * (i + 1), list.length)}</button>`).join('')}</div>`;
+    const mock = TT.mock?.levels.includes(now) ? `<a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a>` : '';
+    $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${pg.levels.map(v => {
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${v.done === v.all ? 'Đã xong cả cấp' : `Xong ${v.done} trên ${v.all} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${ranges}${street(list.slice(page * size, (page + 1) * size), pg, current)}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a>${mock}</div>`}`;
   };
 
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;
+  const roadmap = () => {
+    const future = TT.COURSE.filter(v => !v.published);
+    if (!future.length) return '';
+    return `<details class="course-plan"><summary>Kế hoạch mở rộng đến ${TT.COURSE.at(-1).name}</summary>
+      <p>Các cấp dưới đây đang trong kế hoạch. Số bài là dự kiến, số từ là mục tiêu cộng dồn theo HSK 2.0.</p>
+      <ul>${future.map(v => `<li><b>${v.name}</b><span>${v.count} bài · ${v.target.toLocaleString('vi-VN')} từ</span>${v.note}</li>`).join('')}</ul></details>`;
+  };
   const home = () => {
     const open = sessions(), last = open[0], here = place(), next = here?.l || nextLesson(), late = !next && PATH.find(l => TT.waiting(tested(l)) && !store.state.done[l.id]), n = due().length, pg = progress(), started = pg.total.done > 0 || !!store.state.start || !!here || !!last;
     const lead = !started
@@ -114,8 +129,8 @@
         ${!n && !next && !late ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="nǐ hǎo là “xin chào”. Bấm để nghe">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>${pages.resume?.(open) || ''}${started ? (pages.today?.() || '') + four : ''}
-      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>${started ? '' : four}`;
-    levelBlock();
+      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div>${roadmap()}</section>${started ? '' : four}`;
+    levelBlock(pg);
   };
 
   /* ---------- Bài làm quen ---------- */
@@ -211,14 +226,14 @@
 
   /* ---------- Xếp cấp ---------- */
   const placementView = () => {
-    main.innerHTML = '<header class="plate flat"><div><a href="#trang-chu">Về lộ trình</a><h1 tabindex="-1">Xếp cấp</h1><p>Từ 8 đến 24 câu gồm từ vựng, đọc và nghe. Bạn trả lời đúng thì câu hỏi lên cấp cao hơn. Câu nào chưa biết cứ bấm “Tôi chưa biết”, đừng đoán.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>';
+    main.innerHTML = `<header class="plate flat"><div><a href="#trang-chu">Về lộ trình</a><h1 tabindex="-1">Xếp cấp</h1><p>Từ 8 đến ${TT.PLACE.max} câu gồm từ vựng, đọc và nghe. Bạn trả lời đúng thì câu hỏi lên cấp cao hơn. Câu nào chưa biết cứ bấm “Tôi chưa biết”, đừng đoán.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>`;
     // Kết quả từng chặng, tính lại từ các câu đã trả lời nên tải lại trang vẫn đúng.
     const stages = run => { const rs = []; run.list.forEach((q, k) => { let r = rs.find(x => x.stage === q.stage); if (!r) rs.push((r = { stage: q.stage, right: 0, wrong: 0, skip: 0 })); const a = run.ans[k]; r[a === 's' ? 'skip' : a?.ok ? 'right' : 'wrong']++; }); return rs; };
     const AREAS = [['Từ vựng', ['meaning', 'reverse']], ['Đọc câu', ['read']], ['Nghe câu', ['hear']], ['Pinyin và thanh điệu', ['tone', 'sound']]];
     quiz.quiz($('#quiz'), () => TT.makePlacement('hsk1', ALL), {
       key: 'xep-cap', cv: TT.runCv('xep-cap'), unsure: true, plain: true, total: 16,
       more: run => { const at = TT.placement(stages(run)); return at.more ? TT.makePlacement(at.more, ALL) : null; },
-      title: (t, run) => { const at = TT.placement(stages(run)); return at.above ? 'Bạn đã vững phần HSK 3 của trang' : `Bạn nên bắt đầu từ ${levelOf(at.start).name}`; },
+      title: (t, run) => { const at = TT.placement(stages(run)); return at.above ? `Bạn đã vững phần ${hsk.at(-1).name} của trang` : `Bạn nên bắt đầu từ ${levelOf(at.start).name}`; },
       record: (t, run) => {
         const at = TT.placement(stages(run)), missed = run.list.filter((q, k) => q.word && q.stage === at.start && run.ans[k]?.ok === false).map(q => q.word.zh);
         level = at.start; store.update(st => { st.start = at.start; st.from = TT.placeLesson(at.start, missed); st.last = ''; st.place = ''; });
@@ -227,7 +242,7 @@
         const at = TT.placement(stages(run)), n = PATH.find(l => l.id === TT.placeLesson(at.start, run.list.filter((q, k) => q.word && q.stage === at.start && run.ans[k]?.ok === false).map(q => q.word.zh)));
         const areas = AREAS.map(([name, kinds]) => { const ks = run.list.map((_, k) => k).filter(k => kinds.includes(run.list[k].kind)), did = ks.filter(k => run.ans[k] !== 's'), ok = did.filter(k => run.ans[k]?.ok).length; return { name, all: ks.length, did: did.length, ok }; }).filter(a => a.all);
         const weak = areas.filter(a => a.did && a.ok / a.did < TT.PLACE.rate).map(a => a.name.toLowerCase()), deaf = areas.filter(a => a.did < a.all).map(a => a.name.toLowerCase());
-        return `<p>${at.above ? 'Trang hiện dạy tới HSK 3. Bạn vẫn có thể học phần này để luyện nói trong công việc.' : levelOf(at.start).note}</p>
+        return `<p>${at.above ? `Trang hiện dạy tới ${hsk.at(-1).name}. Bạn có thể ôn lại các bài của cấp này để luyện thêm.` : levelOf(at.start).note}</p>
           <dl class="board">${areas.map(a => `<div><dt>${a.name}</dt><dd>${a.did ? `đúng ${a.ok} trên ${a.did} câu` : 'chưa đánh giá'}</dd></div>`).join('')}</dl>
           ${weak.length ? `<p>Nên luyện thêm: ${weak.join(', ')}.</p>` : ''}${deaf.length ? `<p>Chưa đánh giá đủ: ${deaf.join(', ')}.</p>` : ''}${wrongList(missed.slice(0, 8))}
           <p>Bài này chưa kiểm tra nói và viết, nên kết quả chỉ là gợi ý. Bài nào bạn cũng mở được.</p>
@@ -240,7 +255,7 @@
   const examView = v => {
     level = v.id;
     main.innerHTML = `<header class="plate flat"><div><a href="#trang-chu">Về lộ trình ${v.name}</a><h1 tabindex="-1">Kiểm tra cuối ${v.name}</h1><p>30 câu, lấy ngẫu nhiên từ các bài ${v.name}: nghe câu, đọc câu và từ vựng. Đúng từ 24 câu là bạn nắm chắc cấp này.</p></div></header><div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>`;
-    const ws = ALL.filter(w => w.level === v.id), n = TT.LEVELS[TT.LEVELS.indexOf(v) + 1], first = n && PATH.find(l => l.level === n.id);
+    const ws = byLevel.get(v.id).flatMap(l => l.words), n = hsk[hsk.indexOf(v) + 1], first = n && byLevel.get(n.id)[0];
     quiz.quiz($('#quiz'), () => TT.makeExam(ws), {
       key: 'thi-' + v.id, cv: TT.runCv('thi-' + v.id), log: { srs: 'sai', type: 'thi' }, record: (t, run) => record('thi-' + v.id, t, run),
       end: (t, wrong) => `<p>${t.passed ? `Bạn nắm chắc phần ${v.name} rồi.` : t.skip ? 'Các câu nghe đã bỏ qua vẫn nằm đây, bạn quay lại làm lúc nào cũng được.' : 'Bạn nên ôn thêm rồi thử lại, lần sau câu hỏi sẽ khác.'}${wrong.length ? ' Từ trong những câu sai đã vào lịch ôn, mai trang sẽ nhắc bạn.' : ''}</p>${wrongList(wrong)}
@@ -369,7 +384,7 @@
     skills.stop(); TT.audio.rate = 1;
     dictation.close(); pages.stopMock?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level, r.simulation), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
     document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
@@ -392,6 +407,7 @@
       step = +b.dataset.i; inCards = false; if (step !== 3) setPath(TT.PARTS[step]); go(true); toPart(); }, // phần 4 kỹ năng tự ghi đường dẫn
     cards: () => { inCards = true; setPath('the'); go(true); toPart(); },
     level: b => { level = b.dataset.v; levelBlock(); $(`[data-act=level][data-v=${level}]`).focus({ preventScroll: true }); },
+    'lesson-range': b => { levelBlock(progress(), +b.dataset.i); $('.lesson-ranges [aria-pressed=true]').focus({ preventScroll: true }); },
     review: b => review(b.dataset.mode),
     again: () => { go(); scrollTo(0, 0); },
     mix: b => { const { k, v } = b.dataset; mix[k] = k === 't' ? +v : v; mixer(); $(`.mixer [data-k="${k}"][data-v="${v}"]`).focus(); play({ syl: mix.i + mix.f + mix.t }, $('.out'), false).catch(() => {}); },

@@ -6,9 +6,10 @@
   // Dấu nhận ra nội dung mà một lượt làm bài đã dùng. Bài đổi nội dung thì dấu khác đi và lượt cũ không mở lại được.
   const marks = new Map(), once = (k, f) => { if (!marks.has(k)) marks.set(k, f()); return marks.get(k); };
   TT.runCv = (key, kind = '') => {
-    const [id, part = ''] = key.split('/'), l = TT.path().find(x => x.id === id);
-    if (id === 'xep-cap') return once(key, () => TT.version(TT.LESSONS.flatMap(x => x.words).map(w => w.zh)));
-    if (/^thi-hsk[123]$/.test(id)) return once(key, () => TT.version(TT.LESSONS.filter(x => x.level === id.slice(4)).flatMap(x => x.words)));
+    const [id, part = ''] = key.split('/'), l = TT.catalog.byId.get(id);
+    if (id === 'xep-cap') return once(key, () => TT.version(TT.catalog.words.map(w => w.zh)));
+    if (id.startsWith('thi-hsk') && TT.catalog.byLevel.has(id.slice(4)))
+      return once(key, () => TT.version(TT.catalog.byLevel.get(id.slice(4)).flatMap(x => x.words)));
     if (!l) return undefined;
     return once(`${id}/${part}/${kind}`, () => ({ '': () => TT.version(l.quiz), the: () => TT.version(l.words.map(w => w.zh)), 'ngu-phap': () => TT.version(l.grammar), nghe: () => TT.version(l.skills), doc: () => TT.version(l.skills), noi: () => TT.version(l.dialog), chep: () => TT.version([l.words, l.dialog]) + kind, viet: () => TT.version({ ...l, compare: undefined }), 'kiem-tra': () => TT.version({ ...l, compare: undefined }) }[part] || (() => undefined))());
   };
@@ -17,15 +18,15 @@
   const SKILL_OF = { nghe: 'nghe', chep: 'nghe', noi: 'noi', doc: 'doc', viet: 'viet', 'ngu-phap': 'np', the: 'tu' };
   // Mọi phiên đang dở, phiên có việc làm thật gần nhất đứng đầu. Mở ra xem mà chưa làm gì thì không phải là phiên.
   TT.sessions = (runs, state, day) => Object.values(runs).map(r => {
-    let [id, part = '', kind = ''] = r.key.split('/'); const l = TT.path().find(x => x.id === id), level = /^thi-/.test(id) && TT.LEVELS.find(v => 'thi-' + v.id === id), own = !l && !level;
+    let [id, part = '', kind = ''] = r.key.split('/'); const l = TT.catalog.byId.get(id), level = /^thi-/.test(id) && TT.LEVELS.find(v => 'thi-' + v.id === id), own = !l && !level;
     if (r.ended || r.closed) return null;
     if (id === 'thi-thu') {
       const info = TT.mock?.summary(part, r);
       if (!info || info.score !== null) return null;
       const { at, done, total } = info;
       return { key: r.key, sessionId: r.id, lesson: null, lessonId: '', levelId: part, level: null,
-        name: `Thi thử HSK ${part[3]} · ${info.part}`, exerciseType: id, skillId: '', kind: '', questionId: r.key + '/' + at,
-        at, done, total, rate: done / total, hash: r.key, when: r.w || r.at || 0 };
+        name: `Thi thử HSK ${part[3]} · ${r.paper ? 'Mô phỏng · ' : ''}${info.part}`, exerciseType: id, skillId: '', kind: '', questionId: r.key + '/' + at,
+        at, done, total, rate: done / total, hash: TT.mock.link(part, !!r.paper), when: r.w || r.at || 0 };
     }
     // Lượt nghe chép của bản trước ghi dạng bài trong dấu nội dung chứ không ở tên phiên.
     if (part === 'chep' && !kind) kind = Object.keys(TT.DICT).find(k => r.cv === TT.runCv(r.key, k)) || '';
@@ -118,7 +119,7 @@
     const p = state.plan; if (!p || p.day !== day) return null;
     const items = p.items.map(t => {
       const did = Math.min(t.targetCount, TT.taskCount(state, t)), s = sessions.find(x => x.exerciseType === t.exerciseType && x.lessonId === t.lessonId);
-      return { ...t, name: TT.TASKS[t.exerciseType], lesson: TT.path().find(l => l.id === t.lessonId) || null, completedCount: did, unit: TT.UNIT[t.exerciseType] || 'câu', done: did >= t.targetCount, sessionId: s?.sessionId || '', questionId: s?.questionId || '', session: s || null, at: s ? s.hash : t.at };
+      return { ...t, name: TT.TASKS[t.exerciseType], lesson: TT.catalog.byId.get(t.lessonId) || null, completedCount: did, unit: TT.UNIT[t.exerciseType] || 'câu', done: did >= t.targetCount, sessionId: s?.sessionId || '', questionId: s?.questionId || '', session: s || null, at: s ? s.hash : t.at };
     }), on = items.filter(i => !i.off);
     return { min: p.min, items, left: on.filter(i => !i.done).reduce((x, i) => x + i.minutes, 0), done: on.length > 0 && on.every(i => i.done) };
   };

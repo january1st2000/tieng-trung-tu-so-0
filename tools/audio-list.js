@@ -1,7 +1,7 @@
 // In ra danh sách âm thanh cần có, dạng JSON.  Tên file câu là mã băm của chữ, xem TT.sentenceKey trong js/audio.js
 for (const f of require('./content-files.js')) require(`../js/${f}.js`); require('../js/content-phrases.js'); require('../js/core.js'); require('../js/audio.js');
 const TT = globalThis.TT, { sylOf } = (require('../js/learn.js'), TT), words = new Map(), syls = new Set(), sent = {};
-const zh = (t, py, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(t); if (!sent[k]) sent[k] = { text, voice: v, zh: t, py }; };
+const zh = (t, py, v) => { const text = t.replace(/ /g, ''), k = TT.sentenceKey(t); if (sent[k] && sent[k].text !== text) throw Error('Trùng tên tệp câu ' + k + ': ' + text); if (!sent[k]) sent[k] = { text, voice: v, zh: t, py }; };
 for (const l of TT.LESSONS) {
   l.words.forEach(w => { words.set(w.zh, w.py); zh(w.ex[0], w.ex[1], 'A'); });
   (l.review || []).forEach(r => { zh(r.ex[0], r.ex[1], 'A'); if (r.py) syls.add(sylOf(r.py)); }); // chữ có hai âm: thêm âm thứ hai

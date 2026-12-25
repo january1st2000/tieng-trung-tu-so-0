@@ -1,4 +1,4 @@
-/* Toàn bộ nội dung bài học. Muốn sửa hoặc thêm bài, chỉ cần sửa file này.
+/* Các bài đầu, chú thích và hàm ghép dữ liệu. Danh mục cấp học ở content-map.js.
  *
  * Quy ước: trong câu, các từ cách nhau bằng dấu cách, và số từ phải bằng số cụm pinyin:
  *   '你 叫 什么 名字？'  ↔  'nǐ jiào shénme míngzi'
@@ -638,14 +638,6 @@
   };
   TT.LESSONS.forEach((l, i) => { l.level = 'hsk1'; l.no = i + 1; });
   gloss(TT.LESSONS, TT.EXTRA);
-
-  // Các cấp trên trang chủ. note là câu giới thiệu ngắn.
-  TT.LEVELS = [
-    { id: 'lam-quen', name: 'Làm quen', note: 'Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.' },
-    { id: 'hsk1', name: 'HSK 1', note: 'Chào hỏi, giới thiệu, ăn uống, mua sắm, hỏi đường. Đủ dùng cho những câu chuyện đầu tiên.' },
-    { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, rồi lớp học, hỏi đường, tả người.' },
-    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc.' },
-  ];
 
   /* ---------- Thêm bài cho cấp trên ----------
    * Gọi TT.addLevel thì không cần gõ pinyin cho câu: trang tự ghép từ pinyin của từng từ, và tự đổi thanh cho 不, 一.

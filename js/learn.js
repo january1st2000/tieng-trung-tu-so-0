@@ -3,16 +3,16 @@
  * Chỉ tính từ việc người học đã làm thật. Thiếu dữ liệu thì trả về null để giao diện nói “chưa đủ dữ liệu”. */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
-  const PATH = () => [...TT.INTRO, ...TT.LESSONS], levelOf = l => l.level || 'lam-quen';
+  const PATH = () => TT.catalog.path, levelOf = l => l.level || 'lam-quen';
   TT.path = PATH; TT.levelIn = levelOf;
-  let ids, home; // từ → bài dạy từ đó
-  const WORD = () => (home ||= Object.fromEntries(TT.LESSONS.flatMap(l => l.words.map(w => [w.zh, l]))));
+  let ids;
+  const WORD = () => TT.catalog.home;
   TT.lessonOf = zh => WORD()[zh];
   // Chữ có âm hoặc nghĩa thứ hai được dạy ở phần gặp lại: 还 → [{ py: 'huán', vi: 'trả lại' }].
   TT.ALT = {}; for (const l of TT.LESSONS || []) for (const r of l.review || []) if (r.py) (TT.ALT[r.zh] ||= []).push({ py: r.py, vi: r.vi });
   TT.sylOf = py => { const x = TT.readPinyin(py)?.[0]; return x ? x.s + (x.t || 5) : ''; };
   // Từ của một bài: từ dạy lần đầu, rồi tới từ gặp lại. Từ gặp lại vẫn là một từ duy nhất trong lịch ôn.
-  TT.wordsIn = l => [...l.words, ...(l.review || []).map(r => WORD()[r.zh]?.words.find(w => w.zh === r.zh)).filter(Boolean)];
+  TT.wordsIn = l => [...l.words, ...(l.review || []).map(r => TT.catalog.wordById[r.zh]).filter(Boolean)];
   // Từ mới được chuyển vào những bài người học đã xong từ trước, nên chưa được học lần nào.
   TT.addedWords = state => TT.LESSONS.filter(l => state.done[l.id]).flatMap(l => l.words).filter(w => !state.cards[w.zh] && !state.words[w.zh]);
 
@@ -71,7 +71,7 @@
   TT.waiting = t => !!t && !t.passed && t.skip > 0 && t.right + t.wrong + t.skip + (t.shown || 0) === t.total && TT.score({ ...t, total: t.right + t.wrong + (t.shown || 0) }).passed;
   // Bài đang học: chỗ có học thật gần nhất của một bài chưa đạt. Chỉ mở ra xem thì không tính.
   TT.current = state => {
-    const [id] = String(state.place || '').split('/'), l = PATH().find(x => x.id === id);
+    const [id] = String(state.place || '').split('/'), l = TT.catalog.byId.get(id);
     return l && !state.done[id] && TT.begun(l, state) && !TT.waiting(state.late[id] || state.tests[id]) ? l : null;
   };
   // Mọi bộ đếm trên trang lấy từ đây nên không thể lệch nhau.
@@ -79,7 +79,7 @@
     const all = PATH(), st = Object.fromEntries(all.map(l => [l.id, TT.status(l, state, day)])), n = (ls, f) => ls.filter(f).length;
     const part = ls => ({ all: ls.length, done: n(ls, l => state.done[l.id]) });
     return {
-      total: part(all), levels: TT.LEVELS.map(v => ({ id: v.id, name: v.name, ...part(all.filter(l => levelOf(l) === v.id)) })), now: TT.current(state), status: st,
+      total: part(all), levels: TT.LEVELS.map(v => ({ id: v.id, name: v.name, ...part(TT.catalog.byLevel.get(v.id)) })), now: TT.current(state), status: st,
       passed: n(all, l => state.tests[l.id]?.passed), failed: n(all, l => st[l.id] === 'chua-dat'), review: n(all, l => st[l.id] === 'on'), content: n(all, l => st[l.id] === 'noi-dung'),
     };
   };
@@ -135,7 +135,7 @@
   /* ---------- Gợi ý ---------- */
   // Mỗi gợi ý kèm con số đã dùng để đưa ra nó.
   TT.advice = (state, day) => {
-    const out = [], due = TT.dueIds(state, day).length, l = id => PATH().find(x => x.id === id), name = x => (x.no ? `bài ${x.no}, ${TT.LEVELS.find(v => v.id === x.level).name}: ${x.title}` : `bài “${x.title}”`);
+    const out = [], due = TT.dueIds(state, day).length, l = id => TT.catalog.byId.get(id), name = x => (x.no ? `bài ${x.no}, ${TT.LEVELS.find(v => v.id === x.level).name}: ${x.title}` : `bài “${x.title}”`);
     if (due) out.push({ text: `Bạn có ${due} từ đến hạn ôn.`, act: 'Ôn từ', at: 'on-tap' });
     const more = TT.addedWords(state).length; if (more) out.push({ text: `Các bài bạn đã xong vừa có thêm ${more} từ cơ bản.`, act: 'Học các từ này', at: 'on-tap/bo-sung' });
     const pairs = {}; for (const [k, n] of Object.entries(state.mix)) { const key = k.split('|').sort().join('|'); pairs[key] = (pairs[key] || 0) + n; }
@@ -181,9 +181,9 @@
   let index;
   // Hai thanh 3 liền nhau thì tiếng trước nói thành thanh 2, nên gõ cách nào cũng tìm ra: shuǐguǒ, shuíguǒ.
   const said = w => (TT.readPinyin(w.py) || []).map((p, i, ps) => ({ ...p, also: p.t === 3 && ps[i + 1]?.t === 3 ? 2 : 0 }));
-  TT.searchWords = (query, list = TT.LESSONS.flatMap(l => l.words)) => {
-    const q = query.trim(); if (!q) return list;
-    index ||= new Map(TT.LESSONS.flatMap(l => l.words).map(w => [w.zh, { vi: ' ' + flat(w.vi), viRaw: ' ' + w.vi.toLowerCase().normalize('NFC'), hv: ' ' + flat(w.hv || ''), hvRaw: ' ' + (w.hv || '').toLowerCase().normalize('NFC'), py: said(w) }]));
+  TT.searchWords = (query, list = TT.catalog.words) => {
+    const q = query.trim(); if (!q) return list.slice();
+    index ||= new Map(TT.catalog.words.map(w => [w.zh, { vi: ' ' + flat(w.vi), viRaw: ' ' + w.vi.toLowerCase().normalize('NFC'), hv: ' ' + flat(w.hv || ''), hvRaw: ' ' + (w.hv || '').toLowerCase().normalize('NFC'), py: said(w) }]));
     if (/[\u4e00-\u9fff]/.test(q)) { const z = q.replace(/[^\u4e00-\u9fff]/g, ''); return list.filter(w => w.zh.includes(z)).sort((a, b) => (b.zh === z) - (a.zh === z) || a.zh.length - b.zh.length); }
     const low = q.toLowerCase().normalize('NFC'), bare = flat(q), marked = low.normalize('NFD') !== flat(q) || /đ/.test(low), ps = TT.readPinyin(q), toned = ps?.some(x => x.t), digits = /\d/.test(q);
     const score = w => {

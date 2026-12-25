@@ -12,7 +12,16 @@ const MIC = () => {
     const x = new AudioContext(), d = x.createMediaStreamDestination(); let b = x.createBuffer(1, x.sampleRate * 3, x.sampleRate); const c = b.getChannelData(0);
     if (what === 'nhieu') for (let i = 0; i < c.length; i++) c[i] = (Math.random() * 2 - 1) * 0.3; else if (what === 'bip') for (let i = 0; i < c.length; i++) c[i] = 0.4 * Math.sin((2 * Math.PI * 440 * i) / x.sampleRate);
     else if (what !== 'im') b = await x.decodeAudioData(await (await fetch('/thu/' + what)).arrayBuffer());
-    const s = x.createBufferSource(); s.buffer = b; s.connect(d); s.start(x.currentTime + 0.3); window.len = b.duration; window.tracks.push(...d.stream.getTracks()); return d.stream;
+    const s = x.createBufferSource(); s.buffer = b; s.connect(d); s.start(x.currentTime + 0.3); window.len = b.duration;
+    // Chỉ giải phóng bộ phát giả khi chính ứng dụng dừng micro.
+    // Nếu ứng dụng quên dừng, phép kiểm tra live() vẫn bắt được luồng còn mở.
+    const [track] = d.stream.getAudioTracks(), stop = track.stop.bind(track);
+    track.stop = () => {
+      stop();
+      if (x.state !== 'closed') void x.close();
+    };
+    window.tracks.push(track);
+    return d.stream;
   };
 };
 const PHONE = { width: 320, height: 640 }, DESK = { width: 1280, height: 800 };

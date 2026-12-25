@@ -11,7 +11,7 @@
   const RUN = 'tieng-trung-phien/'; // mỗi phiên làm bài dở nằm ở một ngăn riêng, để hai tab không ghi đè lên nhau
   TT.KEY = KEY; TT.MORE = MORE; TT.LOG = LOG; TT.PLAN = PLAN;
   TT.VERSION = 3; // phiên bản dữ liệu
-  const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000, words: 3000 };
+  const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000 };
 
   /* ---------- Lọc dữ liệu đọc vào ---------- */
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -21,7 +21,7 @@
   const each = (raw, fix, key = KEYS) => { const o = {}; for (const [k, v] of Object.entries(obj(raw))) { if (!key.test(k) || k === '__proto__') continue; const x = fix(v, k); if (x !== undefined) o[k] = x; } return o; };
   const texts = v => (Array.isArray(v) ? v.filter(plain) : undefined);
   const day = d => (isDay(d) ? d : undefined);
-  const word = x => plain(x) && TT.LESSONS.some(l => l.words.some(w => w.zh === x));
+  const word = x => plain(x) && Object.hasOwn(TT.catalog.wordById, x);
   const wordsOf = v => [...new Set(Array.isArray(v) ? v.filter(word) : [])];
   const pair = v => (Array.isArray(v) && v.length === 2 && v.every(count) ? [v[0], v[1]] : undefined);
   const score = t => (t && isDay(t.day) && ['right', 'wrong', 'skip', 'total'].every(k => count(t[k])) ? { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(count(t.shown) && t.shown && { shown: t.shown }), ...(count(t.hint) && t.hint && { hint: t.hint }), day: t.day, passed: t.passed === true, ...(Number.isSafeInteger(t.at) && t.at > 0 && { at: t.at }) } : undefined);
@@ -257,7 +257,7 @@
   // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.
   // ans còn có r là kết quả lần đầu, f là kết quả cuối cùng (xem TT.RESULTS). tr đếm số lần thử của từng câu. w là lúc làm việc thật gần nhất, at là lúc ghi gần nhất.
   // todo là các câu của lượt đang làm, i là vị trí trong lượt. re giữ câu trả lời khi làm lại câu sai, không tính vào điểm.
-  const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
+  const KEEP = 400; // giới hạn phiên tạm, độc lập với số bài và số thẻ ôn
   const fits = (r, key) => !!r && r.key === key && typeof r.id === 'string' && Array.isArray(r.list) && Array.isArray(r.ans) && r.ans.length === r.list.length && Array.isArray(r.todo) && r.todo.every(k => Number.isInteger(k) && k in r.list) && count(r.i) && r.i <= r.todo.length && !!r.re && typeof r.re === 'object';
   const createRuns = storage => {
     const mem = new Map(); let off = false; // mem dùng khi trình duyệt không cho lưu, off là đang bị chặn

@@ -23,12 +23,13 @@ globalThis.TT.PAGES.push(ui => {
   /* ---------- Thống kê ---------- */
   const exams = () => {
     if (!TT.mock) return '';
-    const rows = ['hsk1', 'hsk2', 'hsk3'].map(id => {
-      const key = TT.mock.key(id), exam = TT.mock.summary(id, ui.store.runs.load(key));
+    const rows = TT.mock.levels.flatMap(id => [false, true].map(sim => {
+      if (sim && !TT.papers?.[id]) return '';
+      const key = TT.mock.key(id, sim), exam = TT.mock.summary(id, ui.store.runs.load(key));
       if (!exam) return '';
       const active = exam.score === null;
-      return `<li><span>${ui.levelOf(id).name} · ${active ? `Đã làm ${exam.done}/${exam.total} câu` : `${exam.score}/${exam.max} điểm`}</span><a href="#${key}">${active ? 'Tiếp tục thi' : 'Xem kết quả'}</a></li>`;
-    }).join('');
+      return `<li><span>${ui.levelOf(id).name} · ${sim ? 'Mô phỏng ' + TT.mock.tag(id) : 'Luyện tập'} · ${active ? `Đã làm ${exam.done}/${exam.total} câu` : `${exam.score}/${exam.max} điểm`}</span><a href="#${TT.mock.link(id, sim)}">${active ? 'Tiếp tục thi' : 'Xem kết quả'}</a></li>`;
+    })).join('');
     return rows ? `<section id="diem-thi-thu"><h2>Thi thử HSK</h2><ul class="tips">${rows}</ul><p class="hint">Điểm ước tính của lượt gần nhất. Câu thi thử được chấm riêng với bài luyện hằng ngày.</p></section>` : '';
   };
   let span = 7;

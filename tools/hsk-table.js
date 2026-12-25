@@ -1,20 +1,20 @@
 // Bảng độ phủ HSK 2.0 (bản 2012), in ra Markdown.  node tools/hsk-table.js <thư mục có L1.txt L2.txt L3.txt> > bảng cho docs/audit-v2.5/HSK_COVERAGE.md
 const fs = require('fs'), path = require('path');
 for (const f of require('./content-files.js')) require(`../js/${f}.js`);
-const T = globalThis.TT, dir = process.argv[2], std = {}, LV = [1, 2, 3], pc = (a, b) => `${(100 * a / b).toFixed(1).replace('.', ',')}%`;
+const T = globalThis.TT, dir = process.argv[2], std = {}, LV = T.catalog.hsk.map(v => +v.id.slice(3)), pc = (a, b) => `${(100 * a / b).toFixed(1).replace('.', ',')}%`;
 for (const n of LV) for (const x of fs.readFileSync(path.join(dir, `L${n}.txt`), 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/)) std[x.split('\t')[0]] ??= n;
 const cards = T.LESSONS.flatMap(l => l.words.map(w => ({ zh: w.zh, at: +l.level[3], id: l.id }))), at = {}; for (const c of cards) at[c.zh] ??= c;
 const list = n => Object.keys(std).filter(w => std[w] === n), upto = n => Object.keys(std).filter(w => std[w] <= n), here = n => [...new Set(cards.filter(c => c.at === n).map(c => c.zh))];
 const row = xs => `| ${xs.join(' | ')} |`, tb = (h, rs) => [row(h), row(h.map(() => '---')), ...rs.map(row)].join('\n');
-console.log(`# Độ phủ từ vựng HSK 1 đến 3
+console.log(`# Độ phủ từ vựng HSK 1 đến ${LV.at(-1)}
 
-Sinh bởi \`tools/hsk-table.js\`. Chuẩn so sánh: danh sách HSK 2.0 bản sửa đổi 2012, lấy từ kho hskhsk.com (GitHub \`glxxyz/hskhsk.com\`, tệp “HSK Official With Definitions 2012 L1 đến L3”). Đối chiếu thêm với kho \`drkameleon/complete-hsk-vocabulary\` (giấy phép MIT).
+Sinh bởi \`tools/hsk-table.js\`. Chuẩn so sánh: danh sách HSK 2.0 bản sửa đổi 2012, lấy từ kho hskhsk.com (GitHub \`glxxyz/hskhsk.com\`, tệp “HSK Official With Definitions 2012 L1 đến L${LV.at(-1)}”). Đối chiếu thêm với kho \`drkameleon/complete-hsk-vocabulary\` (giấy phép MIT).
 
-Con số 150, 300, 600 là số từ cộng dồn: HSK 1 có 150 từ, HSK 2 thêm 150, HSK 3 thêm 300. Hai tệp cấp 2 và 3 có ${list(2).length} và ${list(3).length} mục sau khi gộp mục trùng với cấp dưới, tổng ${upto(3).length} mục.
+Mốc từ chuẩn cộng dồn theo từng cấp là ${T.catalog.hsk.map(v => v.target).join(', ')}. Sau khi loại các mục trùng, danh sách đối chiếu có ${upto(LV.at(-1)).length} từ duy nhất.
 
 ## Tổng số
 
-${tb(['Cấp trên trang', 'Lượt thẻ từ', 'Từ duy nhất', 'Bị trùng', 'Đúng cấp', 'Thuộc cấp thấp hơn', 'Thuộc cấp cao hơn', 'Ngoài danh sách'], [...LV.map(n => { const c = cards.filter(x => x.at === n), u = here(n), f = g => u.filter(g).length; return [`HSK ${n}`, c.length, u.length, c.length - u.length, f(w => std[w] === n), f(w => std[w] < n), f(w => std[w] > n), f(w => !std[w])]; }), (() => { const u = Object.keys(at); return ['Cả ba cấp', cards.length, u.length, cards.length - u.length, '', '', '', u.filter(w => !std[w]).length]; })()])}
+${tb(['Cấp trên trang', 'Lượt thẻ từ', 'Từ duy nhất', 'Bị trùng', 'Đúng cấp', 'Thuộc cấp thấp hơn', 'Thuộc cấp cao hơn', 'Ngoài danh sách'], [...LV.map(n => { const c = cards.filter(x => x.at === n), u = here(n), f = g => u.filter(g).length; return [`HSK ${n}`, c.length, u.length, c.length - u.length, f(w => std[w] === n), f(w => std[w] < n), f(w => std[w] > n), f(w => !std[w])]; }), (() => { const u = Object.keys(at); return ['Tổng cộng', cards.length, u.length, cards.length - u.length, '', '', '', u.filter(w => !std[w]).length]; })()])}
 
 ## Độ phủ
 
@@ -24,7 +24,7 @@ ${tb(['Danh sách chuẩn', 'Số mục', 'Có thẻ ở đâu đó trên trang'
 
 ## Từ chuẩn được dạy ở cấp cao hơn trên trang
 
-${LV.slice(0, 2).map(n => `**Chuẩn HSK ${n}, ${list(n).filter(w => at[w]?.at > n).length} từ:** ${list(n).filter(w => at[w]?.at > n).map(w => `${w} (${at[w].id})`).join(', ')}.`).join('\n\n')}
+${LV.slice(0, -1).map(n => `**Chuẩn HSK ${n}, ${list(n).filter(w => at[w]?.at > n).length} từ:** ${list(n).filter(w => at[w]?.at > n).map(w => `${w} (${at[w].id})`).join(', ')}.`).join('\n\n')}
 
 Trang xếp bài theo tình huống giao tiếp nên một số từ chuẩn tới muộn hơn. Màn Từ vựng có bộ lọc “Danh sách HSK chuẩn” để học đủ danh sách của từng cấp trước khi thi.
 
