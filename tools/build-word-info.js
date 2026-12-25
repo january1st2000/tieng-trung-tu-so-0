@@ -21,3 +21,4 @@ const info = {}; for (const w of words) { const s = std[w] || 0, p = hand[w] || 
 const all = [1, 2, 3].map(n => Object.keys(std).filter(w => std[w] === n));
 fs.writeFileSync(path.join(__dirname, '../js/word-info.js'), `/* Sinh tự động bởi tools/build-word-info.js: từ → [cấp theo danh sách HSK chính thức 2012, từ loại]. 0 là không có trong ba cấp đầu. */\nTT.INFO = ${JSON.stringify(info)};\n`);
 console.log(all.map((x, i) => `HSK ${i + 1}: ${x.length} từ, chưa có thẻ: ${x.filter(w => !words.has(w)).join(' ') || 'không'}`).join('\n'), '\ncó từ loại:', Object.values(info).filter(x => x[1]).length, 'trên', words.size);
+require('./build-hsk3.js'); // ghi thêm cấp HSK 3.0
