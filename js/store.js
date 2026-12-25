@@ -165,24 +165,27 @@
     try { const old = storage.getItem(KEY); if (old && !storage.getItem(MORE) && !storage.getItem(KEY + '-goc')) storage.setItem(KEY + '-goc', old); } catch { /* hết chỗ thì thôi, dữ liệu cũ vẫn nằm nguyên */ }
     const runs = (store.runs = createRuns(storage));
     store.save = () => {
+      // Lần trước ghi hỏng nên tiến độ mới chỉ nằm trong RAM. Từ đó tới giờ tab khác đã ghi thì gộp với bản trên máy, không đè lên.
+      if (!store.persistent) try { if (was.length && BOXES.some((k, i) => storage.getItem(k) !== was[i])) { const mine = store.state; store.state = TT.merge(mine, read()); } } catch { /* bị chặn */ }
       trim(store.state);
-      let texts = write(store.state), held = null; const gone = [];
+      // Tiến độ nằm ở nhiều ngăn, trình duyệt chỉ ghi được từng ngăn. Chụp nguyên chữ mọi ngăn trước lần ghi đầu tiên, để hỏng ở ngăn nào cũng trả lại đủ: hoặc mọi ngăn cùng mới, hoặc không ngăn nào đổi.
+      let texts = write(store.state), less = false, held = null; const gone = [];
+      try { held = BOXES.map(k => storage.getItem(k)); } catch { /* bị chặn */ }
       const take = k => { const v = storage.getItem(k); if (v !== null) { storage.removeItem(k); gone.push([k, v]); } };
       // Hết dung lượng thì bỏ bớt phiên không còn dở dang, rồi tới bản cất cũ, rồi tới lịch sử cũ. Phiên đang làm dở không bao giờ bị bỏ.
-      // Bỏ hết mà vẫn không ghi được thì trả lại nguyên những gì đã bỏ. Lịch sử trong RAM cũng không bị cắt.
+      // Bỏ hết mà vẫn không ghi được thì trả lại nguyên các ngăn và những gì đã bỏ. RAM giữ bản mới nhất, lịch sử trong RAM cũng không bị cắt.
       for (let step = 0; ; ) try {
         BOXES.forEach((k, i) => { if (texts[i] === base[i]) return; if (storage.getItem(k) !== texts[i]) storage.setItem(k, texts[i]); was[i] = texts[i]; });
-        base = texts; if (held) trim(store.state, LESS);
-        store.persistent = true; store.full = step > 1; if (runs.late().length) runs.flush(); return true;
+        base = texts; if (less) trim(store.state, LESS);
+        store.persistent = true; store.full = step > 0; /* đã phải bỏ bản cất cũ hoặc cắt lịch sử thì báo sắp hết chỗ */ if (runs.late().length) runs.flush(); else runs.tell?.(); return true;
       } catch {
         if (runs.dropOldest([], gone)) continue;
         if (++step > 2) {
-          for (let k = 0; held && k < 2; k++) held.forEach((v, i) => { try { if (v === null) storage.removeItem(BOXES[i]); else storage.setItem(BOXES[i], v); was[i] = v; } catch { /* vòng sau thử lại, khi ngăn khác đã nhỏ về như cũ */ } });
-          giveBack(storage, gone); store.full = !!storage; return (store.persistent = false);
+          if (held) { putBack(storage, BOXES.map((k, i) => [k, held[i]])); was = held; }
+          putBack(storage, gone); store.full = !!storage; store.persistent = false; runs.tell?.(); return false;
         }
         if (step === 1) { try { take(BACK); take(KEY + '-goc'); } catch { /* bị chặn */ } continue; }
-        try { held = BOXES.map(k => storage.getItem(k)); } catch { /* bị chặn */ }
-        const less = JSON.parse(JSON.stringify(store.state)); trim(less, LESS); texts = write(less);
+        const cut = JSON.parse(JSON.stringify(store.state)); trim(cut, LESS); texts = write(cut); less = true;
       }
     };
     // Điểm thi thử mà bản trước cất trong phiên thi: chép sang ngăn riêng. Chạy lại bao nhiêu lần cũng không nhân đôi.
@@ -232,8 +235,8 @@
     // how: 'gop' gộp vào dữ liệu đang có, 'thay' thay hẳn. Luôn cất bản hiện tại trước; hỏng giữa chừng thì trả lại như cũ.
     store.restore = ({ state, runs: rs }, how) => {
       store.reload();
-      const before = JSON.stringify(store.pack());
-      try { storage.setItem(BACK, before); if (storage.getItem(BACK) !== before) throw Error('chưa ghi'); } catch { return { error: 'Máy hết chỗ để cất bản hiện tại. Hãy tải bản sao lưu về trước, rồi xóa bớt dữ liệu trình duyệt.' }; }
+      const before = JSON.stringify(store.pack()); let undo = null;
+      try { undo = storage.getItem(BACK); storage.setItem(BACK, before); if (storage.getItem(BACK) !== before) throw Error('chưa ghi'); } catch { return { error: 'Máy hết chỗ để cất bản hiện tại. Hãy tải bản sao lưu về trước, rồi xóa bớt dữ liệu trình duyệt.' }; }
       // Chụp nguyên chữ từng ngăn để trả lại đúng như cũ nếu hỏng giữa chừng, kể cả ngăn mà trang không đọc được.
       const kept = BOXES.concat(runs.keys()).map(k => [k, storage.getItem(k)]).filter(x => x[1] !== null);
       const put = (st, list) => {
@@ -249,10 +252,11 @@
       const list = how === 'thay' ? rs : { ...Object.fromEntries(Object.entries(rs).filter(([, r]) => !over(r))), ...Object.fromEntries(Object.entries(own).filter(([k, r]) => !rs[k] || r.id === rs[k].id && r.ended || (r.at || 0) >= (rs[k].at || 0))) };
       trim(next);
       try { put(next, Object.values(list)); } catch {
-        try { was = []; for (const k of BOXES) storage.removeItem(k); runs.clear(true); for (const [k, v] of kept) storage.setItem(k, v); } catch { /* bản cất vẫn còn trong ngăn BACK */ }
+        try { was = []; for (const k of BOXES) storage.removeItem(k); runs.clear(true); for (const [k, v] of kept) storage.setItem(k, v); putBack(storage, [[BACK, undo]]); /* nhập hỏng thì lần nhập trước vẫn hoàn tác được */ } catch { /* bản cất vẫn còn trong ngăn BACK */ }
         store.reload(); return { error: 'Máy không đủ chỗ cho dữ liệu này. Trang đã trả lại như trước khi nhập.' };
       }
       runs.forget();
+      store.persistent = true; store.full = store.stuck = false; // vừa ghi trọn được, nên đọc lại từ máy thay vì giữ bản cũ trong RAM
       store.reload(); return { ok: true };
     };
     store.canUndo = () => { try { return !!storage.getItem(BACK); } catch { return false; } };
@@ -326,7 +330,8 @@
   const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
   const fits = (r, key) => !!r && r.key === key && typeof r.id === 'string' && Array.isArray(r.list) && Array.isArray(r.ans) && r.ans.length === r.list.length && Array.isArray(r.todo) && r.todo.every(k => Number.isInteger(k) && k in r.list) && count(r.i) && r.i <= r.todo.length && !!r.re && typeof r.re === 'object';
   const LESS = { log: 300, hist: 200, wrong: 200 }; // mức cắt lịch sử khi máy hết chỗ
-  const giveBack = (storage, gone) => { for (const [k, v] of gone.reverse()) try { storage.setItem(k, v); } catch { /* chỗ vừa trả lại vẫn thiếu */ } };
+  // Trả các khóa về đúng chữ cũ, null là khi trước chưa có. Khóa nào trả về mà nhỏ đi thì đi trước để lấy chỗ cho khóa lớn lên. Mọi khóa từng nằm vừa với nhau nên cuối cùng luôn đủ chỗ.
+  const putBack = (storage, list) => { let left = list.map(([k, v]) => [k, v, (v || '').length - (storage.getItem(k) || '').length]).sort((a, b) => a[2] - b[2]); for (let turn = 0; left.length && turn < 3; turn++) left = left.filter(([k, v]) => { try { if (v === null) storage.removeItem(k); else if (storage.getItem(k) !== v) storage.setItem(k, v); return false; } catch { return true; } }); };
   const some = x => (Array.isArray(x) ? x.length > 0 : !!x);
   // Phiên có việc người học đã làm mà chưa xong. Dạng lạ thì coi là đang dở, để không bỏ nhầm.
   const busy = r => { if (r.ended || (r.closed && Array.isArray(r.ans) && !r.ans.includes('s'))) return false; const p = r.pad || {}; return !Array.isArray(r.ans) || !!(r.i || r.pos || r.ans.some(Boolean) || Object.keys(r.tr || {}).length || p.tried || p.typed || p.hint || some(p.tray) || some(p.picks)); };
@@ -341,7 +346,7 @@
     const rank = k => { try { const r = JSON.parse(storage.getItem(k)); return busy(r) ? null : [r.closed && !r.ended ? 1 : 0, r.at || 0, k]; } catch { return [0, 0, k]; } };
     // Phiên thi thử không bao giờ bị bỏ để lấy chỗ: đó có thể là nơi duy nhất còn điểm cũ. keep: các phiên phải giữ. gone nhận lại những gì đã bỏ, để trả về nếu rốt cuộc vẫn không ghi được.
     const dropOldest = (keep = [], gone = []) => { const ks = keys().filter(k => !keep.includes(k.slice(RUN.length)) && !k.startsWith(RUN + 'thi-thu/')).map(rank).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!ks.length) return false; const k = ks[0][2]; gone.push([k, storage.getItem(k)]); storage.removeItem(k); return true; };
-    const put = (key, text, keep) => { const gone = []; for (;;) try { storage.setItem(RUN + key, text); return true; } catch { let more = false; try { more = dropOldest([key, ...keep], gone); } catch { /* bị chặn */ } if (!more) { giveBack(storage, gone); return false; } } };
+    const put = (key, text, keep) => { const gone = []; for (;;) try { storage.setItem(RUN + key, text); return true; } catch { let more = false; try { more = dropOldest([key, ...keep], gone); } catch { /* bị chặn */ } if (!more) { putBack(storage, gone); return false; } } };
     const runs = {
       dropOldest, keys, disk, low: false, // low: lần ghi gần nhất phải ghi gọn, ghi nhờ, hoặc không ghi được
       late: () => [...late], // các phiên chưa ghi được xuống máy

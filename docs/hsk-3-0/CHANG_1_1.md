@@ -75,6 +75,35 @@ Codex xác nhận 203 trên 203 kiểm thử, 12 trên 12 QA, 300 trên 300 lư�
 
 **Một kiểm thử cũ đã đổi đáp án**: “hết chỗ lúc đang học” trước đây đòi bỏ một phiên đang dở để lấy chỗ. Đó chính là lỗi P0, nên nay đòi điều ngược lại.
 
+## Lần nghiệm thu thứ tư của Codex (sau `ec1c9d3`): P0-03
+
+Codex xác nhận năm điểm của lần ba đã sửa xong, và tìm ra P0-03: lưu một nửa khi hết dung lượng. Lỗi có từ trước, có cả trên `main`.
+
+**Tái hiện trên `ec1c9d3`.** Đã xong bài 1, nhập thay bằng bản sao lưu có bài 2 và ghi chú 你, làm đầy bộ nhớ, rồi trả lời đúng thẻ 你 lần đầu:
+
+| Khi lưu hỏng | Trước (`ec1c9d3`) | Sau |
+|---|---|---|
+| Lịch ôn `tieng-trung-v1` và `tieng-trung-v2` | Đã bị ghi | Nguyên từng chữ |
+| Nhật ký | Không ghi | Nguyên từng chữ, khớp với lịch ôn |
+| Bản hoàn tác `tieng-trung-truoc-khi-nhap` | Mất, `canUndo()` là `false` | Còn, `canUndo()` là `true` |
+| RAM và bản sao lưu tải về | Có phần mới | Có phần mới |
+| Báo trên trang | “Sắp hết chỗ”, chỉ hiện khi vẽ lại | Báo ngay, thêm “Phần bạn đang làm chưa lưu được, đừng đóng trang này” |
+
+**Nguyên nhân.** Tiến độ nằm ở năm ngăn, trình duyệt chỉ ghi được từng ngăn. Bản chụp để trả lại được lấy quá muộn, khi ngăn đầu đã ghi xong.
+
+**Cách sửa.** Chụp nguyên chữ cả năm ngăn trước lần ghi đầu tiên. Hỏng ở ngăn nào thì trả lại cả năm ngăn, rồi trả lại mọi khóa đã tạm xóa. Kết quả chỉ có hai khả năng: mọi ngăn cùng mới, hoặc máy không đổi một chữ.
+
+**Mức trống nào thì lưu được?** Với đúng dữ liệu trên, bộ nhớ giả cho kết quả: còn 0 và 10 ký tự thì lưu hỏng, máy không đổi; còn 120 và 300 ký tự thì lưu trọn, nhờ lấy chỗ của bản hoàn tác. Trên trình duyệt thật, mức 0 và 10 cũng lưu hỏng như vậy; mức 120 và 300 được kiểm theo cùng quy tắc trọn hoặc không.
+
+**Ba lỗi cùng nhóm, tìm thêm khi sửa, đều có trên `ec1c9d3`:**
+- Nhập sao lưu hỏng giữa chừng thì bản hoàn tác của lần nhập trước bị thay mất. Nay còn nguyên.
+- Từng lưu hỏng, có chỗ lại rồi nhập sao lưu: trang báo thành công nhưng vẫn giữ dữ liệu cũ trong RAM, lần lưu sau đè mất bản vừa nhập. Nay trang theo bản vừa nhập.
+- Tab này lưu hỏng, tab kia lưu được: khi có chỗ lại, tab này đè mất phần của tab kia. Nay gộp phần của cả hai.
+
+**Đánh đổi cần biết.** Khi thiếu chỗ mà bỏ bản hoàn tác là đủ để lưu, trang vẫn bỏ bản đó để giữ bài vừa làm, như trước. Trước đây trang im lặng, nay báo “sắp hết chỗ”. Khi lưu hỏng thì bản hoàn tác không bao giờ mất.
+
+**Kiểm thử thêm:** bốn mức 0, 10, 120, 300 ký tự, có và không có bản hoàn tác; lần lượt từng ngăn trong năm ngăn không ghi được; quét 301 mức trống từ 0 đến 900 ký tự; và cả luồng trên trang với bộ nhớ thật của ba trình duyệt.
+
 ## Số liệu trước và sau
 
 | | Trước (PR 8) | Sau |
@@ -132,11 +161,12 @@ Các cảnh báo còn lại, đã đọc từng dòng trừ ba nhóm lệch cấ
 
 | Bộ | Kết quả |
 |---|---|
-| `npm test` | 209 trên 209 |
+| `npm test` | 213 trên 213 |
 | Màn hình, bản thường | 90 trên 90 |
-| Màn hình, bản đóng gói | 90 trên 90. Lần chạy dồn cùng bộ khác thì một ca âm thanh quá giờ, chạy lại trọn bộ khi máy rảnh thì đạt |
+| Màn hình, bản đóng gói | 90 trên 90. Hai ca âm thanh có giới hạn giờ từng trượt khi máy tải nặng: một ca quá giờ, một ca đếm dư một tiếng. Chạy lại trọn bộ, mỗi lượt hai phần, thì đạt đủ |
 | Ghi âm | 15 trên 15 khi chạy riêng. Lần trước có việc khác chạy cùng thì trượt 2 |
-| Hồi quy trên Chromium, Firefox, WebKitGTK | 27 trên 27 ở mỗi trình duyệt, gồm hai ca P0 với bộ nhớ thật của trình duyệt chừa đúng 56 ký tự và chừa 0 ký tự |
+| Hồi quy trên Chromium, Firefox, WebKitGTK | 28 trên 28 ở mỗi trình duyệt, gồm ba ca P0 với bộ nhớ thật của trình duyệt. Riêng ca ghi âm 3.2 trên WebKitGTK chập chờn: chạy riêng năm lần thì trượt một lần, ở cả `ec1c9d3` lẫn bản này. Chưa rõ nguyên nhân |
+| Phép thử P0-03 chạy trên mã của `ec1c9d3` | Trượt như mong đợi: 4 phép thử tính toán và 1 ca trên Chromium |
 | Dữ liệu tạo bằng `d87b444` rồi mở bằng nhánh này | Không khóa nào mất hay đổi, thêm một ngăn điểm. Lượt thi xong, lượt thi dở, bài dở, ghi chú, yêu thích còn đủ |
 | Phép thử mới chạy trên mã của `5669785` | Trượt như mong đợi: 11 phép thử tính toán (6 về bộ nhớ, 5 về từ, ngữ pháp, cách gọi số liệu) và cả 2 ca P0 trên Chromium |
 | Phép thử của lần hai chạy trên mã của `a263b85` | Trượt như mong đợi: 6 phép thử dữ liệu và 2 phép thử màn hình, tức là chúng bắt được lỗi cũ |

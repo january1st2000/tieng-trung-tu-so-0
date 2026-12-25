@@ -345,7 +345,7 @@
 
   /* ---------- Điều khiển ---------- */
   const notices = () => {
-    const full = store.full || store.stuck, block = !store.persistent && !full, late = !block && store.runs.late().length > 0;
+    const full = store.full || store.stuck, block = !store.persistent && !full, late = !block && (!store.persistent || store.runs.late().length > 0);
     if (late && $('#bao-do').hidden) say('Phần bạn đang làm chưa lưu được vì máy hết chỗ. Đừng đóng trang này.'); // cho người dùng trình đọc màn hình
     $('#bao-luu').hidden = !block; $('#bao-do').hidden = !late; $('#bao-day').hidden = block || !(full || late || store.runs.low);
   };

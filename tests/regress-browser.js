@@ -191,6 +191,22 @@ const viaWebDriver = async kind => {
       // Rời đi rồi quay lại trong cùng trang: vẫn là bản mới nhất. Có chỗ lại thì ghi được, hết báo.
       await go('thi-thu/hsk2'); await until(`return /Câu 4 /.test(document.querySelector('.mk-question').textContent)`); await js(`localStorage.removeItem('day-bo-nho')`); await d.click('[data-act=mock-pick][data-i="0"]'); r = await disk(); assert.deepEqual(r.ans.slice(0, 4), [1, 0, 0, 0]); assert.ok(r.qs); assert.ok(await js(`return document.querySelector('#bao-do').hidden&&document.querySelector('#bao-day').hidden`)); await same();
     },
+    'P0-03 bộ nhớ thật còn 0, 10, 120, 300 ký tự: lưu tiến độ được trọn hoặc không đổi gì, còn hoàn tác được, có báo, sao lưu đủ': async () => {
+      // Bài 1 đã xong, rồi nhập thay bằng bản có bài 2 và ghi chú 你.
+      const nhap = `const A=TT.createStore(localStorage);A.update(s=>{s.done['bai-1']='2026-12-25'});const m={},o=TT.createStore({get length(){return Object.keys(m).length},key:i=>Object.keys(m)[i],getItem:k=>m[k]??null,setItem(k,v){m[k]=String(v)},removeItem(k){delete m[k]}});o.update(s=>{s.done['bai-2']='2026-12-25';s.notes['你']='ghi chú'});if(!A.restore(A.check(JSON.stringify(o.pack())).data,'thay').ok||!A.canUndo())throw Error('nhập hỏng');`, all = () => js(`const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('tieng-trung'))o[k]=localStorage.getItem(k)}return o`);
+      const got = []; for (const room of [0, 10, 120, 300]) {
+        await d.open(url + 'trong'); await js(`localStorage.clear()`); await d.open(url); await until(`return !!document.querySelector('main h1')`); await js(nhap); await fill(room); const before = await all();
+        const r = await js(`const st=TT.createStore(localStorage),w=TT.LESSONS.flatMap(l=>l.words).find(w=>w.zh==='你'),ok=st.update(s=>TT.answer(s,{id:'a:0',sid:'a',q:{kind:'meaning',word:w,options:[{label:w.vi,ok:true,word:w}]},ok:true,p:1,lesson:'bai-2',type:'kiem-tra',srs:'co',day:'2026-12-25',now:Date.now()})),n=TT.createStore(localStorage).state,p=st.pack().state;return {ok,undo:st.canUndo(),full:st.full,disk:[!!n.cards['你'],n.log.length],ram:[!!st.state.cards['你'],st.state.log.length],pack:[!!p.cards['你'],p.log.length]}`);
+        assert.deepEqual([r.ram, r.pack], [[true, 1], [true, 1]]); if (r.ok) assert.deepEqual(r.disk, [true, 1], 'còn ' + room); else { assert.deepEqual(r.disk, [false, 0], 'còn ' + room); assert.ok(r.undo && r.full); assert.deepEqual(await all(), before, 'máy phải nguyên từng chữ, còn ' + room); } got.push(r.ok);
+      }
+      assert.equal(got[0], false); assert.equal(got[1], false);
+      // Trên trang thật: làm một câu khi đầy hẳn thì báo ngay, tải sao lưu có câu vừa làm, có chỗ lại thì ghi đủ và hết báo.
+      await d.open(url + 'trong'); await js(`localStorage.clear()`); await d.open(url); await until(`return !!document.querySelector('main h1')`); await js(nhap); await d.reload(); await until(`return !!document.querySelector('main h1')`); await kind('bai-1', 'py'); await say('bai-1'); await next();
+      await js(`localStorage.removeItem('tieng-trung-truoc-khi-nhap')`); await fill(0); /* bỏ bản hoàn tác, kẻo trang lấy chỗ của nó mà lưu được */ const boxes = o => Object.fromEntries(Object.entries(o).filter(([k]) => !k.includes('phien/') && !k.endsWith('dong-ho'))), before = boxes(await all());
+      await say('bai-1'); assert.ok(await js(`return !document.querySelector('#bao-day').hidden&&!document.querySelector('#bao-do').hidden`), 'phải báo ngay'); assert.deepEqual(boxes(await all()), before);
+      await js(`window.__sl='';const f=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>{window.__sl=t});return f.call(URL,b)}`); await go('cai-dat'); await d.click('[data-act=save-file]'); await until(`return !!window.__sl`); assert.equal(await js(`return JSON.parse(window.__sl).state.log.length`), 2);
+      await js(`localStorage.removeItem('day-bo-nho')`); await kind('bai-1', 'py'); await next(); await say('bai-1'); assert.equal((await log()).length, 3); assert.ok(await js(`return document.querySelector('#bao-day').hidden`)); assert.equal((await st()).notes['你'], 'ghi chú');
+    },
     'giao diện: 9 cỡ màn hình, 14 màn, không tràn ngang': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');
       const over = []; for (const w of [320, 360, 375, 390, 414, 768, 1024, 1366, 1920]) {

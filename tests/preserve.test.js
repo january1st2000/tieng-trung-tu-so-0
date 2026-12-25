@@ -166,6 +166,41 @@ test('bản trong RAM chưa ghi được: tab khác làm tiếp hoặc làm xong
   { const { s, st } = set(), before = copy(s.m); s.room = s.used() * 2 + 1800; const r = st.restore({ state: { ...only.blank(), notes: { 你: 'x'.repeat(9000) } }, runs: {} }, 'gop'); assert.ok(r.error); same(st.runs.late(), [d.key]); assert.equal(st.runs.load(d.key).pad.typed, mine.pad.typed); assert.equal(s.m[k], before[k]); }
   { const { s, st } = set(), file = JSON.stringify(st.pack()); s.room = Infinity; assert.ok(st.restore(st.check(file).data, 'thay').ok); same(st.runs.late(), []); assert.equal(JSON.parse(s.m[k]).pad.typed, mine.pad.typed); }
 });
+/* P0-03, Codex tái hiện trên ec1c9d3: ngăn đầu ghi được, ngăn sau hỏng, lưu báo thất bại mà máy giữ một nửa. */
+const ROOM = [0, 10, 120, 300], DAY = '2026-12-25', BOX = ['tieng-trung-v1', 'tieng-trung-v2', 'tieng-trung-nhat-ky', 'tieng-trung-ke-hoach', 'tieng-trung-thi-thu'], UNDO = 'tieng-trung-truoc-khi-nhap';
+const nhap = () => { const s = tight({}), st = old.createStore(s), o = store(old); st.update(x => { x.done['bai-1'] = DAY; }); o.update(x => { x.done['bai-2'] = DAY; x.notes.你 = 'ghi chú'; }); assert.ok(st.restore(st.check(JSON.stringify(o.pack())).data, 'thay').ok); assert.ok(st.canUndo()); return { s, st }; };
+const dung = (st, id = 'a:0') => { const w = old.LESSONS.flatMap(l => l.words).find(x => x.zh === '你'); return st.update(x => old.answer(x, { id, sid: id.split(':')[0], q: { kind: 'meaning', word: w, options: [{ label: w.vi, ok: true, word: w }] }, ok: true, p: 1, lesson: 'bai-2', type: 'kiem-tra', srs: 'co', day: DAY, now: NOW })); };
+// Lưu xong thì máy có đủ mọi ngăn; lưu hỏng thì máy không đổi một chữ. Không có trạng thái ở giữa.
+const tron = (ok, s, st, before, why) => {
+  if (!ok) { same(s.m, before, why + ': lưu hỏng thì không ngăn nào được đổi'); assert.equal(st.full, true, 'trang phải báo'); assert.equal(st.persistent, false); }
+  else { same(old.createStore(tight(copy(s.m))).state, st.state, why + ': lưu xong thì mở lại phải thấy đủ'); if (before[UNDO] && !s.m[UNDO]) assert.equal(st.full, true, 'phải bỏ bản hoàn tác mới lưu được thì trang cũng báo'); }
+  assert.ok(st.state.cards.你 && st.state.log.length, 'RAM giữ bản mới nhất'); const x = st.check(JSON.stringify(st.pack())).data.state; assert.ok(x.cards.你 && x.log.length && x.done['bai-2'] && x.notes.你, 'sao lưu có đủ phần vừa làm');
+};
+test('P0-03: trả lời đúng thẻ 你 lần đầu khi còn 0, 10, 120, 300 ký tự: lưu đủ mọi ngăn hoặc không đổi gì, bản hoàn tác còn nguyên khi lưu hỏng', () => {
+  const seen = new Set(); for (const undo of [true, false]) for (const room of ROOM) {
+    const { s, st } = nhap(); if (!undo) delete s.m[UNDO]; s.room = s.used() + room; const before = copy(s.m); let told = 0; st.runs.tell = () => { told++; }; const ok = dung(st); seen.add(`${undo} ${ok}`); tron(ok, s, st, before, `còn ${room}`);
+    if (!ok) { assert.ok(told, 'báo ngay'); assert.equal(st.canUndo(), undo); same(Object.keys(old.createStore(tight(copy(s.m))).state.cards), [], 'lịch ôn không được ghi khi nhật ký chưa ghi'); }
+    // Có chỗ lại: lần lưu kế tiếp ghi đủ cả phần trước đó, không tính hai lần.
+    s.room = Infinity; assert.ok(dung(st)); const now = old.createStore(tight(copy(s.m))).state; assert.equal(now.log.length, 1); assert.ok(now.cards.你); assert.equal(st.persistent, true); if (!ok) assert.equal(st.full, false);
+  }
+  assert.ok(seen.has('true false') && seen.has('false false') && [...seen].some(x => x.endsWith('true')), 'phải gặp cả lần lưu được lẫn lần lưu hỏng');
+});
+test('P0-03: ngăn thứ k không ghi được thì mọi ngăn ghi trước đó trở về như cũ; quét mọi mức trống từ 0 đến 900 ký tự', () => {
+  for (const [k, box] of BOX.entries()) {
+    const { s, st } = nhap(), set = s.setItem; s.m['tieng-trung-v1-goc'] = '{"cards":{}}'; const before = copy(s.m), wrote = []; s.setItem = function (key, v) { if (key === box && v !== before[box]) throw Error('QuotaExceededError'); if (BOX.includes(key)) wrote.push(key); set.call(this, key, v); };
+    assert.equal(st.update(x => { x.cards.你 = { level: 2, due: '2027-01-01' }; x.notes.好 = 'mới'; x.log = [{ eventId: 'e', sessionId: 'e', timestamp: '2026-12-25T00:00:00.000Z' }]; x.plan = { day: DAY, items: [{ k: 'x' }] }; x.mock = { hsk1: [{ id: 'm', day: DAY, score: 9, max: 200 }] }; }), false, box); same(s.m, before, box); if (k) assert.ok(wrote.includes(BOX[0]), 'ngăn đầu có thật sự được ghi rồi mới trả lại'); assert.equal(st.state.cards.你.level, 2); assert.equal(st.state.notes.好, 'mới');
+  }
+  const { s: s0 } = nhap(), m0 = copy(s0.m); let ok = 0, bad = 0; for (let room = 0; room <= 900; room += 3) { const s = tight(copy(m0)), st = old.createStore(s); s.room = s.used() + room; const before = copy(s.m), done = dung(st); done ? ok++ : bad++; tron(done, s, st, before, `còn ${room}`); } assert.ok(ok > 20 && bad > 5, `${ok} ${bad}`);
+});
+test('P0-03: nhập sao lưu hỏng thì vẫn hoàn tác được lần nhập trước; từng lưu hỏng rồi nhập thì trang theo bản vừa nhập', () => {
+  { const { s, st } = nhap(), before = copy(s.m); s.room = s.used() + 1500; assert.ok(st.restore({ state: { ...old.blank(), notes: { 你: 'x'.repeat(4000) } }, runs: {} }, 'thay').error); same(s.m, before); s.room = Infinity; assert.ok(st.undo().ok); same(Object.keys(st.state.done), ['bai-1']); }
+  { const { s, st } = nhap(), o = store(old); o.update(x => { x.done['bai-7'] = DAY; }); s.room = s.used(); assert.equal(st.update(x => { x.notes.好 = 'y'.repeat(9000); }), false); s.room = Infinity; assert.ok(st.restore(st.check(JSON.stringify(o.pack())).data, 'thay').ok); same(Object.keys(st.state.done), ['bai-7']); assert.equal(st.full, false); st.update(x => { x.done['bai-9'] = DAY; }); same(Object.keys(old.createStore(s).state.done), ['bai-7', 'bai-9']); }
+});
+test('P0-03: tab này lưu hỏng, tab kia lưu được: có chỗ lại thì giữ phần của cả hai', () => {
+  const s = tight({}), a = old.createStore(s); a.update(x => { x.done['bai-1'] = DAY; }); s.room = s.used(); assert.equal(a.update(x => { for (const zh of ['你', '我', '他']) x.notes[zh] = 'y'.repeat(900); x.done['bai-3'] = DAY; }), false);
+  s.room = Infinity; const b = old.createStore(s); b.update(x => { x.done['bai-2'] = DAY; x.cards.好 = { level: 2, due: '2027-01-01' }; }); assert.ok(a.update(x => { x.done['bai-4'] = DAY; }));
+  const now = old.createStore(s).state; same(Object.keys(now.done).sort(), ['bai-1', 'bai-2', 'bai-3', 'bai-4']); assert.equal(now.cards.好.level, 2); assert.equal(now.notes.他.length, 900);
+});
 // Chạy đúng mã js/dictation.js với một trang giả tối thiểu.
 const dictation = (T, st, said = []) => { const ctx = { TT: Object.assign(Object.create(T), { audio: { rate: 1, stop() {} } }) }; new Function('globalThis', 'document', require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'))(ctx, { hidden: true });
   const byId = Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, w]))), el = { innerHTML: '', getBoundingClientRect: () => ({ top: 99 }), scrollIntoView() {} }, ui = { $: () => null, store: st, byId, play: () => Promise.resolve(false), line: () => '', SPEAKER: '', say: x => said.push(x), rate: () => '', setPath() {}, answered() {}, quiz: { board: () => '', again: () => '' } }, dic = ctx.TT.createDictation(ui), l = T.LESSONS.find(x => x.id === 'hsk2-2');
