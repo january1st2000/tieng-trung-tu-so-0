@@ -21,6 +21,7 @@ const move = (TT, zh, to) => {
 const frozen = id => TT => {
   const c = { TT: {} }; c.globalThis = c; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/mock-bank.js'), 'utf8'), c);
   const b = c.TT.BANKS.find(x => x.id === id), now = Object.fromEntries(TT.LESSONS.flatMap(l => l.words.map(w => [w.zh, w])));
+  const kept = new Set(b.lessons.map(x => x[0])); TT.LESSONS.splice(0, TT.LESSONS.length, ...TT.LESSONS.filter(l => kept.has(l.id))); // bài thêm sau bản đó thì bản đó chưa có
   for (const [lesson, , words] of b.lessons) { const l = TT.LESSONS.find(x => x.id === lesson); l.words = words.split(' ').map(zh => b.words[zh] || now[zh]); if (b.skills[lesson]) l.skills = b.skills[lesson]; }
 };
 module.exports = { world, frozen, move, storage, ROOT };

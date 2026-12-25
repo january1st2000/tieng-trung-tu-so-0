@@ -3,7 +3,7 @@
 // Trước khi phát hành một bản có nội dung mới: thêm mã commit của bản đang chạy vào RELEASED rồi chạy file này.
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const { world, ROOT } = require('../tests/lib/world.js');
-const RELEASED = { 1: 'd87b444' }; // số ngân hàng → commit trên main
+const RELEASED = { 1: 'd87b444', 2: '69fdc19' }; // số ngân hàng → commit trên main
 const live = world(), now = Object.fromEntries(live.LESSONS.flatMap(l => l.words.map(w => [w.zh, w]))), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const banks = Object.entries(RELEASED).map(([id, rev]) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ngan-hang-'));

@@ -38,6 +38,10 @@ for (const level of LEVELS) test(`${level}: 100 lượt thi của bản d87b444 
     for (const T of [only, bai6, many, stage2, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
   }
 });
+test('mọi bản đã lên trang đều có trong ngân hàng đề: d87b444 và 69fdc19, đủ 59 bài, mỗi bản tự dựng lại được 100 lượt mỗi cấp', () => {
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/build-mock-bank.js'), 'utf8'), /RELEASED = \{ 1: 'd87b444', 2: '69fdc19' \}/); same(live.BANKS.map(b => [b.id, b.lessons.length]), [[1, 59], [2, 59]]);
+  for (const id of [1, 2]) { const T = load(); T.BANKS = T.BANKS.filter(b => b.id === id); for (const level of LEVELS) for (const [seed, cv] of golden[level]) { const now = T.mock.restore(level, bare(level, seed)); assert.ok(now, `ngân hàng ${id} ${level} ${seed}`); assert.equal(T.version(now.questions), cv); } }
+});
 test('lượt thi mới mang theo bộ câu hỏi: sửa câu mẫu, sửa bài đọc, bỏ hẳn một từ vẫn mở lại và làm tiếp được', () => {
   const changed = world(T => { for (const l of T.LESSONS) { for (const w of l.words) w.ex = [w.ex[0].replace(/。$/, '！'), w.ex[1], w.ex[2] + ' nhé']; l.skills = { ...l.skills, rq: l.skills.rq.map(q => ['Câu khác?', ...q.slice(1)]) }; } T.LESSONS.find(l => l.id === 'hsk2-2').words.pop(); });
   for (const level of LEVELS) {
