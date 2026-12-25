@@ -38,6 +38,12 @@ for (const level of LEVELS) test(`${level}: 100 lượt thi của bản d87b444 
     for (const T of [only, bai6, many, stage2, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
   }
 });
+test('sửa cách chấm bài xếp câu không làm đổi đề cũ: đề HSK 3 của bản đã phát hành vẫn dựng lại được dù TT.checkOrder trả lời thế nào', () => {
+  for (const reply of [() => true, () => false]) {
+    const T = load(); T.checkOrder = reply;
+    for (const [seed, cv] of golden.hsk3.slice(0, 10)) { const now = T.mock.restore('hsk3', copy(bare('hsk3', seed))); assert.ok(now, `hạt giống ${seed}`); assert.equal(T.version(now.questions), cv); }
+  }
+});
 test('mọi bản đã lên trang đều có trong ngân hàng đề: d87b444 và 69fdc19, đủ 59 bài, mỗi bản tự dựng lại được 100 lượt mỗi cấp', () => {
   assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/build-mock-bank.js'), 'utf8'), /RELEASED = \{ 1: 'd87b444', 2: '69fdc19' \}/); same(live.BANKS.map(b => [b.id, b.lessons.length]), [[1, 59], [2, 59]]);
   for (const id of [1, 2]) { const T = load(); T.BANKS = T.BANKS.filter(b => b.id === id); for (const level of LEVELS) for (const [seed, cv] of golden[level]) { const now = T.mock.restore(level, bare(level, seed)); assert.ok(now, `ngân hàng ${id} ${level} ${seed}`); assert.equal(T.version(now.questions), cv); } }
@@ -333,10 +339,10 @@ test('nội dung thật của chặng 2: đúng danh sách đã duyệt, 63 bài
 });
 test('mở nội dung thật của chặng 2 bằng dữ liệu cũ: học xong cả 63 bài, hoặc đang ở HSK 2, thì không mất gì và không bị kéo về HSK 1', () => {
   const day = '2026-12-25', path = T => [...T.INTRO, ...T.LESSONS], learned = n => { const st = store(old); st.update(s => { for (const l of old.LESSONS.slice(0, n)) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; for (const w of l.words) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; s.last = l.id; } s.notes['晚上'] = 'ghi chú'; s.fav = ['手机']; }); return st; };
-  for (const n of [5, 12, 15, 29, 59]) {
+  for (const n of [5, 12, 13, 15, 29, 59]) {
     const st = learned(n), before = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(before)) assert.equal(T.m[k], before[k], `${n} bài: ${k}`);
     same(live.dueIds(T.state, '2027-01-02').sort(), old.dueIds(st.state, '2027-01-02').sort()); const v = live.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [Math.min(n, 12), 22]);
-    const next = live.nextLesson(path(live), T.state); if (n < 59) assert.equal(next.id, { 5: 'bai-6', 12: 'bai-13', 15: 'hsk2-4', 29: 'hsk3-1' }[n]); else assert.equal(next.id, 'lam-quen-1'); // đã hết bài phía trước thì mới gợi ý bài chưa học đầu tiên
+    const next = live.nextLesson(path(live), T.state); if (n < 59) assert.equal(next.id, { 5: 'bai-6', 12: 'bai-13', 13: 'hsk2-2', 15: 'hsk2-4', 29: 'hsk3-1' }[n]); else assert.equal(next.id, 'lam-quen-1'); // đã hết bài phía trước thì mới gợi ý bài chưa học đầu tiên
   }
 });
 test('mã bài sinh theo thứ tự: thêm bài ở cuối cấp thì mã cũ giữ nguyên, chèn vào giữa thì mọi mã phía sau bị lệch', () => {

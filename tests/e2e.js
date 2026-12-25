@@ -386,6 +386,18 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.waitForSelector('#noi h3', { timeout: 12000 }); assert.match(await text(p, '#ky-nang [data-k=noi]'), /Đã luyện/);
       assert.deepEqual(real(p), []);
     },
+    'viết, bài 22: bấm xếp năm câu Codex báo bị chấm sai đều được tính đúng, câu thật sự sai vẫn bị báo sai': async () => {
+      const p = await open(), Q = [['明年我想去中国', '我 明年 想 去 中国'], ['星期天我们不上课', '我们 星期天 不 上课'], ['他二零二零年来中国', '二 零 二 零 年 他 来 中国'], ['明年我回国工作', '我 明年 回 国 工作'], ['你明年做什么', '明年 你 做 什么']];
+      await p.evaluate(want => { const l = TT.LESSONS.find(x => x.id === 'bai-22'), all = [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))];
+        TT.makeWriting = () => want.map(k => { const [zh, py, vi] = all.find(x => TT.bare(x[0]).replace(/ /g, '') === k); return { kind: 'order', zh, py, vi, tiles: zh.split(' ').map(TT.bare).sort() }; }); }, Q.map(x => x[0]));
+      await p.evaluate(() => { location.hash = '#bai-22/viet'; }); await p.waitForSelector('.tiles');
+      const place = async ws => { for (const w of ws) await p.locator('.tiles button:enabled', { hasText: new RegExp(`^${w}$`) }).first().click(); };
+      for (const [i, [, t]] of Q.entries()) {
+        if (i === 0) { await place('我 想 去 中国 明年'.split(' ')); await p.click('[data-act=task-check]'); assert.match(await text(p, '#luyen .fb'), /Chưa đúng/); for (let k = 0; k < 5; k++) await p.locator('.tray button').first().click(); }
+        await place(t.split(' ')); await p.click('[data-act=task-check]'); assert.match(await text(p, '#luyen .fb'), /Đúng rồi/, t); await p.click('[data-act=task-next]');
+      }
+      assert.deepEqual(real(p), []);
+    },
     'viết: xếp câu sai rồi đúng, gõ pinyin, xem đáp án': async () => {
       const p = await open(); await p.goto(url + '#hsk2-6/viet');
       const target = () => p.evaluate(() => { const l = TT.LESSONS.find(x => x.id === 'hsk2-6'), vi = document.querySelector('.goal').textContent; return [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].filter(x => x[2] === vi).map(x => x.slice(0, 2)); });

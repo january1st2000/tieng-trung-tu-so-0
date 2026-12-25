@@ -36,6 +36,13 @@
     }
     return opened.get(id);
   };
+  /* Cách so trật tự câu của các bản đã phát hành tới 69fdc19. Chỉ dùng để dựng lại đề của các bản đó, vì nó quyết định thứ tự các ô chữ lúc sinh đề.
+   * Không sửa. Chấm điểm thì luôn dùng TT.checkOrder. */
+  const P = '(?:我|你|您|他|她|它|我们|你们|他们|大家|爸爸|妈妈|父亲|母亲|哥哥|姐姐|弟弟|妹妹|丈夫|妻子|女儿|儿子|朋友|同学|同事|老师|经理|天气|李华|阮明)';
+  const T = '(?:今天|明天|昨天|后天|现在|早上|上午|中午|下午|晚上|周末|今年|去年|最近|每天|以前|以后|夏天|冬天|春天|秋天|刚才|下次|一会儿|星期[一二三四五六]|[上下每] 个 (?:月|星期|周末)|这个 (?:星期六|周末|假期))';
+  const SWAP = new RegExp(`(^| )(${P}(?: 和 ${P})?) (${T}(?: ${T})*)(?= )`);
+  const oldOrder = ts => ts.join(' ').replace(/(\S+) 和 (\S+)/, (_, a, b) => [a, b].sort().join(' 和 ')).replace(/又 (\S+) 又 (\S+)/, (_, a, b) => '又 ' + [a, b].sort().join(' 又 ')).replace(SWAP, '$1$3 $2');
+  const oldSame = (tiles, zh) => oldOrder(tiles) === oldOrder(zh.split(' ').map(TT.bare));
   const oldLevel = w => w.lv ?? TT.INFO[w.zh][0];
 
   const generate = (level, seed, from = LIVE) => {
@@ -84,7 +91,7 @@
       ...take(bank.filter(w => orderPool.includes(w.zh) && lessons.some(l => l.id === w.lesson)), 5, w => {
         const tiles = w.ex[0].split(' ').map(TT.bare);
         let mixed = shuffle(tiles);
-        if (TT.checkOrder(mixed, w.ex[0])) mixed = tiles.reverse();
+        if ((from === LIVE ? TT.checkOrder : oldSame)(mixed, w.ex[0])) mixed = tiles.reverse();
         return { kind: 'order', lines: [w.ex], prompt: w.ex[2], tiles: mixed };
       }),
       ...take(words.filter(w => w.zh.length === 1 && unique(w) && w.ex[0].split(' ').length >= 4), 5, w =>
