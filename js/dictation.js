@@ -9,7 +9,7 @@ globalThis.TT.createDictation = ui => {
   const NAMES = TT.DICT_NAMES;
   const ASK = { ...TT.DICT, type: 'Nghe rồi viết lại câu này', order: 'Xếp thành câu tiếng Trung' };
   const pack = t => ({ ...t, ...(t.word && { word: t.word.zh }) }), open = t => (t.word && !ui.byId[t.word] ? null : { ...t, ...(t.word && { word: ui.byId[t.word] }) });
-  const good = r => r && r.pad && Array.isArray(r.pad.tray) && Array.isArray(r.pad.picks) && r.list.every(t => t && typeof t.zh === 'string' && typeof t.py === 'string' && (!['xep', 'order'].includes(t.kind) || Array.isArray(t.tiles)) && (t.kind !== 'fill' || (Array.isArray(t.options) && Number.isInteger(t.at))));
+  const good = r => r && r.pad && typeof r.pad.typed === 'string' && Array.isArray(r.pad.tray) && Array.isArray(r.pad.picks) && r.list.every(t => t && typeof t.zh === 'string' && typeof t.py === 'string' && (!['xep', 'order'].includes(t.kind) || Array.isArray(t.tiles)) && (t.kind !== 'fill' || (Array.isArray(t.options) && Number.isInteger(t.at))));
   const save = idle => { const r = { ...s.run, list: s.run.list.map(pack) }; runs.save(r, idle); s.run.n = r.n; };
   let since = 0; // lúc câu hiện ra, để biết trả lời mất bao lâu
   const spent = () => { const ms = Math.min(300000, Date.now() - since); since = Date.now(); return ms; };
@@ -44,8 +44,9 @@ globalThis.TT.createDictation = ui => {
 
   const LABEL = { dung: 'đúng', sai: 'sai', thieu: 'thiếu', thua: 'thừa', 'sai-thanh': 'sai thanh', 'sai-am': 'sai âm', 'chua-thanh': 'chưa ghi thanh' };
   const cells = (list, lang) => `<ul class="cells">${list.map(c => `<li class="${c.k}"><b lang="${lang}">${TT.esc(c.got || '–')}</b>${c.k !== 'dung' && s.run.pad.how === 'xem' && c.want ? `<i lang="${lang}">${c.want}</i>` : ''}<span>${LABEL[c.k]}</span></li>`).join('')}</ul>`;
-  const grade = t => {
-    const p = s.run.pad;
+  // Khi vẽ lại thì chấm theo chữ đã bấm chấm (mark), không theo chữ đang gõ thêm, kẻo lộ đáp án.
+  const grade = (t, fresh) => {
+    const p = fresh || s.run.pad.mark === undefined ? s.run.pad : { ...s.run.pad, typed: s.run.pad.mark };
     if (t.kind === 'han') { const g = TT.gradeHan(p.typed, t.zh); return { ok: g.ok, cells: cells(g.cells, 'zh-Hans') }; }
     if (t.kind === 'py') { const g = TT.gradePinyin(p.typed, t.py); return g.bad ? { ok: false, note: 'Trang không đọc được pinyin này. Viết như nǐ hǎo hoặc ni3 hao3 nhé.' } : { ok: g.ok, cells: cells(g.cells, 'zh-Latn'), note: g.cells.length && g.cells.every(c => ['dung', 'chua-thanh'].includes(c.k)) && !g.ok ? 'Âm đúng cả rồi, còn thiếu thanh. Thêm dấu, hoặc thêm số 1 đến 4 sau mỗi tiếng.' : '' }; }
     if (t.kind === 'type') { const han = /[\u4e00-\u9fff]/.test(p.typed), g = han ? TT.gradeHan(p.typed, t.zh) : TT.gradePinyin(p.typed, t.py, false); return { ok: TT.checkTyped(p.typed, t.zh, t.py), cells: g.cells.length ? cells(g.cells, han ? 'zh-Hans' : 'zh-Latn') : '' }; }
@@ -70,7 +71,7 @@ globalThis.TT.createDictation = ui => {
     if (!s) return;
     const { el, run, opt } = s, t = run.list[R.cur(run)], p = run.pad, n = run.todo.length;
     if (!t) {
-      const r = R.tally(run), first = !run.closed; if (first) { run.closed = true; save(true); opt.record?.(r, run); }
+      const r = R.tally(run), first = s.moved; s.moved = false; if (!run.closed) { run.closed = true; save(true); opt.record?.(r, run); } if (opt.once) runs.end(run);
       el.innerHTML = `${head()}<div class="result"><h2 tabindex="-1">Đúng ngay lần đầu ${r.right} trên ${r.total} câu${r.hint ? `, ${r.hint} câu nhờ gợi ý` : ''}</h2>${quiz.board(r)}${quiz.again(run).replace('data-act="redo"', 'data-act="chep-redo"').replace('data-act="restart"', 'data-act="chep-restart"').replace('Làm lại từ đầu', 'Làm bộ câu mới')}${opt.end ? opt.end(r) : ''}</div>`;
       if (first) $('h2', el).focus({ preventScroll: true }); return;
     }
@@ -95,7 +96,8 @@ globalThis.TT.createDictation = ui => {
     const now = TT.outcome({ ok, shown, hints: p.hint }), first = p.tried ? 'INCORRECT' : now;
     p.how = ok ? 'dung' : shown ? 'xem' : 'sai'; if (!ok && !shown) p.first ||= mine;
     if (ok || shown) { if (R.set(run, { ok: TT.isRight(first), r: first, f: first === now ? now : ok ? 'CORRECT_AFTER_RETRY' : now, ...(p.hint && { h: p.hint }) }) && redo) R.settle(run, k, now); }
-    const ms = spent(); p.tried = true; s.resumed = false; save();
+    if ((ok || shown) && !run.closed && !s.opt.once && run.i + 1 >= run.todo.length) { run.closed = true; s.opt.record?.(R.tally(run), run); } // câu cuối: ghi điểm ngay
+    const ms = spent(); p.tried = true; p.mark = p.typed; s.resumed = false; save();
     ui.answered({ id: `${run.id}:${k}`, sid: run.id, q: t, ok, shown, hints: p.hint, tries, typed: mine, ms }, s.opt.log);
     draw();
     if (ok || shown) { turn++; play(sound(t), null, true).catch(() => {}); } else $('#go-chep', s.el)?.focus({ preventScroll: true });
@@ -103,13 +105,13 @@ globalThis.TT.createDictation = ui => {
   const check = () => {
     if (!s || behind()) return; const t = s.run.list[R.cur(s.run)], p = s.run.pad; if (!t || p.how === 'dung' || p.how === 'xem' || !ready(t)) return;
     if ('py han type'.split(' ').includes(t.kind) && !p.typed.trim()) { say('Bạn chưa gõ gì. Nghe câu rồi gõ lại nhé.'); return $('#go-chep', s.el)?.focus({ preventScroll: true }); }
-    settle(t, grade(t).ok, false);
+    settle(t, grade(t, true).ok, false);
   };
   const next = skip => {
     if (!s || behind()) return; const t = s.run.list[R.cur(s.run)], again = R.cur(s.run) in s.run.re;
     if (skip ? !R.set(s.run, 's') : !R.get(s.run)) return;
     if (skip && !again) ui.answered({ id: `${s.run.id}:${R.cur(s.run)}`, sid: s.run.id, q: t, skip: true, ms: spent() }, s.opt.log);
-    turn++; s.run.i++; s.run.pad = blank(); s.resumed = false; since = Date.now(); save(); draw(true);
+    turn++; s.moved = true; s.run.i++; s.run.pad = blank(); s.resumed = false; since = Date.now(); save(); draw(true);
     if (s.el.getBoundingClientRect().top < 60) s.el.scrollIntoView({ block: 'start' });
   };
   let kind = '';

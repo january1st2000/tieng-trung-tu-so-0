@@ -34,7 +34,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
   });
   // Trả lời một câu. ok = false thì chọn một đáp án sai.
   const reply = async (p, ok = true, next = true) => {
-    const n = await right(p), all = await p.locator('[data-act=pick]').count();
+    await p.waitForSelector('[data-act=pick]'); const n = await right(p), all = await p.locator('[data-act=pick]').count();
     await p.locator('[data-act=pick]').nth(ok ? n : (n + 1) % all).click();
     assert.match(await text(p, '.fb p'), ok ? /Đúng rồi/ : /Chưa đúng/); if (next) await p.click('[data-act=next]');
   };
