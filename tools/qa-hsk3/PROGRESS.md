@@ -86,3 +86,7 @@ HSK_SIMULATE=1 node --test tools/qa-hsk3/data.test.js
 node tools/qa-hsk3/quota-browser.js "$HSK_BASELINE" chromium --tabs-only
 node tools/qa-hsk3/run-all.js --target "$HSK_TARGET" --baseline "$HSK_BASELINE" --group QUOTA --report
 ```
+
+## Chặng 2 • PR 10 tại 4ed044c • 25/12/2026
+
+Tiếp nối QA 28de4c4. Xem [STAGE2.md](STAGE2.md) cho các mốc, lỗi và kết quả chạy lại. Đã sửa phép kiểm dung lượng, thêm 38 phiên cho 19 bài, kiểm xếp câu và 70 mục ngữ pháp. Chạy theo nhóm UNIT, B, QUOTA, UI, E2E, AUDIO với --stage 2, các ca bổ sung chạy trực tiếp. Mỗi mốc d87b444 và 69fdc19 đạt 21/21 ca dữ liệu và 300/300 đề cũ. Còn 7 đáp án đúng bị từ chối, 5 tham chiếu bài luyện sai cấp, 2 chỗ thiếu dẫn chứng và 1 bảng thiếu dòng. Chưa xác nhận toàn bộ WebKit. Không thay dữ liệu ứng dụng.

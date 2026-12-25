@@ -23,16 +23,22 @@ function imported(s,file,how='gop'){
   assert.ok(x.data,x.error);assert.equal(x.info.lost,0);
   const r=s.restore(x.data,how);assert.ok(r.ok,r.error);
 }
-for(const level of ['hsk1','hsk2','hsk3'])for(const free of [56,0]){
+for(const level of ['hsk1','hsk2','hsk3'])for(const free of [56,0,'blocked']){
   test('upgrade '+level+' seed 22 free '+free,()=>{
     const r=exam(level),d=dict(),key=prefix+r.key,dk=prefix+d.key;
     const init={[key]:JSON.stringify(r),[dk]:JSON.stringify(d)};
-    const db=storage(init,free),s=T.createStore(db);
+    const db=storage(init,free==='blocked'?0:free),s=T.createStore(db);
+    const write=db.setItem.bind(db);
+    if(free==='blocked')db.setItem=(k,v)=>{
+      if(k===key)throw new DOMException('QA','QuotaExceededError');
+      write(k,v);
+    };
     const {run,questions}=T.mock.restore(level,s.runs.load(r.key));
     assert.equal(run.ans[0],1);run.ans[1]=1;run.i=2;
-    if(!free) run.flags[2]=true;
+    if(free!==56) run.flags[2]=true;
     let warned=false;s.runs.tell=()=>{warned=s.runs.low};
     const ok=s.runs.save(run,false,[],T.mock.regrows?.(level,run)?['qs']:[]);
+    assert.equal(typeof ok,'boolean');
     assert.equal(db.getItem(dk),init[dk],'Mất phiên nghe chép');
     if(!ok){
       assert.equal(db.getItem(key),init[key]);assert.ok(warned,'Không báo thiếu chỗ');
@@ -42,14 +48,19 @@ for(const level of ['hsk1','hsk2','hsk3'])for(const free of [56,0]){
     const other=T.createStore(storage());imported(other,pack);
     const verify=st=>{
       const back=T.mock.restore(level,st.runs.load(r.key));
-      assert.deepEqual(plain(back.run.ans),plain(run.ans));
+      for(const k of ['id','i','ans','flags','todo','deadline','history'])
+        assert.deepEqual(structuredClone(back.run[k]),structuredClone(run[k]),k);
+      assert.deepEqual(plain(T.mock.grade(back.questions,back.run,T.mock.plan(level))),
+        plain(T.mock.grade(questions,run,T.mock.plan(level))));
       assert.deepEqual(plain(back.questions),plain(questions));
       assert.deepEqual(plain(st.runs.load(d.key)),plain(d));
     };
     verify(other);
-    if(free===56){assert.ok(ok,'Không lưu gọn được');verify(T.createStore(db));}
-    else assert.equal(ok,false);
-    db.setFree(Infinity);assert.ok(s.update(()=>{}));verify(T.createStore(db));
+    if(free===56)assert.ok(ok,'Không lưu gọn được');
+    if(free==='blocked')assert.equal(ok,false);
+    if(ok)verify(T.createStore(db)); // đề rút gọn vẫn có thể vừa khi còn 0 ký tự
+    else {assert.deepEqual(disk(db),init);verify(s);}
+    db.setItem=write;db.setFree(Infinity);assert.ok(s.update(()=>{}));verify(T.createStore(db));
   });
 }
 for(const mode of process.env.HSK_SIMULATE==='1'?['before','after']:['before']){
@@ -187,3 +198,30 @@ for(const free of [0,2,10,120,300,Infinity]){
     assert.deepEqual(problems,[],message);
   });
 }
+
+if(Number(process.env.HSK_STAGE)>=2)test('19 bài nguồn giữ nguyên phiên thẻ và nghe chép qua nâng cấp, nhập thay thế và gộp',()=>{
+  const ids=new Set(moves.map(m=>m.from)),db=storage(),source=old.createStore(db);
+  assert.equal(ids.size,19);
+  for(const id of ids){
+    const lesson=old.LESSONS.find(l=>l.id===id);
+    const cards=part(id+'/the',lesson.words.map(w=>w.zh));
+    const listening=part(id+'/chep/han',old.makeDictation(lesson,'han').map(old.packQuestion),
+      {typed:'你好',tray:[],picks:[],hint:1});
+    for(const r of [cards,listening]){
+      assert.ok(r.list.length>r.i,id);
+      assert.ok(source.runs.save(r));
+    }
+  }
+  const file=plain(source.pack()),dest=T.createStore(storage());
+  assert.equal(Object.keys(file.runs).length,38);
+  const verify=store=>{
+    for(const [key,r] of Object.entries(file.runs)){
+      const got=T.openRun(store.runs,key,T.runCv(key,key.split('/')[2]||''));
+      assert.ok(got,key);
+      for(const field of ['id','list','i','ans','todo','pad'])
+        assert.deepEqual(plain(got)[field],r[field],key+'/'+field);
+    }
+  };
+  verify(T.createStore(db));
+  for(const how of ['thay','gop','gop']){imported(dest,file,how);verify(dest);}
+});

@@ -45,10 +45,11 @@ async function check(browser,entry,legacy) {
     assert.equal(before.typed,'你好');
     assert.equal(before.list.length,6);
     dir=target;
-    move=true;
+    move=Number(process.env.HSK_STAGE||1)===1;
     await page.goto(origin+'?upgrade');
     await page.waitForSelector('#phien-gan-nhat a[href="#hsk2-2/chep/han"]');
-    assert.ok(await page.evaluate(()=>window.qaMoved));
+    if(move)assert.ok(await page.evaluate(()=>window.qaMoved));
+    else assert.equal(await page.evaluate(()=>TT.lessonOf("晚上").id),"bai-13");
     if (entry==='home') await page.click('#phien-gan-nhat a[href="#hsk2-2/chep/han"]');
     else await page.goto(origin+'?upgrade#hsk2-2/chep');
     await page.waitForSelector('[data-act=chep-hear]');

@@ -24,6 +24,10 @@ const report={time:new Date().toISOString(),target:rev(target,o.sha),baseline:re
   stage,groups,simulate:!!o.simulate,environment:[os.platform(),os.release(),os.arch(),process.version],
   browsers:{},suites:[],issues:[],details:{},manual:[],acceptance:'Mọi nhóm bắt buộc đạt, không còn P0/P1, xác nhận riêng các mục thủ công và ca bị bỏ qua.'};
 const fixes={
+  'order-rejected':['P1','js/core.js:127–132','Di chuyển cụm thời gian trước hoặc sau chủ ngữ, giữ nguyên các thẻ','Chấp nhận cả hai cách đúng','Nhận diện trọn cụm giờ, năm và ngày trong tuần. Giữ ca đảo sai.'],
+  'compare-term':['P1','js/content-compare.js','Đọc tiêu đề và các hàng của bảng phân biệt','Mỗi từ trong tiêu đề có hàng giải thích','Bổ sung mẫu, cách dùng và ví dụ cho từ còn thiếu.'],
+  'hsk1-drill-level':['P1','tools/hsk3/grammar.tsv','Mở liên kết bài tập tại dòng đã nêu','Luyện được khi học HSK 1','Dẫn tới bài luyện cùng cấp, kiểm lại cấu trúc của câu.'],
+  'hsk1-reference-gap':['P1','tools/hsk3/grammar.tsv','Đối chiếu danh sách từ với phần dẫn','Có dẫn chứng cho từng thành phần','Thêm liên kết tới thẻ có thật hoặc bổ sung lời giảng.'],
   'e2e-browser':['P1','tools/qa-hsk3/run-all.js','Chọn E2E khi danh sách trình duyệt không có chromium','Chạy được ca E2E thực tế','Chọn --browser chromium cho E2E hoặc --group UI để thử Firefox và WebKit.'],
   'P0-03':['P0','js/store.js:167–185,258–265','Nhập thay thế bài 2 sau bài 1, trả lời thẻ 你 khi thiếu chỗ rồi hoàn tác','Ghi lỗi phải giữ nguyên mọi ngăn. Hoàn tác phải trả đúng hồ sơ bài 1.','Giữ bản hoàn tác và phục hồi toàn bộ dữ liệu nếu không ghi được.'],
   'atomic-answer':['P0','js/store.js:167–185','Còn 2 ký tự, trả lời sai 晚上 sau khi có phiên đã đóng','Ghi trọn hoặc trả nguyên các ngăn','Chụp trước lần ghi đầu và hoàn tác cả dữ liệu đã bỏ.'],
@@ -91,12 +95,16 @@ if(wants('A','UNIT')){
 }
 if(wants('A','QUOTA'))for(const engine of browsers){
   for(const name of ['dictation','quota-browser']){
-    if(stage>1&&name==='dictation')continue;
+    if(stage>2&&name==='dictation')continue;
     suite('A/'+engine+'/'+name,[qa(name+'.js'),base,engine],{engine});
   }
 }
 if(wants('B')){
   suite('B/academic',[qa('academic.js')],{custom:true});
+  if(stage>=2){
+    suite('B/stage2-checker',['--test',qa('stage2.test.js')]);
+    suite('B/stage2',[qa('stage2.js')],{custom:true});
+  }
   suite('B/structure',[qa('audit.js'),'--json'],{custom:true});
 }
 if(wants('C','UNIT')){

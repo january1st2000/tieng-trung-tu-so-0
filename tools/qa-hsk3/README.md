@@ -9,7 +9,7 @@ node tools/qa-hsk3/run-all.js --target ../pr9 --baseline ../main --simulate --re
 ```
 
 - Mặc định chạy A, B, C. Chọn --group A hoặc B hoặc C. Có thể ghép bằng dấu phẩy. UNIT chạy tự kiểm, dữ liệu, audit, đối chiếu chặng và npm test. QUOTA chạy tương thích nghe chép và giới hạn lưu trữ. UI chạy trang thường và preview. AUDIO chạy thu và phát lại. E2E chạy bộ Chromium của dự án. --browser firefox,webkit chỉ giới hạn các bước trình duyệt.
-- --stage 1 là mặc định. --simulate chỉ dùng ở chặng 1. Chặng 2 dùng --stage 2, bỏ --simulate. Xem NEXT.md cho chặng 3–5. Tự kiểm audit.test.js và ca chuyển giả trong dictation.js cần bố cục trước chặng 2.
+- --stage 1 là mặc định. --simulate chỉ dùng ở chặng 1. Chặng 2 dùng --stage 2, bỏ --simulate. Xem NEXT.md cho chặng 3–5. Tự kiểm audit.test.js dùng bố cục chặng 1. Chặng 2 thử dictation.js trực tiếp với bài đã chuyển, không chèn dữ liệu giả vào mã bài.
 - Báo cáo có dấu thời gian trong tools/qa-hsk3/reports hoặc đường dẫn --out DIR. Dùng --sha và --base-sha với bản giải nén đã xác minh SHA. Khi dùng Git, kiểm tra mỗi thư mục là bản sạch trước khi chạy. Lệnh chạy riêng từng nhóm chỉ kết luận trong nhóm đã chọn. Không cộng dồn các lượt chạy trùng.
 - Ca bắt buộc trượt hoặc bỏ qua cho mã thoát khác 0. Bản ghi lỗi chứa lệnh và đầu ra chẩn đoán. Đọc cả các mục review trong JSON. Thống kê cũ của audit.js là ước lượng từ thẻ. Đối chiếu có xét nghĩa và bài giảng nằm ở academic.js. Lỗi direction được gắn vào dữ liệu gốc. Không sửa kiểm thử để công nhận ví dụ sai.
 - Nếu máy quá tải khi chạy đồng thời, giữ báo cáo lỗi ban đầu và chạy lại từng ca bằng CHI với biểu thức chính quy khớp chính xác tên ca của tests/e2e.js hoặc tests/e2e-speech.js ở bản đích. Không coi lượt không chọn được ca nào là đạt. Bản preview được đóng gói vào thư mục tạm và dọn sau khi chạy.
@@ -75,3 +75,16 @@ node tools/qa-hsk3/recorder.js chromium
 Ca nghe chép chuyển 晚上 sang bai-6 trong bộ nhớ trước khi khởi động bản mới, kiểm cả khóa cũ và khóa có đuôi /han từ trang chủ và đường dẫn bài. Kiểm chữ đang gõ, sau đó gõ thêm, tải lại và so mã phiên, chỉ số câu, danh sách và chữ đã lưu. Dùng bản đích trước chặng 2.
 
 Ca recorder.js thử khả năng ghi, giải mã và phát lại luồng im lặng của trình duyệt, không xin quyền micro. Mã thoát dựa trên định dạng mặc định. Trên Linux có thể cần thiết bị âm thanh ảo. WebKit của Playwright không đại diện cho Safari trên máy Apple.
+
+## Chặng 2
+
+Chạy từ nhánh QA với hai bản phát hành ở hai thư mục riêng. Để tiết kiệm thời gian có thể chạy B và C một lượt chung cho cùng SHA đích, sau đó lặp riêng nhóm A cho từng mốc.
+
+```sh
+node tools/qa-hsk3/run-all.js --stage 2 --target ../pr10 --baseline ../d87b444 --report
+node tools/qa-hsk3/run-all.js --stage 2 --target ../pr10 --baseline ../69fdc19 --group A --report
+```
+
+- Nhóm A thử lưu đầy đủ hoặc rút gọn và chủ động chặn ghi. Nếu lưu thành công thì đóng và mở lại phải ra đúng đề. Nếu thất bại thì giữ nguyên dữ liệu trên máy, báo cho người học, xuất bản sao mới nhất từ RAM, ghi được khi có chỗ. Có thêm 38 phiên từ 19 bài chuyển thẻ.
+- Nhóm B dùng stage2.js để tra 70 mục cấp 1, phần giảng, câu mẫu, bài tập, bảng phân biệt và các câu xếp từ lấy ngay từ bài. Kiểm tra thiếu từ chỉ rà các dẫn chứng được trỏ tới, không tự suy ra thiếu thẻ trong cả khóa. Câu ghi âm chép nguyên văn là một yêu cầu khác với xếp từ. stage2.test.js đưa lỗi giả vào bản sao để kiểm bộ dò.
+- Các phép so từ khóa và cấu trúc không thay thế đánh giá của giáo viên. Khi thay câu nguồn, cập nhật mẫu kiểm có căn cứ và giữ ca âm.
