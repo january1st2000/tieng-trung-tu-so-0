@@ -326,6 +326,8 @@ test('nội dung thật của chặng 2: đúng danh sách đã duyệt, 63 bài
   assert.deepEqual(PLAN.done(live.LESSONS, old.LESSONS), []); const ids = T => copy(T.LESSONS.map(l => l.id)), want = Array.from({ length: 10 }, (_, i) => `bai-${13 + i}`);
   assert.deepEqual(ids(live).filter(id => !ids(old).includes(id)), want); assert.deepEqual(ids(live).filter(id => ids(old).includes(id)), ids(old)); assert.deepEqual(ids(live).slice(12, 23), [...want, 'hsk2-1']);
   const cards = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, [w.py, w.hv, w.vi]]))), a = cards(old), b = cards(live); assert.deepEqual([Object.keys(a).length, Object.keys(b).length], [723, 827]); for (const zh in a) assert.deepEqual(copy(b[zh]), copy(a[zh]), zh); // mã từ, cách đọc, nghĩa của 723 thẻ cũ không đổi
+  // Cấp và từ loại in trên trang của từ cũng không đổi. 只 đang có thẻ là 只 zhǐ (phó từ), không phải lượng từ 只 zhī.
+  const info = require('./fixtures/info-69fdc19.json'); assert.equal(Object.keys(info).length, 723); for (const zh in info) assert.deepEqual(copy(live.INFO[zh].slice(0, 2)), info[zh], zh); assert.equal(live.INFO['只'][1], 'phó từ');
   // Công cụ phải bắt được khi một thẻ nằm sai bài, bị nhân đôi hoặc bị đổi nghĩa.
   assert.ok(PLAN.done(load(T => move(T, '晚上', 'bai-14')).LESSONS, old.LESSONS).some(b => /晚上/.test(b))); assert.ok(PLAN.done(load(T => { T.LESSONS.find(l => l.id === 'bai-15').words.push({ zh: '只', py: 'zhī', vi: 'con' }); }).LESSONS, old.LESSONS).some(b => /只/.test(b))); assert.ok(PLAN.done(load(T => { T.LESSONS.find(l => l.id === 'bai-13').words.find(w => w.zh === '晚上').vi = 'khác'; }).LESSONS, old.LESSONS).some(b => /đổi vi/.test(b)));
 });
