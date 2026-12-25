@@ -449,7 +449,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'rời màn hình thì tiếng dừng, bấm loa khác thì không phát chồng': async () => {
       const p = await open({}, p => p.addInitScript(() => { const P = Audio.prototype.play, all = (window.all = new Set()); Audio.prototype.play = function () { all.add(this); return P.call(this); }; }));
       const on = () => p.evaluate(() => [...window.all].filter(a => !a.paused && !a.ended).length);
-      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForTimeout(500); assert.equal(await on(), 1);
+      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForFunction(() => [...window.all].some(a => !a.paused && a.currentTime > 0), null, { timeout: 15000 }); assert.equal(await on(), 1);
       await p.click('.talk .hear >> nth=2'); await p.waitForTimeout(200); assert.equal(await on(), 1); await p.goto(url + '#trang-chu'); await p.waitForTimeout(100); assert.equal(await on(), 0);
       assert.deepEqual(real(p), []);
     },
@@ -511,8 +511,9 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     },
     'nghe cả đoạn mà bấm một từ thì dừng đoạn, từ được đọc trọn; đang tải nét mà sang trang khác thì không bật bảng': async () => {
       const p = await open({}, async p => { await p.route(/strokes-hsk3/, async r => { await new Promise(x => setTimeout(x, 1200)); await r.continue(); }); await p.addInitScript(() => { const P = Audio.prototype.play; window.played = []; Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); }; }); });
-      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForTimeout(600); await p.click('.talk .tok >> nth=0'); await p.waitForTimeout(1500);
-      const l = await p.evaluate(() => window.played); assert.equal(l.length, 2); assert.match(l[1], /audio\/tu\//);
+      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForFunction(() => window.played.length === 1, null, { timeout: 15000 }); await p.waitForTimeout(600); const word = await text(p, '.talk .tok >> nth=0'); await p.click('.talk .tok >> nth=0'); await p.waitForTimeout(1500);
+      // Bản đóng gói phát từ gói, tên file không còn, nên so với đúng đoạn của từ đó trong gói.
+      const l = await p.evaluate(() => window.played), want = await p.evaluate(async zh => (TT.PACK ? await TT.PACK.url(TT.audio.file({ word: zh })) : new URL(TT.audio.file({ word: zh }), location).href), word.match(/\p{Script=Han}+/u)[0]); assert.equal(l.length, 2); assert.equal(l[1], want);
       await p.goto(url + '#hsk3-20'); await p.click('.pad >> nth=0'); await p.evaluate(() => { location.hash = 'trang-chu'; }); await p.waitForTimeout(1800); assert.equal(await p.locator('#net-chu[open]').count(), 0); assert.deepEqual(real(p), []);
     },
     'xếp cấp: câu nghe bỏ qua không kéo bài bắt đầu xuống; học hết mà còn câu nghe thì trang chủ dẫn tới': async () => {

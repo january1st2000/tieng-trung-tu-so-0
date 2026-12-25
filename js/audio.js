@@ -30,10 +30,11 @@
         const fail = e => { if (now === me) no(e); };
         a.onended = () => { if (now === me) ok(true); }; a.onerror = () => fail(new Error('Không tải được âm thanh'));
         // Đã bỏ cuộc thì gỡ luôn file đang tải, để nó không vang lên đè lên giọng thay thế.
-        const slowNet = setTimeout(() => { if (now !== me || a.readyState >= 3) return; a.pause(); a.removeAttribute('src'); a.load(); fail(new Error('Mạng chậm quá, chưa tải được âm thanh')); }, 15000);
+        const slowNet = setTimeout(() => { if (now !== me || a.readyState >= 3) return; me.late = true; a.pause(); a.removeAttribute('src'); a.load(); fail(new Error('Mạng chậm quá, chưa tải được âm thanh')); }, 15000);
         a.onplaying = () => clearTimeout(slowNet);
         // Đổi tốc độ nhưng giữ cao độ, nếu không thì thanh điệu nghe sai.
-        const start = u => { if (now !== me) return; a.src = u; a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
+        const start = u => { if (now !== me || me.late) return; // late: gói tải xong sau khi giọng thay thế đã đọc
+          a.src = u; a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = slow ? 0.7 : TT.audio.rate; a.play().catch(fail); };
         typeof url === 'string' ? start(url) : url.then(start, fail);
       }).catch(e => { if (e.name === 'NotAllowedError') throw e; if (now !== me) return false; return speak(x.word || x.sentence || x.say, slow ? 0.6 : 0.85).then(() => now === me, () => { if (now !== me) return false; throw e; }); });
     },
