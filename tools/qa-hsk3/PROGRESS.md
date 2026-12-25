@@ -44,3 +44,45 @@ Tiếp theo C. Chưa có giáo viên xác nhận, chưa so đầy đủ danh sá
 ## Kết luận
 
 Giữ PR 9. Hai lỗi P0 đủ để chặn phát hành. Sửa cả bằng chứng ngữ pháp P1 và thống nhất tài liệu P2. Có thể soạn nháp ngoài nhánh, chưa chuyển dữ liệu chặng 2. Sau khi sửa, chạy lại với đúng SHA mới, đặc biệt ba ca two-tabs, atomic-answer, 2#51 và các ca nâng cấp đề. Ghi riêng chỗ chưa kiểm. Mã commit của mỗi phần nằm trong lịch sử Git của PROGRESS.md, xem bằng git log --format="%H %s" -- tools/qa-hsk3/PROGRESS.md.
+
+## Bổ sung sau 6a8eecd • 25/12/2026
+
+Phạm vi chỉ gồm bộ QA. Dùng lại hai bản mã nguồn độc lập ec1c9d3 và d87b444 cùng dữ liệu giả để kiểm tra khả năng bắt lỗi. Không đánh giá bản PR mới. Kết quả bên dưới thay cho số ca cũ ở các bộ đã thay đổi.
+
+### Chọn bộ E2E
+
+- Đã tái hiện lệnh chỉ chạy build nhưng báo đạt 1/1 và trả mã 0. Giờ nếu yêu cầu E2E mà không có Chromium, báo cáo ghi lý do bỏ qua, lệnh trả 1. Riêng nhóm E2E lúc đó không đóng gói preview. Nếu chạy chung UI thì UI vẫn có thể dùng bản đóng gói.
+- Chạy lại lệnh thật với Firefox cho 0 đạt, 1 bỏ qua, mã 1. Bốn ca tự kiểm CLI dùng chương trình giả để thử Firefox, WebKit, bộ Chromium rỗng dù build và regress thành công, và bộ có kết quả ở cả hai bản. Đã kiểm Markdown, JSON và mã thoát. Cùng bộ audit đạt 18/18. Chưa chạy lại toàn bộ E2E Chromium trong đợt này.
+
+### P0-03 • Hoàn tác khi hết chỗ
+
+Tạo hồ sơ bài 1, nhập thay thế bằng hồ sơ bài 2, kiểm tra canUndo() và nội dung bản hoàn tác trước khi giới hạn dung lượng. Trả lời thẻ 你 bằng TT.answer. Khi lưu thất bại, so mọi khóa và giá trị trước/sau dưới dạng chuỗi. Luôn cấp lại dung lượng và gọi undo(), đối chiếu cả hồ sơ trong RAM và hồ sơ đọc lại từ máy với bài 1 ban đầu.
+
+| Ký tự trống | Lưu câu trả lời | Kết quả khi hoàn tác trên ec1c9d3 |
+|---|---|---|
+| 0, 2, 10 | Thất bại | Hai ngăn v1, v2 thay đổi, mất bản hoàn tác, không khôi phục được |
+| 120, 300 | Thành công | Mất bản hoàn tác, không khôi phục được |
+| Không giới hạn | Thành công | Khôi phục đúng bài 1 |
+
+Bộ data với mô phỏng đạt 12/18. Năm ca P0-03 thiếu dung lượng và ca atomic-answer có sẵn báo lỗi. Kiểm tra hoàn tác cả khi lưu thành công vì yêu cầu khôi phục sau khi giải phóng dung lượng áp dụng cho cả năm mức.
+
+### Hai tab
+
+Sửa bước lấp dung lượng để không bỏ sót một ký tự và thử ghi thêm một ký tự để xác nhận đã đầy. Giữ ca hạn mức thật, thêm two-tabs-forced chỉ gây QuotaExceededError cho khóa phiên cần thử ở tab A. Cả hai kiểm lỗi ghi thật, trạng thái trên máy, cảnh báo, cùng mã phiên và cùng số lần ghi. Đợi A đọc được bản B trước khi cho ghi lại. Kiểm cả dữ liệu trên máy và ô nhập ở B sau khi tải lại. Không thử lại để che lỗi.
+
+Chạy riêng hai ca trên Chromium, Firefox, WebKit. Lặp thêm năm lượt Chromium, cả 10 lần đều đến bước kiểm tra cuối và bắt được 你好吗 ghi đè 明天, không có lần nào hết thời gian chờ cảnh báo.
+
+Nhóm QUOTA trả 1 với 60/66 đạt. Sáu ca trượt đều là hai phép thử ghi đè trên ba trình duyệt. Không có ca bỏ qua. Sau lượt chạy này đã tách mô tả lỗi của two-tabs-forced trong báo cáo để phân biệt với giới hạn thật.
+
+### Chạy lại
+
+Từ gốc nhánh QA, đặt hai biến đường dẫn tới các thư mục có đầy đủ mã nguồn. Cần Playwright với trình duyệt tương ứng. Hai lệnh thử E2E và QUOTA bên dưới dự kiến trả 1 trên bản mẫu.
+
+```sh
+export HSK_TARGET=../ec1c9d3 HSK_BASELINE=../d87b444
+node --test tools/qa-hsk3/audit.test.js tools/qa-hsk3/run-all.test.js
+node tools/qa-hsk3/run-all.js --target "$HSK_TARGET" --baseline "$HSK_BASELINE" --group E2E --browser firefox --report
+HSK_SIMULATE=1 node --test tools/qa-hsk3/data.test.js
+node tools/qa-hsk3/quota-browser.js "$HSK_BASELINE" chromium --tabs-only
+node tools/qa-hsk3/run-all.js --target "$HSK_TARGET" --baseline "$HSK_BASELINE" --group QUOTA --report
+```

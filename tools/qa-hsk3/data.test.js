@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const {isDeepStrictEqual}=require('node:util');
 const {load}=require('./audit'),{moves,simulate}=require('./moves'),{storage}=require('./preservation');
 const old=load(require('node:path').resolve(process.env.HSK_BASELINE||'.')),T=load();
 const day='2026-12-25',now=Date.parse(day+'T06:00Z'),prefix='tieng-trung-phien/';
@@ -135,3 +136,54 @@ test('quota midway through import',()=>{
   for(const [k,v] of Object.entries(before))assert.equal(db.getItem(k),v,k);
   assert.equal(T.createStore(db).state.notes.你,'before');
 });
+
+// P0-03: thử trực tiếp bản hoàn tác do restore tạo, kể cả khi không còn chỗ
+// ghi thẻ. Đo mọi thay đổi trước khi gọi undo vì chính undo cũng ghi lên máy.
+for(const free of [0,2,10,120,300,Infinity]){
+  test('P0-03 undo after answer 你 free '+free,()=>{
+    const db=storage(),s=T.createStore(db),source=T.createStore(storage());
+    const backupKey='tieng-trung-truoc-khi-nhap';
+    const profile=store=>{
+      const {state,runs}=plain(store.pack());
+      return {state,runs};
+    };
+    assert.equal(s.update(x=>{x.done['bai-1']=day}),true);
+    const original=profile(s);
+    assert.deepEqual(original.state.done,{'bai-1':day});
+    assert.equal(source.update(x=>{x.done['bai-2']=day}),true);
+    imported(s,source.pack(),'thay');
+    assert.deepEqual(plain(s.state.done),{'bai-2':day});
+    assert.equal(s.canUndo(),true);
+    const before=disk(db);
+    assert.deepEqual(JSON.parse(before[backupKey]).state.done,{'bai-1':day});
+    const word=T.LESSONS.flatMap(l=>l.words).find(w=>w.zh==='你');
+    db.setFree(free);
+    const saved=s.update(x=>T.answer(x,{id:'qa:0',sid:'qa',q:{kind:'the',word},
+      ok:true,self:true,srs:'co',type:'the',lesson:'bai-1',day,now}));
+    const after=disk(db),canUndo=s.canUndo();
+    const changed=Object.keys({...before,...after}).filter(k=>before[k]!==after[k]);
+    const answerInRam=!!s.state.cards.你&&s.state.log.some(e=>e.eventId==='qa:0'&&e.wordId==='你');
+    db.setFree(Infinity);
+    const undo=s.undo(),restored=profile(T.createStore(db));
+    const message='free='+free+' saved='+saved+' changed='+changed.join(',')+
+      ' canUndo='+canUndo+' undo='+(undo.error||undo.ok);
+    assert.equal(typeof saved,'boolean');
+    assert.ok(answerInRam,message);
+    if(free===Infinity)assert.equal(saved,true,message);
+    if(saved){
+      const persisted=T.createStore(storage(after)).state;
+      assert.ok(persisted.cards.你&&persisted.log.some(e=>e.eventId==='qa:0'&&e.wordId==='你'),message);
+    }
+    // Báo cả lỗi ghi dở lẫn lỗi hoàn tác trong cùng một lần chạy.
+    const problems=[];
+    if(!saved){
+      if(changed.length)problems.push('Đã thay đổi '+changed.join(', '));
+      if(after[backupKey]!==before[backupKey])problems.push('Bản hoàn tác đã đổi hoặc mất');
+    }
+    if(!canUndo)problems.push('canUndo() trả false');
+    if(!undo.ok)problems.push(undo.error||'undo() thất bại');
+    if(!isDeepStrictEqual(profile(s),original))problems.push('Hồ sơ trong RAM khác bài 1');
+    if(!isDeepStrictEqual(restored,original))problems.push('Hồ sơ mở lại khác bài 1');
+    assert.deepEqual(problems,[],message);
+  });
+}

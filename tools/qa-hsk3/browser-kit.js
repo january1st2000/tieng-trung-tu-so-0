@@ -24,10 +24,17 @@ async function fill(page,free) {
   return page.evaluate(n=>{
     localStorage.removeItem('pad');
     let pad='';
-    for(let i=5242880;i>=1;i=Math.floor(i/2)){
+    // Bước là lũy thừa của 2 để không sót một ký tự khi chia đôi số lẻ.
+    for(let i=2**23;i>=1;i/=2){
       try{const next=pad+'x'.repeat(i);localStorage.pad=next;pad=next;}catch{}
     }
     if(pad.length<1024) throw Error('Không xác định được hạn mức');
+    let full=false;
+    try{localStorage.pad=pad+'x'}catch(e){
+      if(e.name!=='QuotaExceededError')throw e;
+      full=true;
+    }
+    if(!full)throw Error('Chưa lấp đầy localStorage');
     localStorage.pad=pad.slice(0,pad.length-n);
   },free);
 }

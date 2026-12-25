@@ -15,11 +15,62 @@ async function verify(page,before) {
   assert.deepEqual(state(now||old),state(before));
   if(!now) assert.deepEqual(state(old),state(before));
 }
+async function twoTabs(b){
+  for(const forced of [false,true])await test(forced?'two-tabs-forced':'two-tabs',async()=>{
+    const c=await b.newContext({serviceWorkers:'block'});
+    try{
+      await route(c,target);
+      const a=await c.newPage(),other=await c.newPage();
+      await a.goto(origin+'#hsk2-2/chep/han');await a.fill('#go-chep','你好');
+      await other.goto(a.url());assert.equal(await other.inputValue('#go-chep'),'你好');
+      const before=await read(a,typed);
+      assert.equal(before.pad.typed,'你好');
+      if(!forced)await fill(a,0);
+      // Chỉ quan sát ngăn đang thử ở A. B vẫn dùng setItem gốc.
+      await a.evaluate(([key,force])=>{
+        const put=Storage.prototype.setItem;
+        window.qaWrites=[];
+        window.qaRelease=()=>{Storage.prototype.setItem=put};
+        Storage.prototype.setItem=function(k,v){
+          if(this!==localStorage||k!==key)return put.call(this,k,v);
+          const r=JSON.parse(v),event={id:r.id,n:r.n,text:r.pad?.typed,at:r.at};
+          window.qaWrites.push(event);
+          try{
+            if(force)throw new DOMException('QA tab A','QuotaExceededError');
+            return put.call(this,k,v);
+          }catch(e){event.error=e.name;throw e}
+        };
+      },[typed,forced]);
+      await a.fill('#go-chep','你好吗');
+      const writes=await a.evaluate(()=>window.qaWrites),pending=writes.at(-1);
+      assert.ok(pending&&writes.every(w=>w.error==='QuotaExceededError'),
+        'Chưa tái hiện ghi thất bại tại A, các lần ghi '+JSON.stringify(writes));
+      assert.equal(pending.text,'你好吗');assert.equal(pending.id,before.id);
+      assert.deepEqual(await read(a,typed),before,'A làm thay đổi dữ liệu đã lưu');
+      assert.ok(await a.isVisible('#bao-do'),'A ghi thất bại nhưng không hiện cảnh báo');
+      await other.fill('#go-chep','明天');
+      const saved=await read(other,typed);
+      assert.equal(saved.pad.typed,'明天','B không ghi được');
+      assert.equal(saved.id,pending.id);assert.equal(saved.n,pending.n);
+      assert.ok(saved.at>pending.at,'B phải ghi sau A');
+      await a.waitForFunction(([k,v])=>localStorage.getItem(k)===v,[typed,JSON.stringify(saved)],{timeout:3000});
+      await a.evaluate(force=>{window.qaRelease();if(!force)localStorage.removeItem('pad')},forced);
+      await a.goto(origin+'#bai-2');await a.waitForSelector('.steps');
+      const after=await read(a,typed);
+      await other.reload();
+      const shown=await other.inputValue('#go-chep');
+      assert.equal(shown,'明天','B tải lại thấy '+shown+' thay vì 明天');
+      assert.equal(after.id,saved.id);assert.equal(after.pad.typed,'明天');
+      assert.equal((await read(other,typed)).pad.typed,'明天');
+    }finally{await c.close()}
+  });
+}
 async function main(){
   let b=await launch();
   console.log(browserName,b.version());
   const cases=[];
   try{
+    if(process.argv.includes('--tabs-only'))return await twoTabs(b);
     const init=await b.newContext({serviceWorkers:'block'});
     await route(init,baseline);
     const page=await init.newPage();
@@ -72,21 +123,7 @@ async function main(){
       try{await route(c,target,change);const p=await c.newPage();p.setDefaultTimeout(12000);await p.goto(url);await verify(p,before);}
       finally{await c.close()}
     });
-    await test('two-tabs',async()=>{
-      const c=await b.newContext({serviceWorkers:'block'});
-      try{
-        await route(c,target);
-        const a=await c.newPage(),other=await c.newPage();
-        await a.goto(origin+'#hsk2-2/chep/han');await a.fill('#go-chep','你好');
-        await other.goto(a.url());await other.waitForSelector('#go-chep');
-        await fill(a,0);await a.fill('#go-chep','你好吗');
-        await a.waitForSelector('#bao-do',{timeout:3000});
-        await other.fill('#go-chep','明天');assert.equal((await read(other,typed)).pad.typed,'明天');
-        await a.evaluate(()=>localStorage.removeItem('pad'));await a.goto(origin+'#bai-2');
-        await a.waitForSelector('.steps');await other.reload();await other.waitForSelector('#go-chep');
-        assert.equal(await other.inputValue('#go-chep'),'明天');
-      }finally{await c.close()}
-    });
+    await twoTabs(b);
   }finally{await b.close()}
 }
 main();
