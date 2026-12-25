@@ -56,7 +56,9 @@ Mới gặp trong câu: 搬家 bānjiā、查 chá、春天 chūntiān、后天 
 
 Chưa có: 爱人 àiren、安全 ānquán、班级 bānjí、办 bàn、半天 bàntiān、北 běi、比如 bǐrú、笔记 bǐjì、变 biàn、变成 biànchéng、遍 biàn、别的 biéde、冰 bīng、冰激凌 bīngjīlíng、病人 bìngrén、不见 bújiàn、不久 bùjiǔ、不同 bù tóng、不行 bùxíng、草地 cǎodì、尝 cháng、常 cháng、常见 cháng jiàn、常用 cháng yòng、出发 chūfā、出生 chūshēng、出院 chūyuàn、初中 chūzhōng、大概 dàgài、大人 dàren、大小 dàxiǎo、大熊猫 dàxióngmāo、大衣 dàyī、到处 dàochù、得 dé、得到 dédào、得分 défēn、的话 dehuà、得 děi、地 dì、地点 dìdiǎn、电 diàn、电子书 diànzǐshū、丢 diū、东北 dōngběi、东方 dōngfāng、东南 dōngnán、懂得 dǒngde、动物园 dòngwùyuán、短裤 duǎnkù、对话 duìhuà、耳机 ěrjī、发生 fāshēng、发展 fāzhǎn、方便面 fāngbiànmiàn、方法 fāngfǎ、方向 fāngxiàng、放假 fàngjià、放学 fàngxué、分开 fēnkāi、封 fēng、夫妻 fūqī、服务 fúwù、该1 gāi、感到 gǎndào、干 gàn、刚 gāng、刚刚 gānggāng、高铁 gāotiě、工作日 gōngzuòrì、关机 guānjī、关注 guānzhù、过节 guòjié、好多 hǎoduō、好久 hǎojiǔ、好像 hǎoxiàng、号码 hàomǎ、合适 héshì、红绿灯 hóng-lǜdēng、后年 hòunián、画家 huàjiā、黄色 huángsè、会2 huì、或 huò、鸡 jī、急 jí、记 jì、季 jì、加 jiā、坚持 jiānchí、检票 jiǎnpiào、街 jiē、节 jié、姐妹 jiěmèi、酒 jiǔ、句 jù、卡 kǎ、开花 kāihuā、开机 kāijī、开心 kāixīn、看来 kànlái、可 kě、课本 kèběn、课文 kèwén、矿泉水 kuàngquánshuǐ、来自 láizì、老人 lǎorén、练 liàn、凉快 liángkuai、聊 liáo、留学生 liúxuéshēng、楼梯 lóutī、路边 lùbiān、路口 lùkǒu、马路 mǎlù、毛 máo、面前 miànqián、名单 míngdān、名人 míngrén、男生 nánshēng、南方 nánfāng、难看 nánkàn、难题 nántí、难听 nántīng、牛 niú、女生 nǚshēng、爬 pá、怕 pà、拍照 pāizhào、平时 píngshí、起 qǐ、汽车 qìchē、前年 qiánnián、前天 qiántiān、球场 qiúchǎng、认得 rènde、扫 sǎo、沙发 shāfā、山 shān、上衣 shàngyī、勺子 sháozi、身边 shēnbiān、身高 shēngāo、生活 shēnghuó、声 shēng、市 shì、室 shì、收 shōu、收到 shōudào、受 shòu、受到 shòudào、四季 sìjì、体育馆 tǐyùguǎn、跳 tiào、听说 tīngshuō、挺 tǐng、外地 wàidì、外卖 wàimài、外语 wàiyǔ、晚点 wǎndiǎn、晚会 wǎnhuì、网球 wǎngqiú、网站 wǎngzhàn、卫生间 wèishēngjiān、屋子 wūzi、西北 xīběi、西方 xīfāng、西南 xīnán、洗衣机 xǐyījī、喜爱 xǐ’ài、相机 xiàngjī、小区 xiǎoqū、校园 xiàoyuán、心里 xīnlǐ、行 xíng、行李 xíngli、休假 xiūjià、选 xuǎn、学期 xuéqī、牙刷 yáshuā、羊 yáng、养 yǎng、页 yè、一块儿 yíkuàir、以上 yǐshàng、以外 yǐwài、以下 yǐxià、银行卡 yínhángkǎ、邮件 yóujiàn、邮箱 yóuxiāng、游客 yóukè、有关 yǒuguān、有用 yǒuyòng、羽毛球 yǔmáoqiú、雨衣 yǔyī、语言 yǔyán、遇见 yùjiàn、园 yuán、员 yuán、运动会 yùndònghuì、运动员 yùndòngyuán、咱们 zánmen、脏 zāng、怎么办 zěnme bàn、怎样 zěnyàng、照 zhào、照相 zhàoxiàng、直到 zhídào、只能 zhǐ néng、只是 zhǐshì、只要 zhǐyào、纸 zhǐ、中 zhōng、住院 zhùyuàn、子 zi、总 zǒng、做客 zuòkè
 
-## Đang dạy muộn hơn chuẩn mới (96)
+## Đang dạy muộn hơn chuẩn mới (96 mục)
+
+Gồm 92 mục có thẻ, nằm trên 91 thẻ, và 4 mục chỉ giảng bổ sung. Hai mục 花1 “tiêu, tốn” và 花2 “hoa” dùng chung một thẻ 花, nên số thẻ ít hơn số mục một.
 
 | Từ | Đề cương | Đang dạy ở | Cách dạy |
 | --- | --- | --- | --- |
@@ -268,7 +270,7 @@ Pinyin phải trùng cả thanh. Chỉ các mục này được khác, vì từ 
 | 关系 | guānxì | guānxi | thanh nhẹ |
 | 边 | biān | bian | đọc nhẹ khi đứng sau 东, 西, 南, 北 |
 
-Hai mục chỉ khác chữ 儿 ở cuối: 面条儿 và 面条, 聊天儿 và 聊天.
+Hai mục chỉ khác chữ 儿 ở cuối, và chỉ đúng hai cặp này được chấp nhận: 面条儿 miàntiáor với thẻ 面条 miàntiáo; 聊天儿 liáotiānr với thẻ 聊天 liáotiān.
 
 ## Đang dạy nhưng nằm ngoài cấp 1 đến 3 (110)
 

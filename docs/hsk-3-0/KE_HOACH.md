@@ -27,11 +27,11 @@ Kết quả thi có hiệu lực hai năm. HSK 2 giờ có phần viết, nên c
 Tỷ lệ này chỉ là độ phủ từ vựng. Nó không nói lên năng lực HSK 3.0.
 
 - **386 mục từ chưa có thẻ học**: 77 ở HSK 1, 80 ở HSK 2, 229 ở HSK 3. Trong đó 12 mục đã có lời giảng và câu mẫu trong bài. Có 351 mục trong số này ghép từ chữ người học đã gặp, như 上课, 下课, 男朋友, nên nhẹ hơn học từ mới hoàn toàn.
-- **92 thẻ từ đang dạy muộn hơn chuẩn mới**: 61 thẻ phải lên HSK 1, như 晚上, 可以, 手机; 31 thẻ phải lên HSK 2. Ảnh hưởng tới từng bài: `ANH_HUONG_CHUYEN_TU.md`.
+- **92 mục có thẻ nhưng dạy muộn hơn chuẩn mới, nằm trên 91 thẻ**: 61 mục (61 thẻ) phải lên HSK 1, như 晚上, 可以, 手机; 31 mục (30 thẻ) phải lên HSK 2. Lệch một vì đề cương tách 花1 “tiêu, tốn” và 花2 “hoa”, còn trang dạy cả hai nghĩa trên cùng một thẻ 花. Ảnh hưởng tới từng bài: `ANH_HUONG_CHUYEN_TU.md`.
 - **110 từ nằm ngoài ba cấp**, như 名片, 职员, 干杯. Giữ lại, ghi là từ mở rộng, vì hội thoại công việc cần tới.
 - Danh sách từng từ: `DOI_CHIEU_TU.md`.
 
-**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Đã soát lại từng mục ở chặng 1.1: 80 mục đã giảng, 38 mục giảng muộn, 54 mục giảng chưa đủ, 21 mục mới gặp trong câu, 51 mục chưa có. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ:
+**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Đã soát lại từng mục ở chặng 1.1: 79 mục đã giảng, 38 mục giảng muộn, 55 mục giảng chưa đủ, 21 mục mới gặp trong câu, 51 mục chưa có. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ:
 - Có dạy nhưng muộn: 有点儿 và câu hỏi A不A phải lên HSK 1; 因为…所以, 一…就…, 就要…了 phải lên HSK 2.
 - Chưa giảng đủ ở HSK 2: lặp động từ (看看), đi ra đi vào (出去, 回来, 走进来), 什么的, số ước chừng, “không cao bằng” với 没有.
 - Chưa có ở HSK 3: 看起来, 对…来说, câu hỏi vặn 不是…吗, 不比, 一会儿…一会儿….
@@ -57,8 +57,8 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 | Chặng | Việc | Xong khi |
 |---|---|---|
 | **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (chờ đánh giá) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
-| **2. HSK 1** | Đưa 61 từ lên sớm, thêm 77 từ HSK 1, bù 28 từ HSK 2 cho 8 bài bị thiếu, ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
-| **3. HSK 2 và viết chữ** | Đưa 31 từ lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
+| **2. HSK 1** | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; bổ sung 77 mục HSK 1 (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
+| **3. HSK 2 và viết chữ** | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
 | **4. HSK 3** | Thêm 229 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
 | **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
