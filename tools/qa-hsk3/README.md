@@ -23,3 +23,37 @@ Tạo lại tệp tín hiệu cùng lần chạy nếu đã sửa âm thanh. Kh�
 - above-level, late-card và outside-list là các hướng lệch cấp của thẻ. before-lesson báo từ chưa học trong câu đã tách từ, trừ từ phụ. Một số ngoại lệ có chủ ý.
 - Kiểm tra thứ tự, số dòng và bài dẫn ở ba bảng ngữ pháp. Hai phép thử riêng tìm lượng từ 包 và 给 dẫn đối tượng. Cần giáo viên xác nhận các kết luận ngữ nghĩa. multiple-in-evidence chỉ báo khi bản dịch dòng gợi ý chứa nhiều lựa chọn, kể cả khi một đáp án là chuỗi con của đáp án khác.
 - So mã bài, vị trí thẻ và hai trường cũ của TT.INFO. Tạo 100 lượt mỗi cấp với một câu đã trả lời và lịch sử, tuần tự hóa rồi khôi phục, so cả đề và trạng thái. Đây là kiểm thử trong bộ nhớ, không đọc hồ sơ thật trên thiết bị. Nếu xuất hiện legacy-mock, giữ phiên bản đề cũ để khôi phục trước khi phát hành nội dung mới.
+
+## Chạy độc lập với PR 9
+
+Chạy lệnh từ nhánh QA. Đặt `HSK_TARGET` trỏ tới bản cần kiểm đã cài các gói phát triển. Nếu bỏ biến này, công cụ đọc bản chứa chính nó. Mốc cũ cần có cả `tools` và `js`. Không chép bản vá của PR vào nhánh QA.
+
+```sh
+before=$(mktemp -d)
+git archive d87b444 js tools | tar -x -C "$before"
+export HSK_TARGET=/duong/dan/toi/ban-can-kiem
+node --test tools/qa-hsk3/audit.test.js
+node tools/qa-hsk3/audit.js --baseline "$before" --json
+node tools/qa-hsk3/audit.js --baseline "$before" --simulate --json
+```
+
+Các phép thử của công cụ dùng bố cục trước chặng 2. Kết quả của chúng chỉ cho biết công cụ bắt được lỗi giả lập. Xem riêng mã thoát và danh sách `issues` của từng lệnh kiểm định. Mặc định lỗi trả mã 1, các mục `review` cần người xem.
+
+- Mặc định mọi thẻ cũ phải ở nguyên bài. Chạy `--simulate` trước khi chuyển thật để mô phỏng 61 thẻ trong bộ nhớ và kiểm bản phân bổ 77 mục bổ sung, 28 từ bù. Mô phỏng chỉ chuyển 61 thẻ trên khung bài 12. Chỉ các phép so với mốc cũ chạy trên bản mô phỏng. Phần ngữ pháp, từ vựng và âm thanh đọc bản gốc.
+- Sau khi chuyển thật, thay `--simulate` bằng `--stage2` để yêu cầu đủ 61 lần chuyển đúng nguồn, đích, chữ, cách đọc và nghĩa. Danh sách `moves-2.tsv` lấy thẻ từ d87b444 và đích dự kiến từ a263b85, hiện là đề xuất. Khi thay đổi kế hoạch, cần soát lại mốc này độc lập. Giữ thẻ 只 zhǐ ở hsk3-27. 只 zhī là mục cần bổ sung. Bộ kiểm dùng mã thẻ theo chữ hiện hành, cần cập nhật khi dự án có mã riêng theo nghĩa.
+- `legacy-mock` so câu hỏi, đáp án, cờ, vị trí, lịch sử, thời hạn và kết quả chấm. Khi ứng dụng hỗ trợ lưu đề, kiểm cả dạng có và không có `qs` trước khi mở. Cả hai phải trả lại `qs` trùng đề ban đầu.
+- Hồ sơ thử có lịch ôn và ghi chú của 61 thẻ cùng 只, danh sách yêu thích và bài đã xong. Kiểm sau khi mở lại, nhập thay thế và nhập gộp hai lần. `quota-run` báo phiên đổi hoặc mất khi còn chỗ cho 56 ký tự. `same-day-score` báo không giữ riêng lượt mới trùng ngày và điểm cũ. `score-repeat` báo danh sách mã thay đổi khi ghi lại và nhập lặp.
+- Với bảng mới, kiểm các dòng trong `grammar.tsv` với báo cáo, bài dẫn và câu mẫu. Các cảnh báo về 在 và 了2 cần soát bằng mắt. Có câu mẫu hoặc có bài tập trong bài dẫn chưa đủ để kết luận đã dạy trọn mục. `alias-accepted` báo bộ ghép vẫn tính đã dạy sau khi thử đổi pinyin thành cuò trên bản sao.
+
+## Trình duyệt
+
+Các lệnh sau cần Playwright và trình duyệt tương ứng, có thể thay chromium bằng firefox hoặc webkit. Dùng hồ sơ trình duyệt tạm. Bản cũ cho ca nghe chép cần có cả trang, gồm index.html.
+
+```sh
+node tools/qa-hsk3/dictation.js /duong/dan/toi/ban-day-du-d87b444 chromium
+node tools/qa-hsk3/recorder.js chromium
+```
+
+Ca nghe chép chuyển 晚上 sang bai-6 trong bộ nhớ trước khi khởi động bản mới, kiểm cả khóa cũ và khóa có đuôi /han từ trang chủ và đường dẫn bài. Kiểm chữ đang gõ, sau đó gõ thêm, tải lại và so mã phiên, chỉ số câu, danh sách và chữ đã lưu. Dùng bản đích trước chặng 2.
+
+Ca ghi âm chỉ thử khả năng ghi và giải mã luồng im lặng của trình duyệt, không xin quyền micro. Mã thoát dựa trên định dạng mặc định. Trên Linux có thể cần thiết bị âm thanh ảo. WebKit của Playwright không đại diện cho Safari trên máy Apple.

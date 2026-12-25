@@ -3,14 +3,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {execFileSync, spawnSync} = require('node:child_process');
-const root = path.resolve(__dirname, '../..');
+const {checkCards,simulate} = require('./moves');
+const {checkProfile,checkScores} = require('./preservation');
+const root = path.resolve(process.env.HSK_TARGET || path.join(__dirname, '../..'));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const clean = s => s.normalize('NFC').toLowerCase().replace(/[\s\p{P}]/gu, '');
 
-function load(dir = root) {
-  const ctx = vm.createContext({});
-  for (const name of [...require(path.join(dir, 'tools/content-files.js')), 'word-info', 'core', 'store', 'learn', 'plan', 'mock', 'audio']) {
+function load(dir = root, change) {
+  const ctx = vm.createContext({structuredClone,console,URL,setTimeout,clearTimeout});
+  for (const name of [...require(path.join(dir, 'tools/content-files.js')), 'word-info', 'core', 'store', 'learn', 'record', 'plan', 'mock-bank', 'mock', 'audio']) {
+    if (name==='core' && change) change(ctx.TT);
     const filename = path.join(dir, 'js', name + '.js');
+    if (name === 'mock-bank' && !fs.existsSync(filename)) continue; // bản trước chặng 1.1 chưa có
     vm.runInContext(fs.readFileSync(filename, 'utf8'), ctx, {filename});
   }
   return ctx.TT;
@@ -88,6 +92,7 @@ function audit(T, report) {
     const alt = (reviews.get(r.card) || []).filter(ok);
     const ex = (examples.get(r.card) || []).filter(ok);
     const key = [r.word,r.py];
+    if (c && r.zh!==r.card && !matches(c)) report('error','alias-pinyin',...key,c.py,c.id);
     if (c && ok(c)) {
       evidence.push({...r, id:c.id, at:c.at});
       if (sense && !ex.length) report('review','meaning-without-example',...key,c.id);
@@ -117,6 +122,9 @@ function audit(T, report) {
     grammar:grammar(T, read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md'),report)};
 }
 function grammar(T, md, report) {
+  const modern = /Đã giảng|Mới gặp|Giảng chưa đủ/.test(md);
+  const states = modern ? ['Đã giảng','Giảng muộn','Giảng chưa đủ','Mới gặp','Chưa có']
+    : ['Có giảng','Giảng muộn','Mới có một phần','Chưa có'];
   const stats = [{},{},{}];
   const byId = new Map(T.LESSONS.map(l => [l.id,l]));
   let n = 0, next = 1;
@@ -125,16 +133,20 @@ function grammar(T, md, report) {
     if (!n || !/^\|\s*\d+\s*\|/.test(line)) continue;
     const [,num,topic,state,refs] = line.split('|').map(x=>x.trim());
     const id = n+'#'+num;
-    if (+num !== next++ || !['Có giảng','Giảng muộn','Mới có một phần','Chưa có'].includes(state))
+    if (+num !== next++ || !states.includes(state))
       report('error','grammar-row',id,state);
+    if (modern && id==='1#63' && !topic.includes('用动态助词“了2”表示'))
+      report('review','grammar-title',id,topic);
+    if (modern && id==='1#21' && state==='Đã giảng' && !/在(?:[一二三四五六七八九十两]+点|今天|明天|昨天|星期|早上|晚上|下午|上午|周末)/.test(line))
+      report('review','grammar-time-example',id,refs);
     const s = stats[n-1];
     s[state] = (s[state] || 0)+1;
     const lessons = (refs.match(/(?:bai|hsk[23])-\d+/g) || []).map(k=>byId.get(k));
     if (lessons.some(l=>!l)) report('error','grammar-ref',id,refs);
-    if (state === 'Có giảng' || state === 'Giảng muộn') {
-      const first = Math.min(...lessons.filter(Boolean).map(l=>+l.level[3]));
-      if (!isFinite(first) || (first > n) !== (state === 'Giảng muộn')) report('review','grammar-order',id,refs);
-      const probe = {'2#12': /(?:一|两|几|这|那)包|包[^\n]{0,15}lượng từ/u, '2#24': /给(?:(?:他|她|我|你|人|妈妈|爸爸|朋友|老师|谁|某人)们?(?:打|写|买|做|发|送|看|讲|介绍)|\+người\+độngtừ)/u}[id];
+    if (state === states[0] || state === 'Giảng muộn') {
+      const last = (modern ? Math.max : Math.min)(...lessons.filter(Boolean).map(l=>+l.level[3])); // mục nhiều phần: chỉ cần một phần ở cấp sau là muộn
+      if (!isFinite(last) || (last > n) !== (state === 'Giảng muộn')) report('review','grammar-order',id,refs);
+      const probe = {'2#12': /(?:一|两|几|这|那)包|包[^\n]{0,15}lượng từ/u, '2#24': /给(?:(?:他|她|我|你|人|妈妈|爸爸|朋友|同事|老师|谁|某人)们?(?:打|写|买|做|发|送|看|讲|介绍)|\+người\+độngtừ)/u}[id];
       if (probe && !lessons.some(l => l && probe.test(JSON.stringify([l.grammar,sentences(l)]).replace(/\s/g,''))))
         report('review','grammar-evidence',id,topic,refs);
     }
@@ -144,29 +156,34 @@ function grammar(T, md, report) {
   });
   return stats;
 }
-function compare(old,T,report, seeds=100) {
-  for (const l of [...old.INTRO,...old.LESSONS]) {
-    const current = [...T.INTRO,...T.LESSONS].find(x=>x.id===l.id);
-    if (!current) report('error','lesson-removed',l.id);
-    for (const w of l.words || []) {
-      if (!current?.words.some(x=>x.zh===w.zh)) report('error','card-moved-or-removed',l.id,w.zh);
-      if (JSON.stringify(old.INFO[w.zh].slice(0,2)) !== JSON.stringify(T.INFO[w.zh]?.slice(0,2)))
-        report('error','legacy-info',w.zh);
-    }
-  }
+function compare(old,T,report,seeds=100,stage2=false) {
+  checkCards(old,T,report,stage2);
+  const snapshots = !!T.mock.record || !!T.BANKS;
+  const same = (a,b)=>JSON.stringify(a)===JSON.stringify(b);
   return ['hsk1','hsk2','hsk3'].map(level => {
     const failed = [];
     for (let seed=1; seed<=seeds; seed++) {
-      const {run, questions} = old.mock.start(level,1700000000000,seed);
+      const {run,questions} = old.mock.start(level,1700000000000,seed);
       run.history.push({day:'2026-01-01',score:100});
-      run.ans[0]=0;
-      const saved = JSON.stringify(run);
-      try {
-        const result = T.mock.restore(level,JSON.parse(saved));
-        if (!result || JSON.stringify(result.run)!==saved || JSON.stringify(result.questions)!==JSON.stringify(questions)) failed.push(seed);
-      } catch { failed.push(seed); }
+      run.ans[0]=questions[0].answer;
+      run.flags[0]=true;
+      run.i=1;
+      const {qs,...bare} = JSON.parse(JSON.stringify(run));
+      const grade = old.mock.grade(questions,run,old.mock.plan(level));
+      // Chạy cả đường khôi phục từ hạt giống và đường mở đề mang sẵn câu hỏi.
+      const forms = snapshots || qs ? [bare,{...bare,qs:qs||questions}] : [bare];
+      for (const form of forms) try {
+        const result = T.mock.restore(level,structuredClone(form));
+        if (!result) throw Error('restore');
+        const {qs:got,...state} = result.run;
+        if ((snapshots || form.qs || got!==undefined) && (!Array.isArray(got) || !same(got,questions)))
+          throw Error('qs');
+        if (!same(state,bare)) throw Error('state');
+        if (!same(result.questions,questions)) throw Error('questions');
+        if (!same(T.mock.grade(result.questions,result.run,T.mock.plan(level)),grade)) throw Error('grade');
+      } catch(e) { failed.push([seed,e.message]); break; }
     }
-    if (failed.length) report('error','legacy-mock',level,failed.length,failed[0]);
+    if (failed.length) report('error','legacy-mock',level,failed.length,...failed[0]);
     return {level,seeds,failed:failed.length};
   });
 }
@@ -188,15 +205,30 @@ function audio(T, report, quality) {
 }
 if (require.main === module) {
   const {values: opts} = require('node:util').parseArgs({options:{
-    baseline:{type:'string'}, quality:{type:'string'}, json:{type:'boolean'}, strict:{type:'boolean'}
+    stage2:{type:'boolean'}, simulate:{type:'boolean'}, baseline:{type:'string'}, quality:{type:'string'}, json:{type:'boolean'}, strict:{type:'boolean'}
   }});
   const issues = [], report = (severity,code,...data)=>issues.push({severity,code,data});
   const T = load(), stats = audit(T,report);
+  if (fs.existsSync(path.join(root,'tools/hsk3/grammar.tsv')))
+    stats.grammarSource = require('./grammar-source')(T,read('tools/hsk3/grammar.tsv'),
+      read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md'),sentences,report);
+  if (fs.existsSync(path.join(root,'tools/hsk3/senses.tsv')))
+    require('./aliases')(T,require(path.join(root,'tools/hsk3/match.js')),report);
   stats.audio = audio(T,report,opts.quality);
   const py = spawnSync(process.execPath,['--test','--test-name-pattern=pinyin','tests/content.test.js'],{cwd:root,encoding:'utf8'});
   if (py.status !== 0 || !py.stdout.includes('pinyin khớp')) report('error','pinyin',py.stderr || py.stdout || String(py.error));
-  if (opts.baseline) stats.mock = compare(load(path.resolve(opts.baseline)),T,report);
-  else stats.mock = 'chưa kiểm tra';
+  if ((opts.stage2 || opts.simulate) && (!opts.baseline || (opts.stage2 && opts.simulate)))
+    throw Error('Chọn một trong --stage2 hoặc --simulate kèm --baseline');
+  if (opts.baseline) {
+    const old = load(path.resolve(opts.baseline));
+    if (opts.simulate) stats.plan = require('./moves').checkPlan(old,
+      JSON.parse(read('tools/hsk3/plan-2.json')),read('tools/hsk3/words.tsv'),report);
+    const target = opts.simulate ? load(root,simulate) : T;
+    stats.scenario = opts.simulate ? 'simulate-61' : opts.stage2 ? 'stage2' : 'strict';
+    stats.mock = compare(old,target,report,100,opts.simulate || opts.stage2);
+    stats.profileCards = checkProfile(old,target,report);
+    stats.scores = target.mock.record ? checkScores(old,target,report) : 'chưa có ngăn điểm riêng';
+  } else stats.mock = 'chưa kiểm tra';
   const counts = {};
   for (const issue of issues) counts[issue.code]=(counts[issue.code]||0)+1;
   if (opts.json) console.log(JSON.stringify({stats,counts,issues},null,2));
