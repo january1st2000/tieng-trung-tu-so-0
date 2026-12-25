@@ -20,6 +20,8 @@
   TT.skillOf = (q, fall) => SKILL[q.kind] || (q.syl ? 'nghe' : fall || 'np');
   const today = (state, day) => (state.days[day] ||= { s: 0, k: {}, r: {} });
   const add = (o, k, i, n = 1) => { const p = (o[k] ||= [0, 0]); p[i] += n; return p; };
+  // Kết quả để đếm: thẻ tự chấm là tự luyện, không lẫn vào số câu đúng sai.
+  const codeOf = (code, self) => (self && code !== 'SKIPPED' ? 'PRACTICED' : code);
   const mark = (state, day, code) => { const d = today(state, day); (d.r ||= {})[code] = (d.r[code] || 0) + 1; };
   const wordOf = (state, zh, day) => { const x = (state.words[zh] ||= { a: day, l: day, q: 0, run: 0, last: 'q' }); if (day > x.l) x.l = day; return x; };
   TT.begin = (state, id, hash, day) => { state.begun[id] ||= day; if (hash) state.place = hash; today(state, day); };
@@ -48,8 +50,8 @@
     if (old && now === 'SKIPPED') return null;
     const l = TT.path().find(x => x.id === e.lesson) || (w && TT.lessonOf(w.zh)), mine = e.typed ?? q.options?.[e.p]?.label ?? '';
     const ev = { eventId: id, sessionId: e.sid || '', lessonId: l?.id || '', levelId: l ? TT.levelIn(l) : '', skill, exerciseType: e.type || '', questionId: e.self ? `the/${w.zh}` : TT.wrongId(q), wordId: w ? w.zh : '', userAnswer: String(mine).slice(0, 120), correctAnswer: e.self ? '' : String(TT.rightOf(q)).slice(0, 120), firstResult: now, finalResult: now, hintCount: e.hints || 0, attemptCount: now === 'SKIPPED' || now === 'REVEALED' ? e.tries || 0 : e.tries || 1, durationMs: Math.max(0, Math.round(e.ms || 0)), timestamp: new Date(e.now || Date.now()).toISOString(), day };
-    if (old) Object.assign(old, ev, { skipped: true }); else state.log.push(ev); // câu từng bỏ qua, nay mới trả lời lần đầu
-    const did = old || ev, right = TT.isRight(now); mark(state, day, now);
+    if (old) { const r = state.days[old.day]?.r; if (r?.SKIPPED && !--r.SKIPPED) delete r.SKIPPED; Object.assign(old, ev, { skipped: true }); } else state.log.push(ev); // câu từng bỏ qua, nay mới trả lời lần đầu
+    const did = old || ev, right = TT.isRight(now); mark(state, day, codeOf(now, e.self));
     if (w) {
       const x = wordOf(state, w.zh, day), ab = e.self ? 't' : ABILITY[q.kind];
       if (now === 'SKIPPED') { x.q++; if (x.last !== 's') x.last = 'q'; }
@@ -79,21 +81,24 @@
     ev.attemptCount = Math.max(ev.attemptCount, n); ev.hintCount = Math.max(ev.hintCount, e.hints || 0); ev.durationMs += Math.max(0, Math.round(e.ms || 0));
     if (TT.isRight(ev.firstResult)) return ev;
     const w = state.wrong[ev.questionId];
-    if (TT.isRight(now)) { if (ev.finalResult !== 'CORRECT_AFTER_RETRY') { ev.finalResult = 'CORRECT_AFTER_RETRY'; mark(state, e.day, 'CORRECT_AFTER_RETRY'); if (w) { w.sua = (w.sua || 0) + 1; w.rev = e.day; } } }
-    else if (ev.finalResult !== 'CORRECT_AFTER_RETRY') { if (now === 'REVEALED' && ev.finalResult !== 'REVEALED') mark(state, e.day, 'REVEALED'); ev.finalResult = now; }
+    if (TT.isRight(now)) { if (ev.finalResult !== 'CORRECT_AFTER_RETRY') { ev.finalResult = 'CORRECT_AFTER_RETRY'; if (!e.self) mark(state, e.day, 'CORRECT_AFTER_RETRY'); if (w) { w.sua = (w.sua || 0) + 1; w.rev = e.day; } } }
+    else if (ev.finalResult !== 'CORRECT_AFTER_RETRY') ev.finalResult = now;
     return ev;
   };
+  TT.NEAR = 'Máy: gần mẫu'; // note cho biết nguồn: người học tự xác nhận, có ghi âm, hay máy đo thấy gần mẫu
   // Việc luyện không có đúng sai: đọc to một câu. Mỗi câu của mỗi vai chỉ tính một lần trong ngày.
-  TT.practiced = (state, { id, sid = '', lesson, skill, type, question, ms = 0, day, now }) => {
-    if (state.log.some(x => x.eventId === id)) return null;
-    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: '', correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
+  TT.practiced = (state, { id, sid = '', lesson = '', skill, type, question, note = '', ms = 0, day, now }) => {
+    const old = state.log.find(x => x.eventId === id); if (old) { if (note === TT.NEAR) old.userAnswer = note; return null; } // làm lại không tính thêm lượt, chỉ ghi nhận đã có lần gần mẫu
+    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
   // Tự viết theo nét một chữ đơn, sai dưới ba nét thì tính là viết được.
   TT.wrote = (state, zh, ok, day) => { if (!TT.lessonOf(zh)) return; const x = wordOf(state, zh, day); today(state, day); add(x, 'v', ok ? 0 : 1); };
   // Kết quả một bài: giữ riêng lần tốt nhất, lần gần nhất và lịch sử. Cùng một lượt làm (id) mà làm nốt câu bỏ qua thì sửa dòng cũ, không thêm dòng mới.
-  TT.result = (state, key, t, id, day) => {
-    const r = { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(t.shown && { shown: t.shown }), ...(t.hint && { hint: t.hint }), day, passed: t.passed }, same = state.hist.findIndex(h => h.id === id && h.k === key), old = state.late[key];
+  TT.result = (state, key, t, id, day, now) => {
+    const r = { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(t.shown && { shown: t.shown }), ...(t.hint && { hint: t.hint }), day, passed: t.passed, at: +(now || new Date()) }, same = state.hist.findIndex(h => h.id === id && h.k === key), old = state.late[key], was = state.hist[same];
+    // Làm lại câu sai không đổi điểm lần đầu, nên ngày giờ của lượt cũng giữ nguyên.
+    if (was && ['right', 'wrong', 'skip', 'total', 'shown', 'hint'].every(k => (was[k] || 0) === (r[k] || 0))) return;
     if (same < 0) state.hist.push({ id, k: key, ...r }); else state.hist[same] = { id, k: key, ...r };
     state.late[key] = { ...r, n: (old?.n || (state.tests[key] ? 1 : 0)) + (same < 0 ? 1 : 0) || 1 };
     if (TT.better(state.tests[key], r)) state.tests[key] = r;
@@ -105,7 +110,7 @@
     const out = { days: {}, words: {}, wrong: {} };
     for (const e of log) {
       const d = (out.days[e.day] ||= { k: {}, r: {} }), graded = TT.isRight(e.firstResult) || e.firstResult === 'INCORRECT', self = e.skill === 'the';
-      d.r[e.firstResult] = (d.r[e.firstResult] || 0) + 1;
+      const code = codeOf(e.firstResult, self); d.r[code] = (d.r[code] || 0) + 1;
       if (graded || e.firstResult === 'PRACTICED') { const p = add(d.k, e.skill, 0); if (!self && TT.isRight(e.firstResult)) p[1]++; }
       if (e.firstResult === 'INCORRECT' && !self) out.wrong[e.questionId] = (out.wrong[e.questionId] || 0) + 1;
       const ab = self ? 't' : ABILITY[e.questionId.split('/')[0]];
@@ -115,7 +120,7 @@
   };
 
   /* ---------- Loại lỗi và lời giải thích ---------- */
-  TT.ERRORS = { thanh: 'Sai thanh điệu', 'thanh-mau': 'Sai thanh mẫu', 'van-mau': 'Sai vận mẫu', chu: 'Sai chữ Hán', nghia: 'Sai nghĩa', 'ngu-phap': 'Sai ngữ pháp', 'trat-tu': 'Sai trật tự từ', thieu: 'Thiếu từ', thua: 'Thừa từ', khac: 'Sai kiến thức bài học' };
+  TT.ERRORS = { thanh: 'Sai thanh điệu', 'thanh-mau': 'Sai thanh mẫu', 'van-mau': 'Sai vận mẫu', chu: 'Sai chữ Hán', nghia: 'Sai nghĩa', 'ngu-phap': 'Sai ngữ pháp', 'trat-tu': 'Sai trật tự từ', thieu: 'Thiếu từ', thua: 'Thừa từ', dang: 'Sai dạng câu trả lời', khac: 'Sai kiến thức bài học' };
   const HAN = /[\u4e00-\u9fff]/, plain = t => t.replace(/ /g, ''), toneName = t => (t && t < 5 ? `thanh ${t}` : 'thanh nhẹ'), show = x => TT.showPinyin(x);
   const halves = s => { const i = /^(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?/.exec(s)[0]; return [i, s.slice(i.length)]; };
   const syllable = (a, b, out) => { const [i, f] = halves(a.s), [j, g] = halves(b.s); if (i !== j) out.add('thanh-mau'); if (f !== g && f.replace(/v/g, 'u') !== g) out.add('van-mau'); if ((a.t || 5) !== (b.t || 5)) out.add('thanh'); };
@@ -135,6 +140,8 @@
         else { const e = new Set(); syllable(a, b, e); for (const x of e) errors.add(x); if (e.size) why.push(e.has('thanh') && e.size === 1 ? `${name} đọc ${show(a)}, ${toneName(a.t)}. ${b.t ? `Bạn ${did} ${show(b)}, ${toneName(b.t)}.` : 'Bạn chưa ghi thanh.'}` : `${name} đọc ${show(a)}, bạn ${did} ${show(b)}.`); }
       }
       if (w && !many && TT.readPinyin(w.py)?.[0] && !TT.readPinyin(w.py)[0].t) why.push(`${w.zh}${TT.INFO?.[w.zh]?.[1] ? ` là ${TT.INFO[w.zh][1]},` : ''} đọc nhẹ và ngắn, nên pinyin không có dấu.`);
+    } else if (q.kind === 'py' && HAN.test(mine || '')) { errors.add('dang'); why.push(`Câu này cần gõ pinyin: ${right}. Bạn đã gõ chữ Hán.`);
+    } else if (q.kind === 'han' && mine && !HAN.test(mine)) { errors.add('dang'); why.push(`Câu này cần gõ chữ Hán: ${plain(right)}. Bạn chưa gõ chữ Hán nào.`);
     } else if (q.kind === 'np') {
       const a = bag(q.zh), b = bag(mine || ''), same = [...a].sort().join() === [...b].sort().join(), has = (x, y) => { const r = [...x]; return y.every(t => { const i = r.indexOf(t); if (i < 0) return false; r.splice(i, 1); return true; }); };
       errors.add(same ? 'trat-tu' : 'ngu-phap'); if (mine && !same) { if (has(a, b)) errors.add('thieu'); else if (has(b, a)) errors.add('thua'); }

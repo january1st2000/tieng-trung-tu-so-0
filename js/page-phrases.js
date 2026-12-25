@@ -7,7 +7,9 @@ globalThis.TT.PAGES.push(ui => {
   const list = xs => `<ul class="dict phrases">${xs.map(row).join('')}</ul>`;
   const found = () => TT.searchPhrases(P.q).map(r => r.x).filter(x => (!P.group || x.group.includes(P.group)) && (!P.kind || x.kind === P.kind));
   const results = () => {
-    const xs = found(), n = `<p class="count" role="status">${xs.length ? `${xs.length} cụm` : 'Không có cụm nào khớp. Thử gõ ít chữ hơn, hoặc bỏ bớt bộ lọc.'}</p>`;
+    const xs = found(), all = !xs.length && (P.group || P.kind) ? TT.searchPhrases(P.q).length : 0;
+    if (all) return `<p class="count" role="status">Không có trong phần đang lọc.</p><button class="btn quiet" data-act="ct-bo">Xem ${all} cụm khớp trong cả kho</button>`;
+    const n = `<p class="count" role="status">${xs.length ? `${xs.length} cụm` : 'Không có cụm nào khớp. Thử gõ ít chữ hơn, hoặc bỏ bớt bộ lọc.'}</p>`;
     if (P.q.trim() || P.group) return n + list(xs);
     return n + TT.PHRASE_GROUPS.map(([id, t]) => { const g = xs.filter(x => x.group[0] === id); return g.length ? `<section><h2>${t}</h2>${list(g)}</section>` : ''; }).join('');
   };
@@ -34,6 +36,7 @@ globalThis.TT.PAGES.push(ui => {
   };
   let t;
   return {
+    act: { 'ct-bo': () => { P.group = P.kind = ''; $('#ct-nhom').value = $('#ct-loai').value = ''; $('#ket-qua').innerHTML = results(); $('#ct-tim').focus({ preventScroll: true }); } },
     phrases, phraseList: list, tabs,
     input: el => { if (el.id === 'ct-tim') { clearTimeout(t); t = setTimeout(() => { P.q = el.value; const box = $('#ket-qua'); if (box) box.innerHTML = results(); }, 120); } },
     change: el => { if (el.id === 'ct-nhom') P.group = el.value; else if (el.id === 'ct-loai') P.kind = el.value; else return; $('#ket-qua').innerHTML = results(); },

@@ -17,13 +17,19 @@ globalThis.TT.PAGES.push(ui => {
   const name = l => (l.no ? `${short(l)}` : `bài “${l.title}”`);
   const what = t => { const n = `${t.targetCount} ${t.unit}`; return t.exerciseType === 'on-tap' ? `${n} đến hạn` : t.exerciseType === 'loi-sai' ? `${n} từng làm sai` : `${n}, ${name(t.lesson)}`; };
   const planned = min => { const day = today(), p = st().plan; if (min || p?.day !== day) store.update(s => { if (min) s.set.min = min; const off = min && s.plan?.day === day ? s.plan.items.filter(i => i.off).map(i => i.taskId) : []; s.plan = TT.makePlan(s, s.set.min, day); for (const i of s.plan.items) if (off.includes(i.taskId)) i.off = true; }); return TT.planView(st(), day, ui.sessions()); };
+  // Việc đã làm hôm nay mà danh sách không nhắc tới, ví dụ xong rồi mới đổi số phút.
+  const extra = () => {
+    const xs = TT.extraWork(st(), today()); if (!xs.length) return '';
+    const one = x => { const l = TT.path().find(y => y.id === x.lessonId); return `${TT.TASKS[x.exerciseType] || TT.PART_NAMES[x.exerciseType] || 'Danh sách luyện riêng'}${l ? `, ${name(l)}` : ''} (${x.count} ${TT.UNIT[x.exerciseType] || 'câu'})`; };
+    return `<p class="hint extra">Hôm nay bạn còn làm: ${xs.slice(0, 6).map(one).join('; ')}${xs.length > 6 ? ` và ${xs.length - 6} phần khác` : ''}.</p>`;
+  };
   const planBody = min => {
     const p = planned(min); if (!p) return '';
     const go = t => (t.completedCount || t.session ? 'Làm tiếp' : 'Bắt đầu'), did = t => (t.done ? '✓ Đã xong' : t.completedCount ? `Đã làm ${t.completedCount} trên ${t.targetCount} ${t.unit}` : t.session ? `Đang dở ở ${t.unit} ${t.session.at}` : '');
     return `<div class="bar" role="group" aria-label="Thời gian học hôm nay">${TT.MINUTES.map(m => `<button class="switch" data-act="plan-min" data-m="${m}" aria-pressed="${p.min === m}">${m} phút</button>`).join('')}</div>
       <ol class="plan">${p.items.map((t, k) => `<li class="${t.off ? 'off' : t.done ? 'done' : ''}" data-task="${TT.esc(t.taskId)}"><span class="mins">${t.minutes} phút</span><div><b>${t.name}</b><span>${TT.esc(what(t))}</span>${t.off ? '' : `<span class="did">${did(t)}</span>`}</div>
         <div class="row">${t.off || t.done ? '' : `<a class="btn quiet" href="#${TT.esc(t.at)}" data-act="plan-go" data-i="${k}" aria-label="${go(t)}: ${t.name}, ${TT.esc(what(t))}">${go(t)}</a>`}${t.done ? '' : `<button class="link" data-act="plan-off" data-i="${k}" aria-label="${t.off ? 'Thêm lại' : 'Bỏ'}: ${t.name}, ${TT.esc(what(t))}">${t.off ? 'Thêm lại' : 'Bỏ'}</button>`}</div></li>`).join('')}</ol>
-      <p class="hint">${p.done ? 'Xong việc của hôm nay. Muốn học thêm thì chọn thời gian dài hơn.' : `Còn khoảng ${p.left} phút. Kế hoạch dựa trên từ đến hạn, bài đang học và lỗi gần đây của bạn.`}</p>`;
+      <p class="hint">${p.done ? 'Xong việc của hôm nay. Muốn học thêm thì chọn thời gian dài hơn.' : `Còn khoảng ${p.left} phút. Kế hoạch dựa trên từ đến hạn, bài đang học và lỗi gần đây của bạn.`}</p>${extra()}`;
   };
   const plan = () => `<section class="band today"><h2>Hôm nay học gì?</h2><div id="hom-nay">${planBody()}</div></section>`;
   return {

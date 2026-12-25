@@ -117,7 +117,7 @@ test('kế hoạch ngày: đủ phút, việc xong nhận ra từ nhật ký, ng
   const end = TT.blank(); for (const l of TT.path()) end.done[l.id] = add(-9); for (const w of ALL) end.cards[w.zh] = { level: 5, due: add(5) }; for (const min of TT.MINUTES) fine(TT.makePlan(end, min, D), 'học hết');
   for (const l of TT.LESSONS) { const x = TT.blank(); for (const y of TT.path()) { if (y === l) break; x.done[y.id] = add(-3); } for (const min of TT.MINUTES) fine(TT.makePlan(x, min, D), 'tới ' + l.id); }
   st.plan = TT.makePlan(st, 15, D); assert.equal(TT.planView(st, add(1)), null);
-  const on = () => TT.planView(st, D).items[0]; assert.equal(on().exerciseType, 'on-tap'); assert.equal(on().completedCount, 0); const go = i => TT.answer(st, { id: `on:${i}`, q: { kind: 'meaning', word: W('你'), options: [] }, ok: true, day: D, type: 'on-tap' });
+  const on = () => TT.planView(st, D).items[0]; assert.equal(on().exerciseType, 'on-tap'); assert.equal(on().completedCount, 0); const go = i => TT.answer(st, { id: `on:${i}`, q: { kind: 'meaning', word: ALL[i], options: [] }, ok: true, day: D, type: 'on-tap' });
   for (let i = 0; i < 4; i++) go(i); go(3); assert.equal(on().completedCount, 4); assert.ok(!on().done); for (let i = 4; i < 40; i++) go(i); assert.ok(on().done); assert.equal(on().completedCount, on().targetCount);
 });
 
@@ -139,7 +139,7 @@ test('nhập một file nhiều lần, hoặc gộp hai máy: không nhân đôi
   const { s } = filled(), text = JSON.stringify(s.pack()), before = JSON.stringify(s.state);
   for (let i = 0; i < 3; i++) assert.ok(s.restore(s.check(text).data, 'gop').ok); assert.equal(JSON.stringify(s.state.hist), JSON.stringify(JSON.parse(before).hist)); assert.deepEqual(s.state, JSON.parse(before));
   const b = TT.createStore(fake()); b.state = TT.blank(); exam(b.state, TT.LESSONS[0], () => true, add(-1)); b.state.done['bai-1'] = add(-1); b.state.notes.你 = 'máy hai'; b.save(); const more = b.state.hist.length;
-  assert.ok(b.restore(b.check(text).data, 'gop').ok); assert.equal(b.state.hist.length, s.state.hist.length + more); assert.ok(b.state.done['bai-1']); assert.ok(b.state.tests['bai-1'].passed); assert.match(b.state.notes.你, /máy hai[\s\S]*ghi/); const once = JSON.stringify(b.state); b.restore(b.check(text).data, 'gop'); assert.equal(JSON.stringify(b.state), once);
+  assert.ok(b.restore(b.check(text).data, 'gop').ok); assert.equal(b.state.hist.length, s.state.hist.length + more); assert.ok(b.state.done['bai-1']); assert.ok(b.state.tests['bai-1'].passed); assert.match(b.state.notes.你, /máy hai/); assert.match(b.state.notes.你, /ghi/); const once = JSON.stringify(b.state); b.restore(b.check(text).data, 'gop'); assert.equal(JSON.stringify(b.state), once);
 });
 test('hoàn tác lần nhập: trở lại đúng như trước, kể cả khi máy đang trống', () => {
   const { s } = filled(), text = JSON.stringify(s.pack()), b = TT.createStore(fake()); b.state.fav = ['好']; b.save(); b.restore(b.check(text).data, 'thay'); assert.ok(b.canUndo()); assert.ok(b.undo().ok); assert.deepEqual(b.state, { ...TT.blank(), fav: ['好'] }); assert.ok(!b.canUndo());

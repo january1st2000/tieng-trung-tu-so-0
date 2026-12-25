@@ -2,7 +2,7 @@
 globalThis.TT.PAGES.push(ui => {
   const { TT, $, store, main, line, listen, byId, PATH, quiz, dictation, today, st, lessonOf, short, vnDay, head, select, fold, LEVELS } = ui;
   /* ---------- Lỗi sai của tôi ---------- */
-  const M = { level: '', lesson: '', skill: '', kind: '', sort: 'moi', fixed: false, show: 20 };
+  const M = { level: '', lesson: '', skill: '', kind: '', sort: 'moi', fixed: false, show: 20, fresh: false }; // fresh: vừa đổi bộ lọc
   const MNAMES = { 'ls-cap': 'level', 'ls-bai': 'lesson', 'ls-kn': 'skill', 'ls-dang': 'kind', 'ls-xep': 'sort' }, SK = { nghe: 'Nghe', doc: 'Đọc và từ vựng', viet: 'Viết', np: 'Ngữ pháp và pinyin' };
   const typed = q => !Array.isArray(q.options) || ['fill', 'thanh', 'han', 'py', 'xep', 'order', 'type'].includes(q.kind);
   const openQ = q => { const o = TT.openQuiz(q, byId); return o && { ...o, options: o.kind === 'tone' ? o.options : TT.shuffle(o.options) }; };
@@ -30,19 +30,21 @@ globalThis.TT.PAGES.push(ui => {
       <ul class="wrongs">${cards(ws.slice(0, M.show))}</ul>${ws.length > M.show ? `<button class="btn quiet" data-act="ls-more">Xem thêm ${Math.min(20, ws.length - M.show)} câu</button>` : ''}` : `<div class="row"><a class="btn" href="#${(TT.current(st()) || TT.nextLesson(PATH, st()) || PATH[0]).id}">Vào học</a></div>`}</div>`;
   };
   const practice = mode => {
-    const ws = listOf().slice(0, TT.REVIEW_SIZE), choose = ws.filter(w => !typed(w.q)), write = ws.filter(w => typed(w.q)), key = `loi-sai/${mode}`;
+    const ws = listOf().slice(0, TT.REVIEW_SIZE), choose = ws.filter(w => !typed(w.q)), write = ws.filter(w => typed(w.q)), at = m => store.runs.load('loi-sai/' + m);
     main.innerHTML = head('Luyện lỗi sai', `Làm đúng ${TT.FIX} lần liền, tính cả các lần luyện khác, thì câu chuyển sang “đã khắc phục”.`, '<a href="#loi-sai">Về sổ lỗi sai</a>') + '<div class="band part" id="phan" tabindex="-1"><div id="quiz"></div></div>';
-    const tail = more => `<div class="row">${more ? `<a class="btn" href="#loi-sai/chep">Luyện tiếp ${more} câu nghe chép và viết</a>` : ''}<a class="btn quiet" href="#loi-sai">Về sổ lỗi sai</a></div>`, el = $('#quiz'), log = { srs: 'sai', type: 'loi-sai' }, cv = today() + JSON.stringify([M.level, M.lesson, M.skill, M.kind, M.fixed]).length;
-    const old = store.runs.load(key, cv);
-    if (!ws.length && !old) { el.innerHTML = `<p>Không còn câu nào để luyện.</p>${tail(0)}`; return; }
-    if (mode === 'luyen' && (choose.length || old)) quiz.quiz(el, () => TT.shuffle(choose.map(w => openQ(w.q)).filter(Boolean)), { key, cv, daily: true, once: true, plain: true, log, end: t => `<p>Trả lời đúng ${t.right} trên ${t.total} câu.</p>${tail(listOf().slice(0, TT.REVIEW_SIZE).filter(w => typed(w.q)).length)}` });
-    else dictation.start(el, { key: 'loi-sai/chep', cv, make: () => TT.shuffle(write.map(w => openT(w.q)).filter(Boolean)), log, auto: true, end: () => tail(0) });
+    const tail = more => `<div class="row">${more ? `<a class="btn" href="#loi-sai/chep">Luyện tiếp ${more} câu nghe chép và viết</a>` : ''}<a class="btn quiet" href="#loi-sai">Về sổ lỗi sai</a></div>`, el = $('#quiz'), log = { srs: 'sai', type: 'loi-sai' }; mark = today() + TT.hash(JSON.stringify([M.level, M.lesson, M.skill, M.kind, M.fixed])), fresh = M.fresh; M.fresh = false;
+    // Lượt đã trả lời hết thì mở lượt mới. Chưa đổi bộ lọc (kể cả vừa tải lại trang) thì làm tiếp lượt đang dở của hôm nay; đổi rồi thì lấy câu theo bộ lọc mới.
+    const keep = m => { const r = at(m); if (r && !TT.run.full(r) && (r.cv === mark || (!fresh && String(r.cv).startsWith(today())))) return r.cv; if (r) store.runs.drop('loi-sai/' + m); return ''; };
+    const pick = mode === 'luyen' && keep('luyen'), type = pick || (mode === 'luyen' && choose.length) ? '' : keep('chep'), key = 'loi-sai/luyen';
+    if (!ws.length && !pick && !type) { el.innerHTML = `<p>Không còn câu nào để luyện.</p>${tail(0)}`; return; }
+    if (mode === 'luyen' && (pick || choose.length)) quiz.quiz(el, () => TT.shuffle(choose.map(w => openQ(w.q)).filter(Boolean)), { key, cv: pick || mark, daily: true, once: true, plain: true, log, end: t => `<p>Trả lời đúng ${t.right} trên ${t.total} câu.</p>${tail(listOf().slice(0, TT.REVIEW_SIZE).filter(w => typed(w.q)).length)}` });
+    else dictation.start(el, { key: 'loi-sai/chep', cv: type || mark, make: () => TT.shuffle(write.map(w => openT(w.q)).filter(Boolean)), log, auto: true, once: true, end: () => tail(0) });
   };
   return {
     mistakes,
-    change: el => { if (MNAMES[el.id]) { M[MNAMES[el.id]] = el.value; M.show = 20; if (el.id === 'ls-cap') M.lesson = ''; mistakes(); $('#' + el.id).focus(); } },
+    change: el => { if (MNAMES[el.id]) { M[MNAMES[el.id]] = el.value; M.show = 20; M.fresh = true; if (el.id === 'ls-cap') M.lesson = ''; mistakes(); $('#' + el.id).focus(); } },
     act: {
-      'ls-loai': b => { M.fixed = b.dataset.v === 'true'; M.show = 20; mistakes(); $(`[data-act=ls-loai][data-v="${M.fixed}"]`).focus({ preventScroll: true }); },
+      'ls-loai': b => { M.fixed = b.dataset.v === 'true'; M.show = 20; M.fresh = true; mistakes(); $(`[data-act=ls-loai][data-v="${M.fixed}"]`).focus({ preventScroll: true }); },
       'ls-more': () => { const n = M.show; M.show += 20; mistakes(); $(`.wrongs li:nth-child(${n + 1}) a`)?.focus(); },
     },
   };

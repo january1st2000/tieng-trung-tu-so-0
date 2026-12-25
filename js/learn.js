@@ -120,7 +120,8 @@
     return {
       ...s, results: res, exams, before: oldDays.length > 0 || (!ds.length && Object.values(state.cards).some(c => c.level)),
       seconds: ds.reduce((x, d) => x + state.days[d].s, 0), answered: n, right: r, rate: n ? r / n : null,
-      touched: words.length - (by.moi || 0) - (by.cho || 0), known: (by.nho || 0) + (by.lau || 0), learning: ['hoc', 'dung', 'sai', 'nham', 'qua'].reduce((x, k) => x + (by[k] || 0), 0), due: TT.dueIds(state, day).length, by, total: words.length,
+      touched: words.length - (by.moi || 0) - (by.cho || 0) - words.filter(zh => !state.met[zh] && TT.wordState(zh, state) === 'qua').length, // chỉ bỏ qua câu hỏi thì chưa phải là đã gặp từ
+      known: (by.nho || 0) + (by.lau || 0), learning: ['hoc', 'dung', 'sai', 'nham'].reduce((x, k) => x + (by[k] || 0), 0), due: TT.dueIds(state, day).length, by, total: words.length,
       levels: TT.LEVELS.slice(1).map(v => { const ws = words.filter(zh => WORD()[zh].level === v.id); return { id: v.id, name: v.name, all: ws.length, known: ws.filter(known).length, met: ws.filter(zh => state.words[zh] || state.cards[zh]?.level).length }; }),
     };
   };

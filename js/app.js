@@ -369,9 +369,9 @@
     skills.stop(); TT.audio.rate = 1;
     dictation.close(); pages.stopMock?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level, r.simulation), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level, r.simulation), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };
@@ -419,6 +419,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeTip(); const m = $('.me'); if (m.open) { m.open = false; if (m.contains(document.activeElement)) $('summary', m).focus(); } }
     active = Date.now();
+    if (e.key === 'Enter' && e.repeat && (ONCE.has(e.target.dataset?.act) || /^go/.test(e.target.id))) return e.preventDefault(); // giữ phím Enter thì không nhảy qua lời giải
     if (e.key === 'Enter' && e.target.id === 'go' && !e.isComposing) { e.preventDefault(); return skills.act['task-check'](); }
     if (e.key === 'Enter' && e.target.id === 'go-chep' && !e.isComposing) { e.preventDefault(); return dictation.act['chep-check'](); }
     if (e.ctrlKey || e.metaKey || e.altKey || strokeBox.open || ask.open) return;
@@ -428,14 +429,16 @@
   addEventListener('scroll', closeTip, { passive: true });
   addEventListener('hashchange', () => { go(); scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); });
   // Để trang mở qua đêm thì số từ cần ôn vẫn đúng ngày.
-  document.addEventListener('visibilitychange', () => { flush(); if (!document.hidden) badge(); });
+  document.addEventListener('visibilitychange', () => { flush(); if (!document.hidden && !newDay()) badge(); });
   /* ---------- Thời gian học ---------- */
   // Chỉ tính khi trang đang hiện, ở màn học, và có thao tác hoặc có tiếng phát trong một phút gần nhất (đang nghe thì năm phút). Ngày nào chỉ xem mà chưa làm gì thì không ghi.
   const TICK = 10;
   const flush = () => { const day = TT.today(); if (seconds && store.state.days[day]) { const s = seconds; seconds = 0; store.update(st => TT.addTime(st, day, s)); } };
   let clockDay = TT.today();
+  // Sang ngày mới thì kế hoạch, số từ cần ôn và số liệu trên màn đang mở cũng sang theo. Đang làm bài thì không đụng tới.
+  const newDay = () => { if (TT.today() === clockDay) return false; seconds = 0; clockDay = TT.today(); badge(); if (['home', 'stats'].includes(TT.route(location.hash).view)) go(true); return true; };
   setInterval(() => {
-    const day = TT.today(); if (day !== clockDay) { seconds = 0; clockDay = day; badge(); }
+    newDay();
     const v = TT.route(location.hash).view; if (document.hidden || v === 'home' || v === 'stats' || v === 'settings') return;
     // Đang nghe thì không cần thao tác, nhưng bật lặp lại rồi bỏ đi quá năm phút thì thôi.
     if (Date.now() - active < (document.querySelector('.on-air') ? 300000 : 60000)) { seconds += Math.round(store.tick(TICK * 1000) / 1000); if (seconds >= 30) flush(); } // hai tab cùng mở thì mỗi giây chỉ tính một lần
@@ -443,11 +446,10 @@
   document.addEventListener('pointerdown', () => { active = Date.now(); }, { passive: true });
   addEventListener('scroll', () => { active = Date.now(); }, { passive: true });
   // Tab khác vừa ghi tiến độ: đọc lại. Trang chủ và màn Ôn từ chưa có phiên làm bài thì vẽ lại luôn.
-  addEventListener('storage', e => {
-    if (e.key !== null && e.key !== TT.KEY && e.key !== TT.MORE && e.key !== TT.LOG) return;
-    store.reload(); badge();
-    const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true);
-  });
+  // Một lần ghi gồm nhiều ngăn, tin báo tới lần lượt, nên đợi tới đủ rồi mới đọc.
+  let news;
+  const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
+  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
   addEventListener('pagehide', () => { flush(); playing++; TT.audio.stop(); skills.stop(); }); // rời trang thì tắt tiếng và trả micro
   addEventListener('online', () => { noSound = false; });
   go();

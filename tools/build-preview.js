@@ -2,7 +2,7 @@
 // Trang chính không cần bước này, chỉ dùng khi nơi chứa giới hạn số file.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.resolve(process.argv[2]);
-for (const f of ['css/style.css', 'css/mock.css', 'vendor/hanzi-writer.min.js', 'vendor/hanzi-writer-LICENSE.txt', 'vendor/ARPHICPL.txt', ...fs.readdirSync(path.join(root, 'fonts')).map(f => 'fonts/' + f), ...[...require('./content-files.js'), 'strokes', 'strokes-hsk1', 'strokes-hsk2', 'strokes-hsk3', 'word-info', 'core', 'store', 'learn', 'record', 'plan', 'phrases', 'content-phrases', 'audio', 'street', 'quiz', 'dictation', 'skills', 'pages', 'papers', 'pictures', 'mock', 'page-mock', 'page-settings', 'page-stats', 'page-words', 'page-phrases', 'page-mistakes', 'page-today', 'app'].map(x => `js/${x}.js`)]) {
+for (const f of ['css/style.css', 'css/mock.css', 'css/speech.css', 'vendor/hanzi-writer.min.js', 'vendor/hanzi-writer-LICENSE.txt', 'vendor/ARPHICPL.txt', ...fs.readdirSync(path.join(root, 'fonts')).map(f => 'fonts/' + f), ...[...require('./content-files.js'), 'strokes', 'strokes-hsk1', 'strokes-hsk2', 'strokes-hsk3', 'word-info', 'core', 'store', 'learn', 'record', 'plan', 'phrases', 'content-phrases', 'audio', 'pitch', 'speech', 'speech-items', 'speech-marks', 'mic', 'speech-view', 'street', 'quiz', 'dictation', 'skills', 'pages', 'papers', 'pictures', 'mock', 'page-mock', 'page-settings', 'page-stats', 'page-words', 'page-phrases', 'page-mistakes', 'page-today', 'page-speech', 'app'].map(x => `js/${x}.js`)]) {
   fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(out, f));
 }
 fs.mkdirSync(path.join(out, 'audio'), { recursive: true });
