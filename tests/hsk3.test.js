@@ -62,3 +62,13 @@ test('chuyển 晚上 lên HSK 1: số đã dạy ở HSK 1 tăng đúng một, 
   const T = world(), n = (r, k) => r.filter(x => match.taught(x) && x.level <= k && x.at <= k).length; move(T, '晚上', 'bai-8'); const after = match(T.LESSONS);
   assert.deepEqual([1, 2, 3].map(k => n(after, k) - n(rows, k)), [1, 0, 0]);
 });
+test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo cáo đúng với bảng ghi tay', () => {
+  const { audit, ST } = require('../tools/build-grammar.js'), { rows: g, bad } = audit(TT.LESSONS), doc = read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md'); assert.deepEqual(bad, []);
+  assert.deepEqual([1, 2, 3].map(v => g.filter(r => +r['cấp'] === v).length), [70, 78, 96]); for (const v of [1, 2, 3]) assert.deepEqual(g.filter(r => +r['cấp'] === v).map(r => +r['mục']), Array.from({ length: [70, 78, 96][v - 1] }, (_, i) => i + 1));
+  for (const v of [1, 2, 3]) assert.ok(doc.includes(`| HSK ${v} | ${[70, 78, 96][v - 1]} | ${Object.keys(ST).map(k => g.filter(r => +r['cấp'] === v && r.st === k).length).join(' | ')} |`), `HSK ${v}: chạy lại node tools/build-grammar.js`);
+  // Năm dòng người duyệt chỉ ra, đáp án viết tay sau khi đọc lại bài.
+  for (const [v, n, st] of G.grammar) assert.equal(g.find(r => +r['cấp'] === v && +r['mục'] === n).st, st, `HSK ${v} mục ${n}`);
+  // Bằng chứng sai thì phải báo.
+  const T = world(); T.LESSONS.find(l => l.id === 'hsk3-23').compare = []; assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
+  const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '我 想 点 菜 什么的。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 2 mục 41/.test(b)));
+});
