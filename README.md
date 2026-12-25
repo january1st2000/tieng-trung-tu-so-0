@@ -1,12 +1,12 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). Trang đang chuyển dần sang HSK 3.0: kế hoạch ở `docs/hsk-3-0/KE_HOACH.md`, từ và ngữ pháp còn thiếu ở `docs/hsk-3-0/DOI_CHIEU_TU.md` và `DOI_CHIEU_NGU_PHAP.md`. Thêm hoặc chuyển từ xong thì chạy `node tools/build-hsk3.js`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). Trang đang chuyển dần sang HSK 3.0: kế hoạch ở `docs/hsk-3-0/KE_HOACH.md`, từ và ngữ pháp còn thiếu ở `docs/hsk-3-0/DOI_CHIEU_TU.md` và `DOI_CHIEU_NGU_PHAP.md`. Thêm hoặc chuyển từ xong thì làm theo mục “Việc bắt buộc” trong `docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Thi thử HSK
 
 Mở **Của tôi → Thi thử HSK** hoặc chọn nút thi thử cuối mỗi cấp. HSK 1 có 40 câu trong 35 phút, HSK 2 có 60 câu trong 50 phút và HSK 3 có 80 câu trong 85 phút. Đề lấy ngữ liệu từ giáo trình, dùng gợi ý tiếng Việt và thay một số câu hỏi có tranh bằng chữ. Phần Viết HSK 3 cần bàn phím tiếng Trung.
 
-Đồng hồ chạy cả khi rời trang. Trang chủ cho phép tiếp tục đề đang làm. Mỗi kỹ năng tính theo tỷ lệ đúng, quy về 100 điểm và làm tròn. Thống kê hiển thị kết quả thi thử riêng với bài kiểm tra 30 câu và các bài luyện hằng ngày. Trình duyệt lưu tối đa năm điểm gần nhất mỗi cấp cùng lượt thi hiện tại.
+Đồng hồ chạy cả khi rời trang. Trang chủ cho phép tiếp tục đề đang làm. Mỗi kỹ năng tính theo tỷ lệ đúng, quy về 100 điểm và làm tròn. Thống kê hiển thị kết quả thi thử riêng với bài kiểm tra 30 câu và các bài luyện hằng ngày. Điểm lưu ở ngăn riêng, tối đa 200 lượt mỗi cấp, màn thi hiện mười lượt gần nhất. Mỗi lượt thi giữ kèm bộ câu hỏi, nên giáo trình đổi thì lượt đang làm và điểm cũ vẫn còn.
 
 ## Luyện phát âm
 
@@ -44,6 +44,8 @@ Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy m
 - `js/core.js`: tạo câu hỏi, chấm, đường dẫn. `js/store.js`: lưu, sao lưu, khôi phục. `js/record.js`: cửa duy nhất ghi kết quả từng câu. `js/plan.js`: kế hoạch hôm nay, phiên đang dở. `js/learn.js`: trạng thái bài, lịch ôn, thống kê, tìm từ, chấm nghe chép. `js/phrases.js`: tìm cụm từ.
 - `js/app.js`: trang chủ, bài học, ôn từ. `js/quiz.js`, `js/skills.js`, `js/dictation.js`: trắc nghiệm, bốn kỹ năng, nghe chép.
 - Luyện nói: `js/pitch.js` đo cao độ, `js/speech.js` đổi số đo thành lời, `js/mic.js` giữ micro và bản ghi, `js/speech-view.js` vẽ kết quả, `js/page-speech.js` là màn Luyện phát âm, `js/speech-items.js` là nội dung màn đó. `js/speech-marks.js` sinh bằng `tools/build-marks.py`, chạy lại khi thêm hoặc sửa câu hội thoại.
+- Thi thử: `js/mock.js` ra đề và chấm, `js/mock-bank.js` là bản chép các ngân hàng đề đã phát hành, sinh bằng `tools/build-mock-bank.js`. Chạy lại trước mỗi lần đổi nội dung bài.
+- HSK 3.0: bảng ghi tay ở `tools/hsk3/` (từ, nghĩa, ngữ pháp, bản phân bổ đề xuất), công cụ `tools/build-hsk3.js`, `tools/build-grammar.js`, `tools/plan-moves.js`.
 - `js/page-*.js`: mỗi màn phụ một file. Gỡ một màn thì bỏ file, dòng `<script>` và mục trên thanh chuyển trong `index.html`.
 
 ## Dữ liệu của người học
@@ -55,7 +57,8 @@ Tất cả nằm trong trình duyệt (localStorage):
 - `tieng-trung-ke-hoach`: kế hoạch hôm nay. Nằm riêng để trang chủ ở tab này không ghi đè bài đang làm ở tab kia.
 - `tieng-trung-nhat-ky`: từng câu đã trả lời, tối đa 1.500 câu mới nhất. `tieng-trung-dong-ho`: để hai tab không cùng cộng một giây học.
 - `tieng-trung-v1-goc`: bản gốc chụp lại lúc chuyển từ bản cũ. `tieng-trung-truoc-khi-nhap`: bản trước lần khôi phục gần nhất, dùng để hoàn tác.
-- `tieng-trung-phien/…`: bài đang làm dở, giữ tối đa 400 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước. Nội dung bài đổi thì phiên cũ của bài đó bắt đầu lại, điểm và lịch ôn không mất.
+- `tieng-trung-phien/…`: bài đang làm dở, giữ tối đa 400 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước. Nội dung bài đổi thì phiên cũ vẫn làm tiếp được, trừ khi chính câu hỏi trong phiên bị sửa hoặc từ bị bỏ. Điểm và lịch ôn không mất.
+- `tieng-trung-thi-thu`: điểm các lượt thi thử, tách khỏi phiên thi.
 - `tieng-trung-v1-hong`: bản sao khi dữ liệu bị hỏng.
 
 Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ngưỡng xếp cấp nằm ở đầu `js/core.js`, `js/learn.js` và trong `TT.PLACE`.

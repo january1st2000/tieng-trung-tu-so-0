@@ -1,5 +1,5 @@
 // Kiểm bảng ngữ pháp tools/hsk3/grammar.tsv với nội dung thật rồi viết docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md. Chạy: node tools/build-grammar.js
-// Cột “giảng ở”: np:bài/số là phần giảng, pb:bài/số là bảng phân biệt, the:bài/từ là thẻ từ. Cột “đã tìm”: mẫu tìm trong mọi câu của 63 bài, phải không ra câu nào.
+// Cột “giảng ở”: np:bài/số là phần giảng, pb:bài/số là bảng phân biệt, the:bài/từ là thẻ từ. Cột “đã tìm”: mẫu tìm trong mọi câu của 59 bài giao tiếp, phải không ra câu nào.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const ST = { 'da-giang': 'Đã giảng', 'giang-muon': 'Giảng muộn', 'moi-gap': 'Mới gặp', 'chua-du': 'Giảng chưa đủ', 'chua-co': 'Chưa có' };
 const [head, ...lines] = fs.readFileSync(path.join(__dirname, 'hsk3/grammar.tsv'), 'utf8').trimEnd().split('\n').map(l => l.split('\t')), rows = lines.map(l => Object.fromEntries(head.map((h, i) => [h, l[i] || ''])));
@@ -34,7 +34,7 @@ if (require.main === module) {
     'Danh sách 244 mục (70, 78, 96) đã so bằng mắt với file gốc ngày 25/12/2026. Hai chỗ bản chép cộng đồng khác file gốc: HSK 3 mục 6 thừa 打开 và 看见, HSK 1 mục 63 gọi 了 bằng tên khác. Bảng dưới theo file gốc.', '',
     'Tình trạng do AI đọc từng phần giảng và từng câu rồi ghi. Chưa có giáo viên xem lại. Đề cương đánh số các cách dùng của cùng một chữ (呢1, 呢2, 呢3) mà không kèm ví dụ, nên các mục đó xét theo cách hiểu thông thường.', '',
     '- **Đã giảng**: mọi phần của mục có lời giảng và câu mẫu, ở đúng cấp hoặc sớm hơn.', '- **Giảng muộn**: đủ lời giảng, nhưng ít nhất một phần nằm ở cấp cao hơn đề cương.', '- **Giảng chưa đủ**: có lời giảng cho một phần. Ghi chú nói rõ còn thiếu gì.', '- **Mới gặp**: có câu mẫu, chưa có lời giảng.', '- **Chưa có**: không có lời giảng lẫn câu mẫu.', '',
-    'Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 63 bài và phải không thấy.', '',
+    'Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 59 bài giao tiếp và phải không thấy.', '',
     `| Cấp | Số mục | ${K.map(k => ST[k]).join(' | ')} |`, `| --- | --- | ${K.map(() => '---').join(' | ')} |`, ...[1, 2, 3].map(v => `| HSK ${v} | ${n(v)} | ${K.map(k => n(v, k)).join(' | ')} |`), `| Cộng | ${n()} | ${K.map(k => n(0, k)).join(' | ')} |`, '',
     'Cột Bài tập ghi bài có câu luyện riêng cho phần giảng đó. “Câu hỏi về từ” nghĩa là chỉ có câu hỏi nghĩa và mặt chữ của thẻ.',
     ...[1, 2, 3].flatMap(v => ['', `## HSK ${v}`, '', '| Mục | Nội dung | Tình trạng | Giảng ở | Câu mẫu | Bài tập | Ghi chú |', '| --- | --- | --- | --- | --- | --- | --- |', ...got.filter(r => +r['cấp'] === v).map(r => `| ${[r['mục'], r['nội dung'], ST[r.st], where(r), r['câu mẫu'], practice(r), r['ghi chú']].map(cell).join(' | ')} |`)]), ''];

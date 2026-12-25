@@ -12,7 +12,7 @@ Tình trạng do AI đọc từng phần giảng và từng câu rồi ghi. Chư
 - **Mới gặp**: có câu mẫu, chưa có lời giảng.
 - **Chưa có**: không có lời giảng lẫn câu mẫu.
 
-Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 63 bài và phải không thấy.
+Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 59 bài giao tiếp và phải không thấy.
 
 | Cấp | Số mục | Đã giảng | Giảng muộn | Mới gặp | Giảng chưa đủ | Chưa có |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -42,7 +42,9 @@ test('đếm lại độc lập: số mục đã dạy, số có thẻ khớp v�
   }
   assert.deepEqual(plain(TT.HSK3), score, 'chạy lại node tools/build-hsk3.js');
   const vn = x => (100 * x).toFixed(1).replace('.', ',') + '%', doc = read('docs/hsk-3-0/DOI_CHIEU_TU.md');
-  for (const n of [1, 2, 3]) { const [a, b, c] = score['hsk' + n]; assert.ok(doc.includes(`| HSK ${n} | ${b} | ${c} | ${a - c} | ${a} | ${vn(a / b)} |`), `DOI_CHIEU_TU.md, HSK ${n}`); }
+  for (const n of [1, 2, 3]) { const [a, b, c] = score['hsk' + n]; assert.ok(doc.includes(`| HSK ${n} | ${b} | ${c} | ${a - c} | ${a} | ${vn(a / b)} |`), `DOI_CHIEU_TU.md, HSK ${n}`); assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes(`| HSK ${n} | ${n === 3 ? '1.000' : b} | ${c} | ${a - c} | ${a} | ${vn(a / b)} |`), `KE_HOACH.md, HSK ${n}`); }
+  const { audit, ST } = require('../tools/build-grammar.js'), g = audit(TT.LESSONS).rows, N = k => g.filter(r => r.st === k).length;
+  assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes(`${N('da-giang')} mục đã giảng, ${N('giang-muon')} mục giảng muộn, ${N('chua-du')} mục giảng chưa đủ, ${N('moi-gap')} mục mới gặp trong câu, ${N('chua-co')} mục chưa có`), 'KE_HOACH.md, ngữ pháp');
 });
 test('dữ liệu trang khớp với thẻ: cấu trúc TT.INFO cũ còn nguyên, nghĩa nào ghi “thẻ dạy” thì đúng bài có thẻ', () => {
   const zhs = TT.LESSONS.flatMap(l => l.words.map(w => w.zh)); assert.deepEqual(Object.keys(TT.INFO).sort(), [...zhs].sort());
@@ -71,4 +73,11 @@ test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo 
   // Bằng chứng sai thì phải báo.
   const T = world(); T.LESSONS.find(l => l.id === 'hsk3-23').compare = []; assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
   const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '我 想 点 菜 什么的。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 2 mục 41/.test(b)));
+});
+test('ảnh hưởng của chặng 2: đúng 61 từ, 19 bài, 8 bài thiếu; bản đề xuất bù đủ mà không hạ mức tối thiểu', () => {
+  const { impact, LIMIT, ALL } = require('../tools/plan-moves.js'), x = impact(TT.LESSONS), doc = read('docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md'); assert.deepEqual(x.bad, []);
+  assert.deepEqual([x.up.length, x.table.length], [G.impact.words, G.impact.lessons]); assert.deepEqual(Object.fromEntries(x.table.filter(t => t.low).map(t => [t.id, t.after])), G.impact.low);
+  for (const t of x.table) assert.ok(doc.includes(`| ${t.id} | ${t.title} | ${t.before} | ${t.out.length} | ${t.low ? `**${t.after}**` : t.after} | ${t.least} |`), t.id);
+  // Mức tối thiểu ở công cụ này phải đúng là mức mà kiểm thử nội dung đang giữ.
+  const rule = read('tests/content.test.js').match(/\{ hsk1: \[\d+, \d+\][^}]*\}/)[0]; assert.deepEqual(vm.runInNewContext(`JSON.stringify(${rule})`), JSON.stringify(LIMIT)); assert.deepEqual(LIMIT, { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }); assert.equal(ALL, 10); assert.match(read('tests/content.test.js'), /all >= 10/);
 });

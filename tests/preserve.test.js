@@ -7,7 +7,16 @@ const world = change => load(T => { frozen(1)(T); change?.(T); }); // luôn xu�
 const old = world(), RUN = 'tieng-trung-phien/', NOW = 1.8e12;
 const only = world(T => move(T, '晚上', 'bai-8'));
 // Kịch bản rộng: mọi từ mà đề cương mới xếp thấp hơn cấp đang dạy đều chuyển xuống cấp đó cùng một lúc.
-const many = world(T => { for (const r of require('../tools/hsk3/match.js')(T.LESSONS)) if (r.card && r.card.at > r.level) { const to = T.LESSONS.filter(l => l.level === 'hsk' + r.level); if (T.LESSONS.find(l => l.id === r.card.lesson).words.some(w => w.zh === r.card.zh)) move(T, r.card.zh, to[(r.word.codePointAt(0) + r.word.length) % to.length].id); } });
+// Cấp mới đọc thẳng từ đề cương, không qua công cụ đối chiếu, để sau này sửa bảng nghĩa không ảnh hưởng tới phép thử.
+const LEVEL = {}; for (const line of require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/words.tsv'), 'utf8').trim().split('\n').slice(1)) { const [n, w] = line.split('\t'), zh = w.replace(/\d$/, ''); LEVEL[zh] = Math.min(LEVEL[zh] || 9, +n); }
+const many = world(T => { for (const zh of T.LESSONS.flatMap(l => l.words.map(w => w.zh))) { const now = T.LESSONS.find(l => l.words.some(w => w.zh === zh)), n = LEVEL[zh]; if (n && n < +now.level.slice(3)) { const to = T.LESSONS.filter(l => l.level === 'hsk' + n); move(T, zh, to[(zh.codePointAt(0) + zh.length) % to.length].id); } } });
+// Kịch bản sát chặng 2 nhất: 61 từ vào mười bài HSK 1 nối sau bài 12, theo bản phân bổ đề xuất. Bài thử chỉ mượn khung của bài 12, không phải nội dung thật.
+const stage2 = world(T => {
+  const plan = require('../tools/hsk3/plan-2.json').moi, base = T.LESSONS.find(l => l.id === 'bai-12'), at = T.LESSONS.indexOf(base) + 1, fresh = plan.map(([id, title, t], i) => {
+    const words = []; for (const zh of t.split(' ')) { const from = T.LESSONS.find(l => l.words.some(w => w.zh === zh)); if (from) words.push(...from.words.splice(from.words.findIndex(w => w.zh === zh), 1)); }
+    return { ...base, id, no: 13 + i, title, words, review: [] };
+  }); T.LESSONS.splice(at, 0, ...fresh);
+});
 const live = load(); // giáo trình hiện tại
 const golden = require('./fixtures/mock-bank-1.json').runs;
 // Lượt thi đúng dạng mà bản đang chạy trên mạng ghi ra: có hạt giống và cv, không có bộ câu hỏi.
@@ -22,7 +31,7 @@ for (const level of LEVELS) test(`${level}: 100 lượt thi của bản d87b444 
   for (const [seed, cv] of golden[level]) {
     const r = bare(level, seed); assert.equal(r.cv, cv, 'phải sinh ra đúng đề của bản d87b444');
     const was = old.mock.restore(level, copy(r));
-    for (const T of [only, many, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
+    for (const T of [only, many, stage2, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
   }
 });
 test('lượt thi mới mang theo bộ câu hỏi: sửa câu mẫu, sửa bài đọc, bỏ hẳn một từ vẫn mở lại và làm tiếp được', () => {
@@ -84,7 +93,7 @@ const doing = () => {
   ];
 };
 test('xếp cấp, kiểm tra cuối bài, cuối cấp, thẻ, viết, nghe chép đang làm dở: chuyển từ xong vẫn làm tiếp được', () => {
-  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, many]) {
+  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, many, stage2]) {
     const kind = r.key.split('/')[2] || ''; assert.ok(T.runLives(r, T.runCv(r.key, kind)), r.key);
     if (r.list.length > r.i) assert.deepEqual(copy(T.sessions({ [r.key]: r }, T.blank(), '2026-12-25').map(s => s.key)), [r.key], r.key);
   }
@@ -102,4 +111,18 @@ test('lịch ôn, nhật ký, lỗi sai, ghi chú, bài đã xong giữ nguyên 
   const before = copy(st.m), T = store(only, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(before)) assert.equal(T.m[k], before[k], k);
   same(only.dueIds(T.state, '2027-01-30'), old.dueIds(st.state, '2027-01-30')); assert.ok(Object.keys(T.state.wrong).length); assert.equal(only.addedWords(T.state).some(x => x.zh === '晚上'), false);
   const fresh = only.blank(); fresh.done['bai-8'] = day; assert.ok(only.addedWords(fresh).some(x => x.zh === '晚上'));
+});
+test('mô phỏng chặng 2: 63 bài cũ còn nguyên mã, bài đã xong, điểm, lịch ôn; người ở HSK 2 không bị kéo về HSK 1', () => {
+  const day = '2026-12-25', at = T => copy(T.LESSONS.map(l => l.id)), st = store(old); assert.deepEqual(at(stage2).filter(id => at(old).includes(id)), at(old)); assert.deepEqual([stage2.INTRO.length, stage2.LESSONS.length], [4, 69]);
+  st.update(s => { for (const l of old.LESSONS.slice(0, 15)) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; for (const w of l.words) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; } s.last = 'hsk2-3'; });
+  const before = copy(st.m), T = store(stage2, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(before)) assert.equal(T.m[k], before[k], k);
+  const path = T => [...T.INTRO, ...T.LESSONS]; assert.equal(stage2.nextLesson(path(stage2), T.state).id, 'hsk2-4'); same(stage2.dueIds(T.state, '2027-01-02'), old.dueIds(st.state, '2027-01-02'));
+  const v = stage2.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [12, 22]); // bài cũ vẫn tính là xong, bài mới hiện là chưa học
+  T.update(s => { s.last = 'bai-12'; }); assert.equal(stage2.nextLesson(path(stage2), T.state).id, 'bai-13');
+});
+test('mã bài sinh theo thứ tự: thêm bài ở cuối cấp thì mã cũ giữ nguyên, chèn vào giữa thì mọi mã phía sau bị lệch', () => {
+  const ids = require('./fixtures/lesson-ids.json'); assert.deepEqual(copy([...live.INTRO, ...live.LESSONS].filter(l => ids[l.id]).map(l => [l.id, l.title])), Object.entries(ids), '63 mã bài cũ phải còn nguyên, đúng bài'); assert.equal(Object.keys(ids).length, 63);
+  const one = () => ({ title: 'Bài thử', scene: '', words: [], lines: [], grammar: [] }), T = load(T => T.addLevel('hsk1', [], [one(), one()])); assert.deepEqual(T.LESSONS.slice(-2).map(l => l.id).join(), 'bai-13,bai-14');
+  // Cùng một đoạn mã, nhưng bài thử đứng trước hai bài thật: bài thật bị đổi mã. Đây là lý do cấm chèn vào giữa.
+  const at = load(T => T.addLevel('hsk1', [], [one(), { ...one(), title: 'Bài thật' }])); assert.equal(at.LESSONS.at(-1).id, 'bai-14');
 });
