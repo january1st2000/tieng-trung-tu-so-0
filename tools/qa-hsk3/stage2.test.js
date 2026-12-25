@@ -13,7 +13,7 @@ test('Phát hiện mất mục, lời giảng, bài luyện, sai cấp và hàng
 test('Chặn bộ chấm quá dễ và bộ chấm chỉ nhận đáp án mẫu',()=>{
   const T=load(),r=rows();
   T.checkOrder=()=>true;
-  assert.equal(check(T,r).issues.filter(x=>x.code==='order-invalid').length,9);
+  assert.equal(check(T,r).issues.filter(x=>x.code==='order-invalid').length,11);
   T.checkOrder=(tiles,text)=>tiles.join(' ')===text.split(' ').map(T.bare).join(' ');
-  assert.equal(check(T,r).issues.filter(x=>x.code==='order-rejected').length,9);
+  assert.equal(check(T,r).issues.filter(x=>x.code==='order-rejected').length,11);
 });

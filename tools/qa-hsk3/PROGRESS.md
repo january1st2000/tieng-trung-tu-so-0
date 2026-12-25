@@ -90,3 +90,7 @@ node tools/qa-hsk3/run-all.js --target "$HSK_TARGET" --baseline "$HSK_BASELINE" 
 ## Chặng 2 • PR 10 tại 4ed044c • 25/12/2026
 
 Tiếp nối QA 28de4c4. Xem [STAGE2.md](STAGE2.md) cho các mốc, lỗi và kết quả chạy lại. Đã sửa phép kiểm dung lượng, thêm 38 phiên cho 19 bài, kiểm xếp câu và 70 mục ngữ pháp. Chạy theo nhóm UNIT, B, QUOTA, UI, E2E, AUDIO với --stage 2, các ca bổ sung chạy trực tiếp. Mỗi mốc d87b444 và 69fdc19 đạt 21/21 ca dữ liệu và 300/300 đề cũ. Còn 7 đáp án đúng bị từ chối, 5 tham chiếu bài luyện sai cấp, 2 chỗ thiếu dẫn chứng và 1 bảng thiếu dòng. Chưa xác nhận toàn bộ WebKit. Không thay dữ liệu ứng dụng.
+
+## Kiểm lại PR 10 tại dd17711 • 25/12/2026
+
+So với a513e26 chỉ khác báo cáo CHANG_2.md. Mở [STAGE2.md](STAGE2.md) để phân biệt lần chạy đầu và các lần chạy riêng. Cả hai mốc cũ đạt 22/22 ca dữ liệu sau khi thêm đề 554. Bài 13 và 22 đạt 33/33 phép chấm. Đã sửa 13/15 phát hiện trước, còn thiếu dẫn chứng 您 và 七. WebKit trượt điều hướng nhanh, thiếu MediaRecorder. Phép thử chặng 3 độc lập tái hiện rủi ro khi lưu ngân hàng PR mà không khóa phiên bản thuật toán sinh đề. Chưa đề nghị nghiệm thu toàn bộ.

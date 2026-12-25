@@ -124,8 +124,10 @@ test('atomic-answer',()=>{
   const r=T.run.create('bai-2/the','test',['你','好']);
   Object.assign(r,{i:2,ans:[{ok:true,p:1},{ok:true,p:1}],closed:true});
   s.runs.save(r);const before=disk(db);db.setFree(2);
-  const w=l.words.find(w=>w.zh==='晚上'),q=T.makeQuiz([w],T.LESSONS.flatMap(l=>l.words),{audio:false})[0];
-  const ok=s.update(x=>T.answer(x,{id:'a:0',sid:'a',q,ok:false,p:1,lesson:l.id,type:'kiem-tra',srs:'co',day,now}));
+  const owner=old.lessonOf('晚上'),w=owner?.words.find(w=>w.zh==='晚上');
+  assert.ok(w,'Thiếu thẻ 晚上 trong bản nguồn');
+  const q=T.makeQuiz([w],T.LESSONS.flatMap(l=>l.words),{audio:false})[0];
+  const ok=s.update(x=>T.answer(x,{id:'a:0',sid:'a',q,ok:false,p:1,lesson:owner.id,type:'kiem-tra',srs:'co',day,now}));
   assert.ok(s.pack().state.cards.晚上);
   const re=T.createStore(db).state;
   if(ok){assert.ok(re.cards.晚上&&re.log.length&&Object.keys(re.wrong).length);return;}
@@ -224,4 +226,24 @@ if(Number(process.env.HSK_STAGE)>=2)test('19 bài nguồn giữ nguyên phiên t
   };
   verify(T.createStore(db));
   for(const how of ['thay','gop','gop']){imported(dest,file,how);verify(dest);}
+});
+
+if(Number(process.env.HSK_STAGE)>=2)test('Đề HSK 3 rút gọn, hạt 554 giữ đúng ô xếp câu dù quy tắc thời gian thay đổi',()=>{
+  const level='hsk3',seed=554;
+  const {run,questions}=old.mock.start(level,now,seed);
+  const order=questions.find(q=>q.tiles&&q.lines[0][0]==='我们 下午 两 点 开会。');
+  assert.ok(order,'Kiểm lại mốc sinh đề 554');
+  run.i=1;run.flags[0]=true;run.ans[0]=0;
+  delete run.qs;
+  const db=storage({[prefix+run.key]:JSON.stringify(run)});
+  const s=T.createStore(db);
+  const restored=T.mock.restore(level,s.runs.load(run.key));
+  assert.ok(restored,'Mất đề khi dựng lại từ ngân hàng');
+  assert.deepEqual(plain(restored.questions),plain(questions));
+  assert.deepEqual(plain(restored.run.flags),plain(run.flags));
+  assert.deepEqual(plain(restored.run.ans),plain(run.ans));
+  assert.equal(restored.run.i,run.i);
+  assert.equal(restored.run.deadline,run.deadline);
+  assert.deepEqual(plain(T.mock.grade(restored.questions,restored.run,T.mock.plan(level))),
+    plain(old.mock.grade(questions,run,old.mock.plan(level))));
 });

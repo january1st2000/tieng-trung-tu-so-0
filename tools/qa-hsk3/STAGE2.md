@@ -1,4 +1,49 @@
-# QA chặng 2 • 25/12/2026
+# QA chặng 2 • PR 10 • 25/12/2026
+
+**Chưa đề nghị nghiệm thu trọn vẹn.** Đầu PR được kiểm là [dd17711](https://github.com/january1st2000/tieng-trung-tu-so-0/commit/dd17711d0a59eb71afa449eb8030d4158ef49779). So cây tệp với a513e26e74e92891673837866442dd4baf79a6b0 chỉ khác docs/hsk-3-0/CHANG_2.md. Toàn bộ nhóm QA chạy trên a513e26. Đã chạy lại trực tiếp stage2.js, data.test.js và ca điều hướng WebKit số 25 trên dd17711. Các số bên dưới thay thế báo cáo cũ ở cuối tệp.
+
+## Còn hai chỗ thiếu dẫn chứng
+
+Đối chiếu 70 mục ngữ pháp HSK 1, 172 liên kết giảng, 95 liên kết luyện và 6 bảng phân biệt. 5 mục luyện sai cấp đã sửa. Bài 21 đã có hàng 好吃. Bộ kiểm trả về hai phát hiện P1 tại tools/hsk3/grammar.tsv.
+
+| Dòng | Mục | Tái hiện | Đề nghị |
+|---|---|---|---|
+| 10 | 9, đại từ | Các nguồn được dẫn không có 您 | Bổ sung the:bai-1/您 |
+| 12 | 11, số | Các nguồn được dẫn không có 七 | Bổ sung the:bai-4/七 |
+
+Hai thẻ đều tồn tại. Có thể kiểm bằng `HSK_TARGET=/duong/dan/pr10 node tools/qa-hsk3/stage2.js`. Sau khi sửa bằng chứng, sinh lại bảng ngữ pháp, chạy lại nhóm B và đọc lời giảng trong ngữ cảnh.
+
+Bài 13 và 22 có 11 tình huống xếp câu. 11/11 câu mẫu, 11/11 biến thể đúng, 11/11 câu sai đều được chấm đúng. Có thêm 我明年回国工作 và 我想明年去中国 so với báo cáo cũ. Chỉ xét xếp từ, không áp quy tắc đảo cụm cho nghe chép nguyên văn. Các phép thử âm tính trong stage2.test.js phát hiện được việc xóa dẫn chứng, làm hỏng liên kết, bỏ hàng và thay bộ chấm bằng hàm luôn nhận hoặc chỉ nhận câu mẫu.
+
+## Hai mốc dữ liệu
+
+Lần lượt thử từ d87b4441a715557cbd0207d49607a4bf2f30fe3f và 69fdc19ef3aea7cdee36d3218972c5c46de467e5, dùng mã của từng mốc và hồ sơ giả. Chạy run-all.js với --stage 2 và nhóm UNIT, B, QUOTA cho từng mốc. Nhóm UI, AUDIO, E2E dùng chung một đích.
+
+- Mỗi mốc đạt 254/254 ở nhóm UNIT gồm 231 kiểm thử dự án, 21 ca dữ liệu và 2 phép đối chiếu. 300/300 phiên thi mỗi mốc đúng câu, trạng thái và điểm. Có kiểm lịch ôn, sao lưu, nhập lặp, hoàn tác và 38 phiên thẻ cùng nghe chép của 19 bài từng chuyển thẻ.
+- Sau lượt UNIT, thêm trường hợp riêng cho hạt giống 554 và tra chủ thẻ 晚上 theo bố cục nguồn để dùng được cả khi hai phiên bản giống nhau. Chạy lại data.test.js đủ 22/22 với từng mốc cũ trên dd17711. Trên a513e26 cũng thử tự nhập dữ liệu cùng phiên bản, đạt 22/22 sau khi sửa cách tìm thẻ của phép thử. Khi hết dung lượng, kiểm cả lưu đề thu gọn thành công và lỗi ghi có chủ đích, so dữ liệu sau mở lại hoặc sau khi cấp lại dung lượng.
+- Nhóm B đạt các phần học thuật, tự kiểm bộ dò và cấu trúc, còn hai lỗi tham chiếu nêu trên. Không cộng trùng các kết quả chạy lại.
+- QUOTA từ 69fdc19 đạt 66/66 gồm 18 ca hạn mức và 4 ca nghe chép trên mỗi trình duyệt. Từ d87b444 lần đầu ghi 64 đạt, 1 lỗi chờ tải lại ở Firefox dict-lesson-2 và chưa ghi đủ 66 kết quả. Chạy riêng lại quota-browser.js trên Firefox đủ 18/18, kể cả hai tab thật và trường hợp chủ động làm lần ghi của tab A thất bại. Chromium, WebKit và toàn bộ 12 ca nghe chép đạt ngay lần đầu.
+
+## Trình duyệt và giới hạn
+
+Linux, Node 24.24, Chromium, Firefox, WebKit qua Playwright. Để chạy hồi quy trên hai engine sau, dùng bộ nạp ngoài kho thay lệnh mở Chromium bằng engine tương ứng. Dòng tên Chromium in sẵn của bộ chạy không biểu thị engine thay thế.
+
+| Bộ | Lần đầu | Kiểm lại |
+|---|---|---|
+| UI | 102/102 và 1 lần đóng gói | 17 ca cho mỗi cặp trình duyệt và bản nguồn hoặc preview |
+| E2E Chromium | Nguồn 93/93, preview 42/93, trình duyệt đóng khi chạy đồng thời | 51/51 ca còn lại đạt theo nhóm tối đa 3 ca, không thay tiêu chí |
+| Thu và phát | Chromium và Firefox đạt, WebKit thiếu MediaRecorder nên bỏ qua 2 ca | Speech Chromium 7/15 lần đầu, 8/8 còn lại đạt khi chạy riêng |
+| Hồi quy | Chromium 29/29, Firefox 28/29, WebKit 27/29 | Firefox ca 25 đạt khi chạy riêng. WebKit vẫn trượt ca 25 và không chạy được luồng ghi âm 3.2 |
+
+WebKit tại tests/regress-browser.js dòng 157 đổi đường dẫn sau 12 ms và đôi khi tiêu đề vẫn là bài trước, ví dụ sang bai-15 vẫn hiện bài 14. Phép dò bổ sung chờ hashchange, chia tối đa 60 đường dẫn mỗi trang, đúng 636/636. Ca gốc vẫn trượt trên dd17711. Đề nghị kiểm riêng điều hướng liên tục và lịch sử trên WebKitGTK, giữ nguyên tiêu chí khớp tiêu đề. Chưa thử Safari, thiết bị thật, micro thật, nghe thẩm định từng câu hoặc rà soát bởi giáo viên. Chưa thể coi các lượt tách nhỏ là một lần chạy ổn định.
+
+## Rủi ro chuyển tiếp sang chặng 3
+
+Phiên HSK 3 rút gọn hạt 554 từ cả hai mốc cũ vẫn mở đúng ở PR hiện tại. Khi giả lập đổi giáo trình tiếp, chính phiên 554 tạo ở PR có thể mất khả năng khôi phục dù đã thêm ngân hàng bố cục. Xem [phép tái hiện riêng](https://github.com/january1st2000/tieng-trung-tu-so-0/blob/9f4284343e3b5b85d091b8feb760797f38a42565/tools/hsk3-stage3/check-bank.js). Cần lưu phiên bản cách sinh đề cho từng ngân hàng trước khi chuyển nội dung. Đề nghị nghiệm thu riêng phần bảo toàn từ hai bản đã phát hành, xử lý hai tham chiếu và kiểm tra lại WebKit trước khi duyệt toàn bộ.
+
+---
+
+## Lịch sử • 4ed044c trước khi sửa
 
 Đích 4ed044c6ce5f991bd50d21a2c55ffb95db5a8566. Hai mốc d87b4441a715557cbd0207d49607a4bf2f30fe3f và 69fdc19ef3aea7cdee36d3218972c5c46de467e5. Các phép thử dùng bản tách riêng, hồ sơ giả. Kết quả chỉ áp dụng các SHA trên.
 
