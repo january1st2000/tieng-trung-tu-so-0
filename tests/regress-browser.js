@@ -49,6 +49,9 @@ const viaWebDriver = async kind => {
   const pick = async (key, ok = true) => { await until(`return !!localStorage['tieng-trung-phien/'+a]&&!!document.querySelector('[data-act=pick]')`, key); const n = await js(`const r=JSON.parse(localStorage['tieng-trung-phien/'+a]),q=r.list[r.todo[r.i]];return [q.options.findIndex(o=>o.ok),q.options.length]`, key); await d.click(`[data-act=pick]:nth-of-type(${(ok ? n[0] : (n[0] + 1) % n[1]) + 1})`); await until(`return !!document.querySelector('[data-act=next]')`); };
   const quiz = async (key, bad = 0) => { await until(`return !!document.querySelector('[data-act=pick]')`); for (let i = 0; await has('[data-act=pick]:not([disabled])'); i++) { await pick(key, i >= bad); await d.click('[data-act=next]'); } };
   const clean = async () => assert.deepEqual((await js('return window.__loi')).filter(e => !/play\(\)|NotAllowed|AbortError|NotSupported|ERR_FAILED|\.mp3/.test(e)), []);
+  // Làm đầy bộ nhớ thật của trình duyệt, chừa lại đúng a ký tự.
+  const fill = room => js(`const k='day-bo-nho';localStorage.removeItem(k);let n=0;for(let s=1<<23;s>=1;s>>=1)try{localStorage.setItem(k,'x'.repeat(n+s));n+=s}catch{}localStorage.setItem(k,'x'.repeat(n-a));return n`, room);
+  const setChep = v => js(`const e=document.querySelector('#go-chep');e.value=a;e.dispatchEvent(new Event('input',{bubbles:true}))`, v);
   const T = {
     '01 02 BUG-01 đúng lần đầu; đúng nhờ gợi ý: không tính sai, sổ lỗi trống, giữ câu trả lời': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1'); assert.match(await text('.ans'), /^Đúng rồi\./); await next(); await d.click('[data-act=chep-hint]'); await say('bai-1'); assert.match(await text('.ans'), /^Đúng, nhờ gợi ý\./);
@@ -162,6 +165,31 @@ const viaWebDriver = async kind => {
       await d.click('[data-act=pa-tone][data-t="2"]'); assert.match(await rec(''), /chua-du/); assert.equal((await log()).length, 0);
       const a = await rec('audio/am/ba4.mp3'); assert.match(a, /take chinh/, a); const b = await rec('audio/am/ba2.mp3'); assert.match(b, /take gan/, b); await rec('audio/am/ba2.mp3');
       const l = await log(); assert.deepEqual(l.map(e => [e.questionId, e.finalResult, e.userAnswer]), [['phat-am/ba2', 'PRACTICED', 'Máy: gần mẫu']]); assert.deepEqual(await wrong(), []); assert.equal(await js(`return tr.filter(t=>t.readyState==='live').length`), 0);
+    },
+    'P0-02 bộ nhớ thật gần đầy: phiên nghe chép lưu dưới tên cũ, câu 3 trên 6 đang gõ 你好, không mất khi đổi tên': async () => {
+      await fresh(); await kind('hsk2-2', 'han'); for (let i = 0; i < 2; i++) await d.click('[data-act=chep-skip]'); await until(`return /Câu 3 trên 6/.test(document.querySelector('.cnt').textContent)`); await setChep('你好'); await go('trang-chu');
+      const id = await js(`const k='tieng-trung-phien/hsk2-2/chep',r=JSON.parse(localStorage[k+'/han']);r.key='hsk2-2/chep';localStorage[k]=JSON.stringify(r);localStorage.removeItem(k+'/han');return r.id`);
+      await fill(56); await d.reload(); await until(`return !!document.querySelector('main h1')`); await go('hsk2-2/chep/han'); await until(`return !!document.querySelector('#go-chep')`);
+      const seen = () => js(`return [document.querySelector('.cnt').textContent,document.querySelector('#go-chep').value]`), disk = k => js(`const r=JSON.parse(localStorage['tieng-trung-phien/hsk2-2/chep'+a]||'null');return r&&[r.id,r.i,r.pad.typed]`, k);
+      assert.deepEqual(await seen(), ['Câu 3 trên 6', '你好']); assert.deepEqual(await disk(''), [id, 2, '你好']); assert.equal(await disk('/han'), null); assert.ok(await js(`return !document.querySelector('#bao-day').hidden`), 'phải báo sắp hết chỗ');
+      await setChep('你好吗'); assert.deepEqual(await disk(''), [id, 2, '你好吗']); await d.reload(); await until(`return !!document.querySelector('#go-chep')`); assert.deepEqual(await seen(), ['Câu 3 trên 6', '你好吗']);
+      await js(`localStorage.removeItem('day-bo-nho')`); await setChep('你好'); assert.deepEqual(await disk('/han'), [id, 2, '你好']); assert.equal(await disk(''), null); assert.ok(await js(`return document.querySelector('#bao-day').hidden`));
+    },
+    'P0-01 bộ nhớ thật gần đầy: đề HSK 2 cũ seed 22 lớn lên khi mở lại, không xóa phiên nghe chép dở; đầy hẳn thì báo và sao lưu có đáp án mới': async () => {
+      await fresh(); await kind('hsk2-2', 'han'); await setChep('你好'); await go('trang-chu');
+      await js(`const st=TT.createStore(localStorage),{run}=TT.mock.start('hsk2',Date.now(),22);st.runs.save(run);const k='tieng-trung-phien/thi-thu/hsk2',r=JSON.parse(localStorage[k]);delete r.qs;localStorage[k]=JSON.stringify(r)`);
+      const chep = await js(`return localStorage['tieng-trung-phien/hsk2-2/chep/han']`), disk = () => js(`return JSON.parse(localStorage['tieng-trung-phien/thi-thu/hsk2'])`), same = async () => assert.equal(await js(`return localStorage['tieng-trung-phien/hsk2-2/chep/han']`), chep, 'phiên nghe chép phải nguyên chữ');
+      await fill(56); await d.reload(); await until(`return !!document.querySelector('main h1')`); await go('thi-thu/hsk2'); await until(`return !!document.querySelector('[data-act=mock-pick]')`); await d.click('[data-act=mock-pick][data-i="1"]');
+      await same(); let r = await disk(); assert.equal(r.ans[0], 1, 'đáp án vẫn xuống máy, ghi gọn'); assert.equal(r.qs, undefined); assert.ok(await js(`return !document.querySelector('#bao-day').hidden`));
+      await d.reload(); await until(`return document.querySelector('[data-act=mock-pick][data-i="1"]')?.getAttribute('aria-pressed')==='true'`);
+      await d.click('[data-act=mock-next]'); await until(`return /Câu 2 /.test(document.querySelector('.mk-question').textContent)`); await d.click('[data-act=mock-pick][data-i="0"]'); await d.click('[data-act=mock-next]'); await d.click('[data-act=mock-pick][data-i="0"]'); await d.click('[data-act=mock-next]'); await d.click('[data-act=mock-pick][data-i="0"]'); await d.click('[data-act=mock-flag]');
+      // Đầy hẳn, không thêm được một ký tự. Bỏ dấu câu 4 (true thành false) làm phiên dài thêm một chữ, nên từ đây chỉ còn bản trong RAM.
+      await fill(0); const raw = await js(`return localStorage['tieng-trung-phien/thi-thu/hsk2']`); assert.deepEqual((await disk()).ans.slice(0, 4), [1, 0, 0, 0]); await d.click('[data-act=mock-flag]'); await d.click('[data-act=mock-pick][data-i="1"]');
+      await same(); assert.ok(await js(`return !document.querySelector('#bao-do').hidden&&!document.querySelector('#bao-day').hidden`), 'phải báo phần đang làm chưa lưu'); assert.equal(await js(`return localStorage['tieng-trung-phien/thi-thu/hsk2']`), raw, 'bản cũ trên máy nguyên từng chữ');
+      await js(`const f=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>{window.__sl=t});return f.call(URL,b)}`); await go('cai-dat'); await d.click('[data-act=save-file]'); await until(`return !!window.__sl`);
+      const [ans, typed, flag] = await js(`const x=JSON.parse(window.__sl).runs;return [x['thi-thu/hsk2'].ans.slice(0,4),x['hsk2-2/chep/han'].pad.typed,x['thi-thu/hsk2'].flags[3]]`); assert.deepEqual(ans, [1, 0, 0, 1]); assert.equal(typed, '你好'); assert.equal(flag, false);
+      // Rời đi rồi quay lại trong cùng trang: vẫn là bản mới nhất. Có chỗ lại thì ghi được, hết báo.
+      await go('thi-thu/hsk2'); await until(`return /Câu 4 /.test(document.querySelector('.mk-question').textContent)`); await js(`localStorage.removeItem('day-bo-nho')`); await d.click('[data-act=mock-pick][data-i="0"]'); r = await disk(); assert.deepEqual(r.ans.slice(0, 4), [1, 0, 0, 0]); assert.ok(r.qs); assert.ok(await js(`return document.querySelector('#bao-do').hidden&&document.querySelector('#bao-day').hidden`)); await same();
     },
     'giao diện: 9 cỡ màn hình, 14 màn, không tràn ngang': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');

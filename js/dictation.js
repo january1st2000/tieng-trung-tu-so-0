@@ -10,21 +10,25 @@ globalThis.TT.createDictation = ui => {
   const ASK = { ...TT.DICT, type: 'Nghe rồi viết lại câu này', order: 'Xếp thành câu tiếng Trung' };
   const pack = t => ({ ...t, ...(t.word && { word: t.word.zh }) }), open = t => (t.word && !ui.byId[t.word] ? null : { ...t, ...(t.word && { word: ui.byId[t.word] }) });
   const good = r => r && r.pad && typeof r.pad.typed === 'string' && Array.isArray(r.pad.tray) && Array.isArray(r.pad.picks) && r.list.every(t => t && typeof t.zh === 'string' && typeof t.py === 'string' && (!['xep', 'order'].includes(t.kind) || Array.isArray(t.tiles)) && (t.kind !== 'fill' || (Array.isArray(t.options) && Number.isInteger(t.at))));
-  const save = idle => { const r = { ...s.run, list: s.run.list.map(pack) }; runs.save(r, idle); s.run.n = r.n; };
+  // s.home: tên cũ mà phiên của bản trước đang nằm. Ghi được sang tên mới thì mới bỏ tên cũ. Chưa đủ chỗ thì ghi tiếp vào tên cũ, để bài làm vẫn xuống máy.
+  const save = idle => {
+    const r = { ...s.run, list: s.run.list.map(pack) };
+    if (runs.save(r, idle, [s.home])) { if (s.home) runs.drop(s.home); s.home = ''; }
+    else if (s.home) { runs.forget(r.key); const q = { ...r, key: s.home }; runs.save(q, idle); r.n = q.n; runs.low = true; runs.tell?.(); }
+    s.run.n = r.n;
+  };
   let since = 0; // lúc câu hiện ra, để biết trả lời mất bao lâu
   const spent = () => { const ms = Math.min(300000, Date.now() - since); since = Date.now(); return ms; };
   const start = (el, opt, fresh) => {
     if (fresh) runs.drop(opt.key);
     const old = (opt.log?.type === 'chep' && opt.kinds ? TT.openRun(runs, opt.key, opt.cv) : runs.load(opt.key, opt.cv)) || (opt.was && TT.openRun(runs, opt.was, opt.cv)), list = good(old) && old.list.map(open), kept = list && list.every(Boolean);
-    s = { el, opt, run: kept ? { ...old, key: opt.key, list } : R.create(opt.key, opt.cv, opt.make(), { pad: blank() }), resumed: false };
+    s = { el, opt, home: kept && old.key !== opt.key ? old.key : '', run: kept ? { ...old, key: opt.key, list } : R.create(opt.key, opt.cv, opt.make(), { pad: blank() }), resumed: false };
     s.resumed = kept && !old.closed && (old.i > 0 || old.pad.tried || !!old.pad.typed || old.pad.hint > 0 || old.pad.tray.length > 0 || old.pad.picks.length > 0);
-    // Phiên của bản trước nằm ở tên cũ: ghi sang tên mới xong mới bỏ bản cũ, máy hết chỗ thì bản cũ còn nguyên.
-    if (kept && old.key !== opt.key) { const was = old.key, r = { ...s.run, list: old.list }; if (runs.save(r, true)) runs.drop(was); s.run.n = r.n; }
-    if (!kept) save(true); since = Date.now();
+    if (!kept || s.home) save(true); since = Date.now();
     draw(kept ? false : opt.auto);
   };
   // Bản của tab khác mới hơn thì theo bản đó.
-  const behind = () => { const now = runs.ahead(s.run); if (!good(now)) return false; const list = now.list.map(open); if (!list.every(Boolean)) return false; s.run = { ...now, list }; draw(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.'); return true; };
+  const behind = () => { const now = runs.ahead(s.run) || (s.home && runs.ahead({ ...s.run, key: s.home })); if (!good(now)) return false; const list = now.list.map(open); if (!list.every(Boolean)) return false; s.run = { ...now, key: s.opt.key, list }; if (now.key === s.opt.key) s.home = ''; draw(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.'); return true; };
 
   const sound = t => (t.word ? { word: t.word.zh } : { sentence: t.zh });
   const hear = async (quiet = false) => {
@@ -120,10 +124,14 @@ globalThis.TT.createDictation = ui => {
     const at = k => `${l.id}/chep${k ? '/' + k : ''}`; // mỗi dạng một phiên riêng, nên đổi dạng không mất phần đang làm dở
     // Đường dẫn ghi rõ dạng thì mở dạng đó, không thì mở lại phiên dở gần nhất của bài.
     if (!chosen) kind = asked || ['', ...Object.keys(NAMES)].map(k => [k, TT.openRun(runs, at(k), TT.runCv(at(k), k)) || (k && TT.openRun(runs, at(''), TT.runCv(at(k), k)))]).filter(x => x[1] && !x[1].closed).sort((x, y) => (y[1].w || y[1].at) - (x[1].w || x[1].at))[0]?.[0] || '';
+    if (!kind) { // dạng trộn dùng đúng tên cũ: phiên dạng khác của bản trước còn nằm đó thì dời đi trước, kẻo bị ghi đè
+      const k = Object.keys(NAMES).find(x => TT.openRun(runs, at(''), TT.runCv(at(x), x))), old = k && runs.load(at('')), mine = k && runs.load(at(k)), time = r => r.w || r.at || 0;
+      if (old && !old.closed && !(mine && time(mine) >= time(old)) && !runs.save({ ...old, key: at(k) }, true, [at('')])) { runs.forget(at(k)); kind = k; say(`Máy hết chỗ lưu nên chưa mở được dạng trộn. Bài “${NAMES[k]}” đang làm dở vẫn còn nguyên.`); }
+    }
     TT.audio.rate = store.state.set.speed;
     ui.setPath(at(kind).slice(l.id.length + 1));
     const opt = { key: at(kind), was: kind && at(''), cv: TT.runCv(at(kind), kind), kinds: true, kind, make: () => TT.makeDictation(l, kind || undefined), log: { lesson: l.id, skill: 'nghe', type: 'chep' }, record, end: () => `<p>Mỗi bộ câu lấy ngẫu nhiên từ từ mới, ngữ pháp và hội thoại của bài. Câu sai đã vào sổ lỗi sai.</p>${onward()}` };
-    start(el, opt); s.again = k => { if (k === kind) runs.drop(opt.key); kind = k; lesson(el, l, { record, onward }, true); };
+    start(el, opt); s.again = k => { if (k === kind) { runs.drop(opt.key); if (s.home) runs.drop(s.home); } kind = k; lesson(el, l, { record, onward }, true); };
   };
   return {
     lesson, start, NAMES, ASK,

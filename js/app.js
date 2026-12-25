@@ -344,10 +344,16 @@
   const closeTip = () => { tip.hidden = true; };
 
   /* ---------- Điều khiển ---------- */
+  const notices = () => {
+    const full = store.full || store.stuck, block = !store.persistent && !full, late = !block && store.runs.late().length > 0;
+    if (late && $('#bao-do').hidden) say('Phần bạn đang làm chưa lưu được vì máy hết chỗ. Đừng đóng trang này.'); // cho người dùng trình đọc màn hình
+    $('#bao-luu').hidden = !block; $('#bao-do').hidden = !late; $('#bao-day').hidden = block || !(full || late || store.runs.low);
+  };
+  store.runs.tell = notices; // phiên đang làm không ghi được thì báo ngay, không đợi chuyển trang
   const badge = () => {
     const n = due().length, b = $('#dem-on');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', `, ${n} từ cần ôn`);
-    $('#bao-luu').hidden = store.persistent || store.full || store.stuck; $('#bao-day').hidden = !store.full && !store.stuck; $('#bao-hong').hidden = !store.damaged;
+    notices(); $('#bao-hong').hidden = !store.damaged;
     document.body.classList.toggle('no-py', !store.state.pinyin);
   };
   let playing = 0;

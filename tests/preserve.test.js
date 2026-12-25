@@ -11,7 +11,7 @@ const only = world(T => move(T, '晚上', 'bai-8')), bai6 = world(T => move(T, '
 const LEVEL = {}; for (const line of require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/words.tsv'), 'utf8').trim().split('\n').slice(1)) { const [n, w] = line.split('\t'), zh = w.replace(/\d$/, ''); LEVEL[zh] = Math.min(LEVEL[zh] || 9, +n); }
 const many = world(T => { for (const zh of T.LESSONS.flatMap(l => l.words.map(w => w.zh))) { const now = T.LESSONS.find(l => l.words.some(w => w.zh === zh)), n = LEVEL[zh]; if (n && n < +now.level.slice(3)) { const to = T.LESSONS.filter(l => l.level === 'hsk' + n); move(T, zh, to[(zh.codePointAt(0) + zh.length) % to.length].id); } } });
 // Kịch bản sát chặng 2 nhất, dựng đúng theo danh sách khóa theo nghĩa tools/hsk3/moves-2.tsv trên bản mốc d87b444. Ba nhóm làm riêng:
-//   chuyen: 61 thẻ đổi bài, giữ nguyên thẻ; them: 77 mục HSK 1 chưa có, mục nào trùng chữ với thẻ đang có thì chỉ giảng, không tạo thẻ; bu: 28 từ HSK 2 cho 8 bài.
+//   chuyen: 61 thẻ đổi bài, giữ nguyên thẻ; them: 77 mục HSK 1 chưa có thẻ riêng, mục nào trùng chữ với thẻ đang có thì chỉ giảng, không tạo thẻ; bu: 28 từ HSK 2 cho 8 bài.
 // Thẻ mới và bài mới ở đây chỉ là khung cho phép thử, không phải nội dung thật.
 const PLAN = require('../tools/plan-moves.js'), IMPACT = PLAN.impact(old.LESSONS);
 const stage2 = world(T => {
@@ -86,10 +86,10 @@ test('hết chỗ: keepScores() báo lỗi, không xóa phiên thi cũ, không �
     assert.equal(st.keepScores(), true); assert.equal(st.stuck, false); assert.equal(store(only, s.m).state.mock.hsk2.length, 4); assert.equal(s.m[RUN + r.key], before[RUN + r.key], 'phiên cũ còn nguyên chữ');
   }
 });
-test('hết chỗ lúc đang học: bỏ phiên khác lấy chỗ, không bao giờ bỏ phiên thi thử; nhập sao lưu hỏng giữa chừng thì trả lại nguyên từng chữ', () => {
-  const r = bare('hsk2', 9, { closed: true, at: 1, history }), w = old.LESSONS.find(l => l.id === 'hsk2-2').words.map(x => x.zh), runs = Object.fromEntries(['the', 'viet'].map(k => { const x = part(old, 'hsk2-2/' + k, w); return [RUN + x.key, JSON.stringify(x)]; }));
+test('hết chỗ lúc đang học: chỉ bỏ phiên đã làm trọn hoặc chưa làm gì, không bao giờ bỏ phiên thi thử hay phiên đang dở; nhập sao lưu hỏng giữa chừng thì trả lại nguyên từng chữ', () => {
+  const r = bare('hsk2', 9, { closed: true, at: 1, history }), w = old.LESSONS.find(l => l.id === 'hsk2-2').words.map(x => x.zh), runs = Object.fromEntries([['the', { closed: true, ans: w.map(() => ({ ok: true, p: 1 })) }], ['doc', { i: 0 }], ['viet', {}]].map(([k, more]) => { const x = part(old, 'hsk2-2/' + k, w, more); return [RUN + x.key, JSON.stringify(x)]; }));
   const s = tight({ [RUN + r.key]: JSON.stringify(r), [RUN + r.key + '/cu']: JSON.stringify({ ...r, key: r.key + '/cu' }), ...runs }); s.room = s.used(); const st = only.createStore(s); for (let i = 0; i < 40; i++) st.update(x => { x.notes[w[i % w.length] + i] = 'ghi chú dài '.repeat(9); });
-  assert.ok(s.m[RUN + r.key] && s.m[RUN + r.key + '/cu']); assert.ok(!(RUN + 'hsk2-2/the' in s.m), 'phiên khác thì được bỏ'); assert.equal(st.allScores().hsk2.length, 3);
+  assert.ok(s.m[RUN + r.key] && s.m[RUN + r.key + '/cu']); assert.ok(!(RUN + 'hsk2-2/the' in s.m), 'phiên đã làm trọn thì được bỏ'); assert.ok(!(RUN + 'hsk2-2/doc' in s.m), 'phiên chưa làm gì thì được bỏ'); assert.equal(s.m[RUN + 'hsk2-2/viet'], runs[RUN + 'hsk2-2/viet'], 'phiên đang dở phải còn'); assert.equal(st.allScores().hsk2.length, 3);
   const a = tight({ [RUN + r.key]: JSON.stringify(r), ...runs, 'tieng-trung-ho-so': '{hỏng' }), sa = only.createStore(a), before = copy(a.m), big = { ...only.blank(), notes: { 你: 'x'.repeat(4000) } }; a.room = a.used() * 2 + 1500;
   assert.ok(sa.restore({ state: big, runs: {} }, 'gop').error); for (const k of Object.keys(before)) assert.equal(a.m[k], before[k], k);
 });
@@ -130,6 +130,65 @@ test('ngân hàng cũ dựng được cả phần nội dung đã sửa, nhờ b
   for (const [seed] of golden.hsk2) assert.ok(U.mock.restore('hsk2', bare('hsk2', seed)));
 });
 
+/* ---------- Bộ nhớ gần đầy: các ca P0 Codex tái hiện trên 5669785 ---------- */
+// Phiên nghe chép dạng cũ, đang ở câu 3 trên 6, chữ đang gõ là 你好.
+const chepCu = (kind = 'han', typed = '你好') => { const l = old.LESSONS.find(x => x.id === 'hsk2-2'); let list; do list = copy(old.makeDictation(l, kind).map(old.packQuestion)); while (list.length < 6); return { ...copy(old.run.create('hsk2-2/chep', old.runCv('hsk2-2/chep/' + kind, kind), list)), i: 2, n: 7, w: 5, at: 5, pad: { typed, tray: [], picks: [], hint: 0, tried: false, how: '', first: '' } }; };
+const full = (m, slack, T = bai6) => { const s = tight(m); s.room = s.used() + slack; const said = []; const st = T.createStore(s); return { s, st, said }; };
+test('P0-01: mở lại lượt thi HSK 2 cũ (seed 22) khi chỉ còn 56 ký tự: không xóa phiên nghe chép dở, bản cũ còn nguyên chữ, sao lưu có đáp án mới', () => {
+  for (const T of [bai6, stage2]) {
+    const r = bare('hsk2', 22), d = { ...chepCu(), key: 'hsk2-2/chep/han' }, m = { [RUN + r.key]: JSON.stringify(r), [RUN + d.key]: JSON.stringify(d) }; r.ans[0] = null; m[RUN + r.key] = JSON.stringify(r);
+    const { s, st } = full(m, 56, T), { run } = T.mock.restore('hsk2', st.runs.load(r.key)); let told = 0; st.runs.tell = () => { told++; };
+    assert.ok(JSON.stringify(run).length > JSON.stringify(r).length + 15000, 'bộ câu hỏi làm phiên lớn hẳn lên'); run.ans[0] = 1;
+    assert.equal(st.runs.save(run), false); assert.ok(told, 'trang phải được báo ngay'); same(st.runs.late(), [r.key]); same(s.m, m, 'không đổi một chữ nào trong bộ nhớ');
+    assert.equal(st.runs.load(r.key).ans[0], 1, 'mở lại trong trang thì thấy đáp án mới nhất'); assert.equal(st.runs.ahead(run), null, 'bản cũ trên máy không được coi là mới hơn');
+    const file = JSON.stringify(st.pack()), pack = JSON.parse(file); assert.equal(pack.runs[r.key].ans[0], 1, 'bản sao lưu lấy đáp án trong RAM'); assert.equal(pack.runs[d.key].pad.typed, '你好');
+    const other = store(T); assert.ok(other.restore(other.check(file).data, 'gop').ok); assert.equal(T.mock.restore('hsk2', other.runs.load(r.key)).run.ans[0], 1, 'nhập sang máy khác vẫn làm tiếp được');
+    // Ghi gọn: bộ câu hỏi sinh lại được nên đáp án vẫn xuống máy, đóng trang cũng không mất.
+    assert.ok(T.mock.regrows('hsk2', run)); assert.equal(st.runs.save(run, false, [], ['qs']), true); same(st.runs.late(), []); assert.equal(st.runs.low, true); assert.equal(s.m[RUN + d.key], m[RUN + d.key]);
+    const again = T.createStore(s), back = T.mock.restore('hsk2', again.runs.load(r.key)); assert.equal(back.run.ans[0], 1); same(back.questions, run.qs);
+    s.room = Infinity; assert.equal(st.runs.save(run), true); assert.equal(st.runs.low, false); assert.ok(JSON.parse(s.m[RUN + r.key]).qs, 'có chỗ thì ghi đủ');
+  }
+});
+test('P0-01: không ghi được thì mọi thứ đã bỏ để lấy chỗ được trả lại, lịch sử trong RAM không bị cắt', () => {
+  const w = old.LESSONS.find(l => l.id === 'hsk2-2').words.map(x => x.zh), done = part(old, 'hsk2-2/the', w, { closed: true, ans: w.map(() => ({ ok: true, p: 1 })) }), d = { ...chepCu(), key: 'hsk2-2/chep/han' }, st0 = store(old);
+  st0.update(x => { x.done['bai-1'] = '2026-12-01'; x.hist = Array.from({ length: 260 }, (_, i) => ({ id: 'l' + i, k: 'bai-1', day: '2026-12-01', right: 9, wrong: 1, skip: 0, total: 10 })); });
+  const m = { ...copy(st0.m), [RUN + done.key]: JSON.stringify(done), [RUN + d.key]: JSON.stringify(d), 'tieng-trung-v1-goc': '{"cards":{}}' }, { s, st } = full(m, 60), hist = st.state.hist.length;
+  assert.equal(st.runs.save({ ...d, key: 'hsk2-2/viet', pad: { typed: 'x'.repeat(9000), tray: [], picks: [] } }), false); same(s.m, m, 'phiên đã làm trọn được trả lại');
+  assert.equal(st.update(x => { x.notes.你 = 'x'.repeat(60000); }), false); assert.equal(st.full, true); same(s.m, m); assert.equal(st.state.hist.length, hist); assert.equal(st.pack().state.hist.length, hist); assert.equal(st.pack().state.notes.你.length, 60000, 'sao lưu có cả phần chưa ghi được');
+});
+test('bản trong RAM chưa ghi được: tab khác làm tiếp hoặc làm xong thì theo tab đó; nhập sao lưu hỏng giữa chừng thì vẫn còn', () => {
+  const d = { ...chepCu(), key: 'hsk2-2/chep/han' }, k = RUN + d.key, mine = { ...copy(d), i: 3, pad: { ...d.pad, typed: '我'.repeat(100) } };
+  const set = () => { const x = full({ [k]: JSON.stringify(d) }, 56); assert.equal(x.st.runs.save(copy(mine)), false); return x; };
+  { const { s, st } = set(); s.m[k] = JSON.stringify({ ...d, i: 5, n: 20 }); assert.equal(st.runs.load(d.key).i, 5); } { const { s, st } = set(); s.m[k] = JSON.stringify({ key: d.key, id: d.id, ended: true, at: 9e15 }); assert.equal(st.runs.load(d.key), null); }
+  // Có chỗ lại: lưu tiến độ thôi cũng ghi nốt phiên còn kẹt; nhưng không đè lên bản tab khác vừa làm tiếp.
+  { const { s, st } = set(); s.room = Infinity; assert.ok(st.update(x => { x.done['bai-1'] = '2026-12-01'; })); same(st.runs.late(), []); assert.equal(st.runs.low, false); assert.equal(JSON.parse(s.m[k]).pad.typed, mine.pad.typed); }
+  { const { s, st } = set(), theirs = JSON.stringify({ ...d, i: 5, n: 20 }); s.m[k] = theirs; s.room = Infinity; assert.ok(st.update(() => {})); assert.ok(st.save()); same(st.runs.late(), []); assert.equal(s.m[k], theirs); }
+  { const { s, st } = set(), before = copy(s.m); s.room = s.used() * 2 + 1800; const r = st.restore({ state: { ...only.blank(), notes: { 你: 'x'.repeat(9000) } }, runs: {} }, 'gop'); assert.ok(r.error); same(st.runs.late(), [d.key]); assert.equal(st.runs.load(d.key).pad.typed, mine.pad.typed); assert.equal(s.m[k], before[k]); }
+  { const { s, st } = set(), file = JSON.stringify(st.pack()); s.room = Infinity; assert.ok(st.restore(st.check(file).data, 'thay').ok); same(st.runs.late(), []); assert.equal(JSON.parse(s.m[k]).pad.typed, mine.pad.typed); }
+});
+// Chạy đúng mã js/dictation.js với một trang giả tối thiểu.
+const dictation = (T, st, said = []) => { const ctx = { TT: Object.assign(Object.create(T), { audio: { rate: 1, stop() {} } }) }; new Function('globalThis', 'document', require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'))(ctx, { hidden: true });
+  const byId = Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, w]))), el = { innerHTML: '', getBoundingClientRect: () => ({ top: 99 }), scrollIntoView() {} }, ui = { $: () => null, store: st, byId, play: () => Promise.resolve(false), line: () => '', SPEAKER: '', say: x => said.push(x), rate: () => '', setPath() {}, answered() {}, quiz: { board: () => '', again: () => '' } }, dic = ctx.TT.createDictation(ui), l = T.LESSONS.find(x => x.id === 'hsk2-2');
+  return { dic, el, said, open: kind => dic.lesson(el, l, { record() {}, onward: () => '', kind }) }; };
+test('P0-02: đổi khóa hsk2-2/chep sang hsk2-2/chep/han khi gần đầy: khóa cũ chỉ bị bỏ sau khi khóa mới ghi xong, chữ gõ thêm vẫn xuống máy', () => {
+  for (const T of [only, bai6, stage2]) for (const way of [undefined, 'han']) {
+    const r = chepCu(), from = RUN + 'hsk2-2/chep', to = RUN + 'hsk2-2/chep/han', { s, st } = full({ [from]: JSON.stringify(r) }, 56, T), x = dictation(T, st);
+    x.open(way); assert.match(x.el.innerHTML, /Câu 3 trên 6/); assert.ok(s.m[from], 'khóa nguồn còn'); assert.ok(!(to in s.m)); assert.equal(JSON.parse(s.m[from]).pad.typed, '你好'); assert.equal(st.runs.low, true, 'trang phải báo sắp hết chỗ');
+    x.dic.typing('你好吗'); assert.equal(JSON.parse(s.m[from]).pad.typed, '你好吗', 'chữ mới vẫn ghi được vào khóa cũ'); same(Object.keys(st.pack().runs), ['hsk2-2/chep'], 'sao lưu không có hai bản của một phiên'); assert.equal(st.pack().runs['hsk2-2/chep'].pad.typed, '你好吗');
+    // Tải lại trang: vẫn mở tiếp đúng chỗ.
+    const y = dictation(T, T.createStore(s)); y.open(way); assert.match(y.el.innerHTML, /Câu 3 trên 6/); assert.equal(JSON.parse(s.m[from]).pad.typed, '你好吗');
+    // Có chỗ lại: chuyển xong mới bỏ khóa cũ.
+    s.room = Infinity; y.dic.typing('你好吗我'); assert.ok(!(from in s.m)); const now = JSON.parse(s.m[to]); assert.deepEqual([now.id, now.i, now.pad.typed], [r.id, 2, '你好吗我']);
+  }
+  // Đầy hẳn, không ghi thêm được chữ nào: bản trên máy nguyên vẹn, chữ mới nằm trong RAM và trong bản sao lưu.
+  const r = chepCu(), from = RUN + 'hsk2-2/chep', { s, st } = full({ [from]: JSON.stringify(r) }, 0), x = dictation(bai6, st); x.open('han'); x.dic.typing('你'.repeat(40)); const kept = JSON.parse(s.m[from]); assert.deepEqual([kept.id, kept.i, kept.pad.typed], [r.id, 2, '你好']); same(st.runs.late(), ['hsk2-2/chep']); assert.equal(st.pack().runs['hsk2-2/chep'].pad.typed, '你'.repeat(40));
+});
+test('P0-02: chọn dạng trộn không ghi đè phiên dở của bản trước đang nằm ở khóa hsk2-2/chep', () => {
+  const r = chepCu(), from = RUN + 'hsk2-2/chep', to = RUN + 'hsk2-2/chep/han';
+  { const { s, st } = full({ [from]: JSON.stringify(r) }, 1e6), x = dictation(bai6, st); x.open('py'); x.dic.pick(''); assert.equal(JSON.parse(s.m[to]).pad.typed, '你好', 'được dời sang khóa của nó'); assert.notEqual(JSON.parse(s.m[from]).id, r.id); }
+  { const { s, st } = full({ [from]: JSON.stringify(r) }, 56), x = dictation(bai6, st); x.open('py'); x.dic.pick(''); assert.equal(JSON.parse(s.m[from]).id, r.id); assert.equal(JSON.parse(s.m[from]).pad.typed, '你好'); assert.match(x.said.join(), /hết chỗ/); assert.match(x.el.innerHTML, /Câu 3 trên 6/); }
+});
+
 /* ---------- Phiên học khác ---------- */
 const part = (T, key, list, more = {}) => { const [, , kind = ''] = key.split('/'), r = T.run.create(key, T.runCv(key, kind), list); return Object.assign(copy(r), { i: 2, w: 5, at: 5 }, more); };
 const doing = () => {
@@ -157,7 +216,7 @@ test('nghe chép của bản trước lưu dưới tên cũ: chuyển 晚上 xon
       for (const k of ['', 'han', 'py', 'thanh', 'fill', 'xep']) if (k !== kind) assert.equal(T.openRun(st.runs, 'hsk2-2/chep', T.runCv('hsk2-2/chep/' + k, k)), null, `${kind} mở thành ${k}`);
     }
   }
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'); assert.equal(src.match(/TT\.openRun\(runs, opt\.was, opt\.cv\)/g).length, 1); assert.equal(src.match(/TT\.openRun\(runs, at\(''\)/g).length, 1);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'); assert.equal(src.match(/TT\.openRun\(runs, opt\.was, opt\.cv\)/g).length, 1); assert.ok(src.match(/TT\.openRun\(runs, at\(''\)/g).length >= 1);
 });
 test('câu hỏi có chữ vừa bị sửa, hoặc từ đã bỏ, thì không làm tiếp lượt cũ', () => {
   const l = old.LESSONS.find(x => x.id === 'hsk2-2'), zh = l.words[0].zh, r = part(old, 'hsk2-2/kiem-tra', [old.packQuiz({ kind: 'meaning', word: l.words[0], options: [{ label: l.words[0].vi, ok: true, word: l.words[0] }, { label: 'khác', ok: false }] })], { i: 0 }); r.ans[0] = null;

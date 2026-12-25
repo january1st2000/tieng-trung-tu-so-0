@@ -22,11 +22,13 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
       const kept = store.addScore(level, h);
       r.history = short([h, ...scores(level).filter(x => x.id !== r.id)], kept ? 5 : 200);
     }
-    if (!runs.save(r) && !warned) {
+    // Hết chỗ thì ghi gọn, không kèm bộ câu hỏi, miễn là bộ câu hỏi sinh lại được đúng như cũ và bản trên máy chưa có nó.
+    if (!runs.save(r, false, [], runs.disk(r.key)?.qs || !M.regrows(level, r) ? [] : ['qs']) && !warned) {
       warned = true;
-      say('Máy không lưu được lượt thi. Hãy giữ trang này mở đến khi xem điểm.');
+      say('Máy hết chỗ nên chưa lưu được đáp án vừa chọn. Đừng đóng trang này. Bản sao lưu trong Cài đặt vẫn có đủ đáp án.');
     }
   };
+  const shelve = raw => { const key = raw.key + '/cu', ok = runs.save({ ...raw, key }, true); if (!ok) runs.forget(key); return ok; }; // cất nguyên bản lượt không mở lại được
   const focusTop = () => { scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); };
   const overview = () => {
     main.innerHTML = head('Thi thử HSK', 'Chọn cấp để xem cách thi. Đồng hồ chỉ chạy khi bạn bấm bắt đầu.') +
@@ -181,7 +183,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
       const raw = runs.load(M.key(level)), old = M.restore(level, raw)?.run;
       if (old && !old.closed) return mock(level);
       // Đề mới ghi đè lên phiên cũ, nên phải chắc điểm cũ đã nằm ở ngăn riêng. Đề không mở lại được thì cất nguyên bản sang chỗ khác trước.
-      if (!store.keepScores() || (raw && !old && !runs.save({ ...raw, key: raw.key + '/cu' }, true))) { brief(!!raw && !old); return say(STUCK); }
+      if (!store.keepScores() || (raw && !old && !shelve(raw))) { brief(!!raw && !old); return say(STUCK); }
       const session = M.start(level);
       session.run.history = short(scores(level));
       enter(session); save();

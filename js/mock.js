@@ -147,6 +147,8 @@
     } catch { /* ngân hàng này không đủ câu cho cấp đang xét */ }
     return null;
   };
+  let grown = {}; // kết quả lần hỏi trước, vì mỗi lần sinh lại cả đề khá tốn
+  const regrows = (level, r) => { if (grown.id !== r.id) grown = { id: r.id, ok: !!questionsOf(level, { seed: r.seed, cv: r.cv }) }; return grown.ok; };
   const restore = (level, r) => {
     const parts = plan(level), p = parts[r?.section];
     if (!r || r.key !== key(level) || !Number.isInteger(r.seed) || !Number.isSafeInteger(r.deadline) ||
@@ -211,5 +213,5 @@
     const g = grade(questions, run, parts), at = Math.min(now, run.deadline);
     return { id: run.id, day: TT.today(new Date(at)), at, score: g.total, max: g.max, parts: g.skills.map(s => s.score) };
   };
-  TT.mock = { names, record, plan, key, start, restore, submit, expire, filled, correct, grade, summary };
+  TT.mock = { names, record, plan, key, start, restore, regrows, submit, expire, filled, correct, grade, summary };
 }
