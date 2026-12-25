@@ -222,7 +222,8 @@ if (require.main === module) {
   if (opts.baseline) {
     const old = load(path.resolve(opts.baseline));
     if (opts.simulate) stats.plan = require('./moves').checkPlan(old,
-      JSON.parse(read('tools/hsk3/plan-2.json')),read('tools/hsk3/words.tsv'),report);
+      JSON.parse(read('tools/hsk3/plan-2.json')),read('tools/hsk3/words.tsv'),report,
+      fs.existsSync(path.join(root,'tools/hsk3/moves-2.tsv')) ? read('tools/hsk3/moves-2.tsv') : null);
     const target = opts.simulate ? load(root,simulate) : T;
     stats.scenario = opts.simulate ? 'simulate-61' : opts.stage2 ? 'stage2' : 'strict';
     stats.mock = compare(old,target,report,100,opts.simulate || opts.stage2);

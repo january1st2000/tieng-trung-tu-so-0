@@ -51,33 +51,69 @@ function simulate(T) {
 module.exports = {moves,checkCards,simulate};
 
 // Kiểm cấu trúc bản đề xuất trước khi mô phỏng. Không dùng danh sách này để cho phép chuyển thẻ.
-function checkPlan(old,plan,tsv,report) {
-  const words=tsv.trimEnd().split(/\r?\n/).slice(1).map(x=>x.split('\t'));
-  const existing=new Set(old.LESSONS.flatMap(l=>l.words.map(w=>w.zh)));
-  const missing=words.filter(([lv,z])=>lv==='1')
-    .map(([,z])=>z.replace(/\d+$/,'').replace(/^面条儿$/,'面条'))
-    .filter(z=>!existing.has(z) || z==='只');
-  const planned=plan.moi.flatMap(([to,,list])=>list.split(' ').map(zh=>({to,zh})));
-  const additions=planned.filter(x=>!moves.some(m=>m.zh===x.zh));
-  if (missing.length!==77 || additions.map(x=>x.zh).sort().join()!==missing.sort().join())
-    report('error','plan-new',additions.length,missing.length);
-  if (planned.length!==138 || new Set(planned.map(x=>x.zh)).size!==138 ||
-      new Set(plan.moi.map(x=>x[0])).size!==10 || plan.moi.length!==10)
-    report('error','plan-size',planned.length);
-  for (const m of moves) if (!planned.some(x=>x.to===m.to && x.zh===m.zh))
-    report('error','plan-target',m.zh,m.to);
-  const fill=Object.values(plan.bu).flatMap(t=>t.split(' '));
-  if (fill.length!==28 || new Set(fill).size!==28 || Object.keys(plan.bu).length!==8)
-    report('error','plan-fill-count',fill.length);
-  for (const z of fill) if (existing.has(z) || !words.some(([lv,w])=>lv==='2' && w===z))
-    report('error','plan-fill-word',z);
-  for (const l of old.LESSONS.filter(l=>l.level==='hsk2')) {
-    const out=moves.filter(m=>m.from===l.id).length;
-    const need=Math.max(0,10-l.words.length+out);
-    if (need!==(plan.bu[l.id]?.split(' ').length || 0)) report('error','plan-fill',l.id,need);
+function checkPlan(old,plan,tsv,report,detail) {
+  const fixed=require('./plan-legacy.json');
+  const fail=(...args)=>report('error',...args);
+  const words=tsv.trimEnd().split(/\r?\n/).slice(1).map(l=>l.split('\t'));
+  const ids=fixed.moi.map(x=>x[0]);
+  const expected=new Map();
+  for(const [id,,list] of fixed.moi) for(const z of list.split(' '))
+    expected.set(z,{kind:moves.some(m=>m.zh===z)?'chuyen':'them',id});
+  for(const [id,list] of Object.entries(fixed.bu)) for(const z of list.split(' '))
+    expected.set(z,{kind:'bu',id});
+  const entries=plan?.moi;
+  if(!Array.isArray(entries)||entries.length!==10||entries.some((r,i)=>!Array.isArray(r)||r[0]!==ids[i]||typeof r[1]!=='string'||!r[1].trim()))
+    return fail('plan-lessons');
+  const rows=[],seen=new Set();
+  if(detail!=null) {
+    const [head,...lines]=detail.replace(/\r/g,'').replace(/\n$/,'').split('\n');
+    if(head!=='nhóm\tmục\tpinyin\tcấp\tnghĩa\ttừ bài\tsang bài'||entries.some(r=>r.length!==2)||plan.bu)
+      fail('plan-schema');
+    for(const [i,line] of lines.entries()) {
+      const cols=line.split('\t'),[kind,word,py,lv,vi,from,to]=cols;
+      if(cols.length!==7||cols.some(c=>c!==c.trim())||!word||!py||!to||!['chuyen','them','bu'].includes(kind)){
+        fail('plan-row',i+2);continue;
+      }
+      const zh=word==='面条儿'?'面条':word;
+      if(!words.some(([n,z,p])=>n===lv&&word===z&&py===p)||lv!==(kind==='bu'?'2':'1'))fail('plan-reading',i+2,word,py);
+      const m=moves.find(m=>m.zh===zh);
+      if(m ? (from!==m.from || vi!==m.vi || py.replaceAll(' ','').replace(/r$/,'')!==m.py) : !!from)
+        fail('plan-source',i+2,word);
+      if(zh==='只' && (py!=='zhī'||!vi.includes('đếm')||kind!=='them'||to!=='bai-15'))
+        fail('plan-sense',i+2,zh);
+      if(!vi && kind!=='chuyen') report('review','plan-gloss',i+2,word);
+      rows.push({kind,to,zh});
+    }
+  } else {
+    if(!plan.bu||typeof plan.bu!=='object'||Array.isArray(plan.bu)||entries.some(r=>r.length!==3))
+      return fail('plan-detail-missing');
+    const add=(to,list,fill)=>{
+      if(typeof list!=='string'||!/^\S+( \S+)*$/u.test(list)) return fail('plan-list',to);
+      for(const zh of list.split(' '))rows.push({kind:fill?'bu':moves.some(m=>m.zh===zh)?'chuyen':'them',to,zh});
+    };
+    for(const [id,,list] of entries)add(id,list,false);
+    for(const [id,list] of Object.entries(plan.bu))add(id,list,true);
   }
-  for (const x of additions) if (existing.has(x.zh))
-    report('review','plan-homograph',x.zh,x.to);
-  return {moves:moves.length,additions:additions.length,fill:fill.length};
+  const all=old.LESSONS.flatMap(l=>l.words.map(w=>({...w,id:l.id})));
+  for(const {kind,to,zh} of rows){
+    if(seen.has(zh))fail('plan-duplicate',zh);
+    seen.add(zh);
+    const ref=expected.get(zh);
+    if(!ref||ref.id!==to||ref.kind!==kind)fail('plan-target',zh,to,kind);
+    const c=all.find(w=>w.zh===zh),m=moves.find(m=>m.zh===zh);
+    if(m ? (!c||c.id!==m.from||!same(c,m)) : zh==='只' ? (c?.id!=='hsk3-27'||c.py!=='zhǐ'||c.vi!=='chỉ') : !!c)
+      fail('plan-baseline',zh);
+  }
+  for(const z of expected.keys())if(!seen.has(z))fail('plan-missing',z);
+  const group=k=>rows.filter(r=>r.kind===k), up=group('chuyen'),fill=group('bu'),extra=group('them');
+  for(const l of old.LESSONS.filter(l=>l.level==='hsk2')) {
+    const need=Math.max(0,10-l.words.length+moves.filter(m=>m.from===l.id).length);
+    if(need!==fill.filter(m=>m.to===l.id).length)fail('plan-fill',l.id,need);
+  }
+  const counts={moves:up.length,sources:new Set(up.map(r=>moves.find(m=>m.zh===r.zh)?.from)).size,
+    additions:extra.length,newCards:extra.filter(r=>!all.some(c=>c.zh===r.zh)).length,
+    fill:fill.length,fillLessons:new Set(fill.map(r=>r.to)).size};
+  if(Object.values(counts).join()!=='61,19,77,76,28,8')fail('plan-count',counts);
+  return {...counts,format:detail==null?'json':'tsv'};
 }
 module.exports.checkPlan=checkPlan;

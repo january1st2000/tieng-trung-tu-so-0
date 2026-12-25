@@ -131,3 +131,24 @@ test('Mục có cả bài đúng cấp và bài muộn phải theo cách tính c
     assert.equal(events.some(([k])=>k==='grammar-order'),late);
   }
 });
+test('Kế hoạch JSON cũ và TSV mới cùng một mốc, từ chối dữ liệu hỏng',()=>{
+  const fs=require('node:fs'),path=require('node:path'),t=load();
+  const words=fs.readFileSync(path.resolve(__dirname,'../hsk3/words.tsv'),'utf8');
+  const legacy=require('./plan-legacy.json'), modern={moi:legacy.moi.map(r=>r.slice(0,2))};
+  const lines=['nhóm\tmục\tpinyin\tcấp\tnghĩa\ttừ bài\tsang bài'];
+  function add(z,id,bu=false){
+    const w=z==='面条'?'面条儿':z,m=moves.find(m=>m.zh===z);
+    const [lv,,py]=words.split('\n').map(l=>l.split('\t')).find(([n,x])=>x===w&&n===(bu?'2':'1'));
+    lines.push([bu?'bu':m?'chuyen':'them',w,py,lv,m?.vi||(z==='只'?'đếm':''),m?.from||'',id].join('\t'));
+  }
+  for(const [id,,list] of legacy.moi)for(const z of list.split(' '))add(z,id);
+  for(const [id,list] of Object.entries(legacy.bu))for(const z of list.split(' '))add(z,id,true);
+  const run=(plan,data)=>{const errors=[];require('./moves').checkPlan(t,plan,words,(s,k)=>{if(s==='error')errors.push(k)},data);return errors};
+  const valid=lines.join('\n');
+  assert.deepEqual(run(legacy),[]);assert.deepEqual(run(modern,valid),[]);
+  assert.ok(run(modern).length);
+  for(const bad of [valid.replace('zhī','zhǐ'),valid.replace('hsk2-2','hsk2-1'),valid.replace('bai-13','bai-14'),
+    valid.replace('đếm','chỉ'),lines.slice(0,-1).join('\n'),valid+'\n'+lines[1],valid+'\n?',valid.replace('nhóm','?')])
+    assert.ok(run(modern,bad).length);
+  const broken=structuredClone(legacy);broken.moi[0][2]=null;assert.ok(run(broken).includes('plan-list'));
+});

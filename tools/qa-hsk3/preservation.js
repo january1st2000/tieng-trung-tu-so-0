@@ -3,6 +3,7 @@ const {moves} = require('./moves');
 function storage(initial={},free=Infinity) {
   const db = new Map(Object.entries(initial));
   return {
+    setFree(n) { free=n; },
     get length() { return db.size; },
     key:i=>[...db.keys()][i] ?? null,
     getItem:k=>db.get(k) ?? null,
