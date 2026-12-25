@@ -9,16 +9,18 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
     return [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
   };
   const summary = ps => `${ps.reduce((n, p) => n + p.count, 0)} câu · ${ps.reduce((n, p) => n + p.minutes + p.review, 0)} phút`;
-  const scores = id => store.state.mock[id] || [];
-  const short = hs => hs.slice(0, 5).map(({ day, score }) => ({ day, score })); // bản trước của trang đọc điểm ở đây
+  const scores = id => store.allScores()[id] || [];
+  const short = (hs, n = 5) => hs.slice(0, n).map(({ day, score, id }) => ({ day, score, id })); // bản trước của trang đọc ngày và điểm ở đây; id để không đếm một lượt hai lần
+  const STUCK = 'Máy hết chỗ lưu nên chưa chép được điểm các lượt thi trước. Lượt thi cũ và điểm vẫn còn nguyên. Hãy vào Cài đặt tải bản sao lưu về, giải phóng chỗ của trình duyệt rồi thử lại.';
   const past = () => (scores(level).length ? `<details${qs ? '' : ' open'}><summary>Điểm các lượt gần nhất</summary>${scores(level).slice(0, 10).map(h => `<p>${vnDay(h.day)} · ${h.score}/${h.max} điểm</p>`).join('')}</details>` : '');
   const halt = () => { audioId++; TT.audio.stop(); };
   const stopMock = () => { clearInterval(clock); audioId++; r = qs = level = null; };
   const save = () => {
     if (r.closed) {
       const h = M.record(r, qs, parts);
-      store.addScore(level, h);
-      r.history = short([h, ...scores(level).filter(x => x.id !== r.id)]);
+      // Ngăn điểm không ghi được thì lịch sử trong phiên thi là chỗ giữ điểm duy nhất, không được cắt bớt.
+      const kept = store.addScore(level, h);
+      r.history = short([h, ...scores(level).filter(x => x.id !== r.id)], kept ? 5 : 200);
     }
     if (!runs.save(r) && !warned) {
       warned = true;
@@ -37,7 +39,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   };
   const brief = outdated => {
     main.innerHTML = head('Thi thử ' + label(), summary(parts) + ' · HSK 2.0', back) +
-      `<div class="band mock">${outdated ? `<p role="status">Bài học đã đổi nên không mở lại được từng câu của lượt gần nhất.${scores(level).length ? ' Điểm các lượt đã xong vẫn còn ở dưới.' : ''} Bạn có thể bắt đầu đề mới.</p>` : ''}
+      `<div class="band mock">${outdated ? `<p role="status">Bài học đã đổi nên không mở lại được từng câu của lượt gần nhất.${scores(level).length ? ' Điểm các lượt đã xong vẫn còn ở dưới.' : ''} Bạn có thể bắt đầu đề mới.</p>` : ''}${store.stuck ? `<p role="status">${STUCK}</p>` : ''}
         <div class="mk-grid">${parts.map(p => `<article><h2>${p.name}</h2><b>${p.count} câu · ${p.minutes} phút</b>
           <p>${p.review ? `Thêm ${p.review} phút soát đáp án, không phát lại âm thanh.` : p.name === 'Viết' ? 'Xếp 5 câu và gõ 5 chữ Hán. Hãy bật bàn phím tiếng Trung.' : 'Đọc câu, điền từ và trả lời câu hỏi về đoạn văn.'}</p></article>`).join('')}</div>
         <h2>Trước khi thi</h2>
@@ -178,7 +180,8 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
     'mock-start': () => {
       const raw = runs.load(M.key(level)), old = M.restore(level, raw)?.run;
       if (old && !old.closed) return mock(level);
-      if (raw && !old) runs.save({ ...raw, key: raw.key + '/cu' }, true); // đề không mở lại được: cất nguyên bản, không ghi đè lên đáp án đã làm
+      // Đề mới ghi đè lên phiên cũ, nên phải chắc điểm cũ đã nằm ở ngăn riêng. Đề không mở lại được thì cất nguyên bản sang chỗ khác trước.
+      if (!store.keepScores() || (raw && !old && !runs.save({ ...raw, key: raw.key + '/cu' }, true))) { brief(!!raw && !old); return say(STUCK); }
       const session = M.start(level);
       session.run.history = short(scores(level));
       enter(session); save();

@@ -61,7 +61,7 @@ test('thi thêm lượt mới, bản cũ và bản mới của trang ghi xen k�
   const { run, questions } = only.mock.start('hsk2', NOW, 77); run.closed = true; const h = only.mock.record(run, questions, only.mock.plan('hsk2'), NOW + 60000);
   st.addScore('hsk2', h); st.addScore('hsk2', h); assert.equal(n(), 4); same([h.max, h.parts, h.score], [200, [0, 0], 0]);
   // Tab còn mở bản cũ của trang thi xong một lượt nữa, chép theo lịch sử cũ.
-  st.m[RUN + r.key] = JSON.stringify(bare('hsk2', 10, { id: 'luot-tab-cu', closed: true, history: [{ day: '2027-01-16', score: 110 }, { day: h.day, score: h.score }, ...history] })); st.keepScores(); st.keepScores();
+  st.m[RUN + r.key] = JSON.stringify(bare('hsk2', 10, { id: 'luot-tab-cu', closed: true, history: [{ day: '2027-01-16', score: 110 }, { day: h.day, score: h.score, id: h.id }, ...history] })); st.keepScores(); st.keepScores(); // bản cũ chép nguyên từng dòng nên mã còn đó
   assert.equal(n(), 5); assert.ok(st.state.mock.hsk2.some(x => x.id === 'luot-tab-cu' && x.score === 110));
 });
 test('sao lưu của bản trước (điểm chỉ có trong phiên thi) nhập vào bản đã chuyển từ: gộp hay thay đều giữ điểm, nhập lại không nhân đôi', () => {
@@ -72,9 +72,53 @@ test('sao lưu của bản trước (điểm chỉ có trong phiên thi) nhập 
     same(st.state.mock.hsk2.map(h => h.score), how === 'gop' ? [130, 90, 70, 70] : [90, 70, 70]); same(st.state.cards['晚上'], { level: 3, due: '2026-12-30' });
   }
 });
+/* ---------- Hết dung lượng và mã lượt thi ---------- */
+// Bộ nhớ có giới hạn như trình duyệt: ghi quá chỗ thì báo lỗi, chỗ cũ còn nguyên.
+const tight = m => { const s = storage(m), set = s.setItem; s.room = Infinity; s.used = () => Object.entries(s.m).reduce((n, [k, v]) => n + k.length + v.length, 0); s.setItem = function (k, v) { if (this.used() - (k in this.m ? k.length + this.m[k].length : 0) + k.length + String(v).length > this.room) throw Error('QuotaExceededError'); set.call(this, k, v); }; return s; };
+test('hết chỗ: keepScores() báo lỗi, không xóa phiên thi cũ, không đổi một chữ nào; có chỗ lại thì chép đủ', () => {
+  for (const [slack, more] of [[0, { closed: true }], [60, { closed: true }], [60, { closed: false }], [60, { closed: true, cv: 'khongkhop' }]]) {
+    const r = bare('hsk2', 9, { ...more, history }), other = part(old, 'hsk2-2/the', old.LESSONS.find(l => l.id === 'hsk2-2').words.map(w => w.zh)), st0 = store(old); st0.update(s => { s.done['bai-1'] = '2026-12-01'; s.cards['晚上'] = { level: 3, due: '2027-01-01' }; });
+    const m = { ...copy(st0.m), [RUN + r.key]: JSON.stringify(r), [RUN + other.key]: JSON.stringify(other), 'tieng-trung-v1-goc': '{"cards":{}}' }, s = tight(m), before = copy(m); s.room = s.used() + slack; // slack 60: còn đủ chỗ cho phép thử ghi của trang, không đủ cho điểm
+    const st = only.createStore(s); assert.equal(st.keepScores(), false); assert.equal(st.stuck, true, 'trang phải báo'); same(s.m, before, 'không được đổi gì trong bộ nhớ');
+    same(st.state.done, { 'bai-1': '2026-12-01' }); assert.equal(st.persistent, slack > 0); assert.equal(st.allScores().hsk2.length, 3, 'điểm vẫn xem được từ phiên cũ'); same(st.state.mock, {}, 'không được coi là đã chép');
+    assert.equal(st.check(JSON.stringify(st.pack())).data.state.mock.hsk2.length, 3, 'bản sao lưu tải về có đủ điểm');
+    s.room = Infinity; store(only, s.m).addScore('hsk2', { id: 'tab-khac', day: '2027-02-01', at: 9, score: 40, max: 200 }); // tab khác thi xong một lượt trong lúc đó
+    assert.equal(st.keepScores(), true); assert.equal(st.stuck, false); assert.equal(store(only, s.m).state.mock.hsk2.length, 4); assert.equal(s.m[RUN + r.key], before[RUN + r.key], 'phiên cũ còn nguyên chữ');
+  }
+});
+test('hết chỗ lúc đang học: bỏ phiên khác lấy chỗ, không bao giờ bỏ phiên thi thử; nhập sao lưu hỏng giữa chừng thì trả lại nguyên từng chữ', () => {
+  const r = bare('hsk2', 9, { closed: true, at: 1, history }), w = old.LESSONS.find(l => l.id === 'hsk2-2').words.map(x => x.zh), runs = Object.fromEntries(['the', 'viet'].map(k => { const x = part(old, 'hsk2-2/' + k, w); return [RUN + x.key, JSON.stringify(x)]; }));
+  const s = tight({ [RUN + r.key]: JSON.stringify(r), [RUN + r.key + '/cu']: JSON.stringify({ ...r, key: r.key + '/cu' }), ...runs }); s.room = s.used(); const st = only.createStore(s); for (let i = 0; i < 40; i++) st.update(x => { x.notes[w[i % w.length] + i] = 'ghi chú dài '.repeat(9); });
+  assert.ok(s.m[RUN + r.key] && s.m[RUN + r.key + '/cu']); assert.ok(!(RUN + 'hsk2-2/the' in s.m), 'phiên khác thì được bỏ'); assert.equal(st.allScores().hsk2.length, 3);
+  const a = tight({ [RUN + r.key]: JSON.stringify(r), ...runs, 'tieng-trung-ho-so': '{hỏng' }), sa = only.createStore(a), before = copy(a.m), big = { ...only.blank(), notes: { 你: 'x'.repeat(4000) } }; a.room = a.used() * 2 + 1500;
+  assert.ok(sa.restore({ state: big, runs: {} }, 'gop').error); for (const k of Object.keys(before)) assert.equal(a.m[k], before[k], k);
+});
+test('hai lượt cùng ngày cùng điểm là hai lượt; ghi lại, tải lại, nhập lại sao lưu bao nhiêu lần cũng vẫn hai', () => {
+  const day = '2027-01-15', h = (id, at) => ({ id, day, at, score: 0, max: 200, parts: [0, 0] }), ids = st => copy(st.allScores().hsk2.map(x => x.id)).sort();
+  const st = store(only); st.addScore('hsk2', h('luot-a', 10)); st.addScore('hsk2', h('luot-b', 20)); st.addScore('hsk2', h('luot-b', 20)); assert.deepEqual(ids(st), ['luot-a', 'luot-b']);
+  // Bản trước chấm một lượt, bản này chấm lượt sau, trùng cả ngày lẫn điểm.
+  const r = bare('hsk2', 9, { id: 'luot-c', closed: true, history: [{ day, score: 0 }] }), mix = store(only, { [RUN + r.key]: JSON.stringify(r) }); mix.addScore('hsk2', h('luot-d', 30)); assert.deepEqual(ids(mix), ['luot-c', 'luot-d']);
+  // Trước đó nữa còn một lượt không ghi mã.
+  const q = { ...r, history: [{ day, score: 0 }, { day, score: 0 }] }, three = store(only, { [RUN + q.key]: JSON.stringify(q) }); three.addScore('hsk2', h('luot-d', 30)); assert.equal(ids(three).length, 3);
+  for (const x of [st, mix, three]) { const want = ids(x), file = JSON.stringify(x.pack()); for (const how of ['gop', 'thay', 'gop', 'gop']) { assert.ok(x.restore(x.check(file).data, how).ok); assert.deepEqual(ids(x), want, how); assert.deepEqual(ids(store(only, copy(x.m))), want); } const fresh = store(only); for (let i = 0; i < 3; i++) { fresh.restore(fresh.check(file).data, 'gop'); assert.deepEqual(ids(fresh), want, 'máy khác'); } }
+});
+test('sao lưu cũ (điểm không mã) nhập vào máy đã có chính lượt đó: không nhân đôi, theo thứ tự nào cũng vậy', () => {
+  // Bản cũ của trang: lượt A rồi lượt B, cùng ngày cùng điểm. Sao lưu lúc xong A có phiên A; sao lưu lúc xong B chỉ còn A dưới dạng dòng không mã.
+  const day = '2026-12-20', A = bare('hsk2', 9, { id: 'luot-a', at: 1, closed: true, history: [{ day, score: 90 }] }), B = bare('hsk2', 10, { id: 'luot-b', at: 2, closed: true, history: [{ day, score: 90 }, { day, score: 90 }] });
+  const file = r => JSON.stringify({ app: 'tieng-trung-tu-so-0', version: 3, savedAt: new Date(NOW).toISOString(), day, state: {}, runs: { [r.key]: r } }), n = st => st.allScores().hsk2.length;
+  for (const order of [[A, B], [B, A], [A, B, A, B], [B, B, A, A, B]]) { const st = store(only); for (const r of order) assert.ok(st.restore(st.check(file(r)).data, 'gop').ok); assert.equal(n(st), 2, order.map(r => r.id).join()); for (let i = 0; i < 3; i++) { st.restore(st.check(JSON.stringify(st.pack())).data, 'gop'); st.keepScores(); } assert.equal(n(st), 2); }
+});
+test('gộp điểm ngẫu nhiên 3.000 lần: không phụ thuộc chiều, gộp lại không đổi, lượt có mã không bao giờ mất', () => {
+  let seed = 5; const rnd = n => (seed = (seed * 16807) % 2147483647) % n, days = ['2026-12-01', '2026-12-02'], item = () => { const day = days[rnd(2)], score = rnd(2) * 10, k = rnd(4), max = 200;
+    return k === 0 ? { id: `cu-${day}-${score}-${1 + rnd(2)}`, day, score, max, ...(rnd(2) && { truoc: ['r' + rnd(5)] }) } : k === 1 ? { id: 'r' + rnd(5), cu: true } : { id: 'm' + rnd(5), at: 1 + rnd(9) }; };
+  const fix = {}, real = x => { if (x.day) return x; fix[x.id] ||= { day: days[rnd(2)], score: rnd(2) * 10, at: x.at }; const f = fix[x.id]; return { id: x.id, day: f.day, ...(x.at && { at: f.at }), score: f.score, max: 200, ...(x.cu && { cu: true }) }; };
+  const list = () => ({ ...only.blank(), mock: { hsk2: Object.values(Object.fromEntries(Array.from({ length: rnd(6) }, () => real(item())).map(x => [x.id, x]))) } });
+  for (let i = 0; i < 3000; i++) { const a = list(), b = list(), m = only.merge(a, b).mock; same(m, only.merge(b, a).mock, String(i)); same(only.merge({ ...a, mock: m }, b).mock, m, String(i)); same(only.merge({ ...a, mock: m }, { ...a, mock: m }).mock, m); const got = (m.hsk2 || []).map(h => h.id); for (const h of [...a.mock.hsk2, ...b.mock.hsk2]) if (!h.id.startsWith('cu-')) assert.ok(got.includes(h.id)); assert.equal(new Set(got).size, got.length); }
+});
 test('gộp điểm hai máy: chiều nào cũng như nhau; điểm hỏng bị lọc; xóa tiến độ thì xóa cả điểm', () => {
   const a = { ...only.blank(), mock: { hsk1: [{ id: 'x', day: '2026-12-02', at: 5, score: 100, max: 200, parts: [50, 50] }, { id: 'cu-2026-12-01-80-1', day: '2026-12-01', score: 80, max: 200 }] } }, b = { ...only.blank(), mock: { hsk1: [{ id: 'cu-2026-12-02-100-1', day: '2026-12-02', score: 100, max: 200 }, { id: 'y', day: '2026-12-01', at: 3, score: 80, max: 200 }], hsk3: [{ id: 'z', day: '2026-12-01', at: 1, score: 200, max: 300 }] } };
-  const m = only.merge(a, b).mock; same(m, only.merge(b, a).mock); same(m, only.merge(only.merge(a, b), b).mock); same(m.hsk1.map(h => h.id), ['x', 'y']); assert.equal(m.hsk3.length, 1);
+  const m = only.merge(a, b).mock; same(m, only.merge(b, a).mock); same(m, only.merge(only.merge(a, b), b).mock); // Dòng không mã cùng ngày cùng điểm có thể là một lượt khác. Lượt có mã mới không được nuốt nó: thà giữ cả hai còn hơn mất một lượt.
+  same(m.hsk1.map(h => h.id).sort(), ['cu-2026-12-01-80-1', 'cu-2026-12-02-100-1', 'x', 'y']); assert.equal(m.hsk3.length, 1);
   const st = store(only, { [only.MOCK]: JSON.stringify({ v: 3, mock: { hsk1: [{ id: '<b>', day: '2026-12-01', score: 1, max: 200 }, { id: 'a', day: '2026-13-01', score: 1, max: 200 }, { id: 'b', day: '2026-12-01', score: 201, max: 200 }, null, { id: 'c', day: '2026-12-01', score: 7, max: 200 }], hsk9: [] } }) });
   same(st.state.mock, { hsk1: [{ id: 'c', day: '2026-12-01', score: 7, max: 200 }] }); st.reset(); same(store(only, st.m).state.mock, {});
 });
@@ -102,6 +146,18 @@ test('xếp cấp, kiểm tra cuối bài, cuối cấp, thẻ, viết, nghe ch�
     if (r.list.length > r.i) assert.deepEqual(copy(T.sessions({ [r.key]: r }, T.blank(), '2026-12-25').map(s => s.key)), [r.key], r.key);
   }
   assert.notEqual(old.runCv('hsk2-2/kiem-tra'), only.runCv('hsk2-2/kiem-tra')); assert.notEqual(old.runCv('xep-cap'), only.runCv('xep-cap'));
+});
+test('nghe chép của bản trước lưu dưới tên cũ: chuyển 晚上 xong vẫn mở đúng câu 3 trên 6 và chữ đang gõ; không nhận nhầm dạng khác', () => {
+  const l = old.LESSONS.find(x => x.id === 'hsk2-2');
+  for (const kind of ['han', 'py', 'thanh', 'fill', 'xep']) {
+    let list; do list = copy(old.makeDictation(l, kind).map(old.packQuestion)); while (list.length < 6); const cv = old.runCv('hsk2-2/chep/' + kind, kind), r = { ...copy(old.run.create('hsk2-2/chep', cv, list)), i: 2, w: 5, at: 5, pad: { typed: 'chữ đang gõ', tray: [], picks: [], hint: 1 } };
+    for (const T of [only, bai6, many, stage2]) {
+      const st = store(T, { [RUN + r.key]: JSON.stringify(r) }), now = T.runCv('hsk2-2/chep/' + kind, kind); assert.notEqual(now, cv); assert.equal(st.runs.load('hsk2-2/chep', now), null, 'so dấu y hệt thì mất phiên');
+      const got = T.openRun(st.runs, 'hsk2-2/chep', now); assert.ok(got, kind); assert.deepEqual([got.i, got.list.length, got.pad.typed, got.pad.hint], [2, 6, 'chữ đang gõ', 1]);
+      for (const k of ['', 'han', 'py', 'thanh', 'fill', 'xep']) if (k !== kind) assert.equal(T.openRun(st.runs, 'hsk2-2/chep', T.runCv('hsk2-2/chep/' + k, k)), null, `${kind} mở thành ${k}`);
+    }
+  }
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'); assert.equal(src.match(/TT\.openRun\(runs, opt\.was, opt\.cv\)/g).length, 1); assert.equal(src.match(/TT\.openRun\(runs, at\(''\)/g).length, 1);
 });
 test('câu hỏi có chữ vừa bị sửa, hoặc từ đã bỏ, thì không làm tiếp lượt cũ', () => {
   const l = old.LESSONS.find(x => x.id === 'hsk2-2'), zh = l.words[0].zh, r = part(old, 'hsk2-2/kiem-tra', [old.packQuiz({ kind: 'meaning', word: l.words[0], options: [{ label: l.words[0].vi, ok: true, word: l.words[0] }, { label: 'khác', ok: false }] })], { i: 0 }); r.ans[0] = null;

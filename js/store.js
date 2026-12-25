@@ -15,20 +15,45 @@
   const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000, words: 3000 };
 
   /* ---------- Lọc dữ liệu đọc vào ---------- */
-  // Điểm thi thử: cấp → [{ id, day, at, score, max, parts }], lượt mới nhất đứng đầu.
-  // Bản trước cất tối đa 5 điểm trong chính phiên thi, chỉ có ngày và điểm. Đưa sang đây thì mã bắt đầu bằng “cu-”.
-  const FULL = { hsk1: 200, hsk2: 200, hsk3: 300 }, KEEP_MOCK = 200, isOld = h => h.id.startsWith('cu-');
-  const mockItem = h => (h && plain(h.id) && h.id && isDay(h.day) && count(h.max) && h.max >= 100 && h.max <= 1000 && count(h.score) && h.score <= h.max ? { id: h.id, day: h.day, ...(Number.isSafeInteger(h.at) && h.at > 0 && { at: h.at }), score: h.score, max: h.max, ...(Array.isArray(h.parts) && h.parts.length < 9 && h.parts.every(n => count(n) && n <= 100) && { parts: [...h.parts] }) } : null);
-  // Hai bên có thể cùng giữ một lượt, một bên có mã thật, một bên là dòng cũ không mã. Mỗi cặp ngày và điểm lấy số lượt của bên nhiều hơn, nên gộp bao nhiêu lần cũng không thừa, không thiếu.
+  // Điểm thi thử: cấp → [{ id, day, at, score, max, parts }], lượt mới nhất đứng đầu. id là mã của lượt thi (run.id): hai lượt cùng ngày, cùng điểm vẫn là hai lượt.
+  // Bản trước cất tối đa 5 điểm trong chính phiên thi, chỉ có ngày và điểm. Đưa sang đây thì mã bắt đầu bằng “cu-”, đánh số từ lượt cũ nhất của ngày đó. Thêm ba dấu để không đếm nhầm:
+  //   truoc: các lượt thi chắc chắn không phải là dòng này, vì dòng này nằm trong lịch sử của chúng.
+  //   cu:    lượt do bản trước chấm, nên về sau có thể gặp lại nó dưới dạng một dòng không mã.
+  //   la:    dòng không mã đã nhận ra là chính lượt này.
+  const FULL = { hsk1: 200, hsk2: 200, hsk3: 300 }, KEEP_MOCK = 200, isOld = h => h.id.startsWith('cu-'), name = x => plain(x) && !!x;
+  const mockItem = h => (h && name(h.id) && isDay(h.day) && count(h.max) && h.max >= 100 && h.max <= 1000 && count(h.score) && h.score <= h.max ? { id: h.id, day: h.day, ...(Number.isSafeInteger(h.at) && h.at > 0 && { at: h.at }), score: h.score, max: h.max, ...(Array.isArray(h.parts) && h.parts.length < 9 && h.parts.every(n => count(n) && n <= 100) && { parts: [...h.parts] }),
+    ...(isOld(h) ? Array.isArray(h.truoc) && h.truoc.length < 99 && h.truoc.every(name) && { truoc: [...h.truoc] } : { ...(h.cu === true && { cu: true }), ...(name(h.la) && { la: h.la }) }) } : null);
+  // Gộp theo mã. Chỉ lượt do bản trước chấm mới nhận một dòng không mã cùng ngày cùng điểm là mình, và mỗi lượt nhận nhiều nhất một dòng. Gộp lại bao nhiêu lần cũng không thừa, không thiếu.
   const mergeScores = (a = [], b = []) => {
-    const groups = new Map(), out = [];
-    [a, b].forEach((xs, side) => { for (const h of xs) { const k = `${h.day}-${h.score}`, g = groups.get(k) || groups.set(k, { n: [0, 0], real: new Map(), max: h.max, day: h.day, score: h.score }).get(k); g.n[side]++; if (!isOld(h)) { const x = g.real.get(h.id); if (!x || JSON.stringify(h).length > JSON.stringify(x).length) g.real.set(h.id, h); } } });
-    for (const [k, g] of groups) { out.push(...g.real.values()); for (let i = g.real.size; i < Math.max(...g.n); i++) out.push({ id: `cu-${k}-${i - g.real.size + 1}`, day: g.day, score: g.score, max: g.max }); }
-    return out.sort((x, y) => (x.day !== y.day ? (x.day > y.day ? -1 : 1) : (y.at || 0) - (x.at || 0) || (x.id < y.id ? -1 : 1))).slice(0, KEEP_MOCK);
+    const real = new Map(), line = new Map(), best = (x, y) => ((!!x.at !== !!y.at ? x.at : JSON.stringify(x) >= JSON.stringify(y)) ? x : y);
+    for (const h of [...a, ...b]) {
+      const m = isOld(h) ? line : real, x = m.get(h.id);
+      if (m === line) { const t = [...new Set([...(x?.truoc || []), ...(h.truoc || [])])].sort(); m.set(h.id, { ...(x || h), ...(t.length && { truoc: t }) }); }
+      else if (!x) m.set(h.id, { ...h }); else { const la = [x.la, h.la].filter(Boolean).sort()[0]; m.set(h.id, { ...best(x, h), ...((x.cu || h.cu) && { cu: true }), ...(la && { la }) }); }
+    }
+    for (const h of real.values()) if (h.la) line.delete(h.la);
+    const order = (x, y) => x.length - y.length || (x < y ? -1 : 1), lines = [...line.values()].sort((x, y) => order(x.id, y.id)), owner = new Map();
+    const claim = (h, seen) => lines.some(l => { if (seen.has(l.id) || l.day !== h.day || l.score !== h.score || l.truoc?.includes(h.id)) return false; seen.add(l.id); if (owner.has(l.id) && !claim(owner.get(l.id), seen)) return false; owner.set(l.id, h); return true; });
+    for (const h of [...real.values()].filter(h => h.cu && !h.la).sort((x, y) => order(x.id, y.id))) claim(h, new Set());
+    for (const [id, h] of owner) { h.la = id; line.delete(id); }
+    return [...real.values(), ...line.values()].sort((x, y) => (x.day !== y.day ? (x.day > y.day ? -1 : 1) : (y.at || 0) - (x.at || 0) || (x.id < y.id ? -1 : 1))).slice(0, KEEP_MOCK);
   };
   const mergeMock = (a, b) => { const o = {}; for (const k of Object.keys(FULL)) { const xs = mergeScores(a[k], b[k]); if (xs.length) o[k] = xs; } return o; };
   // Điểm nằm trong các phiên thi, kể cả phiên hỏng hoặc phiên mà đề không còn mở lại được.
-  const mockIn = runs => { const o = {}; for (const [lv, max] of Object.entries(FULL)) { const r = obj(obj(runs)['thi-thu/' + lv]), n = {}; o[lv] = (Array.isArray(r.history) ? r.history : []).map((h, i) => { const own = i === 0 && r.closed === true, k = `${h?.day}-${h?.score}`; if (!own) n[k] = (n[k] || 0) + 1; return mockItem({ day: h?.day, score: h?.score, max, id: own ? r.id : `cu-${k}-${n[k]}` }); }).filter(Boolean); } return o; };
+  const mockIn = runs => {
+    const o = {};
+    for (const [lv, max] of Object.entries(FULL)) {
+      const r = obj(obj(runs)['thi-thu/' + lv]), hs = Array.isArray(r.history) ? r.history : [], n = {}, truoc = name(r.id) ? [r.id] : [];
+      // Đi từ dòng cũ nhất, để lượt mới thêm vào đầu không làm đổi số của dòng cũ.
+      o[lv] = hs.map((h, i) => [h, i]).reverse().map(([h, i]) => {
+        const k = `cu-${h?.day}-${h?.score}-`, id = h?.id;
+        if (id && !(name(id) && id.startsWith('cu-'))) return mockItem({ day: h.day, score: h.score, max, id }); // bản này ghi sẵn mã
+        if (!id && i === 0 && r.closed === true) return mockItem({ day: h?.day, score: h?.score, max, id: r.id, cu: true });
+        const no = id ? +id.slice(k.length) || 0 : (n[k] || 0) + 1; n[k] = Math.max(n[k] || 0, no); return mockItem({ day: h?.day, score: h?.score, max, id: id || k + no, truoc });
+      }).filter(Boolean).reverse();
+    }
+    return o;
+  };
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const days = new Map(), isDay = x => { if (typeof x !== 'string' || x.length !== 10) return false; let ok = days.get(x); if (ok === undefined) days.set(x, (ok = /^\d{4}-\d\d-\d\d$/.test(x) && TT.addDays(x, 0) === x)); return ok; };
   const count = x => Number.isInteger(x) && x >= 0 && x < 1e9;
@@ -127,7 +152,7 @@
   };
 
   TT.createStore = storage => {
-    const store = { state: TT.blank(), persistent: true, damaged: false, full: false };
+    const store = { state: TT.blank(), persistent: true, damaged: false, full: false, stuck: false }; // stuck: điểm thi cũ chưa chép được sang ngăn riêng vì hết chỗ
     let was = []; // chữ đã đọc hoặc ghi lần cuối: không ai đổi thì khỏi đọc lại từ đầu
     let base = []; // từng ngăn lúc vừa đọc. Ngăn nào lần này không đổi thì không ghi, vì tab khác có thể vừa ghi mà tab này chưa kịp thấy.
     const parse = (key, raw) => { try { return JSON.parse(raw); } catch { // hỏng thì cất bản gốc sang ngăn khác rồi bắt đầu lại, không xóa
@@ -155,22 +180,28 @@
       }
     };
     // Điểm thi thử mà bản trước cất trong phiên thi: chép sang ngăn riêng. Chạy lại bao nhiêu lần cũng không nhân đôi.
+    // Trả về true khi mọi điểm đã nằm chắc trong ngăn riêng. Hết chỗ thì trả về false, không xóa và không đổi bất cứ thứ gì, nên không đi qua store.save.
+    const inRuns = () => { const rs = {}; for (const lv of Object.keys(FULL)) try { rs['thi-thu/' + lv] = JSON.parse(storage.getItem(RUN + 'thi-thu/' + lv)); } catch { /* hỏng hoặc bị chặn */ } return mockIn(rs); };
+    store.allScores = () => mergeMock(store.state.mock, inRuns()); // để xem và sao lưu: có cả điểm chưa chép được
     store.keepScores = () => {
-      const rs = {}; for (const lv of Object.keys(FULL)) try { rs['thi-thu/' + lv] = JSON.parse(storage.getItem(RUN + 'thi-thu/' + lv)); } catch { /* hỏng hoặc bị chặn */ }
-      const old = mockIn(rs); if (!Object.values(old).some(x => x.length)) return;
-      const next = mergeMock(store.state.mock, old); if (JSON.stringify(next) !== JSON.stringify(store.state.mock)) store.update(st => { st.mock = mergeMock(st.mock, old); });
+      store.reload(); // Đọc thẳng ngăn điểm lần nữa, vì lúc bộ nhớ không ghi được thì reload() không đọc gì mà tab khác có thể vừa thêm điểm.
+      let box = {}; try { box = cleanMore({ mock: JSON.parse(storage.getItem(MOCK))?.mock }).mock; } catch { /* hỏng hoặc bị chặn */ }
+      const next = mergeMock(box, store.allScores()); if (!Object.keys(next).length) { store.stuck = false; return true; }
+      const at = BOXES.indexOf(MOCK), text = JSON.stringify({ v: TT.VERSION, mock: next });
+      try { if (storage.getItem(MOCK) !== text) { storage.setItem(MOCK, text); if (storage.getItem(MOCK) !== text) throw Error('chưa ghi'); } } catch { store.stuck = true; return false; }
+      store.state.mock = next; was[at] = base[at] = text; store.stuck = false; return true;
     };
     store.addScore = (level, h) => store.update(st => { st.mock = mergeMock(st.mock, { [level]: [h] }); });
     store.reload = () => { if (store.persistent) try { store.state = read(); } catch { store.persistent = false; } };
     // Sửa tiến độ: đọc lại bản mới nhất trước khi ghi, vì tab khác có thể vừa ghi.
     store.update = fn => { store.reload(); fn(store.state); return store.save(); };
-    store.reset = () => { was = []; store.state = TT.blank(); base = write(store.state); runs.clear(); for (const k of [...BOXES, CLOCK]) try { storage.removeItem(k); } catch { store.persistent = false; } };
+    store.reset = () => { was = []; store.stuck = false; store.state = TT.blank(); base = write(store.state); runs.clear(); for (const k of [...BOXES, CLOCK]) try { storage.removeItem(k); } catch { store.persistent = false; } };
 
     // Đồng hồ chung của mọi tab: khoảng thời gian nào đã có tab tính rồi thì tab khác không tính nữa. Trả về số mili giây được cộng.
     store.tick = (ms, now = Date.now()) => { try { const last = +storage.getItem(CLOCK) || 0, from = Math.max(now - ms, last > now + 60000 ? 0 : last); if (now <= from) return 0; storage.setItem(CLOCK, String(now)); return now - from; } catch { return ms; } };
 
     /* ---------- Sao lưu và khôi phục ---------- */
-    store.pack = (now = new Date()) => ({ app: 'tieng-trung-tu-so-0', version: TT.VERSION, savedAt: now.toISOString(), day: TT.today(now), state: store.state, runs: runs.all() });
+    store.pack = (now = new Date()) => ({ app: 'tieng-trung-tu-so-0', version: TT.VERSION, savedAt: now.toISOString(), day: TT.today(now), state: { ...store.state, mock: store.allScores() }, runs: runs.all() });
     // Chữ người học đang gõ dở là chữ tự do (chỉ vẽ ra qua TT.esc hoặc đặt vào ô nhập), nên không đem lọc như phần còn lại.
     const FREE = ['typed', 'first', 'mark'], quiet = r => (r.pad && typeof r.pad === 'object' && FREE.every(k => r.pad[k] === undefined || typeof r.pad[k] === 'string') ? { ...r, pad: { ...r.pad, typed: '', first: '', mark: '' } } : r);
     // Trả về { error } hoặc { data, info }. Chỉ đọc chữ, không chạy gì trong file.
@@ -197,6 +228,8 @@
       store.reload();
       const before = JSON.stringify(store.pack());
       try { storage.setItem(BACK, before); if (storage.getItem(BACK) !== before) throw Error('chưa ghi'); } catch { return { error: 'Máy hết chỗ để cất bản hiện tại. Hãy tải bản sao lưu về trước, rồi xóa bớt dữ liệu trình duyệt.' }; }
+      // Chụp nguyên chữ từng ngăn để trả lại đúng như cũ nếu hỏng giữa chừng, kể cả ngăn mà trang không đọc được.
+      const kept = BOXES.concat(runs.keys()).map(k => [k, storage.getItem(k)]).filter(x => x[1] !== null);
       const put = (st, list) => {
         was = [];
         for (const k of BOXES) storage.removeItem(k);
@@ -204,13 +237,13 @@
         split(st).forEach((x, i) => storage.setItem(BOXES[i], JSON.stringify(x)));
         for (const r of list) storage.setItem(RUN + r.key, JSON.stringify(r));
       };
-      const own = runs.all(true), now = store.state, next = how === 'thay' ? state : TT.merge(now, state);
+      const own = runs.all(true), now = { ...store.state, mock: store.allScores() }, next = how === 'thay' ? state : TT.merge(now, state);
       // Lượt trong file mà máy này đã làm xong (có dấu kết thúc, hoặc đã có kết quả) thì không mở lại.
       const over = r => !r.closed && !Object.keys(r.re).length && next.hist.some(h => h.id === r.id);
       const list = how === 'thay' ? rs : { ...Object.fromEntries(Object.entries(rs).filter(([, r]) => !over(r))), ...Object.fromEntries(Object.entries(own).filter(([k, r]) => !rs[k] || r.id === rs[k].id && r.ended || (r.at || 0) >= (rs[k].at || 0))) };
       trim(next);
       try { put(next, Object.values(list)); } catch {
-        try { put(now, Object.values(own)); } catch { /* bản cất vẫn còn trong ngăn BACK */ }
+        try { was = []; for (const k of BOXES) storage.removeItem(k); runs.clear(); for (const [k, v] of kept) storage.setItem(k, v); } catch { /* bản cất vẫn còn trong ngăn BACK */ }
         store.reload(); return { error: 'Máy không đủ chỗ cho dữ liệu này. Trang đã trả lại như trước khi nhập.' };
       }
       store.reload(); return { ok: true };
@@ -293,9 +326,10 @@
       const r = JSON.parse(storage.getItem(k)), idle = r.ended || !(r.i || r.pos || r.ans.some(Boolean) || r.pad?.tried || r.pad?.typed || r.pad?.tray.length);
       return [idle ? 0 : r.closed && !r.ans.includes('s') ? 1 : 2, r.at || 0, k];
     } catch { return [0, 0, k]; } };
-    const dropOldest = but => { const ks = keys().filter(k => k !== RUN + but).map(rank).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!ks.length) return false; storage.removeItem(ks[0][2]); return true; };
+    // Phiên thi thử không bao giờ bị bỏ để lấy chỗ: đó có thể là nơi duy nhất còn điểm cũ và đáp án đang làm.
+    const dropOldest = but => { const ks = keys().filter(k => k !== RUN + but && !k.startsWith(RUN + 'thi-thu/')).map(rank).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (!ks.length) return false; storage.removeItem(ks[0][2]); return true; };
     return {
-      dropOldest,
+      dropOldest, keys,
       // marks: kèm cả dấu của lượt đã làm xong.
       all(marks) {
         const o = {}, put = (key, r) => { if ((marks && r?.ended && r.key === key) || (fits(r, key) && (r.i || r.pos || r.pad || r.ans.some(Boolean)))) o[key] = r; };

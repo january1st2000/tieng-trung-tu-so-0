@@ -347,7 +347,7 @@
   const badge = () => {
     const n = due().length, b = $('#dem-on');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', `, ${n} từ cần ôn`);
-    $('#bao-luu').hidden = store.persistent || store.full; $('#bao-day').hidden = !store.full; $('#bao-hong').hidden = !store.damaged;
+    $('#bao-luu').hidden = store.persistent || store.full || store.stuck; $('#bao-day').hidden = !store.full && !store.stuck; $('#bao-hong').hidden = !store.damaged;
     document.body.classList.toggle('no-py', !store.state.pinyin);
   };
   let playing = 0;

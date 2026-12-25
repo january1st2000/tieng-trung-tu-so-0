@@ -56,7 +56,32 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     const res = await r.fetch(), body = await res.text();
     await r.fulfill({ response: res, body: body.replace(/TT\.HSK3 = /, `{ const T = globalThis.TT, a = T.LESSONS.find(l => l.words.some(w => w.zh === '${zh}')), i = a.words.findIndex(w => w.zh === '${zh}'); T.LESSONS.find(l => l.id === '${to}').words.push(...a.words.splice(i, 1)); }\n$&`) });
   });
+  // Bộ nhớ đầy giả: đặt window.full = true thì mọi lần ghi đều bị từ chối, như trình duyệt hết dung lượng. Bật được ngay từ lúc trang nạp nhờ sessionStorage.
+  const fillable = p => p.addInitScript(() => { const f = Storage.prototype.setItem; window.full = sessionStorage.getItem('day') === '1'; Storage.prototype.setItem = function (k, v) { if (window.full && this === localStorage) throw new DOMException('đầy', 'QuotaExceededError'); return f.call(this, k, v); }; });
   const tests = {
+    'nghe chép dở của bản trước, lưu dưới tên cũ: chuyển 晚上 xong vẫn ở câu 3 trên 6, chữ đang gõ còn nguyên, ở cả hai đường mở': async () => {
+      for (const way of ['mở phần nghe chép', 'chọn dạng bài']) {
+        const p = await open(); await p.goto(url + '#hsk2-2/chep/han'); await p.waitForSelector('#go-chep'); for (let i = 0; i < 2; i++) await p.click('[data-act=chep-skip]'); await p.fill('#go-chep', '我们');
+        const seen = () => p.evaluate(() => [document.querySelector('#phan .cnt').textContent, document.querySelector('#go-chep').value]), was = await seen(); assert.match(was[0], /Câu 3 trên 6/); assert.equal(was[1], '我们');
+        // Đúng dạng của bản trước: một phiên cho cả bài, dạng nghe chép ghi ở đuôi dấu.
+        const id = await p.evaluate(() => { const k = 'tieng-trung-phien/hsk2-2/chep', r = JSON.parse(localStorage[k + '/han']); r.key = 'hsk2-2/chep'; localStorage[k] = JSON.stringify(r); localStorage.removeItem(k + '/han'); return r.id; });
+        await p.goto(url + '#trang-chu'); await moveWord(p.context(), '晚上', 'bai-6'); await p.reload(); assert.equal(await p.evaluate(() => TT.lessonOf('晚上').id), 'bai-6');
+        // Đường 1: vào thẳng phần nghe chép, trang tự tìm phiên dở. Đường 2: đang ở dạng khác rồi chọn “gõ chữ Hán”.
+        if (way === 'mở phần nghe chép') await p.goto(url + '#hsk2-2/chep'); else { await p.goto(url + '#hsk2-2/chep/py'); await p.waitForSelector('#go-chep'); await p.selectOption('#chep-dang', 'han'); }
+        await p.waitForSelector('#go-chep'); assert.equal(await p.inputValue('#chep-dang'), 'han', way); assert.deepEqual(await seen(), was, way); const now = await run(p, 'hsk2-2/chep/han'); assert.equal(now.id, id, way); assert.equal(await p.evaluate(() => localStorage['tieng-trung-phien/hsk2-2/chep'] === undefined), true);
+        await p.reload(); await p.waitForSelector('#go-chep'); assert.deepEqual(await seen(), was, way + ', tải lại'); await p.click('[data-act=chep-skip]'); assert.match((await seen())[0], /Câu 4 trên 6/); assert.deepEqual(real(p), []); await p.context().close();
+      }
+    },
+    'hết dung lượng khi còn điểm thi cũ: báo lỗi, không cho đề mới ghi đè, phiên thi cũ còn nguyên chữ': async () => {
+      const p = await open({}, fillable), KEY = 'tieng-trung-phien/thi-thu/hsk2'; await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]'); await p.click('[data-act=mock-pick]'); for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
+      await p.goto(url + '#trang-chu'); const raw = await p.evaluate(k => { const r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }, { day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); localStorage.removeItem('tieng-trung-thi-thu'); sessionStorage.setItem('day', '1'); return localStorage[k]; }, KEY);
+      await p.reload(); assert.ok(await p.locator('#bao-day').isVisible(), 'phải báo hết chỗ'); await p.goto(url + '#thi-thu/hsk2'); await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /120\/200 điểm/); await p.click('[data-act=mock-again]'); assert.match(await text(p, '.mock [role=status]'), /chưa chép được điểm/); await p.click('[data-act=mock-start]');
+      assert.equal(await p.locator('[data-act=mock-start]').count(), 1, 'không vào đề mới'); assert.equal(await p.evaluate(k => localStorage[k], KEY), raw, 'phiên cũ không đổi một chữ');
+      await p.goto(url + '#thong-ke'); assert.match(await text(p, '#diem-thi-thu'), /HSK 2 · \d+\/200 điểm/);
+      // Có chỗ lại: chép đủ hai lượt cùng ngày cùng điểm, rồi mới vào đề mới.
+      await p.evaluate(() => { window.full = false; sessionStorage.removeItem('day'); }); await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-again]'); await p.click('[data-act=mock-start]'); assert.match(await text(p, '.mk-question'), /Câu 1/); assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-thi-thu']).mock.hsk2.length), 2); assert.ok(await p.locator('#bao-day').isHidden());
+      assert.deepEqual(real(p), []); await p.context().close();
+    },
     'giáo trình chuyển 晚上 từ HSK 2 lên HSK 1: bài thi thử, bài kiểm tra đang dở và điểm cũ đều còn': async () => {
       const p = await open();
       await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]'); await p.click('[data-act=mock-pick]'); await p.click('[data-act=mock-next]');
