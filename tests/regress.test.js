@@ -179,14 +179,6 @@ test('23 độ phủ HSK cộng dồn: hết HSK 1 đủ 150 từ, hết HSK 2 �
   for (const [v, n] of [['hsk1', 1], ['hsk2', 2], ['hsk3', 3]]) { for (const l of TT.LESSONS) if (l.level === v) for (const w of l.words) have.add(w.zh); late.push(...Object.keys(std).filter(zh => std[zh] && std[zh] <= n && !have.has(zh))); }
   assert.deepEqual(late, []); assert.deepEqual([1, 2, 3].map(n => Object.values(std).filter(x => x === n).length), [150, 151, 297]);
 });
-test('HSK 3.0: danh sách đủ 300, 200, 500 mục; cấp và số liệu trên trang khớp với nội dung thật; cấp cũ giữ nguyên', () => {
-  const rows = require('../tools/hsk3/match.js')(TT.LESSONS), upto = n => rows.filter(r => r.level <= n);
-  assert.deepEqual([1, 2, 3].map(n => rows.filter(r => r.level === n).length), [300, 200, 500]);
-  for (const n of [1, 2, 3]) assert.deepEqual(TT.HSK3['hsk' + n], [upto(n).filter(r => r.card?.at <= n).length, upto(n).length], 'chạy lại node tools/build-hsk3.js');
-  const lv = {}; for (const r of rows) if (r.card) lv[r.card.zh] = Math.min(lv[r.card.zh] || 9, r.level); for (const l of TT.LESSONS) for (const w of l.words) assert.equal(TT.INFO[w.zh]?.[2], lv[w.zh] || 0, w.zh);
-  const of = w => rows.filter(r => r.zh === w).map(r => [r.py, r.card?.zh || null]); assert.deepEqual(of('只'), [['zhī', null], ['zhǐ', '只']]); assert.deepEqual(of('地'), [['de', '地'], ['dì', null]]);
-  assert.equal(TT.INFO['晚上'][0], 2); assert.equal(TT.INFO['晚上'][2], 1); assert.equal(TT.INFO['名片'][2], 0);
-});
 test('23 từ gặp lại không tạo thêm thẻ nhớ; mọi mục đều trỏ về từ đã dạy trước đó', () => { const at = zh => TT.LESSONS.indexOf(TT.lessonOf(zh)); for (const l of TT.LESSONS) for (const r of l.review || []) { assert.ok(at(r.zh) >= 0 && at(r.zh) < TT.LESSONS.indexOf(l), `${l.id} ${r.zh}`); assert.ok(['on', 'van-dung', 'mo-rong'].includes(r.role)); assert.ok(TT.bare(r.ex[0]).includes(r.zh) || r.ex[0].split(' ').some(t => TT.bare(t) === r.zh)); } });
 test('chuyển từ sang bài sớm hơn: bài đã xong giữ nguyên, từ đã học giữ nguyên thẻ, chỉ mời học từ chưa gặp', () => {
   const st = TT.blank(); st.done['bai-10'] = D; for (const w of L('bai-10').words) if (w.zh !== '能') st.cards[w.zh] = { level: 4, due: D }; assert.deepEqual(TT.addedWords(st).map(w => w.zh), ['能']); assert.ok(TT.advice(st, D).some(a => a.at === 'on-tap/bo-sung')); assert.ok(st.done['bai-10']); TT.answer(st, { id: 'x:0', q: { kind: 'the', word: W('能') }, self: true, ok: true, srs: 'co', day: D, lesson: '' }); assert.deepEqual(TT.addedWords(st), []);

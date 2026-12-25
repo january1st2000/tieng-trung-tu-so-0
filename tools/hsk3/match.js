@@ -1,19 +1,55 @@
-// Ghép 1.000 mục từ cấp 1–3 của đề cương HSK 3.0 với thẻ từ của trang.
-// words.tsv: đề cương HSK 3.0 (11/2025), lấy từ github.com/itsyujay/hsk3-vocabulary (CC BY 4.0). Đã so mắt đủ 1.000 mục với file gốc ngày 25/12/2026.
-// Số sau chữ (点1, 点2) là cách đề cương tách các nghĩa của cùng một chữ.
+// Ghép 1.000 mục từ cấp 1–3 của đề cương HSK 3.0 với nội dung thật của trang.
+//   words.tsv   đề cương HSK 3.0 (11/2025), lấy từ github.com/itsyujay/hsk3-vocabulary (CC BY 4.0). Đã so mắt đủ 1.000 mục với file gốc ngày 25/12/2026.
+//   senses.tsv  những mục phải đọc bằng mắt mới kết luận được: chữ nhiều cách đọc hoặc nhiều nghĩa, từ mà đề cương ghi ở hai cấp (như 给 1（2）), từ được giảng mà không có thẻ.
+//               Từ loại và cấp thêm so với file gốc ngày 25/12/2026. Mỗi dòng “đã dạy” phải có câu mẫu thật và chỗ giảng thật, file này kiểm lại từng dòng.
+//   partial.tsv mục đã có thẻ, nhưng thẻ và câu mẫu chưa phủ hết từ loại mà đề cương ghi. Vẫn tính là có thẻ, báo cáo liệt kê riêng để bổ sung.
+// Tình trạng: the = có thẻ riêng; ke = không có thẻ riêng nhưng đã giảng nghĩa và có câu mẫu; neu = mới nhắc nghĩa, chưa có câu mẫu; cau = mới gặp trong câu; khong = chưa có.
 const fs = require('fs'), path = require('path');
-const HSK3 = fs.readFileSync(path.join(__dirname, 'words.tsv'), 'utf8').trim().split('\n').slice(1).map(x => { const [level, word, py] = x.split('\t'); return { level: +level, word, py, zh: word.replace(/\d$/, '') }; });
-const SAME = { 面条儿: '面条', 聊天儿: '聊天' }; // cùng một từ, chỉ khác chữ 儿
-const OTHER = ['点2', '会2', '过去1']; // cùng chữ, cùng cách đọc với thẻ của trang nhưng thẻ chưa dạy nghĩa này
-const plain = p => p.toLowerCase().normalize('NFC').replace(/[\s’'-]/g, ''), flat = p => plain(p).normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '');
-module.exports = lessons => {
-  const cards = {}; for (const l of lessons) for (const w of l.words) cards[w.zh] = { l, w };
-  const count = {}; for (const x of HSK3) count[x.zh] = (count[x.zh] || 0) + 1;
-  return HSK3.map(x => {
-    const c = cards[SAME[x.zh] || x.zh]; if (!c || OTHER.includes(x.word)) return { ...x, card: null };
-    // Chữ có nhiều cách đọc (只, 得, 地…) thì phải đúng cách đọc mới tính. Chữ chỉ có một mục thì bỏ qua khác biệt thanh nhẹ.
-    const ok = SAME[x.zh] || (count[x.zh] > 1 ? plain(x.py) === plain(c.w.py) : x.py.split('/').some(p => flat(p) === flat(c.w.py)));
-    if (!ok && count[x.zh] === 1) throw Error(`cách đọc lệch: ${x.word} ${x.py}, trang ghi ${c.w.py}`);
-    return { ...x, card: ok ? { zh: c.w.zh, lesson: c.l.id, at: +c.l.level.slice(3) } : null };
-  });
+const table = f => { const [head, ...rows] = fs.readFileSync(path.join(__dirname, f), 'utf8').trimEnd().split('\n').map(x => x.split('\t')); return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || '']))); };
+const HSK3 = fs.readFileSync(path.join(__dirname, 'words.tsv'), 'utf8').trim().split('\n').slice(1).map(x => { const [level, word, py] = x.split('\t'); return { level: +level, word, py }; });
+const SENSES = table('senses.tsv').map(s => ({ word: s['mục'], py: s.pinyin, level: +s['cấp'], extra: s['phần'] === 'them', pos: s['từ loại'], vi: s['nghĩa'], st: s['tình trạng'], lesson: s['bài'], ex: s['câu mẫu'], why: s['chỗ giảng'] }));
+const SAME = { 面条儿: '面条', 聊天儿: '聊天' }; // cùng một từ, chỉ khác chữ 儿 ở cuối
+// Đề cương ghi đủ thanh, còn từ điển (CC-CEDICT) và trang ghi thanh nhẹ (边 đọc nhẹ khi đứng sau 东, 西…) hoặc cách đọc khi nghe điện thoại. Ngoài các từ này, pinyin phải trùng cả thanh.
+const PINYIN = { 喂: ['wèi', 'wéi', 'đọc wéi khi nghe điện thoại'], 学生: ['xuéshēng', 'xuésheng', 'thanh nhẹ'], 别人: ['biérén', 'biéren', 'thanh nhẹ'], 聪明: ['cōngmíng', 'cōngming', 'thanh nhẹ'], 关系: ['guānxì', 'guānxi', 'thanh nhẹ'], 边: ['biān', 'bian', 'đọc nhẹ khi đứng sau 东, 西, 南, 北'] };
+const bare = w => w.replace(/\d$/, ''), plain = p => p.toLowerCase().normalize('NFC').replace(/[\s’'-]/g, ''), TAUGHT = ['the', 'ke'];
+const own = l => [...l.words.map(w => w.ex), ...(l.review || []).map(r => r.ex), ...l.grammar.flatMap(g => [...g.ex, ...(g.fix ? [[g.fix.zh, g.fix.py]] : []), ...(g.bt ? [[g.bt.zh, g.bt.py]] : [])]), ...(l.compare || []).flatMap(c => c.rows.map(r => r.ex)), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))];
+const reads = (zh, std, site) => std.split('/').some(q => plain(q) === plain(site)) || !!SAME[zh] || (!!PINYIN[zh] && plain(PINYIN[zh][0]) === plain(std) && plain(PINYIN[zh][1]) === plain(site));
+const solid = zh => zh.replace(/[^\u4e00-\u9fff]/g, '');
+
+const match = lessons => {
+  const bad = m => { throw Error('tools/hsk3: ' + m); }, cards = {}, by = {}, seen = new Set(), at = id => lessons.find(l => l.id === id);
+  for (const l of lessons) { for (const w of l.words) cards[w.zh] = { l, w }; for (const [zh] of own(l)) for (const part of zh.split(/[，。？！、：；“”]/)) { const t = part.trim().split(/\s+/).map(solid); for (let i = 0; i < t.length; i++) for (let j = i, z = ''; j < t.length && j < i + 4; j++) seen.add(z += t[j]); } } // gộp cả từ mà bài tách làm hai, như 你 好
+  for (const x of HSK3) (by[bare(x.word)] ||= []).push(x);
+  const card = zh => cards[SAME[zh] || zh], levelOf = id => +at(id).level.slice(3);
+  // Kiểm từng dòng của senses.tsv với nội dung bài.
+  for (const s of SENSES) {
+    const name = `${s.word} ${s.py}${s.extra ? ` (cấp ${s.level})` : ''}`, zh = bare(s.word), c = card(zh);
+    if (!HSK3.some(x => x.word === s.word && x.py === s.py && (s.extra ? x.level < s.level : x.level === s.level))) bad(`không có trong đề cương: ${name}`);
+    if (!['the', 'ke', 'neu', 'cau', 'khong'].includes(s.st)) bad(`tình trạng lạ: ${name}`);
+    if (['the', 'ke', 'neu'].includes(s.st) && !at(s.lesson)) bad(`thiếu bài dạy: ${name}`);
+    if (s.st === 'the' && (!c || c.l.id !== s.lesson || !reads(zh, s.py, c.w.py))) bad(`thẻ không khớp, có thể từ đã chuyển bài: ${name}`);
+    if (s.st !== 'the' && s.st !== 'khong' && s.why && !JSON.stringify([at(s.lesson).grammar, at(s.lesson).compare, at(s.lesson).review]).includes(JSON.stringify(s.why).slice(1, -1))) bad(`không thấy lời giảng ở ${s.lesson}: ${name}`);
+    if (s.st === 'ke' && !s.why) bad(`thiếu chỗ giảng: ${name}`);
+    if (TAUGHT.includes(s.st)) {
+      const [, id, text] = s.ex.match(/^([a-z0-9-]+): (.+)$/) || bad(`thiếu câu mẫu: ${name}`), x = at(id) && own(at(id)).find(e => e[0] === text); if (!x) bad(`không có câu “${text}” ở ${id}: ${name}`);
+      if (!solid(text).includes(zh)) bad(`câu mẫu không có từ: ${name}`);
+      const i = text.split(' ').findIndex(t => solid(t) === zh); if (i >= 0 && !reads(zh, s.py, x[1].split(' ')[i])) bad(`câu mẫu đọc ${x[1].split(' ')[i]}: ${name}`);
+    } else if (s.ex) bad(`chưa dạy mà ghi câu mẫu: ${name}`);
+  }
+  const row = (x, s) => {
+    const zh = bare(x.word), c = card(zh);
+    if (!s && (by[zh].length > 1 || /\d$/.test(x.word))) bad(`${x.word} ${x.py} có nhiều nghĩa hoặc cách đọc, cần một dòng trong senses.tsv`);
+    if (s) return { ...x, zh, pos: s.pos, vi: s.vi, st: s.st, card: s.st === 'the' ? { zh: c.w.zh, lesson: c.l.id, at: levelOf(c.l.id) } : null, lesson: s.lesson, at: TAUGHT.includes(s.st) ? levelOf(s.lesson) : 0 };
+    if (!c) return { ...x, zh, st: seen.has(zh) ? 'cau' : 'khong', card: null, lesson: '', at: 0 };
+    if (!reads(zh, x.py, c.w.py)) bad(`cách đọc lệch: ${x.word} ${x.py}, trang ghi ${c.w.py}`);
+    return { ...x, zh, st: 'the', card: { zh: c.w.zh, lesson: c.l.id, at: levelOf(c.l.id) }, lesson: c.l.id, at: levelOf(c.l.id) };
+  };
+  return HSK3.map(x => row(x, SENSES.find(s => !s.extra && s.word === x.word && s.py === x.py)));
 };
+// Phần nghĩa mà đề cương xếp ở cấp cao hơn mục chính, như 给 1（2）. Không phải mục riêng nên không cộng vào 1.000.
+match.extra = lessons => { match(lessons); return SENSES.filter(s => s.extra).map(s => ({ ...s, zh: bare(s.word), at: TAUGHT.includes(s.st) ? +lessons.find(l => l.id === s.lesson).level.slice(3) : 0 })); };
+match.partial = table('partial.tsv').map(s => ({ word: s['mục'], py: s.pinyin, level: +s['cấp'], pos: s['từ loại'], vi: s['nghĩa còn thiếu'] }));
+for (const p of match.partial) if (!HSK3.some(x => bare(x.word) === p.word && x.py === p.py && x.level === p.level)) throw Error('tools/hsk3/partial.tsv: không có trong đề cương: ' + p.word);
+match.taught = r => TAUGHT.includes(r.st);
+Object.assign(match, { SENSES, SAME, PINYIN, HSK3 });
+module.exports = match;

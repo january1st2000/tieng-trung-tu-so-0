@@ -8,6 +8,8 @@
   let ids, home; // từ → bài dạy từ đó
   const WORD = () => (home ||= Object.fromEntries(TT.LESSONS.flatMap(l => l.words.map(w => [w.zh, l]))));
   TT.lessonOf = zh => WORD()[zh];
+  // Các cấp HSK 3.0 mà trang có dạy hoặc có nhắc nghĩa ứng với thẻ này. 站 là ga ở cấp 2, là đứng ở cấp 3, nên thuộc cả hai.
+  TT.newLevels = zh => { const s = TT.SENSES?.[zh], n = TT.INFO?.[zh]?.[2]; return s ? [...new Set(s.filter(x => x[4]).map(x => x[3]))].sort() : n ? [n] : []; };
   // Chữ có âm hoặc nghĩa thứ hai được dạy ở phần gặp lại: 还 → [{ py: 'huán', vi: 'trả lại' }].
   TT.ALT = {}; for (const l of TT.LESSONS || []) for (const r of l.review || []) if (r.py) (TT.ALT[r.zh] ||= []).push({ py: r.py, vi: r.vi });
   TT.sylOf = py => { const x = TT.readPinyin(py)?.[0]; return x ? x.s + (x.t || 5) : ''; };
