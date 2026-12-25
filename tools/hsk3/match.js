@@ -14,7 +14,8 @@ const SAME = { 面条儿: ['面条', 'miàntiáor', 'miàntiáo'], 聊天儿: ['
 const PINYIN = { 喂: ['wèi', 'wéi', 'đọc wéi khi nghe điện thoại'], 学生: ['xuéshēng', 'xuésheng', 'thanh nhẹ'], 别人: ['biérén', 'biéren', 'thanh nhẹ'], 聪明: ['cōngmíng', 'cōngming', 'thanh nhẹ'], 关系: ['guānxì', 'guānxi', 'thanh nhẹ'], 边: ['biān', 'bian', 'đọc nhẹ khi đứng sau 东, 西, 南, 北'] };
 const bare = w => w.replace(/\d$/, ''), plain = p => p.toLowerCase().normalize('NFC').replace(/[\s’'-]/g, ''), TAUGHT = ['the', 'ke'];
 const own = l => [...l.words.map(w => w.ex), ...(l.review || []).map(r => r.ex), ...l.grammar.flatMap(g => [...g.ex, ...(g.fix ? [[g.fix.zh, g.fix.py]] : []), ...(g.bt ? [[g.bt.zh, g.bt.py]] : [])]), ...(l.compare || []).flatMap(c => c.rows.map(r => r.ex)), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))];
-const reads = (zh, std, site) => std.split('/').some(q => plain(q) === plain(site)) || [SAME[zh]?.slice(1), PINYIN[zh]].some(p => p && plain(p[0]) === plain(std) && plain(p[1]) === plain(site));
+// Mục có trong SAME thì xét riêng trước: chỉ nhận đúng cặp đã khai, kể cả khi trang ghi y hệt đề cương, vì chữ trên thẻ là 面条 chứ không phải 面条儿.
+const reads = (zh, std, site) => SAME[zh] ? plain(SAME[zh][1]) === plain(std) && plain(SAME[zh][2]) === plain(site) : std.split('/').some(q => plain(q) === plain(site)) || (!!PINYIN[zh] && plain(PINYIN[zh][0]) === plain(std) && plain(PINYIN[zh][1]) === plain(site));
 const siteWord = zh => SAME[zh]?.[0] || zh;
 const solid = zh => zh.replace(/[^\u4e00-\u9fff]/g, '');
 

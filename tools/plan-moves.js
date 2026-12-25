@@ -1,5 +1,5 @@
 // Kiểm danh sách của chặng 2 (tools/hsk3/moves-2.tsv), tính ảnh hưởng tới từng bài, viết docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md. Không đổi nội dung trang. Chạy: node tools/plan-moves.js
-// Ba nhóm không trộn vào nhau: chuyen = thẻ đang có, đổi bài; them = mục HSK 1 trang chưa có; bu = từ HSK 2 bù cho bài bị thiếu.
+// Ba nhóm không trộn vào nhau: chuyen = thẻ đang có, đổi bài; them = mục HSK 1 chưa có thẻ riêng; bu = từ HSK 2 bù cho bài bị thiếu.
 // Mốc so sánh là bố cục d87b444 cất trong js/mock-bank.js, không phải nội dung hiện tại, nên chuyển từ thật rồi thì danh sách vẫn không đổi.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 const LIMIT = { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }, ALL = 10; // đúng mức ở tests/content.test.js; test riêng canh để hai nơi không lệch nhau
@@ -37,13 +37,14 @@ const agree = lessons => {
 module.exports = { impact, agree, moves, baseline, plan, LIMIT, ALL };
 if (require.main === module) {
   const L = baseline(), { up, add, fills, same, table, fresh, isCard, bad, by } = impact(L), { bad: off, spare } = agree(L); if (bad.length + off.length) { console.error([...bad, ...off].join('\n')); process.exit(1); }
-  const low = table.filter(t => t.low), at = v => L.filter(l => l.level === v), cards = v => at(v).reduce((n, l) => n + l.words.length, 0), gone = v => up.filter(m => by[m.from].level === v).length, newCards = add.filter(isCard).length, list = ms => ms.map(m => m.word).join(' ');
+  const low = table.filter(t => t.low), at = v => L.filter(l => l.level === v), cards = v => at(v).reduce((n, l) => n + l.words.length, 0), gone = v => up.filter(m => by[m.from].level === v).length, newCards = add.filter(isCard).length, told = match(L).filter(r => r.level === 1 && r.st === 'ke'), list = ms => ms.map(m => m.word).join(' ');
   const md = ['# Ảnh hưởng của việc chuyển từ ở chặng 2', '', 'File này do `tools/plan-moves.js` sinh ra từ danh sách ghi tay `tools/hsk3/moves-2.tsv`. **Đây là đề xuất, chưa duyệt, chưa làm.** Chưa có từ nào được chuyển.', '',
     'Mỗi dòng của danh sách ghi mục, pinyin, cấp, nghĩa, bài cũ, bài mới. Công cụ so từng dòng theo chữ, cách đọc và nghĩa với bố cục của bản d87b444. Mốc này cố định, nên số liệu không đổi khi nội dung trang thay đổi.', '',
     '## Ba nhóm việc, không cộng lẫn', '', '| Nhóm | Số lượng | Nằm ở | Việc phải làm | Lịch ôn cũ |', '| --- | --- | --- | --- | --- |',
     `| Chuyển thẻ đang có lên HSK 1 | ${up.length} thẻ | ${table.length} bài cũ | Đổi bài, giữ nguyên thẻ | Giữ nguyên, vì lưu theo chữ |`,
-    `| Mục HSK 1 trang chưa có | ${add.length} mục | ${fresh.length} bài mới | Soạn mới: ${newCards} thẻ và ${add.length - newCards} mục giảng không tạo thẻ | Không liên quan |`,
+    `| Mục HSK 1 chưa có thẻ riêng | ${add.length} mục, trong đó ${told.length} mục đã giảng bổ sung | ${fresh.length} bài mới | Soạn ${newCards} thẻ và ${add.length - newCards} mục giảng không tạo thẻ | Không liên quan |`,
     `| Từ HSK 2 bù cho bài bị thiếu | ${fills.length} từ | ${low.length} bài HSK 2 | Soạn mới | Không liên quan |`, '',
+    `- ${told.length} mục đã có lời giảng và câu mẫu nhưng chưa có thẻ: ${told.map(r => `${r.word} (${r.lesson})`).join(', ')}. ${add.length - told.length} mục còn lại chưa có lời giảng kèm câu mẫu.`,
     `- Nếu chỉ chuyển đi mà không bù, ${low.length} bài tụt dưới số từ mới tối thiểu: ${low.map(t => t.id).join(', ')}.`, `- Đề cương HSK 2 còn ${spare} mục trang chưa có thẻ, đủ để bù ${fills.length} từ mà không phải bịa thêm từ.`, '- Vì vậy chặng 2 phải làm cả ba nhóm trong cùng một lần đưa lên trang. Giữ nguyên mức tối thiểu trong kiểm thử: 10 từ mới một bài ở HSK 1 và HSK 2, 6 ở HSK 3.', '',
     '## Mục mới trùng chữ với thẻ đang có', '', 'Lịch ôn, ghi chú, lỗi sai lưu theo chữ Hán. Nếu tạo thẻ thứ hai cùng chữ, người đã học thẻ cũ bị tính là đã biết từ mới, và lịch ôn hai từ lẫn vào nhau.', '', '| Mục mới | Nghĩa | Bài | Thẻ đang có | Cách làm |', '| --- | --- | --- | --- | --- |',
     ...same.map(m => `| ${m.name} | ${m.vi} | ${m.to} | ${m.zh} ${m.card.w.py} “${m.card.w.vi}” ở ${m.card.lesson} | Không chuyển thẻ cũ, không tạo thẻ mới. Giảng trong phần ngữ pháp của ${m.to}, có câu mẫu |`), '',

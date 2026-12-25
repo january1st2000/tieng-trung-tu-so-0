@@ -36,7 +36,7 @@ Tái hiện từng điểm trên `a263b85` trước khi sửa. Không bác đi�
 | Chú thích lẫn với tên mục, bài tập gắn sai mục | Đúng. Cột bài tập tự lấy theo phần giảng, nên 会, 能 được gắn câu luyện của 不 | Cột Nội dung chỉ có chữ của đề cương, nhận xét ở Ghi chú. Bài tập ghi tay cho từng mục, hiện cả câu đáp án. Công cụ báo lỗi nếu câu không có chữ của mục |
 | Số mục và số thẻ dạy muộn bị ghi lẫn | Đúng. 花1 và 花2 dùng chung thẻ 花 | 92 mục trên 91 thẻ: HSK 1 có 61 mục, 61 thẻ; HSK 2 có 31 mục, 30 thẻ |
 
-**Ba nhóm của chặng 2**, không cộng lẫn: 61 thẻ chuyển từ 19 bài; 77 mục HSK 1 cần bổ sung; 28 từ bù cho 8 bài HSK 2.
+**Ba nhóm của chặng 2**, không cộng lẫn: 61 thẻ chuyển từ 19 bài; 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (边, 不要, 们, 你们, 他们, 有点儿); 28 từ bù cho 8 bài HSK 2.
 
 Trong 77 mục, lượng từ 只 zhī trùng chữ với thẻ 只 zhǐ đang có. Lịch ôn lưu theo chữ Hán, nên tạo thẻ thứ hai sẽ làm lẫn lịch của hai từ. Kế hoạch vì vậy là 76 thẻ mới, riêng 只 zhī giảng có câu mẫu ở bai-15 mà không tạo thẻ. Đây là đề xuất, cần duyệt cùng chặng 2.
 
@@ -44,16 +44,47 @@ Trong 77 mục, lượng từ 只 zhī trùng chữ với thẻ 只 zhǐ đang c
 
 **Một kiểm thử cũ đã đổi đáp án**: “gộp điểm hai máy” trước đây cho phép lượt có mã nuốt dòng không mã cùng ngày cùng điểm. Đó chính là lỗi mất lượt ở trên, nên nay phải giữ cả hai.
 
+## Lần nghiệm thu thứ ba của Codex (sau `5669785`)
+
+Codex xác nhận 203 trên 203 kiểm thử, 12 trên 12 QA, 300 trên 300 lượt thi cũ, và 300 trên 300 sau khi mô phỏng chuyển 61 thẻ. Còn năm điểm phải sửa. Tôi tái hiện cả năm trên `5669785`, không bác điểm nào.
+
+| Phát hiện | Trước (`5669785`) | Sau |
+|---|---|---|
+| P0-01. Đề HSK 2 cũ seed 22, bộ nhớ còn 56 ký tự. Phiên lớn từ khoảng 1.200 lên 23.700 ký tự | Phiên nghe chép đang dở bị xóa. Đáp án mới không xuống máy, mở lại không thấy, sao lưu cũng không có | Phiên nghe chép nguyên từng chữ. Đáp án mới vẫn xuống máy nhờ ghi gọn. Đầy hẳn thì bản cũ trên máy giữ nguyên, trang báo ngay, sao lưu lấy bản trong RAM |
+| P0-02. Đổi khóa `hsk2-2/chep` sang `hsk2-2/chep/han` khi gần đầy | Khóa nguồn bị xóa trước khi khóa đích ghi xong | Khóa nguồn chỉ bị xóa sau khi khóa đích ghi xong. Chưa đủ chỗ thì ghi tiếp vào khóa nguồn, nên vẫn ở câu 3 trên 6, 你好 còn nguyên, chữ gõ thêm cũng được lưu |
+| P1-01. 面条儿, 聊天儿 | Nhận cả thẻ 面条 ghi miàntiáor, 聊天 ghi liáotiānr | Xét `SAME` trước. Chỉ nhận miàntiáor với miàntiáo, liáotiānr với liáotiān |
+| P1-02. HSK 1 mục 55 (处所+有+数量短语+名词) | Gắn bài tập 杯子里面没有水, thiếu cụm số lượng | Bỏ liên kết, ghi “Chưa có bài tập riêng”. Tình trạng vẫn là Giảng muộn, câu mẫu 桌子上面有两个电脑 đủ thành phần |
+| P2. Cách gọi số liệu | Gọi 614 mục là 614 “thẻ”. Gọi 77 mục HSK 1 là “cần bổ sung”, dù 6 mục đã giảng | 614 mục có thẻ tương ứng 613 thẻ riêng biệt, 12 mục giảng bổ sung. 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung |
+
+**Nguyên nhân gốc của hai lỗi P0** nằm ở `js/store.js`, có hai chỗ:
+1. Khi thiếu chỗ, `dropOldest()` được bỏ cả phiên đang làm dở, và thứ đã bỏ thì không trả lại dù rốt cuộc vẫn không ghi được.
+2. `load()` và `all()` luôn lấy bản trên máy trước bản trong RAM, dù bản trên máy đã cũ.
+
+**Quy tắc mới:**
+- Chỉ bỏ phiên đã làm trọn, hoặc mới mở mà chưa làm gì. Không bao giờ bỏ phiên đang dở, phiên thi thử, hay phiên đang được đổi tên.
+- Bỏ hết mà vẫn không ghi được thì trả lại đúng những gì đã bỏ. Lịch sử trong RAM không bị cắt.
+- Phiên chưa ghi được xuống máy thì bản trong RAM là bản mới nhất, cả khi mở lại lẫn khi sao lưu. Tab khác đã làm tiếp thì theo tab đó. Có chỗ trở lại thì trang ghi nốt ngay ở lần lưu kế tiếp, dù là lưu việc khác.
+- Bộ câu hỏi `qs` của lượt thi cũ chỉ là phần thêm vào. Thiếu chỗ thì ghi lượt thi không kèm `qs`, sau khi thử thấy đề sinh lại đúng như cũ.
+- Dòng báo ở đầu trang có hai mức: sắp hết chỗ, và thêm “phần bạn đang làm chưa lưu được, đừng đóng trang này”. Cả hai chỉ tới chỗ tải bản sao lưu.
+
+**Tìm thêm khi sửa:**
+- Phiên dạng cũ nằm ở khóa `…/chep`, cũng là khóa của dạng trộn. Trước đây chọn dạng trộn thì ghi đè phiên cũ, kể cả khi còn nhiều chỗ. Nay phiên cũ được dời sang khóa của nó trước. Không dời được thì trang giữ nguyên phiên cũ và báo.
+- Rà mọi mục ngữ pháp ghi thành công thức có dấu + mà có bài tập (17 mục): thêm một liên kết sai cùng kiểu ở HSK 2 mục 66, câu 医生让我在家休息 thiếu tân ngữ thứ hai. Đã bỏ, còn 他请同事看电影. Câu mẫu của HSK 1 mục 58 thiếu chủ ngữ, đổi thành 老师给我们三本书. Công cụ nay kiểm từng thành phần của 16 mục còn bài tập.
+
+**Đánh đổi cần biết.** Phiên đang dở được bảo vệ nên khi bộ nhớ rất đầy, trang cắt lịch sử làm bài cũ sớm hơn trước. Mức cắt giữ nguyên: 300 sự kiện, 200 lượt kiểm tra gần nhất.
+
+**Một kiểm thử cũ đã đổi đáp án**: “hết chỗ lúc đang học” trước đây đòi bỏ một phiên đang dở để lấy chỗ. Đó chính là lỗi P0, nên nay đòi điều ngược lại.
+
 ## Số liệu trước và sau
 
 | | Trước (PR 8) | Sau |
 |---|---|---|
-| Từ HSK 1 đã dạy | 162 trên 300 | 165 trên 300 (162 thẻ, 3 giảng bổ sung) |
-| Từ HSK 2 đã dạy | 307 trên 500 | 310 trên 500 (307 thẻ, 3 giảng bổ sung) |
-| Từ HSK 3 đã dạy | 615 trên 1.000 | 626 trên 1.000 (614 thẻ, 12 giảng bổ sung) |
+| Từ HSK 1 đã dạy | 162 trên 300 | 165 trên 300 (162 mục có thẻ, 162 thẻ; 3 mục giảng bổ sung) |
+| Từ HSK 2 đã dạy | 307 trên 500 | 310 trên 500 (307 mục có thẻ, 307 thẻ; 3 mục giảng bổ sung) |
+| Từ HSK 3 đã dạy | 615 trên 1.000 | 626 trên 1.000 (614 mục có thẻ, tương ứng 613 thẻ riêng biệt; 12 mục giảng bổ sung) |
 | Ngữ pháp | 85 có giảng, 21 giảng muộn, 90 một phần, 48 chưa có | 79 đã giảng, 38 giảng muộn, 55 giảng chưa đủ, 21 mới gặp, 51 chưa có |
 
-Số từ tăng vì đếm cả từ đã giảng bổ sung, không phải vì thêm bài. Số thẻ giảm một vì 站 “đứng” chưa có câu mẫu.
+Số từ tăng vì đếm cả từ đã giảng bổ sung, không phải vì thêm bài. Số mục có thẻ giảm một vì 站 “đứng” chưa có câu mẫu. 614 mục nằm trên 613 thẻ vì 花1 “tiêu, tốn” và 花2 “hoa” dùng chung thẻ 花.
 
 ## Tương thích đề thi cũ
 
@@ -101,13 +132,14 @@ Các cảnh báo còn lại, đã đọc từng dòng trừ ba nhóm lệch cấ
 
 | Bộ | Kết quả |
 |---|---|
-| `npm test` | 203 trên 203 |
+| `npm test` | 209 trên 209 |
 | Màn hình, bản thường | 90 trên 90 |
-| Màn hình, bản đóng gói | 90 trên 90 |
+| Màn hình, bản đóng gói | 90 trên 90. Lần chạy dồn cùng bộ khác thì một ca âm thanh quá giờ, chạy lại trọn bộ khi máy rảnh thì đạt |
 | Ghi âm | 15 trên 15 khi chạy riêng. Lần trước có việc khác chạy cùng thì trượt 2 |
-| Hồi quy trên Chromium, Firefox, WebKitGTK | 25 trên 25 ở mỗi trình duyệt |
+| Hồi quy trên Chromium, Firefox, WebKitGTK | 27 trên 27 ở mỗi trình duyệt, gồm hai ca P0 với bộ nhớ thật của trình duyệt chừa đúng 56 ký tự và chừa 0 ký tự |
 | Dữ liệu tạo bằng `d87b444` rồi mở bằng nhánh này | Không khóa nào mất hay đổi, thêm một ngăn điểm. Lượt thi xong, lượt thi dở, bài dở, ghi chú, yêu thích còn đủ |
-| Phép thử mới chạy trên mã của `a263b85` | Trượt như mong đợi: 6 phép thử dữ liệu và 2 phép thử màn hình, tức là chúng bắt được lỗi cũ |
+| Phép thử mới chạy trên mã của `5669785` | Trượt như mong đợi: 11 phép thử tính toán (6 về bộ nhớ, 5 về từ, ngữ pháp, cách gọi số liệu) và cả 2 ca P0 trên Chromium |
+| Phép thử của lần hai chạy trên mã của `a263b85` | Trượt như mong đợi: 6 phép thử dữ liệu và 2 phép thử màn hình, tức là chúng bắt được lỗi cũ |
 | Kiểm định của Codex, sau khi vá, chạy trên bản sao | 0 lỗi |
 
 ## Chưa kiểm

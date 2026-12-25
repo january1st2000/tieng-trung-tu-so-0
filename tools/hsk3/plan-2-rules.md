@@ -25,7 +25,7 @@ Người đã xong 12 bài HSK 1 sẽ thấy “Xong 12 trên 22 bài”. Trang 
 
 ## Việc bắt buộc khi làm chặng 2
 
-1. Làm cả ba nhóm của `moves-2.tsv` (chuyển 61 thẻ, thêm 77 mục, bù 28 từ) và đưa lên trang trong cùng một PR. So từng mục theo chữ, cách đọc và nghĩa, không theo chữ đơn thuần.
+1. Làm cả ba nhóm của `moves-2.tsv` (chuyển 61 thẻ, tạo thẻ hoặc giảng 77 mục chưa có thẻ riêng, bù 28 từ) và đưa lên trang trong cùng một PR. So từng mục theo chữ, cách đọc và nghĩa, không theo chữ đơn thuần.
 2. Sửa `tools/hsk3/senses.tsv` và `tests/fixtures/hsk3-golden.json` bằng tay cho các từ đổi bài, rồi chạy `node tools/build-hsk3.js`, `node tools/build-grammar.js`, `node tools/plan-moves.js`.
 3. Thêm bản đang chạy vào `RELEASED` của `tools/build-mock-bank.js` rồi chạy lại, để lượt thi của bản đó luôn mở được.
 4. Chạy bộ kiểm định của Codex (`tools/qa-hsk3`, nhánh `feature/codex-hsk3-qa`, do Codex phụ trách) trước và sau khi đổi nội dung, lấy bản đang chạy làm mốc. Không lượt thi cũ nào được hỏng.

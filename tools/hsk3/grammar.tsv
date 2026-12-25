@@ -53,10 +53,10 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 1	52	“是”字句1：表示等同或类属	da-giang	np:bai-2/1	bai-2: 我是学生。		bai-2/1	
 1	53	“有”字句1：表示领有	da-giang	np:bai-5/1	bai-5: 我有妹妹。		bai-5/1	
 1	54	存现句1：所处+是+名词	giang-muon	np:hsk3-21/1	hsk3-21: 银行的西边是超市。			
-1	55	存现句1：处所+有+数量短语+名词	giang-muon	np:hsk3-1/1	hsk3-1: 桌子上面有两个电脑。		hsk3-1/1	
+1	55	存现句1：处所+有+数量短语+名词	giang-muon	np:hsk3-1/1	hsk3-1: 桌子上面有两个电脑。			Câu luyện của phần giảng là 杯子里面没有水, không có cụm số lượng, nên không tính là luyện mục này
 1	56	连动句1：前后动作先后发生，后一动作是前一动作的目的	moi-gap		bai-10: 我和朋友去商店买书。			Dùng nhiều, chưa có lời giảng
 1	57	连动句1：前一动作是后一动作的方式	da-giang	np:bai-9/1	bai-9: 我坐火车去中国。		bai-9/1	
-1	58	双宾语句1：主语+动词+宾语1+宾语2	giang-muon	np:hsk2-1/2	hsk2-1: 给我一个杯子。		hsk2-1/2	
+1	58	双宾语句1：主语+动词+宾语1+宾语2	giang-muon	np:hsk2-1/2	hsk2-1: 老师给我们三本书。		hsk2-1/2	
 1	59	不用关联词语的复句	moi-gap		bai-10: 今天天气很好，不冷也不热。			Dùng nhiều, chưa có lời giảng
 1	60	并列复句：……，也……	da-giang	the:bai-1/也 np:bai-3/1	bai-11: 我家有狗，也有猫。			Phân biệt với 还 ở hsk2-15
 1	61	并列复句：……，还……	giang-muon	np:hsk2-15/1 pb:hsk2-15/1	hsk3-30: 我又拿了一碗水，还放了一点儿面包。			
@@ -134,7 +134,7 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 2	63	比较句1：A有/没有B（+这么/那么）+形容词	chua-du	np:hsk2-11/1 pb:hsk3-3/1	hsk3-3: 那个房子没有这个大。			没有 đã giảng ở hai bài. Thiếu dạng có 有 và dạng thêm 这么, 那么
 2	64	比较句1：A比B+动词+得+形容词/A+动词+得+比+B+形容词	chua-co			比[^，。]*得(?!多)|得比		
 2	65	“是……的”句1：强调时间、地点、方式、动作者	da-giang	np:hsk2-10/1	hsk2-10: 你是怎么来的？		hsk2-10/1	
-2	66	兼语句1：表使令：主语+请/叫/让……+宾语1+动词+宾语2	chua-du	np:hsk3-6/2 np:hsk3-8/1	hsk3-8: 我请你喝茶。		hsk3-6/2 hsk3-8/1	Thiếu 叫. 让, 请 giảng ở HSK 3
+2	66	兼语句1：表使令：主语+请/叫/让……+宾语1+动词+宾语2	chua-du	np:hsk3-6/2 np:hsk3-8/1	hsk3-8: 我请你喝茶。		hsk3-8/1	Thiếu 叫. 让, 请 giảng ở HSK 3. Câu luyện của 让 là 医生让我在家休息, không có tân ngữ thứ hai, nên không tính
 2	67	双宾语句2：主语+动词+给+宾语1+宾语2	chua-co			[送借卖交还递发寄带拿]给		
 2	68	选择复句：（是）……，还是……	da-giang	np:hsk2-9/1	hsk2-9: 你坐地铁还是坐出租车？		hsk2-9/1	
 2	69	转折复句：虽然……，但是……	da-giang	np:hsk2-15/2 the:hsk2-15/虽然	hsk2-15: 虽然很忙，但是我每天都看报纸。		hsk3-27/1	Phần thêm của hsk2-15 đã giảng, học kỹ ở hsk3-27

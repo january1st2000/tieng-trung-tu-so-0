@@ -18,13 +18,13 @@ Số sau chữ (như 打1) là cách đề cương tách các nghĩa của cùng
 
 ## Học hết từng cấp
 
-| Học hết | Cần | Có thẻ | Giảng bổ sung | Đã dạy | Tỷ lệ |
-| --- | --- | --- | --- | --- | --- |
-| HSK 1 | 300 | 162 | 3 | 165 | 55,0% |
-| HSK 2 | 500 | 307 | 3 | 310 | 62,0% |
-| HSK 3 | 1000 | 614 | 12 | 626 | 62,6% |
+| Học hết | Cần | Mục có thẻ | Số thẻ riêng biệt | Mục giảng bổ sung | Đã dạy | Tỷ lệ |
+| --- | --- | --- | --- | --- | --- | --- |
+| HSK 1 | 300 | 162 | 162 | 3 | 165 | 55,0% |
+| HSK 2 | 500 | 307 | 307 | 3 | 310 | 62,0% |
+| HSK 3 | 1000 | 614 | 613 | 12 | 626 | 62,6% |
 
-Tỷ lệ này chỉ nói về độ phủ từ vựng. Nó không nói gì về ngữ pháp, chữ viết tay hay bốn kỹ năng.
+Số thẻ có thể ít hơn số mục, vì 花1 “tiêu, tốn” và 花2 “hoa” dùng chung một thẻ 花. Tỷ lệ này chỉ nói về độ phủ từ vựng. Nó không nói gì về ngữ pháp, chữ viết tay hay bốn kỹ năng.
 
 | Cấp trong đề cương | Số mục | Dạy đúng cấp hoặc sớm hơn | Dạy muộn hơn | Mới nhắc nghĩa | Mới gặp trong câu | Chưa có |
 | --- | --- | --- | --- | --- | --- | --- |

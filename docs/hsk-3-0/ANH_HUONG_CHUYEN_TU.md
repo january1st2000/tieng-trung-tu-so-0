@@ -9,9 +9,10 @@ Mỗi dòng của danh sách ghi mục, pinyin, cấp, nghĩa, bài cũ, bài m�
 | Nhóm | Số lượng | Nằm ở | Việc phải làm | Lịch ôn cũ |
 | --- | --- | --- | --- | --- |
 | Chuyển thẻ đang có lên HSK 1 | 61 thẻ | 19 bài cũ | Đổi bài, giữ nguyên thẻ | Giữ nguyên, vì lưu theo chữ |
-| Mục HSK 1 trang chưa có | 77 mục | 10 bài mới | Soạn mới: 76 thẻ và 1 mục giảng không tạo thẻ | Không liên quan |
+| Mục HSK 1 chưa có thẻ riêng | 77 mục, trong đó 6 mục đã giảng bổ sung | 10 bài mới | Soạn 76 thẻ và 1 mục giảng không tạo thẻ | Không liên quan |
 | Từ HSK 2 bù cho bài bị thiếu | 28 từ | 8 bài HSK 2 | Soạn mới | Không liên quan |
 
+- 6 mục đã có lời giảng và câu mẫu nhưng chưa có thẻ: 边 (hsk3-21), 不要 (hsk3-7), 们 (bai-12), 你们 (bai-12), 他们 (bai-12), 有点儿 (hsk3-5). 71 mục còn lại chưa có lời giảng kèm câu mẫu.
 - Nếu chỉ chuyển đi mà không bù, 8 bài tụt dưới số từ mới tối thiểu: hsk2-1, hsk2-2, hsk2-3, hsk2-10, hsk2-11, hsk2-13, hsk2-15, hsk2-16.
 - Đề cương HSK 2 còn 80 mục trang chưa có thẻ, đủ để bù 28 từ mà không phải bịa thêm từ.
 - Vì vậy chặng 2 phải làm cả ba nhóm trong cùng một lần đưa lên trang. Giữ nguyên mức tối thiểu trong kiểm thử: 10 từ mới một bài ở HSK 1 và HSK 2, 6 ở HSK 3.
@@ -106,7 +107,7 @@ Người đã xong 12 bài HSK 1 sẽ thấy “Xong 12 trên 22 bài”. Trang 
 
 ## Việc bắt buộc khi làm chặng 2
 
-1. Làm cả ba nhóm của `moves-2.tsv` (chuyển 61 thẻ, thêm 77 mục, bù 28 từ) và đưa lên trang trong cùng một PR. So từng mục theo chữ, cách đọc và nghĩa, không theo chữ đơn thuần.
+1. Làm cả ba nhóm của `moves-2.tsv` (chuyển 61 thẻ, tạo thẻ hoặc giảng 77 mục chưa có thẻ riêng, bù 28 từ) và đưa lên trang trong cùng một PR. So từng mục theo chữ, cách đọc và nghĩa, không theo chữ đơn thuần.
 2. Sửa `tools/hsk3/senses.tsv` và `tests/fixtures/hsk3-golden.json` bằng tay cho các từ đổi bài, rồi chạy `node tools/build-hsk3.js`, `node tools/build-grammar.js`, `node tools/plan-moves.js`.
 3. Thêm bản đang chạy vào `RELEASED` của `tools/build-mock-bank.js` rồi chạy lại, để lượt thi của bản đó luôn mở được.
 4. Chạy bộ kiểm định của Codex (`tools/qa-hsk3`, nhánh `feature/codex-hsk3-qa`, do Codex phụ trách) trước và sau khi đổi nội dung, lấy bản đang chạy làm mốc. Không lượt thi cũ nào được hỏng.

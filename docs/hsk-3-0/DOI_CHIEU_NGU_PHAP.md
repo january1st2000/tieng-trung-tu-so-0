@@ -14,7 +14,7 @@ Tình trạng do AI đọc từng phần giảng và từng câu rồi ghi. Chư
 - **Mới gặp**: có câu mẫu, chưa có lời giảng.
 - **Chưa có**: không có lời giảng lẫn câu mẫu.
 
-Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Với mục “Chưa có”, và mục nói rõ thiếu một cách dùng (HSK 1 mục 21), công cụ tìm lại mẫu câu trong mọi câu của 59 bài giao tiếp và phải không thấy.
+Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Mục ghi thành công thức (có dấu +) mà có bài tập thì cả câu mẫu lẫn đáp án phải đủ từng thành phần của công thức. Với mục “Chưa có”, và mục nói rõ thiếu một cách dùng (HSK 1 mục 21), công cụ tìm lại mẫu câu trong mọi câu của 59 bài giao tiếp và phải không thấy.
 
 | Cấp | Số mục | Đã giảng | Giảng muộn | Mới gặp | Giảng chưa đủ | Chưa có |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -83,10 +83,10 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 52 | “是”字句1：表示等同或类属 | Đã giảng | bai-2: phần giảng “Nói tên với 叫, nói “là” với 是” | bai-2: 我是学生。 | bai-2: 阮明是学生。 |  |
 | 53 | “有”字句1：表示领有 | Đã giảng | bai-5: phần giảng “Có và không có: 有 / 没有” | bai-5: 我有妹妹。 | bai-5: 她有两个弟弟，没有妹妹。 |  |
 | 54 | 存现句1：所处+是+名词 | Giảng muộn | hsk3-21: phần giảng “Ở phía nào: phương hướng + 边” | hsk3-21: 银行的西边是超市。 | Chưa có bài tập riêng |  |
-| 55 | 存现句1：处所+有+数量短语+名词 | Giảng muộn | hsk3-1: phần giảng “Vật ở đâu: 在 và 有” | hsk3-1: 桌子上面有两个电脑。 | hsk3-1: 杯子里面没有水。 |  |
+| 55 | 存现句1：处所+有+数量短语+名词 | Giảng muộn | hsk3-1: phần giảng “Vật ở đâu: 在 và 有” | hsk3-1: 桌子上面有两个电脑。 | Chưa có bài tập riêng | Câu luyện của phần giảng là 杯子里面没有水, không có cụm số lượng, nên không tính là luyện mục này |
 | 56 | 连动句1：前后动作先后发生，后一动作是前一动作的目的 | Mới gặp |  | bai-10: 我和朋友去商店买书。 |  | Dùng nhiều, chưa có lời giảng |
 | 57 | 连动句1：前一动作是后一动作的方式 | Đã giảng | bai-9: phần giảng “Ở đâu, đi đâu” | bai-9: 我坐火车去中国。 | bai-9: 我坐出租车去医院。 |  |
-| 58 | 双宾语句1：主语+动词+宾语1+宾语2 | Giảng muộn | hsk2-1: phần giảng “Đưa cho ai cái gì: 给” | hsk2-1: 给我一个杯子。 | hsk2-1: 我给妹妹两个苹果。 |  |
+| 58 | 双宾语句1：主语+动词+宾语1+宾语2 | Giảng muộn | hsk2-1: phần giảng “Đưa cho ai cái gì: 给” | hsk2-1: 老师给我们三本书。 | hsk2-1: 我给妹妹两个苹果。 |  |
 | 59 | 不用关联词语的复句 | Mới gặp |  | bai-10: 今天天气很好，不冷也不热。 |  | Dùng nhiều, chưa có lời giảng |
 | 60 | 并列复句：……，也…… | Đã giảng | bai-1: thẻ 也 “cũng”<br>bai-3: phần giảng “Nói “không” với 不” | bai-11: 我家有狗，也有猫。 | Chưa có bài tập riêng | Phân biệt với 还 ở hsk2-15 |
 | 61 | 并列复句：……，还…… | Giảng muộn | hsk2-15: phần giảng “Còn, thêm nữa: 还”<br>hsk2-15: bảng “还 và 也” | hsk3-30: 我又拿了一碗水，还放了一点儿面包。 | Chưa có bài tập riêng |  |
@@ -169,7 +169,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 63 | 比较句1：A有/没有B（+这么/那么）+形容词 | Giảng chưa đủ | hsk2-11: phần giảng “Hơn: 比”<br>hsk3-3: bảng “比, 没有, 不如, 跟…一样” | hsk3-3: 那个房子没有这个大。 | Chưa có bài tập riêng | 没有 đã giảng ở hai bài. Thiếu dạng có 有 và dạng thêm 这么, 那么 |
 | 64 | 比较句1：A比B+动词+得+形容词/A+动词+得+比+B+形容词 | Chưa có |  |  |  |  |
 | 65 | “是……的”句1：强调时间、地点、方式、动作者 | Đã giảng | hsk2-10: phần giảng “Nhấn vào thời điểm: 是…的” | hsk2-10: 你是怎么来的？ | hsk2-10: 他是坐火车来的。 |  |
-| 66 | 兼语句1：表使令：主语+请/叫/让……+宾语1+动词+宾语2 | Giảng chưa đủ | hsk3-6: phần giảng “Để ai, bảo ai làm gì: 让”<br>hsk3-8: phần giảng “Mời ai làm gì: 请” | hsk3-8: 我请你喝茶。 | hsk3-6: 医生让我在家休息。<br>hsk3-8: 他请同事看电影。 | Thiếu 叫. 让, 请 giảng ở HSK 3 |
+| 66 | 兼语句1：表使令：主语+请/叫/让……+宾语1+动词+宾语2 | Giảng chưa đủ | hsk3-6: phần giảng “Để ai, bảo ai làm gì: 让”<br>hsk3-8: phần giảng “Mời ai làm gì: 请” | hsk3-8: 我请你喝茶。 | hsk3-8: 他请同事看电影。 | Thiếu 叫. 让, 请 giảng ở HSK 3. Câu luyện của 让 là 医生让我在家休息, không có tân ngữ thứ hai, nên không tính |
 | 67 | 双宾语句2：主语+动词+给+宾语1+宾语2 | Chưa có |  |  |  |  |
 | 68 | 选择复句：（是）……，还是…… | Đã giảng | hsk2-9: phần giảng “A hay B: 还是” | hsk2-9: 你坐地铁还是坐出租车？ | hsk2-9: 你坐地铁还是坐出租车？ |  |
 | 69 | 转折复句：虽然……，但是…… | Đã giảng | hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-15: thẻ 虽然 “tuy, mặc dù (không phải “tuy nhiên”)” | hsk2-15: 虽然很忙，但是我每天都看报纸。 | hsk3-27: 虽然房间很小，但是很干净。 | Phần thêm của hsk2-15 đã giảng, học kỹ ở hsk3-27 |

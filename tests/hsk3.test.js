@@ -1,7 +1,7 @@
 /* Kiểm số liệu HSK 3.0. Đáp án ở tests/fixtures/hsk3-golden.json do người đọc bài rồi viết tay, không lấy từ công cụ đang được kiểm.
  * Phần đếm lại ở đây cũng viết riêng, chỉ dùng chung hai file nguồn: đề cương (words.tsv) và nội dung bài. */
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const { world, move, ROOT } = require('./lib/world.js');
+const { world, move, frozen, ROOT } = require('./lib/world.js');
 const G = require('./fixtures/hsk3-golden.json'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), match = require('../tools/hsk3/match.js'), TT = world(), rows = match(TT.LESSONS), plain = x => JSON.parse(JSON.stringify(x));
 const SYL = read('tools/hsk3/words.tsv').trim().split('\n').slice(1).map(l => l.split('\t')), L = id => TT.LESSONS.find(l => l.id === id), card = zh => TT.LESSONS.flatMap(l => l.words).find(w => w.zh === zh);
 
@@ -35,14 +35,14 @@ test('đáp án viết tay: bộ lọc cấp HSK mới giữ đủ các cấp c�
 test('đếm lại độc lập: số mục đã dạy, số có thẻ khớp với trang, báo cáo và kế hoạch', () => {
   // Đếm riêng: mục có một nghĩa duy nhất thì so chữ với thẻ; mục nhiều nghĩa hoặc không có thẻ mà có giảng thì lấy từ bảng ghi tay.
   const judged = read('tools/hsk3/senses.tsv').trim().split('\n').slice(1).map(l => l.split('\t')), at = {}; for (const l of TT.LESSONS) for (const w of l.words) at[w.zh] = +l.level.slice(3);
-  const alias = { 面条儿: '面条', 聊天儿: '聊天' }, score = {}; for (const n of [1, 2, 3]) score['hsk' + n] = [0, 0, 0];
+  const alias = { 面条儿: '面条', 聊天儿: '聊天' }, score = {}, own = {}; for (const n of [1, 2, 3]) { score['hsk' + n] = [0, 0, 0]; own[n] = new Set(); }
   for (const [level, word, py] of SYL) {
     const j = judged.find(r => r[0] === word && r[1] === py && r[2] === level && r[3] === 'chinh'), st = j ? j[6] : at[alias[word] || word] ? 'the' : '', when = j ? (['the', 'ke'].includes(st) ? +L(j[7]).level.slice(3) : 0) : at[alias[word] || word] || 0;
-    for (const n of [1, 2, 3]) if (+level <= n) { const s = score['hsk' + n]; s[1]++; if (when && when <= n) { s[0]++; if (st === 'the') s[2]++; } }
+    for (const n of [1, 2, 3]) if (+level <= n) { const s = score['hsk' + n]; s[1]++; if (when && when <= n) { s[0]++; if (st === 'the') { s[2]++; own[n].add(alias[word] || word.replace(/\d$/, '')); } } }
   }
   assert.deepEqual(plain(TT.HSK3), score, 'chạy lại node tools/build-hsk3.js');
   const vn = x => (100 * x).toFixed(1).replace('.', ',') + '%', doc = read('docs/hsk-3-0/DOI_CHIEU_TU.md');
-  for (const n of [1, 2, 3]) { const [a, b, c] = score['hsk' + n]; assert.ok(doc.includes(`| HSK ${n} | ${b} | ${c} | ${a - c} | ${a} | ${vn(a / b)} |`), `DOI_CHIEU_TU.md, HSK ${n}`); assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes(`| HSK ${n} | ${n === 3 ? '1.000' : b} | ${c} | ${a - c} | ${a} | ${vn(a / b)} |`), `KE_HOACH.md, HSK ${n}`); }
+  for (const n of [1, 2, 3]) { const [a, b, c] = score['hsk' + n]; assert.ok(doc.includes(`| HSK ${n} | ${b} | ${c} | ${own[n].size} | ${a - c} | ${a} | ${vn(a / b)} |`), `DOI_CHIEU_TU.md, HSK ${n}`); assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes(`| HSK ${n} | ${n === 3 ? '1.000' : b} | ${c} | ${own[n].size} | ${a - c} | ${a} | ${vn(a / b)} |`), `KE_HOACH.md, HSK ${n}`); }
   const { audit, ST } = require('../tools/build-grammar.js'), g = audit(TT.LESSONS).rows, N = k => g.filter(r => r.st === k).length;
   assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes(`${N('da-giang')} mục đã giảng, ${N('giang-muon')} mục giảng muộn, ${N('chua-du')} mục giảng chưa đủ, ${N('moi-gap')} mục mới gặp trong câu, ${N('chua-co')} mục chưa có`), 'KE_HOACH.md, ngữ pháp');
 });
@@ -66,7 +66,7 @@ test('chuyển 晚上 lên HSK 1: số đã dạy ở HSK 1 tăng đúng một, 
 });
 test('ngoại lệ 儿 chỉ nhận đúng hai cặp 面条儿 với 面条, 聊天儿 với 聊天; sai một thanh là báo', () => {
   assert.deepEqual(plain(match.SAME), { 面条儿: ['面条', 'miàntiáor', 'miàntiáo'], 聊天儿: ['聊天', 'liáotiānr', 'liáotiān'] });
-  for (const [zh, a, b] of [['面条儿', 'miàntiáor', 'miàntiáo'], ['聊天儿', 'liáotiānr', 'liáotiān']]) { assert.ok(match.reads(zh, a, b)); for (const [x, y] of [[a, 'miàntiào'], [a, 'liáotián'], ['miàntiàor', b], [a, 'zhǐ'], [a, '']]) assert.ok(!match.reads(zh, x, y), `${zh} ${x} ${y}`); }
+  for (const [zh, a, b] of [['面条儿', 'miàntiáor', 'miàntiáo'], ['聊天儿', 'liáotiānr', 'liáotiān']]) { assert.ok(match.reads(zh, a, b)); for (const [x, y] of [[a, 'miàntiào'], [a, 'liáotián'], ['miàntiàor', b], [a, 'zhǐ'], [a, ''], [a, a], [b, b], [b, a]]) assert.ok(!match.reads(zh, x, y), `${zh} ${x} ${y}`); }
   assert.ok(!match.reads('面条儿', 'liáotiānr', 'liáotiān')); assert.ok(!match.reads('一点儿', 'yìdiǎnr', 'yìdiǎn'));
   for (const [id, zh, py] of [['hsk2-5', '面条', 'miàntiào'], ['hsk3-8', '聊天', 'liáotián']]) { const T = world(); T.LESSONS.find(l => l.id === id).words.find(w => w.zh === zh).py = py; assert.throws(() => match(T.LESSONS), new RegExp('cách đọc lệch: ' + zh)); }
 });
@@ -89,14 +89,24 @@ test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo 
   // Bằng chứng sai thì phải báo.
   const T3 = world(); T3.LESSONS.find(l => l.id === 'bai-9').words[0].ex = ['我 在 晚上 看 书。', 'x', 'x']; assert.ok(audit(T3.LESSONS).bad.some(b => /HSK 1 mục 21/.test(b)));
   const T4 = world(); T4.LESSONS.find(l => l.id === 'hsk3-5').grammar[0].bt.zh = '我 用 你 的 电脑。'; assert.ok(audit(T4.LESSONS).bad.some(b => /HSK 1 mục 6: bài tập/.test(b)));
+  // Mục công thức: đáp án phải đủ thành phần. 杯子里面没有水 thiếu cụm số lượng, 医生让我在家休息 thiếu tân ngữ thứ hai.
+  const { FORM } = require('../tools/build-grammar.js'), plus = g.filter(r => r['nội dung'].includes('+') && r.drills.length); assert.equal(plus.length, 16); assert.deepEqual(at(1, 55).drills, []); assert.deepEqual(at(2, 66).drills.map(d => d.zh), ['他请同事看电影。']);
+  for (const [k, yes, no] of [['1.55', '桌子上面有两个电脑', '杯子里面没有水'], ['1.55', '银行旁边有一个超市', '杯子里面有水'], ['1.58', '老师给我们三本书', '给我一个杯子'], ['2.66', '他请同事看电影', '医生让我在家休息'], ['2.62', '这个比那个贵一点儿', '这个比那个贵'], ['3.81', '哥哥唱歌唱得不好听', '哥哥唱得不好听'], ['2.52', '我的字写得不漂亮', '我写字']]) { assert.ok(FORM[k].test(yes), k + yes); assert.ok(!FORM[k].test(no), k + no); }
+  const T5 = world(); T5.LESSONS.find(l => l.id === 'hsk2-1').grammar[1].bt.zh = '我 给 妹妹 苹果。'; assert.ok(audit(T5.LESSONS).bad.some(b => /HSK 1 mục 58: .*thiếu thành phần/.test(b)));
   const T = world(); T.LESSONS.find(l => l.id === 'hsk3-23').compare = []; assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
   const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '我 想 点 菜 什么的。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 2 mục 41/.test(b)));
+});
+test('số mục và số thẻ không lẫn: 614 mục có thẻ nằm trên 613 thẻ, 12 mục giảng bổ sung; 77 mục HSK 1 chưa có thẻ riêng, 6 mục đã giảng', () => {
+  const rows = match(world(T => frozen(1)(T)).LESSONS), card = rows.filter(r => r.card); assert.equal(card.length, 614); assert.equal(new Set(card.map(r => r.card.zh)).size, 613); assert.equal(rows.filter(r => r.st === 'ke').length, 12); assert.deepEqual(card.filter(r => r.card.zh === '花').map(r => r.word), ['花1', '花2']);
+  const no = rows.filter(r => r.level === 1 && !r.card); assert.equal(no.length, 77); assert.deepEqual(no.filter(r => r.st === 'ke').map(r => r.word).sort(), ['边', '不要', '们', '你们', '他们', '有点儿'].sort());
+  assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('| HSK 3 | 1000 | 614 | 613 | 12 | 626 |')); assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes('| HSK 3 | 1.000 | 614 | 613 | 12 | 626 |'));
+  for (const f of ['CHANG_1_1', 'KE_HOACH', 'ANH_HUONG_CHUYEN_TU']) assert.ok(!/614 thẻ|77 mục HSK 1 cần bổ sung|HSK 1 trang chưa có/.test(read(`docs/hsk-3-0/${f}.md`)), f);
 });
 test('ảnh hưởng của chặng 2: đúng 61 từ, 19 bài, 8 bài thiếu; bản đề xuất bù đủ mà không hạ mức tối thiểu', () => {
   const { impact, agree, baseline, LIMIT, ALL } = require('../tools/plan-moves.js'), x = impact(), doc = read('docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md'); assert.deepEqual(x.bad, []);
   // Ba nhóm khóa theo nghĩa trên bản mốc, khớp với kết quả đối chiếu từng nghĩa.
   assert.deepEqual(agree(baseline()), { bad: [], spare: 80 }); assert.deepEqual([x.up.length, x.table.length, x.add.length, x.fresh.length, x.fills.length, new Set(x.fills.map(m => m.to)).size], [61, 19, 77, 10, 28, 8]);
-  assert.ok(x.add.some(m => m.name === '只 zhī' && m.to === 'bai-15')); assert.ok(!x.up.some(m => m.zh === '只')); for (const t of ['| Chuyển thẻ đang có lên HSK 1 | 61 thẻ | 19 bài cũ |', '| Mục HSK 1 trang chưa có | 77 mục | 10 bài mới |', '| Từ HSK 2 bù cho bài bị thiếu | 28 từ | 8 bài HSK 2 |']) assert.ok(doc.includes(t), t);
+  assert.ok(x.add.some(m => m.name === '只 zhī' && m.to === 'bai-15')); assert.ok(!x.up.some(m => m.zh === '只')); for (const t of ['| Chuyển thẻ đang có lên HSK 1 | 61 thẻ | 19 bài cũ |', '| Mục HSK 1 chưa có thẻ riêng | 77 mục, trong đó 6 mục đã giảng bổ sung | 10 bài mới |', '边 (hsk3-21), 不要 (hsk3-7), 们 (bai-12), 你们 (bai-12), 他们 (bai-12), 有点儿 (hsk3-5)', '| Từ HSK 2 bù cho bài bị thiếu | 28 từ | 8 bài HSK 2 |']) assert.ok(doc.includes(t), t);
   // Nội dung đổi thì danh sách không trôi theo: chuyển hẳn 晚上 đi, danh sách vẫn thế, còn bố cục mới bị báo lệch.
   const T = world(T => move(T, '晚上', 'bai-6')); assert.ok(impact(T.LESSONS).bad.some(b => /晚上/.test(b))); assert.equal(impact().up.length, 61);
   assert.deepEqual([x.up.length, x.table.length], [G.impact.words, G.impact.lessons]); assert.deepEqual(Object.fromEntries(x.table.filter(t => t.low).map(t => [t.id, t.after])), G.impact.low);
