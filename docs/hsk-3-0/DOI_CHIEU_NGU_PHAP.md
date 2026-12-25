@@ -23,7 +23,7 @@ Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ 
 | HSK 3 | 96 | 24 | 0 | 9 | 29 | 34 |
 | Cộng | 244 | 125 | 10 | 14 | 45 | 50 |
 
-Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mục đó, do người ghi bảng chọn cho từng mục. Phần giảng có câu luyện nhưng câu ấy luyện điểm khác thì ghi “Chưa có bài tập riêng”. Mục gồm nhiều từ có thể mới luyện một vài từ. “Câu hỏi về từ” nghĩa là chỉ có câu hỏi nghĩa và mặt chữ của thẻ.
+Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mục đó, do người ghi bảng chọn cho từng mục. Phần giảng có câu luyện nhưng câu ấy luyện điểm khác thì ghi “Chưa có bài tập riêng”. Mục gồm nhiều từ có thể mới luyện một vài từ. Bài tập không được nằm ở cấp cao hơn mục, trừ mục có chỗ giảng ở cấp cao hơn. “Câu hỏi về từ” nghĩa là chỉ có câu hỏi nghĩa và mặt chữ của thẻ.
 
 ## HSK 1
 
@@ -44,7 +44,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 13 | 借用名量词：杯 | Đã giảng | bai-16: phần giảng “Đếm đồ uống: 杯” | bai-16: 我要一杯茶。 | bai-16: 我要一杯水和两杯茶。 | Thẻ 杯 ở hsk2-5 |
 | 14 | 时量词：日、号、岁、点、分、年、天 | Đã giảng | bai-13: phần giảng “Đếm số ngày: 天”<br>bai-22: phần giảng “Đọc năm và ngày tháng đầy đủ”<br>bai-4: thẻ 岁 “tuổi”<br>bai-6: thẻ 点 “giờ (trên đồng hồ)”<br>bai-6: thẻ 分 “phút”<br>bai-6: thẻ 号 “ngày (trong tháng)”<br>bai-6: thẻ 年 “năm (mười hai tháng)”<br>bai-12: thẻ 日 “ngày (viết ngày tháng)” | bai-13: 我想休息两天。 | bai-4: 她八岁，不是九岁。<br>bai-13: 我想在北京住五天。 |  |
 | 15 | 程度副词：非常、很、太、真、有（一）点儿 | Đã giảng | bai-10: phần giảng “Câu tả: 很 + tính từ”<br>bai-16: phần giảng “Hơi…: 有点儿”<br>bai-21: phần giảng “Khen, kêu lên: 真, 太…了”<br>bai-8: thẻ 太 “quá, lắm” | bai-21: 今天非常冷。 | bai-16: 今天的菜有点儿少。<br>bai-21: 雪真漂亮！ |  |
-| 16 | 范围副词：都1 | Đã giảng | bai-3: thẻ 都 “đều” | bai-3: 他们都是越南人。 | hsk2-4: 我的儿子和女儿都不喝牛奶。 | Giảng kỹ thêm ở hsk2-4 |
+| 16 | 范围副词：都1 | Đã giảng | bai-3: thẻ 都 “đều”<br>bai-18: phần giảng “Ai cũng: 都” | bai-18: 大家都喜欢她。 | bai-18: 他们都不喝牛奶。 | Gặp lại ở hsk2-4 |
 | 17 | 时间副词：在、正在 | Đã giảng | bai-11: phần giảng “Đang làm gì: 在”<br>bai-20: phần giảng “Ngay lúc này đang: 正在 … 呢” | bai-20: 我正在打电话。 | bai-11: 妈妈在买衣服。<br>bai-20: 他正在打电话呢。 |  |
 | 18 | 频率副词：再1 | Đã giảng | bai-20: phần giảng “Lần nữa, lúc khác hãy: 再”<br>bai-20: thẻ 再 “rồi hãy; lại, nữa” | bai-20: 我明天再问老师。 | bai-20: 你明天再来吧。 |  |
 | 19 | 关联副词：还1、也 | Đã giảng | bai-1: thẻ 也 “cũng”<br>bai-21: phần giảng “Kể thêm: … ， 还 …”<br>bai-20: thẻ 还 “còn, vẫn còn; thêm” | bai-20: 你还要什么？ | bai-21: 她有哥哥，还有妹妹。 | Phân biệt 还 và 也 ở hsk2-15 |
@@ -55,13 +55,13 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 24 | 结构助词：的1 | Đã giảng | bai-5: phần giảng “Của ai: 的” | bai-5: 李华的妈妈是医生。 | bai-5: 李华的妈妈是医生。 |  |
 | 25 | 动态助词：了1 | Đã giảng | bai-19: phần giảng “Việc đã làm: động từ + 了” | bai-19: 我买了一个新手机。 | bai-19: 他今天喝了三杯茶。 |  |
 | 26 | 语气助词：吧1、了2、吗、呢1、呢2、呢3 | Đã giảng | bai-1: phần giảng “Đặt câu hỏi với 吗”<br>bai-1: thẻ 呢 “còn … thì sao? (hỏi ngược lại)”<br>bai-19: phần giảng “Đã khác trước: 了 ở cuối câu”<br>bai-19: phần giảng “Đâu rồi?: danh từ + 呢”<br>bai-20: phần giảng “Chỉ cần 呢 cũng là “đang””<br>bai-20: phần giảng “Mời, khuyên, bảo đừng: 请, 吧, 不要” | bai-19: 我的车呢？ | bai-1: 你们好吗？<br>bai-19: 我儿子十岁了。<br>bai-19: 我的杯子呢？<br>bai-20: 妹妹写字呢。 | Đề cương không ghi ví dụ cho 呢1, 呢2, 呢3. Trang có ba cách dùng: “còn … thì sao”, “đâu rồi”, “đang” |
-| 27 | 喂 | Đã giảng | bai-11: thẻ 喂 “alô” | bai-11: 喂，你好！ | Câu hỏi về từ | Một từ duy nhất, luyện bằng câu hỏi về từ |
+| 27 | 喂 | Đã giảng | bai-11: thẻ 喂 “alô”<br>bai-19: phần giảng “Nghe điện thoại: 喂” | bai-11: 喂，你好！ | bai-19: 喂，你在家吗？ |  |
 | 28 | 基本结构类型：联合短语 | Đã giảng | bai-7: thẻ 和 “và; với” | bai-7: 我要水和苹果。 | bai-16: 我要一杯水和两杯茶。 | Cụm ghép với 和 |
 | 29 | 基本结构类型：偏正短语 | Đã giảng | bai-5: phần giảng “Của ai: 的”<br>bai-8: phần giảng “Lượng từ: từ dùng để đếm” | bai-5: 我的名字 | bai-5: 李华的妈妈是医生。<br>bai-8: 这件衣服很贵。 |  |
 | 30 | 基本结构类型：动宾短语 | Đã giảng | bai-7: phần giảng “Muốn: 想 và 要”<br>bai-10: phần giảng “Thích làm gì: 喜欢” | bai-7: 我要喝茶。 | bai-7: 妈妈不想吃米饭。 |  |
-| 31 | 基本结构类型：主谓短语 | Đã giảng | bai-10: phần giảng “Câu tả: 很 + tính từ” | bai-10: 今天很冷。 | hsk3-13: 弟弟耳朵疼。 |  |
-| 32 | 其他结构类型：数量短语 | Đã giảng | bai-8: phần giảng “Lượng từ: từ dùng để đếm” | bai-8: 三本书 | hsk2-5: 来三杯茶。 |  |
-| 33 | 其他结构类型：介宾短语 | Đã giảng | bai-9: phần giảng “Ở đâu, đi đâu” | bai-12: 我在北京工作。 | hsk2-14: 出门向左走。 |  |
+| 31 | 基本结构类型：主谓短语 | Đã giảng | bai-10: phần giảng “Câu tả: 很 + tính từ” | bai-10: 今天很冷。 | bai-10: 衣服不贵。 |  |
+| 32 | 其他结构类型：数量短语 | Đã giảng | bai-8: phần giảng “Lượng từ: từ dùng để đếm”<br>bai-16: phần giảng “Đếm đồ uống: 杯” | bai-8: 三本书 | bai-15: 妈妈给弟弟三个苹果。<br>bai-16: 我要一杯水和两杯茶。 |  |
+| 33 | 其他结构类型：介宾短语 | Đã giảng | bai-9: phần giảng “Ở đâu, đi đâu”<br>bai-13: phần giảng “Vào lúc nào: 在 + thời gian”<br>bai-18: phần giảng “Tốt với ai: 对” | bai-12: 我在北京工作。 | bai-13: 我姐姐在晚上学习。<br>bai-18: 男朋友对她很好。 |  |
 | 34 | 其他结构类型：方位短语 | Đã giảng | bai-14: phần giảng “Trên bàn, dưới ghế: 上, 下, 里, 外, 前, 后”<br>bai-14: phần giảng “Thêm 边 để chỉ phía” | bai-14: 我的电脑在桌子上。 | bai-14: 猫在椅子下。 |  |
 | 35 | 名词、代词或名词性短语作主语 | Đã giảng | bai-2: phần giảng “Nói tên với 叫, nói “là” với 是” | bai-2: 我是学生。 | bai-5: 李华的妈妈是医生。 |  |
 | 36 | 名词、代词、数词或数量短语作谓语 | Đã giảng | bai-4: phần giảng “Hỏi tuổi: 几岁 hay 多大”<br>bai-6: phần giảng “Thời gian đứng trước động từ” | bai-6: 今天五月七号，星期三。 | bai-4: 她八岁，不是九岁。 |  |
@@ -76,7 +76,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 45 | 单句：非主谓句 | Đã giảng | bai-21: phần giảng “Câu không có chủ ngữ” | bai-21: 下雪了！ | bai-21: 下雪了。 |  |
 | 46 | 陈述句 | Đã giảng | bai-2: phần giảng “Nói tên với 叫, nói “là” với 是” | bai-2: 我叫阮明。 | bai-2: 阮明是学生。 |  |
 | 47 | 疑问句：是非问句 | Đã giảng | bai-1: phần giảng “Đặt câu hỏi với 吗” | bai-1: 李华好吗？ | bai-1: 你们好吗？ |  |
-| 48 | 疑问句：特指问句 | Đã giảng | bai-2: phần giảng “Nói tên với 叫, nói “là” với 是”<br>bai-9: phần giảng “Ở đâu, đi đâu” | bai-9: 医院在哪儿？ | hsk3-2: 这条裤子多长？ |  |
+| 48 | 疑问句：特指问句 | Đã giảng | bai-2: phần giảng “Nói tên với 叫, nói “là” với 是”<br>bai-9: phần giảng “Ở đâu, đi đâu”<br>bai-15: phần giảng “Những cái này, những cái nào: 些” | bai-9: 医院在哪儿？ | bai-15: 你想买哪些书？<br>bai-17: 第四个字怎么读？ |  |
 | 49 | 疑问句：正反问句 | Đã giảng | bai-21: phần giảng “Có … không?: từ + 不 + chính từ đó” | bai-21: 你去不去电影院？ | bai-21: 你唱不唱歌？ |  |
 | 50 | 祈使句 | Đã giảng | bai-20: phần giảng “Mời, khuyên, bảo đừng: 请, 吧, 不要” | bai-20: 你休息吧。 | bai-20: 不要看我的书。 |  |
 | 51 | 感叹句 | Đã giảng | bai-21: phần giảng “Khen, kêu lên: 真, 太…了” | bai-21: 你唱的歌太好听了！ | bai-21: 雪真漂亮！ |  |
@@ -121,7 +121,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 15 | 范围副词：一起 | Đã giảng | hsk2-9: phần giảng “Rủ nhau: 一起…吧” | hsk2-9: 我们一起喝茶吧。 | hsk2-9: 周末我们一起跑步吧。<br>hsk2-12: 弟弟跟爸爸一起看电视。 |  |
 | 16 | 时间副词：还2、已经、有时（候）、快、快要、正 | Giảng chưa đủ | hsk2-15: phần giảng “Còn, thêm nữa: 还”<br>hsk2-10: thẻ 已经 “đã … rồi”<br>hsk2-2: thẻ 有时 “có lúc, đôi khi” | hsk2-10: 我已经吃了。 | hsk2-15: 爸爸还没回家。 | Thiếu 快 (sắp), 正. 快要 mới nhắc ở hsk3-12 |
 | 17 | 频率副词：常、经常 | Giảng chưa đủ | hsk2-9: thẻ 常常 “thường, hay”<br>hsk3-23: thẻ 经常 “thường xuyên” | hsk2-9: 她常常去超市。 | Câu hỏi về từ | Thiếu 常 đứng một mình |
-| 18 | 否定副词：别 | Đã giảng | hsk2-16: thẻ 别 “đừng” | hsk2-16: 别看手机了！ | hsk3-10: 别买了，太贵了！ | Giảng kỹ thêm ở hsk3-10 |
+| 18 | 否定副词：别 | Đã giảng | hsk2-16: thẻ 别 “đừng” | hsk2-16: 别看手机了！ | Câu hỏi về từ | Giảng kỹ thêm và có câu luyện ở hsk3-10 |
 | 19 | 关联副词：再2、就1 | Giảng muộn | hsk2-14: phần giảng “Xong việc này rồi hãy: 再”<br>hsk3-7: phần giảng “Nếu … thì …: 如果…就…”<br>hsk3-18: phần giảng “Hễ … là …: 一…就…” | hsk2-14: 先看菜单，再点菜。 | hsk2-14: 先买票，再进门。<br>hsk3-7: 如果不忙，我就跟你一起去。<br>hsk3-18: 他一下课就去踢足球。 | 再 đúng cấp, 就 nối hai vế ở HSK 3 |
 | 20 | 语气副词：都2、就2、还是1 | Chưa có |  |  |  | Chưa có 都 nghĩa “đã”, 就 nhấn mạnh, 还是 khuyên chọn |
 | 21 | 引出时间、处所：从1 | Đã giảng | hsk2-2: phần giảng “Từ … đến …: 从…到…” | hsk2-2: 我从八点到五点上班。 | hsk2-2: 他每天从九点到十一点看书。 |  |
@@ -132,7 +132,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 26 | 引出对象：跟1 | Đã giảng | hsk2-12: phần giảng “Cùng với ai: 跟…一起” | hsk2-12: 我跟同学一起学习。 | hsk2-12: 弟弟跟爸爸一起看电视。 |  |
 | 27 | 引出原因：因为1 | Giảng chưa đủ | hsk2-7: thẻ 因为 “bởi vì”<br>hsk3-4: phần giảng “Vì … nên …: 因为…所以…” | hsk2-7: 我不想去，因为今天太冷了。 | Chưa có bài tập riêng | Thiếu 因为 + danh từ, mới có 因为 + câu |
 | 28 | 连接词或短语：跟2 | Giảng chưa đủ | hsk3-23: bảng “跟, 和, 对, 给” | hsk3-23: 我和同事都喜欢体育。 | Chưa có bài tập riêng | Có nói 跟 và 和 thay nhau được, chưa có câu 跟 nối hai danh từ |
-| 29 | 连接分句或者句子：但、但是、那、虽然、还是2、因为2、所以 | Giảng chưa đủ | hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-9: phần giảng “A hay B: 还是”<br>hsk2-7: thẻ 因为 “bởi vì”<br>hsk2-7: thẻ 所以 “cho nên”<br>hsk2-15: thẻ 虽然 “tuy, mặc dù (không phải “tuy nhiên”)”<br>bai-8: thẻ 那 “kia, đó; vậy thì” | hsk2-15: 我想去旅游，但是太忙了。 | hsk2-9: 你坐地铁还是坐出租车？<br>hsk2-15: 这个宾馆很漂亮，但是很远。<br>hsk3-4: 因为忘带钱了，所以我没买。<br>hsk3-27: 虽然房间很小，但是很干净。 | Thiếu 但 đứng một mình |
+| 29 | 连接分句或者句子：但、但是、那、虽然、还是2、因为2、所以 | Giảng chưa đủ | hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-9: phần giảng “A hay B: 还是”<br>hsk2-7: thẻ 因为 “bởi vì”<br>hsk2-7: thẻ 所以 “cho nên”<br>hsk2-15: thẻ 虽然 “tuy, mặc dù (không phải “tuy nhiên”)”<br>bai-8: thẻ 那 “kia, đó; vậy thì” | hsk2-15: 我想去旅游，但是太忙了。 | hsk2-9: 你坐地铁还是坐出租车？<br>hsk2-15: 这个宾馆很漂亮，但是很远。 | Thiếu 但 đứng một mình. 因为, 虽然 có câu luyện ở hsk3-4, hsk3-27 |
 | 30 | 结构助词：得、地 | Giảng muộn | hsk2-17: phần giảng “Làm hay, làm dở: 得”<br>hsk3-26: phần giảng “Làm một cách …: 地” | hsk2-17: 老师说得很慢。 | hsk2-17: 哥哥唱歌唱得不好听。<br>hsk3-26: 她高兴地回答我。 | 得 đúng cấp, 地 ở HSK 3 |
 | 31 | 动态助词：过 | Đã giảng | hsk2-10: phần giảng “Đã từng: 过” | hsk2-10: 你去过中国吗？ | hsk2-10: 你吃过中国菜吗？ |  |
 | 32 | 动态助词：着 | Đã giảng | hsk2-16: phần giảng “Trạng thái kéo dài: 着” | hsk2-16: 他穿着黑西服。 | hsk2-16: 她坐着看书。 |  |
@@ -155,12 +155,12 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 49 | 趋向补语1：简单趋向补语的趋向意义用法：动词+来/去 | Giảng muộn | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 外面很冷，快进来吧。 | Chưa có bài tập riêng | Mới có bảng phân biệt, chưa có bài tập |
 | 50 | 趋向补语1：简单趋向补语的趋向意义用法：动词+上/下/进/出/过/回 | Chưa có |  |  |  |  |
 | 51 | 趋向补语1：复合趋向补语的趋向意义用法：动词+出来/出去/过来/过去/回来/回去/进来/进去/起来/上来/上去/下来/下去 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 老师来了，大家都站起来了。 | Chưa có bài tập riêng | Mới giảng hướng lên của 起来 (站起来). Thiếu 出来, 出去, 回来, 回去, 上来, 下去… |
-| 52 | 状态补语1：动词+得+形容词性短语 | Đã giảng | hsk2-17: phần giảng “Làm hay, làm dở: 得” | hsk2-17: 他唱歌唱得很好听。 | hsk2-17: 哥哥唱歌唱得不好听。<br>hsk3-11: 我的字写得不漂亮。 |  |
+| 52 | 状态补语1：动词+得+形容词性短语 | Đã giảng | hsk2-17: phần giảng “Làm hay, làm dở: 得” | hsk2-17: 他唱歌唱得很好听。 | hsk2-17: 哥哥唱歌唱得不好听。 |  |
 | 53 | 数量补语2：表示动作持续的时间 | Đã giảng | hsk2-6: phần giảng “Mất bao lâu”<br>hsk2-17: phần giảng “Bao nhiêu lần, bao lâu” | hsk2-17: 我们玩了两个小时。 | hsk2-17: 我们休息了一个小时。 |  |
 | 54 | 数量补语2：形容词+数量补语 | Đã giảng | hsk2-11: phần giảng “Hơn: 比” | hsk2-11: 姐姐比我大三岁。 | Chưa có bài tập riêng |  |
 | 55 | 单句：主谓句4：主谓谓语句 | Giảng muộn | hsk3-13: phần giảng “Đau ở đâu” | hsk3-13: 我腿疼。 | hsk3-13: 弟弟耳朵疼。 |  |
 | 56 | 疑问句：用“还是”连接的选择问句 | Đã giảng | hsk2-9: phần giảng “A hay B: 还是” | hsk2-9: 你今天去还是明天去？ | hsk2-9: 你坐地铁还是坐出租车？ |  |
-| 57 | 用“别”的祈使句 | Đã giảng | hsk2-16: thẻ 别 “đừng” | hsk2-16: 别看手机了！ | hsk3-10: 别买了，太贵了！ | Giảng kỹ thêm ở hsk3-10 |
+| 57 | 用“别”的祈使句 | Đã giảng | hsk2-16: thẻ 别 “đừng” | hsk2-16: 别看手机了！ | Câu hỏi về từ | Giảng kỹ thêm và có câu luyện ở hsk3-10 |
 | 58 | “是”字句2：表示说明或特征 | Mới gặp |  | hsk2-8: 他的西服是新的。 |  | Chưa giảng 是 nêu đặc điểm |
 | 59 | “有”字句2：表示达到 | Chưa có |  |  |  |  |
 | 60 | 存现句2：处所+动词+着(+数量短语)+名词 | Chưa có |  |  |  |  |
@@ -172,7 +172,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 66 | 兼语句1：表使令：主语+请/叫/让……+宾语1+动词+宾语2 | Giảng chưa đủ | hsk3-6: phần giảng “Để ai, bảo ai làm gì: 让”<br>hsk3-8: phần giảng “Mời ai làm gì: 请” | hsk3-8: 我请你喝茶。 | hsk3-8: 他请同事看电影。 | Thiếu 叫. 让, 请 giảng ở HSK 3. Câu luyện của 让 là 医生让我在家休息, không có tân ngữ thứ hai, nên không tính |
 | 67 | 双宾语句2：主语+动词+给+宾语1+宾语2 | Chưa có |  |  |  |  |
 | 68 | 选择复句：（是）……，还是…… | Đã giảng | hsk2-9: phần giảng “A hay B: 还是” | hsk2-9: 你坐地铁还是坐出租车？ | hsk2-9: 你坐地铁还是坐出租车？ |  |
-| 69 | 转折复句：虽然……，但是…… | Đã giảng | hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-15: thẻ 虽然 “tuy, mặc dù (không phải “tuy nhiên”)” | hsk2-15: 虽然很忙，但是我每天都看报纸。 | hsk3-27: 虽然房间很小，但是很干净。 | Phần thêm của hsk2-15 đã giảng, học kỹ ở hsk3-27 |
+| 69 | 转折复句：虽然……，但是…… | Đã giảng | hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-15: thẻ 虽然 “tuy, mặc dù (không phải “tuy nhiên”)” | hsk2-15: 虽然很忙，但是我每天都看报纸。 | Chưa có bài tập riêng | Phần thêm của hsk2-15 đã giảng, học kỹ và có câu luyện ở hsk3-27 |
 | 70 | 因果复句：因为……，所以…… | Giảng muộn | hsk3-4: phần giảng “Vì … nên …: 因为…所以…” | hsk3-4: 因为堵车，所以我迟到了。 | hsk3-4: 因为忘带钱了，所以我没买。 |  |
 | 71 | 紧缩复句：一……就…… | Giảng muộn | hsk3-18: phần giảng “Hễ … là …: 一…就…” | hsk3-18: 我一下班就回家。 | hsk3-18: 他一下课就去踢足球。 |  |
 | 72 | 持续态：动词+着：表示状态的持续 | Đã giảng | hsk2-16: phần giảng “Trạng thái kéo dài: 着” | hsk2-16: 门开着。 | hsk2-16: 她坐着看书。 |  |

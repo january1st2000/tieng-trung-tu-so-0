@@ -326,6 +326,11 @@ TT.addLevel('hsk1', [
         body: '对 ở đây là “với, đối với”, chỉ người mà thái độ hoặc lời nói hướng tới. Cụm 对 + người đứng trước lời nhận xét, ngược với tiếng Việt. Chữ này viết giống 对 nghĩa là “đúng” sẽ học ở bài 20.',
         ex: [['老师 对 我们 很 好。', 'Thầy cô rất tốt với chúng tôi.'], ['她 对 小朋友 很 好。', 'Cô ấy rất tốt với các em nhỏ.']],
       },
+      {
+        title: 'Ai cũng: 都', pattern: 'Những người, vật được nói tới + 都 + (不) động từ',
+        body: '都 là “đều”. Nó đứng sau những người, vật được nói tới và trước động từ. Nói “đều không” thì 不 đứng sau 都: 他们都不去.',
+        ex: [['大家 都 喜欢 她。', 'Mọi người đều thích cô ấy.'], ['我 和 妹妹 都 不 喝 茶。', 'Tôi và em gái đều không uống trà.']],
+      },
     ],
   },
   {
@@ -375,6 +380,11 @@ TT.addLevel('hsk1', [
         title: 'Biết làm và làm được: 会, 能', pattern: '(不) 会 + động từ   /   (不) 能 + động từ',
         body: '会 là biết làm vì đã học: 会说中文, 会开车. 能 là làm được, vì có thời gian hoặc có điều kiện. Người biết lái xe vẫn có lúc phải nói 不能开车.',
         ex: [['她 会 开车。', 'Cô ấy biết lái xe.'], ['今天 太 忙 了， 我 不 能 去 看 电影。', 'Hôm nay bận quá, tôi không đi xem phim được.']],
+      },
+      {
+        title: 'Nghe điện thoại: 喂', pattern: '喂， câu muốn nói',
+        body: '喂 là “alô”. Gọi đi hay nhấc máy đều nói 喂 trước, rồi mới chào hoặc hỏi. Gặp mặt thì chào 你好, không dùng 喂.',
+        ex: [['喂， 你 好！', 'Alô, xin chào!'], ['喂， 李华 在 家 吗？', 'Alô, Lý Hoa có nhà không?']],
       },
     ],
   },

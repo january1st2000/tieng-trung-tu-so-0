@@ -161,6 +161,9 @@ TT.addGrammar({
     ['Nói với ai một câu gì cũng dùng 对 được: 他对我说谢谢.',
       '她 很 好 对 我。', '她 对 我 很 好。', 'Cô ấy rất tốt với tôi.', 'Tiếng Việt nói “tốt với tôi”, tiếng Trung đặt 对我 trước 很好.',
       ['Câu nào có nghĩa “Bạn trai rất tốt với cô ấy”?', '男朋友 对 她 很 好。', 'Bạn trai rất tốt với cô ấy.', '男朋友 很 好 对 她。', '她 对 男朋友 很 好。', '对 đứng trước người được đối xử tốt. Đổi chỗ hai người thì thành cô ấy tốt với bạn trai.']],
+    ['Chỉ có một người, một vật thì không dùng 都. Có cả 也 thì 也 đứng trước: 他们也都是学生.',
+      '都 他们 是 我 的 同学。', '他们 都 是 我 的 同学。', 'Họ đều là bạn cùng lớp của tôi.', 'Tiếng Việt nói “tất cả họ”, tiếng Trung nói 他们 trước rồi mới tới 都.',
+      ['Câu nào có nghĩa “Họ đều không uống sữa”?', '他们 都 不 喝 牛奶。', 'Họ đều không uống sữa.', '他们 不 喝 都 牛奶。', '都 他们 不 喝 牛奶。', '都 đứng sau 他们 và trước 不.']],
   ],
   'bai-19': [
     ['Tả tình trạng hôm qua thì không cần 了: 昨天很冷. Với 是, 在, 喜欢 cũng thường không thêm 了 ngay sau động từ.',
@@ -175,6 +178,9 @@ TT.addGrammar({
     ['Hỏi có làm được không thì dùng 能…吗: 你明天能来吗？ Còn xin phép thì dùng 可以…吗 đã học ở bài 16.',
       '他 说 会 中文。', '他 会 说 中文。', 'Anh ấy biết nói tiếng Trung.', '会 đứng trước động từ 说, giống “biết nói”.',
       ['Câu nào có nghĩa “Hôm nay tôi không đi làm được”?', '我 今天 不 能 去 上班。', 'Hôm nay tôi không đi làm được.', '我 今天 去 不 能 上班。', '我 今天 会 去 上班。', '不能 đứng trước 去: có việc nên không đi được. 会去 là “sẽ đi”, ngược nghĩa.']],
+    ['Người gọi nói 喂 rồi hỏi luôn cũng được: 喂，你在哪儿？',
+      '你 好 喂， 李华 在 吗？', '喂， 你 好， 李华 在 吗？', 'Alô, xin chào, Lý Hoa có đó không?', '喂 mở đầu cuộc gọi nên đứng trước cả lời chào.',
+      ['Bạn gọi điện cho bạn mình. Câu nào đúng để mở đầu?', '喂， 你 在 家 吗？', 'Alô, bạn có ở nhà không?', '你 在 家 喂 吗？', '再见， 你 在 家 吗？', '喂 đứng đầu, khi vừa nối máy. 再见 là lời chào lúc kết thúc.']],
   ],
   'bai-20': [
     ['Nói “không phải đang” thì dùng 没在: 我没在睡觉.',
