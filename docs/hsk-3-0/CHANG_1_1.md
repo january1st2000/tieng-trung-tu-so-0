@@ -93,14 +93,14 @@ Codex xác nhận năm điểm của lần ba đã sửa xong, và tìm ra P0-03
 
 **Cách sửa.** Chụp nguyên chữ cả năm ngăn trước lần ghi đầu tiên. Hỏng ở ngăn nào thì trả lại cả năm ngăn, rồi trả lại mọi khóa đã tạm xóa. Kết quả chỉ có hai khả năng: mọi ngăn cùng mới, hoặc máy không đổi một chữ.
 
-**Mức trống nào thì lưu được?** Với đúng dữ liệu trên, bộ nhớ giả cho kết quả: còn 0 và 10 ký tự thì lưu hỏng, máy không đổi; còn 120 và 300 ký tự thì lưu trọn, nhờ lấy chỗ của bản hoàn tác. Trên trình duyệt thật, mức 0 và 10 cũng lưu hỏng như vậy; mức 120 và 300 được kiểm theo cùng quy tắc trọn hoặc không.
+**Mức trống nào thì lưu được?** Với đúng dữ liệu trên, bộ nhớ giả cho kết quả: còn 0 và 10 ký tự thì lưu hỏng, máy không đổi; còn 120 và 300 ký tự thì lưu trọn, nhờ lấy chỗ của bản hoàn tác (từ lần nghiệm thu thứ sáu không còn làm vậy, xem mục dưới). Trên trình duyệt thật, mức 0 và 10 cũng lưu hỏng như vậy; mức 120 và 300 được kiểm theo cùng quy tắc trọn hoặc không.
 
 **Ba lỗi cùng nhóm, tìm thêm khi sửa, đều có trên `ec1c9d3`:**
 - Nhập sao lưu hỏng giữa chừng thì bản hoàn tác của lần nhập trước bị thay mất. Nay còn nguyên.
 - Từng lưu hỏng, có chỗ lại rồi nhập sao lưu: trang báo thành công nhưng vẫn giữ dữ liệu cũ trong RAM, lần lưu sau đè mất bản vừa nhập. Nay trang theo bản vừa nhập.
 - Tab này lưu hỏng, tab kia lưu được: khi có chỗ lại, tab này đè mất phần của tab kia. Nay gộp phần của cả hai.
 
-**Đánh đổi cần biết.** Khi thiếu chỗ mà bỏ bản hoàn tác là đủ để lưu, trang vẫn bỏ bản đó để giữ bài vừa làm, như trước. Trước đây trang im lặng, nay báo “sắp hết chỗ”. Khi lưu hỏng thì bản hoàn tác không bao giờ mất.
+**Đánh đổi của bản này, đã bỏ ở lần thứ sáu.** Khi thiếu chỗ mà bỏ bản hoàn tác là đủ để lưu, trang vẫn bỏ bản đó để giữ bài vừa làm.
 
 **Kiểm thử thêm:** bốn mức 0, 10, 120, 300 ký tự, có và không có bản hoàn tác; lần lượt từng ngăn trong năm ngăn không ghi được; quét 301 mức trống từ 0 đến 900 ký tự; và cả luồng trên trang với bộ nhớ thật của ba trình duyệt.
 
@@ -130,6 +130,29 @@ QA này chạy trên `ec1c9d3`. P0-03 đã sửa ở `c72f158`, xem mục trên.
 **P2-03.** Nghĩa do AI soạn, so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT). Năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Chưa có giáo viên duyệt. Câu mẫu, âm thanh, cách viết của 105 mục là việc của chặng 2, chưa làm.
 
 **QA của Codex chạy trên bản này**, từ bản chép riêng, không sửa: `academic.js` không còn lỗi; `data.test.js` 12 trên 12; `audit.test.js` 14 trên 14; `audit.js` thường và mô phỏng đều không có lỗi, còn 297 mục cần người xem; `quota-browser.js` trên Chromium 17 trên 17, gồm `two-tabs`. Chưa chạy `quota-browser.js` trên Firefox và WebKit của Playwright, vì máy này không có; hai trình duyệt đó dùng ca tương đương trong `tests/regress-browser.js`.
+
+## Lần nghiệm thu thứ sáu của Codex (QA `28de4c4`, chạy trên `30ea063`)
+
+P0-04, P1-03, P2-03 đã được xác nhận. P0-03 còn một chỗ: `store.save` tự xóa `tieng-trung-truoc-khi-nhap` để lấy chỗ, nên khi còn 120 hoặc 300 ký tự thì lưu được bài mới mà mất bản hoàn tác. Đúng, tái hiện được trên `30ea063`.
+
+**Cách sửa.** Bỏ hẳn việc lấy chỗ của bản hoàn tác. Bản này chỉ mất khi người học bấm hoàn tác, hoặc được thay khi nhập một bản sao lưu khác.
+
+| Còn trống | Trước (`30ea063`) | Sau |
+|---|---|---|
+| 0, 2, 10 ký tự | Lưu hỏng, máy không đổi, còn bản hoàn tác | Như trước |
+| 120, 300 ký tự | Lưu được, mất bản hoàn tác | Không lưu được, máy không đổi một chữ, còn bản hoàn tác. Bài mới nằm trong RAM, trang báo, sao lưu tải về có đủ |
+| 2.000 ký tự | Lưu được, còn bản hoàn tác | Như trước |
+
+Ba trình duyệt với bộ nhớ thật cho cùng kết quả ở cả sáu mức.
+
+**Kiểm thử.** `ROOM` thêm mức 2 và 2.000. Điều kiện cho phép mất bản hoàn tác khi lưu thành công được thay bằng kiểm bản đó nguyên từng chữ, cả khi lưu được lẫn khi hỏng, rồi hoàn tác thật để xem có về đúng bài 1. Quét 401 mức trống từ 0 đến 2.000 ký tự. Thêm ca máy còn phiên đã xong, bản cất đời đầu và lịch sử dài: được dọn các thứ đó, không được dọn bản hoàn tác. Trên `30ea063`, 3 phép thử tính toán và ca trên Chromium trượt như mong đợi.
+
+**Đánh đổi cần biết.**
+- Bản hoàn tác nằm lại tới khi người học bấm hoàn tác hoặc nhập bản khác, nên máy gần đầy sẽ báo hết chỗ sớm hơn. Trang chưa có nút để tự bỏ bản này.
+- Khi thiếu chỗ, trang vẫn dọn phiên đã làm xong, bản cất của phiên bản đầu (`tieng-trung-v1-goc`) và lịch sử cũ như trước.
+- Bấm hoàn tác lúc máy vẫn đầy thì trang từ chối và báo hết chỗ, vì cần chỗ cất dữ liệu hiện tại. Không ngăn nào đổi, bản hoàn tác vẫn còn để bấm lại khi có chỗ.
+
+**QA `28de4c4` chạy trên bản này**, từ bản chép riêng, không sửa: `data.test.js` 18 trên 18 khi mô phỏng, 17 trên 17 khi không; `audit.test.js` 14 trên 14; `run-all.test.js` 4 trên 4; `academic.js` 0 lỗi; `audit.js` thường và mô phỏng đều không có lỗi; `quota-browser.js` trên Chromium 18 trên 18.
 
 ## Số liệu trước và sau
 
@@ -188,11 +211,12 @@ Các cảnh báo còn lại, đã đọc từng dòng trừ ba nhóm lệch cấ
 
 | Bộ | Kết quả |
 |---|---|
-| `npm test` | 219 trên 219 |
+| `npm test` | 220 trên 220 |
 | Màn hình, bản thường | 90 trên 90 |
 | Màn hình, bản đóng gói | 90 trên 90. Hai ca âm thanh có giới hạn giờ từng trượt khi máy tải nặng: một ca quá giờ, một ca đếm dư một tiếng. Chạy lại trọn bộ, mỗi lượt hai phần, thì đạt đủ |
 | Ghi âm | 15 trên 15 khi chạy riêng. Lần trước có việc khác chạy cùng thì trượt 2 |
 | Hồi quy trên Chromium, Firefox, WebKitGTK | 29 trên 29 ở mỗi trình duyệt, gồm bốn ca P0 với bộ nhớ thật của trình duyệt. Lần này ca ghi âm 3.2 trên WebKitGTK đạt, nhưng ở lần trước nó chập chờn: chạy riêng năm lần thì trượt một lần, ở cả `ec1c9d3` lẫn bản này. Chưa rõ nguyên nhân |
+| Phép thử P0-03 của lần sáu chạy trên mã của `30ea063` | Trượt như mong đợi: 3 phép thử tính toán và 1 ca trên Chromium |
 | Phép thử của lần năm chạy trên mã của `c72f158` | Trượt như mong đợi: 4 phép thử về hai tab (một trong đó chỉ trượt vì hàm mới chưa có), 2 phép thử về P1-03 và P2-03, và ca hai tab trên Chromium |
 | Phép thử P0-03 chạy trên mã của `ec1c9d3` | Trượt như mong đợi: 4 phép thử tính toán và 1 ca trên Chromium |
 | Dữ liệu tạo bằng `d87b444` rồi mở bằng nhánh này | Không khóa nào mất hay đổi, thêm một ngăn điểm. Lượt thi xong, lượt thi dở, bài dở, ghi chú, yêu thích còn đủ |

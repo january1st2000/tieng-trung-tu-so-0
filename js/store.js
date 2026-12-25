@@ -172,7 +172,7 @@
       let texts = write(store.state), less = false, held = null; const gone = [];
       try { held = BOXES.map(k => storage.getItem(k)); } catch { /* bị chặn */ }
       const take = k => { const v = storage.getItem(k); if (v !== null) { storage.removeItem(k); gone.push([k, v]); } };
-      // Hết dung lượng thì bỏ bớt phiên không còn dở dang, rồi tới bản cất cũ, rồi tới lịch sử cũ. Phiên đang làm dở không bao giờ bị bỏ.
+      // Hết dung lượng thì bỏ bớt phiên không còn dở dang, rồi tới bản cất của phiên bản đầu, rồi tới lịch sử cũ. Phiên đang làm dở và bản hoàn tác (BACK) không bao giờ bị bỏ: thiếu chỗ thì phần mới nằm trong RAM và trang báo.
       // Bỏ hết mà vẫn không ghi được thì trả lại nguyên các ngăn và những gì đã bỏ. RAM giữ bản mới nhất, lịch sử trong RAM cũng không bị cắt.
       for (let step = 0; ; ) try {
         BOXES.forEach((k, i) => { if (texts[i] === base[i]) return; if (storage.getItem(k) !== texts[i]) storage.setItem(k, texts[i]); was[i] = texts[i]; });
@@ -184,7 +184,7 @@
           if (held) { putBack(storage, BOXES.map((k, i) => [k, held[i]])); was = held; }
           putBack(storage, gone); store.full = !!storage; store.persistent = false; runs.tell?.(); return false;
         }
-        if (step === 1) { try { take(BACK); take(KEY + '-goc'); } catch { /* bị chặn */ } continue; }
+        if (step === 1) { try { take(KEY + '-goc'); } catch { /* bị chặn */ } continue; }
         const cut = JSON.parse(JSON.stringify(store.state)); trim(cut, LESS); texts = write(cut); less = true;
       }
     };
