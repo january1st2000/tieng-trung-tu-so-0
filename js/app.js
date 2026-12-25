@@ -93,9 +93,11 @@
     const now = level || (nextLesson() || PATH.at(-1)).level;
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${progress().levels.map(v => {
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${v.done === v.all ? 'Đã xong cả cấp' : `Xong ${v.done} trên ${v.all} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${newHsk(now)}${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
+  // Trang đang chuyển từ danh sách HSK cũ sang HSK 3.0. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
+  const newHsk = v => { const x = TT.HSK3?.[v], vn = n => n.toLocaleString('vi-VN'); return !x ? '' : `<p id="hsk-moi">Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). Bài học và đề thi thử ở đây xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. ${x[0] < x[1] ? `Học hết ${levelOf(v).name} trên trang, bạn gặp ${vn(x[0])} trên ${vn(x[1])} từ mà bản mới cần.` : `Từ vựng đã đủ ${vn(x[1])} từ của bản mới.`}</p>`; };
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;

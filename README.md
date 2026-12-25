@@ -1,6 +1,6 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). So với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). Trang đang chuyển dần sang HSK 3.0: kế hoạch ở `docs/hsk-3-0/KE_HOACH.md`, từ và ngữ pháp còn thiếu ở `docs/hsk-3-0/DOI_CHIEU_TU.md` và `DOI_CHIEU_NGU_PHAP.md`. Thêm hoặc chuyển từ xong thì chạy `node tools/build-hsk3.js`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Thi thử HSK
 
@@ -66,6 +66,7 @@ Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ng
 
 ## Nguồn và giấy phép
 
+- Cấp HSK 3.0 của từng từ: danh sách trong `tools/hsk3/words.tsv` lấy từ [hsk3-vocabulary](https://github.com/itsyujay/hsk3-vocabulary) (CC BY 4.0), đã so đủ 1.000 mục với file đề cương gốc của đơn vị tổ chức thi. Trang không chép câu ví dụ hay đề mẫu của đề cương.
 - Giọng đọc từ và âm tiết: [Audio-CMN](https://github.com/hugolpz/audio-cmn/) (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez. Đã cắt khoảng lặng và chỉnh âm lượng; các file này trong `audio/tu` và `audio/am` giữ giấy phép CC BY-SA 4.0.
 - Câu và những từ không có trong Audio-CMN: tổng hợp bằng [Kokoro](https://github.com/hexgrad/kokoro) v1.1-zh (Apache 2.0).
 - Từ 这个 và 吧 dùng giọng Kokoro vì bản thu gốc bị hỏng.
