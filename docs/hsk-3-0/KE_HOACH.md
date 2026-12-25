@@ -1,6 +1,6 @@
 # Kế hoạch chuyển HSK 1 đến 3 sang chuẩn HSK 3.0
 
-Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 đã làm trên nhánh `claude/hsk-3-0-chang-1`, chưa lên trang.** Số liệu dưới đây là số đã tính lại ở chặng 1, theo cả cách đọc của từng chữ.
+Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 đã lên trang. Chặng 1.1 (sửa sau khi Codex đánh giá) nằm trên nhánh `claude/hsk-3-0-chang-1-1`, chờ đánh giá lần hai. Chặng 2 chưa bắt đầu.** Số liệu dưới đây là số tính lại ở chặng 1.1, xét từng nghĩa và từng cách đọc. Việc đã sửa: `CHANG_1_1.md`.
 
 ## Mục tiêu
 Học hết HSK 1, 2, 3 trên trang thì gặp đủ 300, 500, 1.000 từ của đề cương mới, học đủ ngữ pháp ba cấp, và thi thử đúng cấu trúc đề mới. Người đang học không mất tiến độ. Chưa mở sang HSK 4 đến 6.
@@ -18,19 +18,21 @@ Kết quả thi có hiệu lực hai năm. HSK 2 giờ có phần viết, nên c
 
 ## Trang đang ở đâu
 
-| Học hết | Cần | Đã dạy | Tỷ lệ |
-|---|---|---|---|
-| HSK 1 | 300 | 162 | 54,0% |
-| HSK 2 | 500 | 307 | 61,4% |
-| HSK 3 | 1.000 | 615 | 61,5% |
+| Học hết | Cần | Mục có thẻ | Số thẻ riêng biệt | Mục giảng bổ sung | Đã dạy | Tỷ lệ |
+|---|---|---|---|---|---|---|
+| HSK 1 | 300 | 162 | 162 | 3 | 165 | 55,0% |
+| HSK 2 | 500 | 307 | 307 | 3 | 310 | 62,0% |
+| HSK 3 | 1.000 | 614 | 613 | 12 | 626 | 62,6% |
 
-- **385 mục từ chưa có thẻ học**: 77 ở HSK 1, 80 ở HSK 2, 228 ở HSK 3. Có 350 mục trong số này ghép từ chữ người học đã gặp, như 上课, 下课, 男朋友, nên nhẹ hơn học từ mới hoàn toàn.
-- **92 từ đang dạy muộn hơn chuẩn mới**, như 晚上, 可以, 手机 phải lên HSK 1.
+Tỷ lệ này chỉ là độ phủ từ vựng. Nó không nói lên năng lực HSK 3.0.
+
+- **386 mục từ chưa có thẻ riêng**: 77 ở HSK 1 (trong đó 6 mục đã giảng bổ sung), 80 ở HSK 2, 229 ở HSK 3. Trong đó 12 mục đã có lời giảng và câu mẫu trong bài. Có 351 mục trong số này ghép từ chữ người học đã gặp, như 上课, 下课, 男朋友, nên nhẹ hơn học từ mới hoàn toàn.
+- **92 mục có thẻ nhưng dạy muộn hơn chuẩn mới, nằm trên 91 thẻ**: 61 mục (61 thẻ) phải lên HSK 1, như 晚上, 可以, 手机; 31 mục (30 thẻ) phải lên HSK 2. Lệch một vì đề cương tách 花1 “tiêu, tốn” và 花2 “hoa”, còn trang dạy cả hai nghĩa trên cùng một thẻ 花. Ảnh hưởng tới từng bài: `ANH_HUONG_CHUYEN_TU.md`.
 - **110 từ nằm ngoài ba cấp**, như 名片, 职员, 干杯. Giữ lại, ghi là từ mở rộng, vì hội thoại công việc cần tới.
 - Danh sách từng từ: `DOI_CHIEU_TU.md`.
 
-**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Đã soát từng mục với 63 bài: 85 mục có giảng, 21 mục giảng muộn, 90 mục mới có một phần, 48 mục chưa có. Chi tiết ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ:
-- Có dạy nhưng muộn: 有点儿 và câu hỏi A不A phải lên HSK 1; 因为…所以, 虽然…但是, 一…就…, 就要…了 phải lên HSK 2.
+**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Đã soát lại từng mục ở chặng 1.1: 79 mục đã giảng, 38 mục giảng muộn, 55 mục giảng chưa đủ, 21 mục mới gặp trong câu, 51 mục chưa có. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ:
+- Có dạy nhưng muộn: 有点儿 và câu hỏi A不A phải lên HSK 1; 因为…所以, 一…就…, 就要…了 phải lên HSK 2.
 - Chưa giảng đủ ở HSK 2: lặp động từ (看看), đi ra đi vào (出去, 回来, 走进来), 什么的, số ước chừng, “không cao bằng” với 没有.
 - Chưa có ở HSK 3: 看起来, 对…来说, câu hỏi vặn 不是…吗, 不比, 一会儿…一会儿….
 
@@ -54,13 +56,37 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 
 | Chặng | Việc | Xong khi |
 |---|---|---|
-| **1. Nói rõ và khóa chuẩn** | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
-| **2. HSK 1** | Đưa 61 từ lên sớm, thêm 77 từ, ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ. Mỗi mục ngữ pháp có bài dạy. Dữ liệu cũ không mất |
-| **3. HSK 2 và viết chữ** | Đưa 31 từ lên sớm, thêm 80 từ, khoảng 9 bài. Luyện viết 100 chữ | 500 trên 500 từ. Có hai dạng viết của đề mới |
-| **4. HSK 3** | Thêm 228 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ |
-| **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên |
+| **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (chờ đánh giá) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
+| **2. HSK 1** | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
+| **3. HSK 2 và viết chữ** | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
+| **4. HSK 3** | Thêm 229 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
+| **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
 Chặng 1 làm trước vì nhỏ, và người học cần biết ngay trang đang theo chuẩn nào. Sau chặng 2 là lúc nên cho vài người học thật dùng thử rồi mới làm tiếp.
+
+## Tiêu chí nghiệm thu
+
+Chặng 2, 3, 4 phải đạt đủ mọi dòng. Chưa kiểm thì ghi “chưa kiểm”, không ghi đạt.
+
+| Tiêu chí | Đạt khi | Kiểm bằng |
+|---|---|---|
+| Bảo toàn dữ liệu | Mở bản mới bằng dữ liệu của mọi bản đã phát hành: bài đã xong, lịch ôn, điểm thi, lượt làm dở, ghi chú còn đủ. Sao lưu cũ nhập được, nhập lại không nhân đôi. 63 mã bài cũ không đổi | `preserve.test.js`, `e2e.js`, `lesson-ids.json` |
+| Phiên bản ngân hàng đề | Bản đang chạy có trong `RELEASED` của `tools/build-mock-bank.js` trước khi đổi nội dung. 100 lượt thi mỗi cấp của mọi bản cũ mở lại đúng câu hỏi, đúng điểm | `preserve.test.js`, `mock-bank-*.json` |
+| Độ phủ từ | Đủ số mục của cấp. Mục nhiều nghĩa phải có bằng chứng cho từng nghĩa. Đáp án viết tay được sửa bằng tay, không sinh từ công cụ | `hsk3.test.js` |
+| Độ phủ ngữ pháp | Mọi mục của cấp ở tình trạng “Đã giảng”, có lời giảng, câu mẫu và câu luyện. Mục khái niệm chung thì ghi lý do không cần câu luyện | `build-grammar.js`, `hsk3.test.js` |
+| Chữ viết tay | Danh sách chữ đã so với file gốc. Mỗi chữ có nét viết, có bài luyện viết. Trang nói rõ máy chấm được gì | Kiểm thử mới ở chặng 3 |
+| Số từ mỗi bài | Giữ mức tối thiểu và tối đa đang có. Không hạ mức để kiểm thử đạt | `content.test.js`, `hsk3.test.js` |
+| Nghe | Mọi câu mới có file tiếng, máy nghe lại khớp chữ. Ghi rõ là giọng máy hay giọng người. Có người nghe thử thì ghi tên phần đã nghe | `check-audio.py`, bản ghi nghe lại |
+| Nói | Câu mới có mẫu cao độ. Trang chỉ gợi ý, không chấm điểm giả | `speech.test.js`, `e2e-speech.js` |
+| Đọc | Đoạn đọc chỉ dùng từ đã học tới bài đó. Từ khác có chú thích | `content.test.js` |
+| Viết | Câu xếp và câu gõ có đáp án đúng duy nhất, hoặc nhận đủ các cách đúng | `core.test.js`, người soát |
+| Nội dung | Một lượt soát độc lập đọc trọn từng bài mới. Giáo viên bản ngữ xem ít nhất chặng 2, nếu chưa có thì ghi rõ | Bản ghi soát |
+| Trình duyệt | Đủ kiểm thử trên Chromium, Firefox, WebKitGTK. Bản đóng gói chạy được. Điện thoại thật: ghi rõ đã thử máy nào | `regress-browser.js`, `e2e.js` |
+
+Riêng chặng 5:
+- **Đề mẫu chính thức**: đọc đủ đề mẫu HSK 1, 2, 3 của đơn vị tổ chức thi, lập bảng so từng phần. Hiện mạng làm việc chặn địa chỉ chứa đề mẫu.
+- **Thi nói HSK 3**: tìm nguồn chính thức về cấu trúc. Chưa có nguồn thì không làm đề nói và trang phải ghi là chưa có.
+- **Đề cũ và điểm cũ**: điểm của đề cấu trúc cũ vẫn xem được, có nhãn riêng, không trộn với điểm đề mới vì thang điểm khác nhau.
 
 Mỗi chặng có nội dung đều phải: người soát độc lập đọc trọn từng bài; máy nghe lại mọi câu mới; chạy đủ kiểm thử trên Chromium, Firefox, WebKitGTK; thử với dữ liệu người học cũ; không ghi “đủ HSK 3.0” khi chưa đạt đủ số.
 
@@ -68,7 +94,7 @@ Mỗi chặng có nội dung đều phải: người soát độc lập đọc t
 
 | Việc | Đề nghị |
 |---|---|
-| PR 4, thi thử 3.3 | Tạm giữ, chưa gộp. Ghi rõ là đề HSK 2.0 và dùng cấu trúc cũ. Phần máy chạy đề dùng lại được. Codex đổi HSK 2 và 3 sang cấu trúc mới, chỉnh lại HSK 1 theo đề mẫu mới. Đây là chặng 5 |
+| PR 4, thi thử 3.3 | Tạm giữ, chưa gộp. PR 4 và PR 7 đều sửa `js/mock.js`, chặng 1.1 cũng sửa file này, nên khi mở lại phải ghép tay và giữ ngăn điểm mới. Ghi rõ là đề HSK 2.0 và dùng cấu trúc cũ. Phần máy chạy đề dùng lại được. Codex đổi HSK 2 và 3 sang cấu trúc mới, chỉnh lại HSK 1 theo đề mẫu mới. Đây là chặng 5 |
 | PR 7, khung đến HSK 6 | Tạm giữ. Khung nạp bài hữu ích, nhưng mốc 150, 300, 600, 1.200, 2.500, 5.000 phải đổi thành 300, 500, 1.000, 2.000, 3.600, 5.400. PR này đang gồm cả PR 4 nên cần tách ra trước |
 | Soạn HSK 4 đến 6 | Dừng tới khi HSK 1 đến 3 xong |
 | Chặng 1 đến 4 | Claude làm. Codex không sửa `js/content*.js`, `js/skills-*.js`, `js/word-info.js` trong lúc đó |
@@ -76,13 +102,13 @@ Mỗi chặng có nội dung đều phải: người soát độc lập đọc t
 ## Rủi ro và việc cần người thật
 - **Chưa có giáo viên bản ngữ.** Khoảng 38 bài mới sẽ do AI soạn và AI soát. Nên nhờ một giáo viên xem ít nhất chặng 2.
 - **Giọng đọc.** Kho giọng người thật đang có trên máy chỉ khớp khoảng 25 từ trong số còn thiếu. Có thể phần lớn từ mới phải dùng giọng máy, như các câu hiện nay.
-- **Thi nói.** HSK 3 bản mới có bài nói riêng. Tôi chưa xem được cấu trúc trên trang chính thức nên chưa đưa vào kế hoạch.
+- **Thi nói.** HSK 3 bản mới có bài nói riêng. Tôi chưa xem được cấu trúc trên trang chính thức. Đây là tiêu chí phải giải quyết ở chặng 5.
 - **Đề mẫu chính thức** nằm ở một địa chỉ khác, mạng làm việc đang chặn. Cần mở trước chặng 5.
 - **Bản quyền.** Chỉ dùng danh sách từ và tên mục ngữ pháp. Không chép câu ví dụ, đề mẫu hay file đề cương vào trang.
 
-## Cần bạn quyết
-1. Đồng ý cách A và thứ tự năm chặng?
-2. Đồng ý tạm giữ PR 4 và PR 7 cho tới khi đổi sang chuẩn mới?
+## Đã quyết và còn chờ
+1. Đã duyệt: cách A, thứ tự năm chặng, tạm giữ PR 4 và PR 7, chưa mở HSK 4 đến 6.
+2. Còn chờ: nghiệm thu chặng 1.1, rồi mới duyệt bản phân bổ từ ở `ANH_HUONG_CHUYEN_TU.md` và bắt đầu chặng 2.
 
 ## Nguồn
 - Cấu trúc đề: chinesetest.cn, trang [HSK 1](https://www.chinesetest.cn/HSK/1?lang=cn), [HSK 2](https://www.chinesetest.cn/HSK/2?lang=cn), [HSK 3](https://www.chinesetest.cn/HSK/3?lang=cn).
@@ -91,6 +117,7 @@ Mỗi chặng có nội dung đều phải: người soát độc lập đọc t
 - Ngày thi chính thức đầu tiên của bản mới, 13/12/2026: lấy từ các trang luyện thi. Trang chính thức có thông báo mở thi nhưng chưa đọc được nội dung.
 
 ## Kết quả chặng 1 (25/12/2026)
+Ghi lại như lúc đó. Số từ và số mục ngữ pháp của phần này đã được thay bằng số ở chặng 1.1.
 - So bằng mắt đủ 1.000 mục từ và 244 mục ngữ pháp với file gốc. Từ không lệch mục nào. Ngữ pháp lệch hai chỗ nhỏ ở bản chép, đã theo file gốc.
 - Đếm lại theo cách đọc: 385 mục chưa có thẻ, không phải 377 như bản kế hoạch đầu. Chữ như 只, 得, 地 có nhiều cách đọc, trang mới dạy một.
 - Trang chủ báo rõ đang xếp theo bản cũ và đã được bao nhiêu từ của bản mới. Trang từng từ và bộ lọc có cả hai cấp.

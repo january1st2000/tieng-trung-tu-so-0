@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of [...require('../tools/content-files'), 'word-info', 'core', 'store', 'learn', 'plan', 'mock']) require('../js/' + f + '.js');
+for (const f of [...require('../tools/content-files'), 'word-info', 'core', 'store', 'learn', 'plan', 'mock-bank', 'mock']) require('../js/' + f + '.js');
 const TT = globalThis.TT, M = TT.mock, min = 60000;
 const levels = ['hsk1', 'hsk2', 'hsk3'];
 const solution = q => q.tiles ? q.lines[0][0].split(' ').map(t => q.tiles.indexOf(TT.bare(t))) : q.answer;
@@ -127,7 +127,8 @@ test('lưu, sao lưu và khôi phục đúng đề, giữ đáp án đầu tiên
   store.runs.save(run);
   const saved = store.check(JSON.stringify(store.pack())).data.runs[run.key];
   assert.deepEqual(M.restore('hsk3', saved), { run, questions });
-  assert.equal(M.restore('hsk3', { ...saved, seed: 1983 }), null);
+  assert.equal(M.restore('hsk3', { ...saved, qs: undefined, seed: 1983 }), null);
+  assert.equal(M.restore('hsk3', { ...saved, cv: '00000000' }), null);
   assert.equal(M.restore('hsk3', { ...saved, deadline: null }), null);
   saved.ans[70] = [0, 0];
   assert.equal(M.restore('hsk3', saved), null);

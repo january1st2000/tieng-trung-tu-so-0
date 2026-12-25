@@ -91,7 +91,8 @@ TT.addCompare({
     ['Động từ + 来, 去, 起来',
       ['Động từ + 来', '外面 很 冷， 快 进 来 吧。', 'Bên ngoài lạnh lắm, vào nhanh đi.', 'Hướng về phía người nói.'],
       ['Động từ + 去', '他 出 去 买 水果 了。', 'Anh ấy ra ngoài mua hoa quả rồi.', 'Hướng ra xa người nói.'],
-      ['Động từ + 起来', '孩子 突然 哭 起来 了。', 'Đứa bé bỗng òa khóc.', 'Hành động bắt đầu rồi tiếp diễn, hoặc hướng từ dưới lên: 站起来 là “đứng dậy”.']],
+      ['Động từ + 起来 (hướng lên)', '老师 来 了， 大家 都 站 起来 了。', 'Thầy giáo đến, mọi người đều đứng dậy.', 'Hướng từ dưới lên. 站 ở đây là “đứng”, nên 站起来 là “đứng dậy”.'],
+      ['Động từ + 起来 (bắt đầu)', '孩子 突然 哭 起来 了。', 'Đứa bé bỗng òa khóc.', 'Hành động bắt đầu rồi tiếp diễn, không còn chỉ hướng.']],
   ],
   'hsk3-27': [
     ['想, 要, 需要, 必须',

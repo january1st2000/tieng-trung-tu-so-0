@@ -51,7 +51,61 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.locator('[data-act=pick]').nth(i < w ? (at + 1) % 3 : at).click(); assert.match(await text(p, '#quiz .fb p'), i < w ? /Chưa đúng/ : /Đúng rồi/); await p.click('[data-act=next]');
     }
   };
+  // Lần tải sau, trang nhận giáo trình đã chuyển từ zh sang bài to. Dùng được cho cả bản lẻ và bản đóng gói.
+  const moveWord = (c, zh, to) => c.route(/\/$|index\.html$|word-info\.js$/, async r => {
+    const res = await r.fetch(), body = await res.text();
+    await r.fulfill({ response: res, body: body.replace(/TT\.HSK3 = /, `{ const T = globalThis.TT, a = T.LESSONS.find(l => l.words.some(w => w.zh === '${zh}')), i = a.words.findIndex(w => w.zh === '${zh}'); T.LESSONS.find(l => l.id === '${to}').words.push(...a.words.splice(i, 1)); }\n$&`) });
+  });
+  // Bộ nhớ đầy giả: đặt window.full = true thì mọi lần ghi đều bị từ chối, như trình duyệt hết dung lượng. Bật được ngay từ lúc trang nạp nhờ sessionStorage.
+  const fillable = p => p.addInitScript(() => { const f = Storage.prototype.setItem; window.full = sessionStorage.getItem('day') === '1'; Storage.prototype.setItem = function (k, v) { if (window.full && this === localStorage) throw new DOMException('đầy', 'QuotaExceededError'); return f.call(this, k, v); }; });
   const tests = {
+    'nghe chép dở của bản trước, lưu dưới tên cũ: chuyển 晚上 xong vẫn ở câu 3 trên 6, chữ đang gõ còn nguyên, ở cả hai đường mở': async () => {
+      for (const way of ['mở phần nghe chép', 'chọn dạng bài']) {
+        const p = await open(); await p.goto(url + '#hsk2-2/chep/han'); await p.waitForSelector('#go-chep'); for (let i = 0; i < 2; i++) await p.click('[data-act=chep-skip]'); await p.fill('#go-chep', '我们');
+        const seen = () => p.evaluate(() => [document.querySelector('#phan .cnt').textContent, document.querySelector('#go-chep').value]), was = await seen(); assert.match(was[0], /Câu 3 trên 6/); assert.equal(was[1], '我们');
+        // Đúng dạng của bản trước: một phiên cho cả bài, dạng nghe chép ghi ở đuôi dấu.
+        const id = await p.evaluate(() => { const k = 'tieng-trung-phien/hsk2-2/chep', r = JSON.parse(localStorage[k + '/han']); r.key = 'hsk2-2/chep'; localStorage[k] = JSON.stringify(r); localStorage.removeItem(k + '/han'); return r.id; });
+        await p.goto(url + '#trang-chu'); await moveWord(p.context(), '晚上', 'bai-6'); await p.reload(); assert.equal(await p.evaluate(() => TT.lessonOf('晚上').id), 'bai-6');
+        // Đường 1: vào thẳng phần nghe chép, trang tự tìm phiên dở. Đường 2: đang ở dạng khác rồi chọn “gõ chữ Hán”.
+        if (way === 'mở phần nghe chép') await p.goto(url + '#hsk2-2/chep'); else { await p.goto(url + '#hsk2-2/chep/py'); await p.waitForSelector('#go-chep'); await p.selectOption('#chep-dang', 'han'); }
+        await p.waitForSelector('#go-chep'); assert.equal(await p.inputValue('#chep-dang'), 'han', way); assert.deepEqual(await seen(), was, way); const now = await run(p, 'hsk2-2/chep/han'); assert.equal(now.id, id, way); assert.equal(await p.evaluate(() => localStorage['tieng-trung-phien/hsk2-2/chep'] === undefined), true);
+        await p.reload(); await p.waitForSelector('#go-chep'); assert.deepEqual(await seen(), was, way + ', tải lại'); await p.click('[data-act=chep-skip]'); assert.match((await seen())[0], /Câu 4 trên 6/); assert.deepEqual(real(p), []); await p.context().close();
+      }
+    },
+    'hết dung lượng khi còn điểm thi cũ: báo lỗi, không cho đề mới ghi đè, phiên thi cũ còn nguyên chữ': async () => {
+      const p = await open({}, fillable), KEY = 'tieng-trung-phien/thi-thu/hsk2'; await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]'); await p.click('[data-act=mock-pick]'); for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
+      await p.goto(url + '#trang-chu'); const raw = await p.evaluate(k => { const r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }, { day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); localStorage.removeItem('tieng-trung-thi-thu'); sessionStorage.setItem('day', '1'); return localStorage[k]; }, KEY);
+      await p.reload(); assert.ok(await p.locator('#bao-day').isVisible(), 'phải báo hết chỗ'); await p.goto(url + '#thi-thu/hsk2'); await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /120\/200 điểm/); await p.click('[data-act=mock-again]'); assert.match(await text(p, '.mock [role=status]'), /chưa chép được điểm/); await p.click('[data-act=mock-start]');
+      assert.equal(await p.locator('[data-act=mock-start]').count(), 1, 'không vào đề mới'); assert.equal(await p.evaluate(k => localStorage[k], KEY), raw, 'phiên cũ không đổi một chữ');
+      await p.goto(url + '#thong-ke'); assert.match(await text(p, '#diem-thi-thu'), /HSK 2 · \d+\/200 điểm/);
+      // Có chỗ lại: chép đủ hai lượt cùng ngày cùng điểm, rồi mới vào đề mới.
+      await p.evaluate(() => { window.full = false; sessionStorage.removeItem('day'); }); await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-again]'); await p.click('[data-act=mock-start]'); assert.match(await text(p, '.mk-question'), /Câu 1/); assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-thi-thu']).mock.hsk2.length), 2); assert.ok(await p.locator('#bao-day').isHidden());
+      assert.deepEqual(real(p), []); await p.context().close();
+    },
+    'giáo trình chuyển 晚上 từ HSK 2 lên HSK 1: bài thi thử, bài kiểm tra đang dở và điểm cũ đều còn': async () => {
+      const p = await open();
+      await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]'); await p.click('[data-act=mock-pick]'); await p.click('[data-act=mock-next]');
+      const asked = await text(p, '.mk-question h2');
+      await p.goto(url + '#hsk2-2/kiem-tra'); await reply(p); const mid = await shown(p);
+      await p.goto(url + '#thi-hsk2'); await p.waitForSelector('[data-act=pick]'); await reply(p); const exam = await shown(p);
+      // Phiên đúng dạng của bản đang chạy trên mạng: không có bộ câu hỏi, điểm nằm trong phiên.
+      await p.goto(url + '#trang-chu');
+      await p.evaluate(() => { const k = 'tieng-trung-phien/thi-thu/hsk2', r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); const x = JSON.parse(localStorage[k]); x.key = 'thi-thu/hsk1'; x.closed = true; x.id = 'hong'; x.history = [{ day: '2026-12-19', score: 150 }]; localStorage['tieng-trung-phien/thi-thu/hsk1'] = JSON.stringify(x); localStorage.removeItem('tieng-trung-thi-thu'); });
+      await moveWord(p.context(), '晚上', 'bai-8'); await p.reload();
+      assert.equal(await p.evaluate(() => TT.lessonOf('晚上').id), 'bai-8');
+      await p.goto(url + '#thi-thu/hsk2'); assert.match(await text(p, '.mk-question'), /Câu 2/); assert.equal(await text(p, '.mk-question h2'), asked);
+      for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
+      await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /20\/12\/2026 · 120\/200 điểm/);
+      await p.click('[data-act=mock-again]'); assert.match(await text(p, '.mock'), /120\/200 điểm/); await p.click('[data-act=mock-start]');
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-thi-thu']).mock.hsk2.length), 2, 'bắt đầu đề mới không làm mất điểm cũ');
+      await p.goto(url + '#hsk2-2/kiem-tra'); assert.match(await text(p, '.resume'), /Bài học vừa được cập nhật/); assert.deepEqual(await shown(p), mid);
+      await p.goto(url + '#thi-hsk2'); await p.waitForSelector('[data-act=pick]'); assert.deepEqual(await shown(p), exam);
+      // Đề không dựng lại được (phiên hỏng): nói rõ, vẫn hiện điểm, bắt đầu đề mới không xóa bản gốc.
+      await p.goto(url + '#thi-thu/hsk1'); assert.match(await text(p, '[role=status]'), /không mở lại được/); assert.match(await text(p, '.mock'), /150\/200 điểm/);
+      await p.goto(url + '#thong-ke'); assert.match(await text(p, '#diem-thi-thu'), /HSK 1 · 150\/200 điểm/);
+      await p.goto(url + '#thi-thu/hsk1'); await p.click('[data-act=mock-start]'); assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-phien/thi-thu/hsk1/cu']).id), 'hong');
+      assert.deepEqual(real(p), []); await p.context().close();
+    },
     'thi thử liên thông với trang chủ và thống kê, tách khỏi kiểm tra cuối cấp': async () => {
       const p = await open();
       await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]');
@@ -420,7 +474,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'rời màn hình thì tiếng dừng, bấm loa khác thì không phát chồng': async () => {
       const p = await open({}, p => p.addInitScript(() => { const P = Audio.prototype.play, all = (window.all = new Set()); Audio.prototype.play = function () { all.add(this); return P.call(this); }; }));
       const on = () => p.evaluate(() => [...window.all].filter(a => !a.paused && !a.ended).length);
-      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForTimeout(500); assert.equal(await on(), 1);
+      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForFunction(() => [...window.all].some(a => !a.paused && a.currentTime > 0), null, { timeout: 15000 }); assert.equal(await on(), 1);
       await p.click('.talk .hear >> nth=2'); await p.waitForTimeout(200); assert.equal(await on(), 1); await p.goto(url + '#trang-chu'); await p.waitForTimeout(100); assert.equal(await on(), 0);
       assert.deepEqual(real(p), []);
     },
@@ -482,8 +536,9 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     },
     'nghe cả đoạn mà bấm một từ thì dừng đoạn, từ được đọc trọn; đang tải nét mà sang trang khác thì không bật bảng': async () => {
       const p = await open({}, async p => { await p.route(/strokes-hsk3/, async r => { await new Promise(x => setTimeout(x, 1200)); await r.continue(); }); await p.addInitScript(() => { const P = Audio.prototype.play; window.played = []; Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); }; }); });
-      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForTimeout(600); await p.click('.talk .tok >> nth=0'); await p.waitForTimeout(1500);
-      const l = await p.evaluate(() => window.played); assert.equal(l.length, 2); assert.match(l[1], /audio\/tu\//);
+      await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForFunction(() => window.played.length === 1, null, { timeout: 15000 }); await p.waitForTimeout(600); const word = await text(p, '.talk .tok >> nth=0'); await p.click('.talk .tok >> nth=0'); await p.waitForTimeout(1500);
+      // Bản đóng gói phát từ gói, tên file không còn, nên so với đúng đoạn của từ đó trong gói.
+      const l = await p.evaluate(() => window.played), want = await p.evaluate(async zh => (TT.PACK ? await TT.PACK.url(TT.audio.file({ word: zh })) : new URL(TT.audio.file({ word: zh }), location).href), word.match(/\p{Script=Han}+/u)[0]); assert.equal(l.length, 2); assert.equal(l[1], want);
       await p.goto(url + '#hsk3-20'); await p.click('.pad >> nth=0'); await p.evaluate(() => { location.hash = 'trang-chu'; }); await p.waitForTimeout(1800); assert.equal(await p.locator('#net-chu[open]').count(), 0); assert.deepEqual(real(p), []);
     },
     'xếp cấp: câu nghe bỏ qua không kéo bài bắt đầu xuống; học hết mà còn câu nghe thì trang chủ dẫn tới': async () => {
@@ -596,8 +651,12 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       const p = await open(); await p.goto(url + '#tu-vung'); assert.match(await text(p, '.count'), /723 từ/); const find = async q => { await p.fill('#tv-tim', q); await p.waitForTimeout(200); return p.locator('.dict b').allInnerTexts(); };
       for (const q of ['水', 'shuǐ', 'shui3', 'shui', 'nước', 'nuoc', 'thủy', 'thuy']) assert.ok((await find(q)).includes('水'), q); assert.deepEqual(await find('zzzz'), []); assert.match(await text(p, '.count'), /Không có từ nào khớp/);
       await find(''); if (!(await p.locator('#tv-cap').isVisible())) await p.click('.fold summary'); await p.selectOption('#tv-hsk', '1'); assert.match(await text(p, '.count'), /150 từ/); await p.selectOption('#tv-hsk', '');
-      const n3 = await p.evaluate(() => Object.values(TT.INFO).filter(x => x[2] === 1).length); await p.selectOption('#tv-hsk3', '1'); assert.match(await text(p, '.count'), new RegExp(`^${n3} từ`)); await p.goto(url + '#tu-vung/' + encodeURIComponent('晚上')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 1 HSK cũ \(2\.0\) HSK 2/); await p.goto(url + '#tu-vung'); await p.selectOption('#tv-hsk3', '');
-      await p.goto(url + '#trang-chu'); await p.click('[data-act=level][data-v=hsk1]'); assert.match(await text(p, '#hsk-moi'), /bản cũ \(HSK 2\.0\)[\s\S]*gặp \d+ trên 300 từ/); await p.click('[data-act=level][data-v=lam-quen]'); assert.equal(await p.locator('#hsk-moi').count(), 0); await p.goto(url + '#tu-vung'); if (!(await p.locator('#tv-cap').isVisible())) await p.click('.fold summary');
+      const n3 = await p.evaluate(() => Object.keys(TT.INFO).filter(zh => TT.newLevels(zh).includes(1)).length); await p.selectOption('#tv-hsk3', '1'); assert.match(await text(p, '.count'), new RegExp(`^${n3} từ`)); await p.goto(url + '#tu-vung/' + encodeURIComponent('晚上')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 1 HSK cũ \(2\.0\) HSK 2/); await p.goto(url + '#tu-vung'); await p.selectOption('#tv-hsk3', '');
+      // Từ thuộc hai cấp phải có mặt khi lọc ở cả hai cấp, và trang riêng nói rõ từng nghĩa.
+      for (const [zh, has, not] of [['站', ['2', '3'], ['1', '0']], ['长', ['2', '3'], ['1']], ['给', ['1', '2'], ['3']], ['只', ['3'], ['1']]]) { await p.fill('#tv-tim', zh); await p.waitForTimeout(200); for (const v of [...has, ...not]) { await p.selectOption('#tv-hsk3', v); assert.equal((await p.locator('.dict b').allInnerTexts()).includes(zh), has.includes(v), `${zh}, HSK ${v}`); } await p.selectOption('#tv-hsk3', ''); } await p.fill('#tv-tim', '');
+      await p.goto(url + '#tu-vung/' + encodeURIComponent('站')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 2, HSK 3/); const sense = (await p.locator('.senses li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')); assert.equal(sense.length, 2); assert.match(sense[0], /zhàn trạm, ga.*HSK 2\. Thẻ từ này dạy/); assert.match(sense[1], /zhàn đứng.*HSK 3\. Mới nhắc nghĩa.*chưa có câu mẫu/);
+      await p.goto(url + '#tu-vung/' + encodeURIComponent('只')); assert.match((await p.locator('.senses li').first().innerText()).replace(/\s+/g, ' '), /zhī.*HSK 1\. Trang chưa dạy nghĩa này/);
+      await p.goto(url + '#trang-chu'); const n3all = await p.evaluate(() => Object.values(TT.HSK3).map(([a, b]) => `${a} trên ${b.toLocaleString('vi-VN')} từ`)); for (const v of ['hsk1', 'hsk2', 'hsk3', 'lam-quen']) { await p.click(`[data-act=level][data-v=${v}]`); const note = await text(p, '#hsk-moi'); assert.match(note, /bản cũ \(HSK 2\.0\)[\s\S]*chỉ tính từ vựng/); for (const x of n3all) assert.ok(note.includes(x), `${v}: ${x}`); } await p.goto(url + '#tu-vung'); if (!(await p.locator('#tv-cap').isVisible())) await p.click('.fold summary');
       await p.selectOption('#tv-cap', 'hsk1'); await p.selectOption('#tv-bai', 'bai-7'); assert.ok((await p.locator('.dict b').allInnerTexts()).includes('水'));
       await p.click('.dict a:has-text("水")'); await p.click('[data-act=fav]'); await p.click('[data-act=mine]'); await p.fill('#ghi-chu', '<b>ba nét</b> "nước"'); await p.waitForTimeout(700); await p.reload(); assert.equal(await p.inputValue('#ghi-chu'), '<b>ba nét</b> "nước"'); assert.equal(await p.getAttribute('[data-act=fav]', 'aria-pressed'), 'true'); assert.ok(await p.locator('.exs .sent').count() >= 3);
       await p.goto(url + '#on-tap/rieng'); await reply(p); assert.match(await text(p, '.result'), /Luyện lượt nữa/); assert.equal((await state(p)).cards['水'].level, 2); await p.goto(url + '#tu-vung/abc'); assert.ok(await p.locator('main h1').isVisible()); assert.deepEqual(real(p), []);

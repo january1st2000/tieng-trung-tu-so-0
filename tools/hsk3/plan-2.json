@@ -1,0 +1,15 @@
+{
+  "_": "Tên mười bài HSK 1 đề xuất cho chặng 2, chưa duyệt. Từ nào vào bài nào: moves-2.tsv. Trang không dùng file này.",
+  "moi": [
+    ["bai-13", "Buổi trong ngày"],
+    ["bai-14", "Chỗ này, chỗ kia"],
+    ["bai-15", "Đi cửa hàng"],
+    ["bai-16", "Bữa ăn và quần áo"],
+    ["bai-17", "Đi học"],
+    ["bai-18", "Người quanh ta"],
+    ["bai-19", "Đi làm"],
+    ["bai-20", "Đi khám bệnh"],
+    ["bai-21", "Đi chơi"],
+    ["bai-22", "Số và năm"]
+  ]
+}

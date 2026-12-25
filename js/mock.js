@@ -1,4 +1,6 @@
-/* Thi thử theo khung HSK 2.0. Sinh lại đề từ hạt giống, chỉ lưu tiến độ và đáp án trên máy. */
+/* Thi thử theo khung HSK 2.0. Đề rút từ hạt giống, rồi cất nguyên bộ câu hỏi cùng lượt thi, nên giáo trình đổi thì lượt cũ vẫn mở được đúng đề.
+ * Lượt của bản trước chỉ có hạt giống: dựng lại từ nội dung hiện tại, không khớp thì dựng từ các ngân hàng cũ trong mock-bank.js.
+ * Điểm các lượt đã xong nằm riêng ở state.mock (xem store.js), không phụ thuộc vào đề có mở lại được hay không. */
 {
   const TT = globalThis.TT;
   const formats = {
@@ -23,15 +25,29 @@
   // Các câu chỉ có một trật tự tự nhiên theo nghĩa gợi ý, hoặc có biến thể mà checkOrder chấp nhận.
   const orderPool = '文件 塑料 质量 一样 起床 钥匙 身体 可以 开会 办法 认为 无聊 流利 进步 可爱 数学 季节 城市 司机 习惯 重要 把 被'.split(' ');
 
-  const generate = (level, seed) => {
+  // Bài học theo bố cục của một ngân hàng cũ. Phần nội dung không đổi thì lấy từ giáo trình hiện tại.
+  const LIVE = 0, released = () => TT.BANKS || [], opened = new Map();
+  const lessonsIn = id => {
+    if (id === LIVE) return TT.LESSONS;
+    if (!opened.has(id)) {
+      const b = released().find(x => x.id === id), now = Object.fromEntries(TT.LESSONS.flatMap(l => l.words.map(w => [w.zh, w])));
+      opened.set(id, b.lessons.map(([lesson, level, words]) => ({ id: lesson, level, words: words.split(' ').map(zh => b.words[zh] || now[zh]),
+        skills: b.skills[lesson] || TT.LESSONS.find(l => l.id === lesson)?.skills })));
+    }
+    return opened.get(id);
+  };
+  const oldLevel = w => w.lv ?? TT.INFO[w.zh][0];
+
+  const generate = (level, seed, from = LIVE) => {
+    const LESSONS = lessonsIn(from);
     // Cùng thứ tự rút câu và xáo đáp án khi tải lại, kể cả lúc thi dở.
     let state = seed;
     const random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
     const shuffle = a => TT.shuffle(a, random);
-    const lessons = TT.LESSONS.filter(l => l.level === level);
+    const lessons = LESSONS.filter(l => l.level === level);
     // Một số từ chuẩn được giới thiệu sớm hơn cấp thi. Vẫn giữ liên kết tới bài dạy từ lần đầu.
-    const bank = TT.LESSONS.filter(l => +l.level[3] <= +level[3]).flatMap(l => l.words.map(w => ({ ...w, lesson: l.id })));
-    const words = bank.filter(w => TT.INFO[w.zh][0] === +level[3]);
+    const bank = LESSONS.filter(l => +l.level[3] <= +level[3]).flatMap(l => l.words.map(w => ({ ...w, lesson: l.id })));
+    const words = bank.filter(w => oldLevel(w) === +level[3]);
     const used = new Set(), examples = new Set();
     const take = (pool, n, make) => {
       const batch = [];
@@ -108,7 +124,7 @@
     const questions = generate(level, seed);
     const run = TT.run.create(key(level), TT.version(questions), questions.map((_, i) => i), {
       seed, pos: 1, section: 0, review: false, closed: false, flags: questions.map(() => false),
-      deadline: now + plan(level)[0].minutes * 60000, history: [],
+      deadline: now + plan(level)[0].minutes * 60000, history: [], qs: questions,
     });
     return { run, questions };
   };
@@ -118,18 +134,31 @@
     if (q.opts) return Number.isInteger(a) && a >= 0 && a < q.opts.length;
     return typeof a === 'string' && /^[\u4e00-\u9fff]?$/.test(a);
   };
+  const texts = (x, least = 1) => Array.isArray(x) && x.length >= least && x.every(t => typeof t === 'string');
+  const whole = q => q && Object.hasOwn(names, String(q.kind)) && typeof q.prompt === 'string' && typeof q.lesson === 'string' &&
+    Array.isArray(q.lines) && q.lines.length > 0 && q.lines.every(l => texts(l, 3)) && (q.gap === undefined || typeof q.gap === 'string') &&
+    (q.tiles ? texts(q.tiles, 2) : q.opts ? texts(q.opts, 2) && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.opts.length : typeof q.hint === 'string' && typeof q.answer === 'string');
+  // Đúng bộ câu hỏi của lượt thi, hoặc null. cv là dấu của bộ câu hỏi lúc bắt đầu thi.
+  const questionsOf = (level, r) => {
+    if (Array.isArray(r.qs) && r.qs.every(whole) && TT.version(r.qs) === r.cv) return r.qs;
+    for (const from of [LIVE, ...released().map(b => b.id)]) try {
+      const qs = generate(level, r.seed, from);
+      if (TT.version(qs) === r.cv) return qs;
+    } catch { /* ngân hàng này không đủ câu cho cấp đang xét */ }
+    return null;
+  };
+  let grown = {}; // kết quả lần hỏi trước, vì mỗi lần sinh lại cả đề khá tốn
+  const regrows = (level, r) => { if (grown.id !== r.id) grown = { id: r.id, ok: !!questionsOf(level, { seed: r.seed, cv: r.cv }) }; return grown.ok; };
   const restore = (level, r) => {
     const parts = plan(level), p = parts[r?.section];
     if (!r || r.key !== key(level) || !Number.isInteger(r.seed) || !Number.isSafeInteger(r.deadline) ||
       !Number.isInteger(r.section) || !p || r.i < p.start || r.i >= p.start + p.count ||
       typeof r.closed !== 'boolean' || typeof r.review !== 'boolean' || (r.review && !p.review) ||
-      !Array.isArray(r.flags) || !r.flags.every(f => typeof f === 'boolean') ||
-      !Array.isArray(r.history) || r.history.length > 5 || !r.history.every(h =>
-        h && typeof h.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(h.day) &&
-        Number.isInteger(h.score) && h.score >= 0 && h.score <= parts.length * 100)) return null;
-    const questions = generate(level, r.seed);
-    if (r.cv !== TT.version(questions) || r.ans.length !== questions.length || r.flags.length !== questions.length ||
+      !Array.isArray(r.flags) || !r.flags.every(f => typeof f === 'boolean')) return null;
+    const questions = questionsOf(level, r);
+    if (!questions || r.ans.length !== questions.length || r.flags.length !== questions.length ||
       !questions.every((q, i) => valid(q, r.ans[i]))) return null;
+    r.qs = questions; // lượt của bản trước: từ nay mang theo bộ câu hỏi của nó
     return { run: r, questions };
   };
   // Chuyển sớm tính từ khi bấm nộp. Tự chuyển tính từ hạn cũ, kể cả khi tab đã ngủ nhiều phần.
@@ -179,5 +208,10 @@
     return { at: run.i + 1, done, total: questions.length, part: run.review ? 'Soát phần Nghe' : ps[run.section].name,
       score: run.closed ? grade(questions, run, ps).total : null, max: 100 * ps.length };
   };
-  TT.mock = { names, plan, key, start, restore, submit, expire, filled, correct, grade, summary };
+  // Một dòng trong lịch sử điểm. Nội dung đổi hay cách thi đổi thì dòng này vẫn đọc được, vì có sẵn điểm tối đa và điểm từng phần.
+  const record = (run, questions, parts, now = Date.now()) => {
+    const g = grade(questions, run, parts), at = Math.min(now, run.deadline);
+    return { id: run.id, day: TT.today(new Date(at)), at, score: g.total, max: g.max, parts: g.skills.map(s => s.score) };
+  };
+  TT.mock = { names, record, plan, key, start, restore, regrows, submit, expire, filled, correct, grade, summary };
 }

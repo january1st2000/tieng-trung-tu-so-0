@@ -25,7 +25,8 @@ globalThis.TT.PAGES.push(ui => {
     if (!TT.mock) return '';
     const rows = ['hsk1', 'hsk2', 'hsk3'].map(id => {
       const key = TT.mock.key(id), exam = TT.mock.summary(id, ui.store.runs.load(key));
-      if (!exam) return '';
+      const last = ui.store.allScores()[id]?.[0]; // đề không mở lại được thì vẫn còn điểm
+      if (!exam) return last ? `<li><span>${ui.levelOf(id).name} · ${last.score}/${last.max} điểm</span><a href="#${key}">Xem điểm</a></li>` : '';
       const active = exam.score === null;
       return `<li><span>${ui.levelOf(id).name} · ${active ? `Đã làm ${exam.done}/${exam.total} câu` : `${exam.score}/${exam.max} điểm`}</span><a href="#${key}">${active ? 'Tiếp tục thi' : 'Xem kết quả'}</a></li>`;
     }).join('');

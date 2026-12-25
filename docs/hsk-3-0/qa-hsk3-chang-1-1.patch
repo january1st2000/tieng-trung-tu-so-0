@@ -1,0 +1,75 @@
+--- a/tools/qa-hsk3/audit.js
++++ b/tools/qa-hsk3/audit.js
+@@ -9,8 +9,9 @@
+ 
+ function load(dir = root) {
+   const ctx = vm.createContext({});
+-  for (const name of [...require(path.join(dir, 'tools/content-files.js')), 'word-info', 'core', 'store', 'learn', 'plan', 'mock', 'audio']) {
++  for (const name of [...require(path.join(dir, 'tools/content-files.js')), 'word-info', 'core', 'store', 'learn', 'plan', 'mock-bank', 'mock', 'audio']) {
+     const filename = path.join(dir, 'js', name + '.js');
++    if (name === 'mock-bank' && !fs.existsSync(filename)) continue; // bản trước chặng 1.1 chưa có
+     vm.runInContext(fs.readFileSync(filename, 'utf8'), ctx, {filename});
+   }
+   return ctx.TT;
+@@ -125,15 +126,15 @@
+     if (!n || !/^\|\s*\d+\s*\|/.test(line)) continue;
+     const [,num,topic,state,refs] = line.split('|').map(x=>x.trim());
+     const id = n+'#'+num;
+-    if (+num !== next++ || !['Có giảng','Giảng muộn','Mới có một phần','Chưa có'].includes(state))
++    if (+num !== next++ || !['Đã giảng','Giảng muộn','Giảng chưa đủ','Mới gặp','Chưa có'].includes(state))
+       report('error','grammar-row',id,state);
+     const s = stats[n-1];
+     s[state] = (s[state] || 0)+1;
+     const lessons = (refs.match(/(?:bai|hsk[23])-\d+/g) || []).map(k=>byId.get(k));
+     if (lessons.some(l=>!l)) report('error','grammar-ref',id,refs);
+-    if (state === 'Có giảng' || state === 'Giảng muộn') {
+-      const first = Math.min(...lessons.filter(Boolean).map(l=>+l.level[3]));
+-      if (!isFinite(first) || (first > n) !== (state === 'Giảng muộn')) report('review','grammar-order',id,refs);
++    if (state === 'Đã giảng' || state === 'Giảng muộn') {
++      const last = Math.max(...lessons.filter(Boolean).map(l=>+l.level[3])); // mục nhiều phần: chỉ cần một phần ở cấp sau là muộn
++      if (!isFinite(last) || (last > n) !== (state === 'Giảng muộn')) report('review','grammar-order',id,refs);
+       const probe = {'2#12': /(?:一|两|几|这|那)包|包[^\n]{0,15}lượng từ/u, '2#24': /给(?:(?:他|她|我|你|人|妈妈|爸爸|朋友|老师|谁|某人)们?(?:打|写|买|做|发|送|看|讲|介绍)|\+người\+độngtừ)/u}[id];
+       if (probe && !lessons.some(l => l && probe.test(JSON.stringify([l.grammar,sentences(l)]).replace(/\s/g,''))))
+         report('review','grammar-evidence',id,topic,refs);
+@@ -160,11 +161,14 @@
+       const {run, questions} = old.mock.start(level,1700000000000,seed);
+       run.history.push({day:'2026-01-01',score:100});
+       run.ans[0]=0;
+-      const saved = JSON.stringify(run);
+-      try {
+-        const result = T.mock.restore(level,JSON.parse(saved));
+-        if (!result || JSON.stringify(result.run)!==saved || JSON.stringify(result.questions)!==JSON.stringify(questions)) failed.push(seed);
+-      } catch { failed.push(seed); }
++      // Thử hai dạng: lượt thi mang theo bộ câu hỏi (từ chặng 1.1) và lượt thi kiểu cũ chỉ có hạt giống.
++      const {qs, ...bare} = JSON.parse(JSON.stringify(run)), paper = JSON.stringify(questions);
++      for (const form of qs ? [run, bare] : [bare]) try {
++        const result = T.mock.restore(level,JSON.parse(JSON.stringify(form)));
++        // Lượt cũ mở lại được gắn thêm qs, nên so qs với đề gốc, phần còn lại phải giữ nguyên từng ký tự.
++        const {qs: got, ...state} = result?.run || {};
++        if (!result || (got && JSON.stringify(got)!==paper) || JSON.stringify(state)!==JSON.stringify(bare) || JSON.stringify(result.questions)!==paper) { failed.push(seed); break; }
++      } catch { failed.push(seed); break; }
+     }
+     if (failed.length) report('error','legacy-mock',level,failed.length,failed[0]);
+     return {level,seeds,failed:failed.length};
+--- a/tools/qa-hsk3/audit.test.js
++++ b/tools/qa-hsk3/audit.test.js
+@@ -26,7 +26,7 @@
+ });
+ test('Không nhận dạy sớm nếu dẫn chứng nằm ở cấp sau',()=>{
+   const errors=[];
+-  grammar(load(),'## HSK 1\n| 1 | 语法 | Có giảng | hsk2-1 | |',(_,code)=>errors.push(code));
++  grammar(load(),'## HSK 1\n| 1 | 语法 | Đã giảng | hsk2-1 | |',(_,code)=>errors.push(code));
+   assert.ok(errors.includes('grammar-order') && errors.includes('grammar-count'));
+ });
+ test('So sánh đề cũ và bắt thay đổi thứ tự ngân hàng do chuyển thẻ',()=>{
+@@ -41,5 +41,10 @@
+   lesson('bai-6').words.push(...from.splice(i,1));
+   compare(before,after,save,4);
+   assert.ok(errors.some(([k])=>k==='card-moved-or-removed'));
++  // Từ chặng 1.1, đề cũ dựng lại từ bản chép ngân hàng đề nên chuyển thẻ không còn làm mất lượt thi.
++  assert.ok(!errors.some(([k])=>k==='legacy-mock'));
++  // Bỏ bản chép thì công cụ phải bắt được ngay.
++  after.BANKS={}; errors.length=0;
++  compare(before,after,save,4);
+   assert.ok(errors.some(([k,l])=>k==='legacy-mock' && l==='hsk2'));
+ });

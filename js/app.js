@@ -93,11 +93,11 @@
     const now = level || (nextLesson() || PATH.at(-1)).level;
     $('#cap').innerHTML = `<div class="signs" role="group" aria-label="Chọn cấp">${progress().levels.map(v => {
       return `<button data-act="level" data-v="${v.id}" aria-pressed="${v.id === now}"><b>${v.name}</b>${v.id === 'lam-quen' ? '<span>Chữ và pinyin</span>' : '<span>Giao tiếp</span>'}<span>${v.done === v.all ? 'Đã xong cả cấp' : `Xong ${v.done} trên ${v.all} bài`}</span></button>`;
-    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${newHsk(now)}${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
+    }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
   // Trang đang chuyển từ danh sách HSK cũ sang HSK 3.0. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
-  const newHsk = v => { const x = TT.HSK3?.[v], vn = n => n.toLocaleString('vi-VN'); return !x ? '' : `<p id="hsk-moi">Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). Bài học và đề thi thử ở đây xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. ${x[0] < x[1] ? `Học hết ${levelOf(v).name} trên trang, bạn gặp ${vn(x[0])} trên ${vn(x[1])} từ mà bản mới cần.` : `Từ vựng đã đủ ${vn(x[1])} từ của bản mới.`}</p>`; };
+  const newHsk = () => { const vn = n => n.toLocaleString('vi-VN'), ls = TT.LEVELS.filter(v => TT.HSK3?.[v.id]); return !ls.length ? '' : `<div id="hsk-moi"><p>Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). Bài học và đề thi thử ở đây xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. Số từ của bản mới mà bạn gặp khi học hết từng cấp:</p><dl class="board">${ls.map(v => { const [n, all] = TT.HSK3[v.id]; return `<div><dt>Hết ${v.name}</dt><dd>${vn(n)} trên ${vn(all)} từ (${Math.floor(100 * n / all)}%)</dd></div>`; }).join('')}</dl><p>Tỷ lệ này chỉ tính từ vựng, chưa phải toàn bộ năng lực mà HSK 3.0 yêu cầu.</p></div>`; };
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;
@@ -116,7 +116,7 @@
         ${!n && !next && !late ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="nǐ hǎo là “xin chào”. Bấm để nghe">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>${pages.resume?.(open) || ''}${started ? (pages.today?.() || '') + four : ''}
-      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p><div id="cap"></div></section>${started ? '' : four}`;
+      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p>${newHsk()}<div id="cap"></div></section>${started ? '' : four}`;
     levelBlock();
   };
 
@@ -344,10 +344,16 @@
   const closeTip = () => { tip.hidden = true; };
 
   /* ---------- Điều khiển ---------- */
+  const notices = () => {
+    const full = store.full || store.stuck, block = !store.persistent && !full, late = !block && (!store.persistent || store.runs.late().length > 0);
+    if (late && $('#bao-do').hidden) say('Phần bạn đang làm chưa lưu được vì máy hết chỗ. Đừng đóng trang này.'); // cho người dùng trình đọc màn hình
+    $('#bao-luu').hidden = !block; $('#bao-do').hidden = !late; $('#bao-day').hidden = block || !(full || late || store.runs.low);
+  };
+  store.runs.tell = notices; // phiên đang làm không ghi được thì báo ngay, không đợi chuyển trang
   const badge = () => {
     const n = due().length, b = $('#dem-on');
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n; b.setAttribute('aria-label', `, ${n} từ cần ôn`);
-    $('#bao-luu').hidden = store.persistent || store.full; $('#bao-day').hidden = !store.full; $('#bao-hong').hidden = !store.damaged;
+    notices(); $('#bao-hong').hidden = !store.damaged;
     document.body.classList.toggle('no-py', !store.state.pinyin);
   };
   let playing = 0;

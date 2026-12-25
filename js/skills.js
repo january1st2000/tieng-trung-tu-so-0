@@ -150,13 +150,13 @@ globalThis.TT.createSkills = ui => {
   let since = 0;
   const spent = () => { const ms = Math.min(300000, Date.now() - since); since = Date.now(); return ms; };
   const write = fresh => {
-    const key = lesson.id + '/viet', cv = TT.runCv(key), saved = !fresh && runs.load(key, cv), old = saved && Array.isArray(saved.pad?.tray) && saved.list.every(t => t.zh && t.py && (t.kind === 'type' || Array.isArray(t.tiles))) ? saved : null;
+    const key = lesson.id + '/viet', cv = TT.runCv(key), saved = !fresh && TT.openRun(runs, key, cv), old = saved && Array.isArray(saved.pad?.tray) && saved.list.every(t => t.zh && t.py && (t.kind === 'type' || Array.isArray(t.tiles))) ? saved : null;
     job = old || R.create(key, cv, TT.makeWriting(lesson), { pad: blank() });
     job.resumed = !!old && !old.closed && (old.i > 0 || old.pad.tray.length > 0 || old.pad.typed !== '' || old.pad.tried);
     if (!old) saveJob(true); since = Date.now();
     drawTask(true);
   };
-  const behind = () => { const now = runs.ahead(job); if (!now) return false; job = now; drawTask(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.'); return true; };
+  const behind = () => { const now = runs.ahead(job); if (!now) return false; job = now; drawTask(); say(TT.movedOn(runs, job.key)); return true; };
   const drawTask = fresh => {
     const t = job.list[R.cur(job)], p = job.pad, n = job.todo.length;
     if (!t) {

@@ -3,7 +3,7 @@
   const TT = (globalThis.TT = globalThis.TT || {});
 
   /* ---------- Phiên học ---------- */
-  // Dấu nhận ra nội dung mà một lượt làm bài đã dùng. Bài đổi nội dung thì dấu khác đi và lượt cũ không mở lại được.
+  // Dấu nhận ra nội dung mà một lượt làm bài đã dùng. Dấu khác đi là bài đã đổi, còn lượt cũ có mở lại được không thì xem TT.runLives.
   const marks = new Map(), once = (k, f) => { if (!marks.has(k)) marks.set(k, f()); return marks.get(k); };
   TT.runCv = (key, kind = '') => {
     const [id, part = ''] = key.split('/'), l = TT.path().find(x => x.id === id);
@@ -12,6 +12,22 @@
     if (!l) return undefined;
     return once(`${id}/${part}/${kind}`, () => ({ '': () => TT.version(l.quiz), the: () => TT.version(l.words.map(w => w.zh)), 'ngu-phap': () => TT.version(l.grammar), nghe: () => TT.version(l.skills), doc: () => TT.version(l.skills), noi: () => TT.version(l.dialog), chep: () => TT.version([l.words, l.dialog]) + kind, viet: () => TT.version({ ...l, compare: undefined }), 'kiem-tra': () => TT.version({ ...l, compare: undefined }) }[part] || (() => undefined))());
   };
+  // Bài đổi nội dung thì lượt dở vẫn làm tiếp được, miễn là từng câu hỏi đã lưu còn nguyên trong giáo trình: từ chỉ chuyển sang bài khác, hoặc bài chỉ có thêm từ.
+  // Câu nào đã bị sửa chữ thì không giữ, vì câu cũ có thể chính là câu sai vừa được chữa.
+  const everyText = () => once('*', () => { const all = new Set(), walk = x => { if (typeof x === 'string') all.add(x); else if (x && typeof x === 'object') Object.values(x).forEach(walk); }; walk(TT.path()); return all; });
+  const sameQuestion = q => {
+    if (typeof q === 'string') return !!TT.lessonOf(q);
+    const zh = q?.word?.zh || q?.word, w = zh && TT.lessonOf(zh)?.words.find(x => x.zh === zh), ok = q?.options?.find(o => o.ok)?.label, all = everyText();
+    if (!q || (zh && !w)) return false;
+    // Câu hỏi về một từ: đáp án phải đúng là chữ, cách đọc hoặc nghĩa hiện nay của từ đó. Câu có cả câu mẫu thì câu mẫu phải còn trong giáo trình.
+    return ['q', 'zh', 'vi'].every(k => !q[k] || all.has(q[k])) && (ok === undefined || all.has(ok)) && (!w || q.zh || [w.zh, w.py, w.vi].includes(ok));
+  };
+  const kindOf = cv => String(cv).slice(8); // dấu là 8 ký tự, phần nghe chép ghi thêm dạng bài ở đuôi
+  TT.runLives = (r, cv) => !!r && (r.cv === cv || (r.list.length > 0 && kindOf(r.cv) === kindOf(cv) && r.list.every(sameQuestion)));
+  // Phiên đang lưu của một phần, nếu còn dùng được.
+  TT.openRun = (runs, key, cv) => { const r = runs.load(key); return TT.runLives(r, cv) ? r : null; };
+  // Câu báo khi trang chuyển sang bản của tab khác. Phần đang gõ ở tab này mà chưa lưu được thì nhắc lại nguyên chữ, để người học không mất. only: chỉ báo khi có phần như vậy.
+  TT.movedOn = (runs, key, only) => { const r = runs.yielded(key), typed = r?.pad?.typed || ''; return only && !r ? '' : `Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.${typed ? ` Phần bạn gõ ở tab này chưa lưu được: “${typed}”.` : ''}`; };
   TT.PART_NAMES = { '': 'Từ mới', bai: 'Bài học', the: 'Luyện từ bằng thẻ', 'hoi-thoai': 'Hội thoại', 'ngu-phap': 'Ngữ pháp', nghe: 'Nghe hiểu', chep: 'Nghe chép', noi: 'Luyện nói', doc: 'Đọc hiểu', viet: 'Viết câu', 'kiem-tra': 'Kiểm tra cuối bài', thi: 'Kiểm tra cuối cấp', 'xep-cap': 'Xếp cấp', 'on-tap': 'Ôn từ', 'loi-sai': 'Luyện lỗi sai' };
   const worked = r => r.i > 0 || r.ans.some(Boolean) || !!(r.pad && (r.pad.tried || r.pad.typed || r.pad.hint || r.pad.tray?.length || r.pad.picks?.length));
   const SKILL_OF = { nghe: 'nghe', chep: 'nghe', noi: 'noi', doc: 'doc', viet: 'viet', 'ngu-phap': 'np', the: 'tu' };
@@ -28,9 +44,9 @@
         at, done, total, rate: done / total, hash: r.key, when: r.w || r.at || 0 };
     }
     // Lượt nghe chép của bản trước ghi dạng bài trong dấu nội dung chứ không ở tên phiên.
-    if (part === 'chep' && !kind) kind = Object.keys(TT.DICT).find(k => r.cv === TT.runCv(r.key, k)) || '';
+    if (part === 'chep' && !kind) kind = Object.keys(TT.DICT).find(k => k === kindOf(r.cv)) || '';
     if (own && !['on-tap', 'loi-sai', 'xep-cap'].includes(id)) return null;
-    if (own && id !== 'xep-cap' ? !String(r.cv).startsWith(day) : r.cv !== TT.runCv(r.key, kind)) return null; // lượt ôn của ngày khác, hoặc bài đã đổi nội dung
+    if (own && id !== 'xep-cap' ? !String(r.cv).startsWith(day) : !(part === 'noi' ? r.cv === TT.runCv(r.key, kind) : TT.runLives(r, TT.runCv(r.key, kind)))) return null; // lượt ôn của ngày khác, hoặc bài đã đổi nội dung
     const type = level ? 'thi' : own ? id : part || 'bai';
     let total, done, at, questionId = '';
     if (part === 'noi') {

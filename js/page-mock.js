@@ -9,18 +9,26 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
     return [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
   };
   const summary = ps => `${ps.reduce((n, p) => n + p.count, 0)} câu · ${ps.reduce((n, p) => n + p.minutes + p.review, 0)} phút`;
+  const scores = id => store.allScores()[id] || [];
+  const short = (hs, n = 5) => hs.slice(0, n).map(({ day, score, id }) => ({ day, score, id })); // bản trước của trang đọc ngày và điểm ở đây; id để không đếm một lượt hai lần
+  const STUCK = 'Máy hết chỗ lưu nên chưa chép được điểm các lượt thi trước. Lượt thi cũ và điểm vẫn còn nguyên. Hãy vào Cài đặt tải bản sao lưu về, giải phóng chỗ của trình duyệt rồi thử lại.';
+  const past = () => (scores(level).length ? `<details${qs ? '' : ' open'}><summary>Điểm các lượt gần nhất</summary>${scores(level).slice(0, 10).map(h => `<p>${vnDay(h.day)} · ${h.score}/${h.max} điểm</p>`).join('')}</details>` : '');
   const halt = () => { audioId++; TT.audio.stop(); };
   const stopMock = () => { clearInterval(clock); audioId++; r = qs = level = null; };
   const save = () => {
     if (r.closed) {
-      const score = M.grade(qs, r, parts).total;
-      r.history = [{ day: TT.today(new Date(Math.min(Date.now(), r.deadline))), score }, ...r.history].slice(0, 5);
+      const h = M.record(r, qs, parts);
+      // Ngăn điểm không ghi được thì lịch sử trong phiên thi là chỗ giữ điểm duy nhất, không được cắt bớt.
+      const kept = store.addScore(level, h);
+      r.history = short([h, ...scores(level).filter(x => x.id !== r.id)], kept ? 5 : 200);
     }
-    if (!runs.save(r) && !warned) {
+    // Hết chỗ thì ghi gọn, không kèm bộ câu hỏi, miễn là bộ câu hỏi sinh lại được đúng như cũ và bản trên máy chưa có nó.
+    if (!runs.save(r, false, [], runs.disk(r.key)?.qs || !M.regrows(level, r) ? [] : ['qs']) && !warned) {
       warned = true;
-      say('Máy không lưu được lượt thi. Hãy giữ trang này mở đến khi xem điểm.');
+      say('Máy hết chỗ nên chưa lưu được đáp án vừa chọn. Đừng đóng trang này. Bản sao lưu trong Cài đặt vẫn có đủ đáp án.');
     }
   };
+  const shelve = raw => { const key = raw.key + '/cu', ok = runs.save({ ...raw, key }, true); if (!ok) runs.forget(key); return ok; }; // cất nguyên bản lượt không mở lại được
   const focusTop = () => { scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); };
   const overview = () => {
     main.innerHTML = head('Thi thử HSK', 'Chọn cấp để xem cách thi. Đồng hồ chỉ chạy khi bạn bấm bắt đầu.') +
@@ -33,7 +41,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   };
   const brief = outdated => {
     main.innerHTML = head('Thi thử ' + label(), summary(parts) + ' · HSK 2.0', back) +
-      `<div class="band mock">${outdated ? '<p role="status">Lượt cũ không còn khớp với đề hiện tại. Bạn có thể bắt đầu đề mới.</p>' : ''}
+      `<div class="band mock">${outdated ? `<p role="status">Bài học đã đổi nên không mở lại được từng câu của lượt gần nhất.${scores(level).length ? ' Điểm các lượt đã xong vẫn còn ở dưới.' : ''} Bạn có thể bắt đầu đề mới.</p>` : ''}${store.stuck ? `<p role="status">${STUCK}</p>` : ''}
         <div class="mk-grid">${parts.map(p => `<article><h2>${p.name}</h2><b>${p.count} câu · ${p.minutes} phút</b>
           <p>${p.review ? `Thêm ${p.review} phút soát đáp án, không phát lại âm thanh.` : p.name === 'Viết' ? 'Xếp 5 câu và gõ 5 chữ Hán. Hãy bật bàn phím tiếng Trung.' : 'Đọc câu, điền từ và trả lời câu hỏi về đoạn văn.'}</p></article>`).join('')}</div>
         <h2>Trước khi thi</h2>
@@ -41,7 +49,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
         <li>Đề luyện dùng ngữ liệu trong bài học, có gợi ý tiếng Việt và dùng chữ thay tranh. Mỗi kỹ năng tối đa 100 điểm. Mốc đạt tham khảo là ${parts.length * 60}/${parts.length * 100}.</li>
         <li>Hết giờ, phần đang làm tự nộp và khóa đáp án. Đồng hồ vẫn chạy khi bạn rời trang. Trở lại trên cùng trình duyệt để làm tiếp.</li></ul>
         <div class="row"><button class="btn quiet" data-act="mock-test">${SPEAKER}Thử âm thanh</button>
-        <button class="btn" data-act="mock-start">Bắt đầu thi</button></div></div>`;
+        <button class="btn" data-act="mock-start">Bắt đầu thi</button></div>${past()}</div>`;
   };
   const lines = (q, explain = false) => q.lines.map(([zh, py, vi], i) =>
     `<div class="mk-line${explain && i === q.evidence ? ' mk-proof' : ''}"><span lang="zh-Hans">${esc(zh.replaceAll(' ', ''))}</span>
@@ -117,7 +125,8 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
     return q.opts ? q.opts[a] : a;
   };
   const detail = (q, i) => {
-    const a = r.ans[i], ok = M.correct(q, a), lesson = lessonOf(q.lesson);
+    // Từ có thể đã chuyển sang bài khác sau lượt thi, nên ưu tiên bài hiện đang dạy câu này.
+    const a = r.ans[i], ok = M.correct(q, a), lesson = TT.LESSONS.find(l => l.words.some(w => w.ex[0] === q.lines[0][0])) || lessonOf(q.lesson);
     const mine = answerText(q, a) || 'Bỏ trống', correct = q.tiles ? q.lines[0][0].replaceAll(' ', '') : answerText(q, q.answer);
     return `<details class="mk-detail"><summary>Câu ${i + 1} · ${M.names[q.kind]} · ${ok ? 'Đúng' : answered(i) ? 'Sai' : 'Chưa hoàn thành'}</summary>
       <p>${esc(q.prompt)}</p>${q.gap ? `<p lang="zh-Hans">${esc(q.gap)}</p>` : ''}
@@ -133,7 +142,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
         <p>Đúng ${s.right}/${s.count} · Chưa xong ${s.blank}</p>
         ${s.groups.map(x => `<div class="mk-stat"><span>${x.name}</span><b>${x.right}/${x.count}</b></div>`).join('')}</article>`).join('')}</div>
         <p class="mk-note">Điểm ước tính của mỗi kỹ năng bằng tỷ lệ trả lời đúng nhân 100, làm tròn đến số nguyên. Câu chưa hoàn thành tính 0 điểm.</p>
-        <details><summary>Điểm các lượt gần nhất</summary>${r.history.map(h => `<p>${vnDay(h.day)} · ${h.score}/${g.max} điểm</p>`).join('')}</details>
+        ${past()}
         <h2>${g.weak.length ? 'Nên luyện thêm' : 'Bạn đã làm đúng tất cả các câu'}</h2>
         ${g.weak.slice(0, 3).map(x => `<p>${x.name} · đúng ${x.right}/${x.count} câu</p>`).join('')}
         <div class="row"><button class="btn" data-act="mock-again">Chuẩn bị đề mới</button><a class="btn quiet" href="#thi-thu">Đổi cấp</a></div>
@@ -156,7 +165,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   const mock = id => {
     stopMock();
     if (!id) return overview();
-    level = id; parts = M.plan(id);
+    level = id; parts = M.plan(id); store.reload(); store.keepScores();
     const old = runs.load(M.key(id)), session = M.restore(id, old);
     if (session) enter(session); else brief(!!old);
   };
@@ -171,13 +180,15 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   return { mock, stopMock, input, act: {
     'mock-test': b => play({ sentence: '你 好！' }, b).catch(() => {}),
     'mock-start': () => {
-      const old = M.restore(level, runs.load(M.key(level)))?.run;
+      const raw = runs.load(M.key(level)), old = M.restore(level, raw)?.run;
       if (old && !old.closed) return mock(level);
+      // Đề mới ghi đè lên phiên cũ, nên phải chắc điểm cũ đã nằm ở ngăn riêng. Đề không mở lại được thì cất nguyên bản sang chỗ khác trước.
+      if (!store.keepScores() || (raw && !old && !shelve(raw))) { brief(!!raw && !old); return say(STUCK); }
       const session = M.start(level);
-      if (old) session.run.history = old.history;
+      session.run.history = short(scores(level));
       enter(session); save();
     },
-    'mock-again': () => { halt(); brief(false); focusTop(); },
+    'mock-again': () => { halt(); qs = null; brief(false); focusTop(); },
     'mock-hear': hear,
     'mock-prev': () => move(r.i - 1), 'mock-next': () => move(r.i + 1), 'mock-jump': b => move(+b.dataset.i),
     'mock-pick': b => {
