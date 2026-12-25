@@ -156,7 +156,7 @@ globalThis.TT.createSkills = ui => {
     if (!old) saveJob(true); since = Date.now();
     drawTask(true);
   };
-  const behind = () => { const now = runs.ahead(job); if (!now) return false; job = now; drawTask(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.'); return true; };
+  const behind = () => { const now = runs.ahead(job); if (!now) return false; job = now; drawTask(); say(TT.movedOn(runs, job.key)); return true; };
   const drawTask = fresh => {
     const t = job.list[R.cur(job)], p = job.pad, n = job.todo.length;
     if (!t) {

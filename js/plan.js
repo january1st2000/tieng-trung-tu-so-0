@@ -26,6 +26,8 @@
   TT.runLives = (r, cv) => !!r && (r.cv === cv || (r.list.length > 0 && kindOf(r.cv) === kindOf(cv) && r.list.every(sameQuestion)));
   // Phiên đang lưu của một phần, nếu còn dùng được.
   TT.openRun = (runs, key, cv) => { const r = runs.load(key); return TT.runLives(r, cv) ? r : null; };
+  // Câu báo khi trang chuyển sang bản của tab khác. Phần đang gõ ở tab này mà chưa lưu được thì nhắc lại nguyên chữ, để người học không mất. only: chỉ báo khi có phần như vậy.
+  TT.movedOn = (runs, key, only) => { const r = runs.yielded(key), typed = r?.pad?.typed || ''; return only && !r ? '' : `Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.${typed ? ` Phần bạn gõ ở tab này chưa lưu được: “${typed}”.` : ''}`; };
   TT.PART_NAMES = { '': 'Từ mới', bai: 'Bài học', the: 'Luyện từ bằng thẻ', 'hoi-thoai': 'Hội thoại', 'ngu-phap': 'Ngữ pháp', nghe: 'Nghe hiểu', chep: 'Nghe chép', noi: 'Luyện nói', doc: 'Đọc hiểu', viet: 'Viết câu', 'kiem-tra': 'Kiểm tra cuối bài', thi: 'Kiểm tra cuối cấp', 'xep-cap': 'Xếp cấp', 'on-tap': 'Ôn từ', 'loi-sai': 'Luyện lỗi sai' };
   const worked = r => r.i > 0 || r.ans.some(Boolean) || !!(r.pad && (r.pad.tried || r.pad.typed || r.pad.hint || r.pad.tray?.length || r.pad.picks?.length));
   const SKILL_OF = { nghe: 'nghe', chep: 'nghe', noi: 'noi', doc: 'doc', viet: 'viet', 'ngu-phap': 'np', the: 'tu' };

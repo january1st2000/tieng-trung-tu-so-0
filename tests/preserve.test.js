@@ -201,6 +201,33 @@ test('P0-03: tab này lưu hỏng, tab kia lưu được: có chỗ lại thì g
   s.room = Infinity; const b = old.createStore(s); b.update(x => { x.done['bai-2'] = DAY; x.cards.好 = { level: 2, due: '2027-01-01' }; }); assert.ok(a.update(x => { x.done['bai-4'] = DAY; }));
   const now = old.createStore(s).state; same(Object.keys(now.done).sort(), ['bai-1', 'bai-2', 'bai-3', 'bai-4']); assert.equal(now.cards.好.level, 2); assert.equal(now.notes.他.length, 900);
 });
+/* P0-04, Codex tái hiện: hai tab cùng phiên, số lần ghi n bằng nhau, tab hết chỗ ghi bù đè mất bản của tab kia. */
+const P = 'tieng-trung-phien/', CHEP = 'hsk2-2/chep/han', onDisk = (s, k = CHEP) => JSON.parse(s.m[P + k]);
+const haiTab = (make = () => old.run.create(CHEP, 'cv', [1, 2, 3, 4, 5, 6], { pad: { typed: '你好', tray: [], picks: [], hint: 0, tried: false } })) => { const s = tight({}), A = old.createStore(s), B = old.createStore(s), r = make(); A.runs.save(r); A.runs.save(r); return { s, A, B, a: A.runs.load(r.key), b: B.runs.load(r.key) }; };
+test('P0-04: tab A hết chỗ gõ 你好吗, tab B lưu 明天, cùng n = 3: ghi bù không đè bản của B, A được báo và còn chữ của mình', () => {
+  const { s, A, B, a, b } = haiTab(); s.room = s.used(); a.pad.typed = '你好吗'; assert.equal(A.runs.save(a), false); b.pad.typed = '明天'; assert.ok(B.runs.save(b)); assert.deepEqual([a.n, b.n], [3, 3]);
+  const theirs = s.m[P + CHEP]; assert.equal(A.pack().runs[CHEP].pad.typed, '明天', 'sao lưu theo bản đã lưu của tab kia'); s.room = Infinity; assert.ok(A.update(x => { x.done['bai-2'] = DAY; })); assert.equal(s.m[P + CHEP], theirs, 'máy giữ nguyên từng chữ của B'); assert.equal(A.runs.late().length, 0);
+  // Trang A đang mở phiên này thì lần bấm kế tiếp chuyển sang bản của B, kèm chữ chưa lưu của A, chỉ báo một lần.
+  assert.equal(A.runs.ahead(a).pad.typed, '明天'); assert.match(old.movedOn(A.runs, CHEP), /tab khác.*“你好吗”/); assert.doesNotMatch(old.movedOn(A.runs, CHEP), /你好吗/); assert.equal(old.movedOn(A.runs, CHEP, true), '');
+  // Từ đó A làm tiếp bình thường, và B lại thấy A.
+  const c = A.runs.load(CHEP); c.pad.typed = '明天见'; assert.ok(A.runs.save(c)); assert.equal(B.runs.ahead(b).pad.typed, '明天见');
+});
+test('P0-04: bấm trước khi có chỗ, hoặc A ghi nhiều lần hơn B, thì bản của B vẫn không bị đè', () => {
+  for (const more of [1, 5]) { const { s, A, B, a, b } = haiTab(); s.room = s.used(); for (let i = 0; i < more; i++) { a.pad.typed = '你好吗' + i; assert.equal(A.runs.save(a), false); } b.pad.typed = '明天'; assert.ok(B.runs.save(b)); assert.equal(A.runs.ahead(a).pad.typed, '明天', `A ghi ${more} lần`); s.room = Infinity; A.runs.flush(); assert.equal(onDisk(s).pad.typed, '明天'); }
+  // B làm xong hẳn hoặc làm lại từ đầu cũng vậy.
+  { const { s, A, B, a, b } = haiTab(); s.room = s.used(); a.pad.typed = '你好吗'; A.runs.save(a); B.runs.end(b); assert.ok(A.runs.ahead(a).ended); s.room = Infinity; A.runs.flush(); assert.equal(onDisk(s).ended, true); }
+  { const { s, A, B, a } = haiTab(); s.room = s.used(); a.pad.typed = '你好吗'; A.runs.save(a); B.runs.drop(CHEP); const n = old.run.create(CHEP, 'cv', [7], { pad: { typed: '新', tray: [], picks: [] } }); assert.ok(B.runs.save(n)); s.room = Infinity; A.runs.flush(); assert.equal(onDisk(s).id, n.id); assert.equal(A.runs.ahead(a).id, n.id); }
+});
+test('P0-04: không có tab nào làm thêm, hoặc tab kia chỉ mở ra xem, thì phần chưa lưu của tab này vẫn được ghi bù đủ', () => {
+  for (const peek of [false, true]) { const { s, A, B, a, b } = haiTab(); s.room = s.used(); a.pad.typed = '你好吗'; assert.equal(A.runs.save(a), false); if (peek) assert.ok(B.runs.save(b, true)); assert.equal(A.runs.ahead(a), null); assert.equal(A.pack().runs[CHEP].pad.typed, '你好吗'); s.room = Infinity; A.runs.flush(); assert.equal(onDisk(s).pad.typed, '你好吗'); assert.equal(A.runs.ahead(a), null); assert.equal(B.runs.ahead(b).pad.typed, '你好吗', 'tab kia phải thấy bản mới'); assert.equal(old.movedOn(A.runs, CHEP, true), ''); a.pad.typed += '？'; assert.ok(A.runs.save(a)); assert.equal(B.runs.load(CHEP).pad.typed, '你好吗？'); }
+});
+test('P0-04: đề thi mở ở hai tab: câu của cả hai đều được giữ, cùng một câu thì theo bản đã lưu; đã sang phần thi khác thì không ghép', () => {
+  const thi = () => { const { run } = old.mock.start('hsk2', NOW, 22); return run; }, K2 = 'thi-thu/hsk2';
+  { const { s, A, B, a, b } = haiTab(thi); s.room = s.used() - 500; a.ans[0] = 1; a.ans[1] = 1; a.flags[2] = true; assert.equal(A.runs.save(a), false); s.room = Infinity; b.ans[1] = 0; b.ans[3] = 0; assert.ok(B.runs.save(b)); s.room = Infinity;
+    for (const how of ['trang', 'ghi bù']) { const x = how === 'trang' ? A.pack().runs[K2] : (A.runs.flush(), onDisk(s, K2)); assert.deepEqual([...x.ans.slice(0, 4), x.flags[2]], [1, 0, null, 0, true], how); assert.ok(x.qs, 'còn bộ câu hỏi'); }
+    assert.deepEqual(copy(A.runs.ahead(a).ans.slice(0, 4)), [1, 0, null, 0], 'trang A chuyển sang bản đã ghép'); assert.ok(old.mock.restore('hsk2', A.runs.load(K2))); }
+  { const { s, A, B, a, b } = haiTab(thi); s.room = s.used() - 500; a.ans[0] = 1; assert.equal(A.runs.save(a), false); s.room = Infinity; b.ans[1] = 0; b.review = true; assert.ok(B.runs.save(b)); s.room = Infinity; A.runs.flush(); assert.deepEqual([onDisk(s, K2).ans[0], onDisk(s, K2).ans[1]], [null, 0]); }
+});
 // Chạy đúng mã js/dictation.js với một trang giả tối thiểu.
 const dictation = (T, st, said = []) => { const ctx = { TT: Object.assign(Object.create(T), { audio: { rate: 1, stop() {} } }) }; new Function('globalThis', 'document', require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/dictation.js'), 'utf8'))(ctx, { hidden: true });
   const byId = Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, w]))), el = { innerHTML: '', getBoundingClientRect: () => ({ top: 99 }), scrollIntoView() {} }, ui = { $: () => null, store: st, byId, play: () => Promise.resolve(false), line: () => '', SPEAKER: '', say: x => said.push(x), rate: () => '', setPath() {}, answered() {}, quiz: { board: () => '', again: () => '' } }, dic = ctx.TT.createDictation(ui), l = T.LESSONS.find(x => x.id === 'hsk2-2');

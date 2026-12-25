@@ -26,9 +26,10 @@ globalThis.TT.createDictation = ui => {
     s.resumed = kept && !old.closed && (old.i > 0 || old.pad.tried || !!old.pad.typed || old.pad.hint > 0 || old.pad.tray.length > 0 || old.pad.picks.length > 0);
     if (!kept || s.home) save(true); since = Date.now();
     draw(kept ? false : opt.auto);
+    const other = !fresh && TT.movedOn(runs, opt.key, true); if (other) say(other);
   };
   // Bản của tab khác mới hơn thì theo bản đó.
-  const behind = () => { const now = runs.ahead(s.run) || (s.home && runs.ahead({ ...s.run, key: s.home })); if (!good(now)) return false; const list = now.list.map(open); if (!list.every(Boolean)) return false; s.run = { ...now, key: s.opt.key, list }; if (now.key === s.opt.key) s.home = ''; draw(); say('Bài này vừa được làm ở một tab khác. Trang đã chuyển tới đúng chỗ đó.'); return true; };
+  const behind = () => { const now = runs.ahead(s.run) || (s.home && runs.ahead({ ...s.run, key: s.home })); if (!good(now)) return false; const list = now.list.map(open); if (!list.every(Boolean)) return false; s.run = { ...now, key: s.opt.key, list }; if (now.key === s.opt.key) s.home = ''; draw(); say(TT.movedOn(runs, s.opt.key)); return true; };
 
   const sound = t => (t.word ? { word: t.word.zh } : { sentence: t.zh });
   const hear = async (quiet = false) => {

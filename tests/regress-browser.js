@@ -207,6 +207,20 @@ const viaWebDriver = async kind => {
       await js(`window.__sl='';const f=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>{window.__sl=t});return f.call(URL,b)}`); await go('cai-dat'); await d.click('[data-act=save-file]'); await until(`return !!window.__sl`); assert.equal(await js(`return JSON.parse(window.__sl).state.log.length`), 2);
       await js(`localStorage.removeItem('day-bo-nho')`); await kind('bai-1', 'py'); await next(); await say('bai-1'); assert.equal((await log()).length, 3); assert.ok(await js(`return document.querySelector('#bao-day').hidden`)); assert.equal((await st()).notes['你'], 'ghi chú');
     },
+    'P0-04 hai tab cùng phiên nghe chép, bộ nhớ thật đầy: tab A gõ 你好吗 không lưu được, tab B lưu 明天; có chỗ lại thì bản của B còn, A được nhắc chữ của mình': async () => {
+      const K = 'hsk2-2/chep/han', get = () => js(`return JSON.parse(localStorage['tieng-trung-phien/'+a])`, K), val = () => js(`return document.querySelector('#go-chep').value`), box = () => until(`return !!document.querySelector('#go-chep')`);
+      for (const how of ['chuyển trang', 'bấm tiếp']) {
+        await fresh(); await go(K); await box(); await setChep('你好'); const i = await d.tab(); await d.open(url + '#' + K); await box(); assert.equal(await val(), '你好');
+        await d.use(0); await fill(0); await setChep('你好吗'); assert.ok(await js(`return !document.querySelector('#bao-do').hidden`), 'A phải báo chưa lưu'); assert.equal((await get()).pad.typed, '你好');
+        await d.use(i); await setChep('明天'); const b = await get(); assert.equal(b.pad.typed, '明天');
+        // WebKit báo thay đổi của tab này sang tab kia chậm một chút khi bộ nhớ đầy, nên đợi tới khi tab A đọc được bản của B.
+        await d.use(0); await until(`return JSON.parse(localStorage['tieng-trung-phien/'+a]).pad.typed==='明天'`, K); await js(`localStorage.removeItem('day-bo-nho')`);
+        if (how === 'chuyển trang') { await go('bai-2'); assert.equal((await get()).pad.typed, '明天'); await go(K); await box(); }
+        else await js(`document.querySelector('[data-act=chep-hint]').click()`);
+        assert.equal(await val(), '明天', how); assert.match(await js(`return document.body.innerText`), /tab khác[\s\S]*“你好吗”/, 'nhắc lại chữ chưa lưu'); assert.deepEqual((await get()).pad, b.pad, 'bản của B còn nguyên');
+        await d.use(i); await d.reload(); await box(); assert.equal(await val(), '明天'); await d.shut();
+      }
+    },
     'giao diện: 9 cỡ màn hình, 14 màn, không tràn ngang': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');
       const over = []; for (const w of [320, 360, 375, 390, 414, 768, 1024, 1366, 1920]) {
