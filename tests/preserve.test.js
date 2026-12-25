@@ -5,7 +5,7 @@ const { world: load, frozen, move, storage } = require('./lib/world.js');
 const LEVELS = ['hsk1', 'hsk2', 'hsk3'], copy = x => JSON.parse(JSON.stringify(x)), same = (a, b, m) => assert.deepEqual(copy(a), copy(b), m);
 const world = change => load(T => { frozen(1)(T); change?.(T); }); // luôn xuất phát từ bản d87b444
 const old = world(), RUN = 'tieng-trung-phien/', NOW = 1.8e12;
-const only = world(T => move(T, '晚上', 'bai-8'));
+const only = world(T => move(T, '晚上', 'bai-8')), bai6 = world(T => move(T, '晚上', 'bai-6')); // bai6: đúng ca Codex tái hiện, 100/100 lượt HSK 2 từng mất
 // Kịch bản rộng: mọi từ mà đề cương mới xếp thấp hơn cấp đang dạy đều chuyển xuống cấp đó cùng một lúc.
 // Cấp mới đọc thẳng từ đề cương, không qua công cụ đối chiếu, để sau này sửa bảng nghĩa không ảnh hưởng tới phép thử.
 const LEVEL = {}; for (const line of require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/words.tsv'), 'utf8').trim().split('\n').slice(1)) { const [n, w] = line.split('\t'), zh = w.replace(/\d$/, ''); LEVEL[zh] = Math.min(LEVEL[zh] || 9, +n); }
@@ -31,7 +31,7 @@ for (const level of LEVELS) test(`${level}: 100 lượt thi của bản d87b444 
   for (const [seed, cv] of golden[level]) {
     const r = bare(level, seed); assert.equal(r.cv, cv, 'phải sinh ra đúng đề của bản d87b444');
     const was = old.mock.restore(level, copy(r));
-    for (const T of [only, many, stage2, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
+    for (const T of [only, bai6, many, stage2, live]) { const now = T.mock.restore(level, copy(r)); assert.ok(now, `${level} ${seed}`); same(now.questions, was.questions); assert.equal(T.mock.grade(now.questions, now.run, T.mock.plan(level)).total, old.mock.grade(was.questions, was.run, old.mock.plan(level)).total); }
   }
 });
 test('lượt thi mới mang theo bộ câu hỏi: sửa câu mẫu, sửa bài đọc, bỏ hẳn một từ vẫn mở lại và làm tiếp được', () => {
@@ -93,7 +93,7 @@ const doing = () => {
   ];
 };
 test('xếp cấp, kiểm tra cuối bài, cuối cấp, thẻ, viết, nghe chép đang làm dở: chuyển từ xong vẫn làm tiếp được', () => {
-  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, many, stage2]) {
+  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, bai6, many, stage2]) {
     const kind = r.key.split('/')[2] || ''; assert.ok(T.runLives(r, T.runCv(r.key, kind)), r.key);
     if (r.list.length > r.i) assert.deepEqual(copy(T.sessions({ [r.key]: r }, T.blank(), '2026-12-25').map(s => s.key)), [r.key], r.key);
   }

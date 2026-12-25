@@ -28,5 +28,6 @@ Người đã xong 12 bài HSK 1 sẽ thấy “Xong 12 trên 22 bài”. Trang 
 1. Chuyển từ, bù từ và đưa lên trang trong cùng một PR.
 2. Sửa `tools/hsk3/senses.tsv` và `tests/fixtures/hsk3-golden.json` bằng tay cho các từ đổi bài, rồi chạy `node tools/build-hsk3.js`, `node tools/build-grammar.js`, `node tools/plan-moves.js`.
 3. Thêm bản đang chạy vào `RELEASED` của `tools/build-mock-bank.js` rồi chạy lại, để lượt thi của bản đó luôn mở được.
-4. Giữ nguyên mức tối thiểu ở `tests/content.test.js`. Thiếu từ thì bù từ, không hạ mức.
-5. Từ bù phải có câu mẫu, phát âm và chữ viết như mọi từ khác.
+4. Chạy bộ kiểm định của Codex (`tools/qa-hsk3`, nhánh `feature/codex-hsk3-qa`, đã áp `qa-hsk3-chang-1-1.patch`) trước và sau khi đổi nội dung, lấy bản đang chạy làm mốc. Không lượt thi cũ nào được hỏng.
+5. Giữ nguyên mức tối thiểu ở `tests/content.test.js`. Thiếu từ thì bù từ, không hạ mức.
+6. Từ bù phải có câu mẫu, phát âm và chữ viết như mọi từ khác.
