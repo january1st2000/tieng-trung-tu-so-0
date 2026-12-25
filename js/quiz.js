@@ -25,13 +25,13 @@ globalThis.TT.createQuiz = ui => {
   const event = k => ({ id: `${s.run.id}:${s.run.list[k].of ?? k}`, sid: s.run.id });
   const begin = (type, el, make, opt, pack, unpack) => {
     s = { type, el, opt, make, pack, unpack: r => { const l = r.list.map(unpack); return l.every(Boolean) ? l : null; } };
-    const old = opt.key && runs.load(opt.key), kept = old && old.cv === opt.cv && s.unpack(old);
-    if (kept) { s.run = { ...old, list: kept }; s.resumed = !old.closed && old.todo.length > 0 && (old.i > 0 || !!R.get(old)); }
+    const old = opt.key && runs.load(opt.key), kept = old && (opt.daily ? old.cv === opt.cv : TT.runLives(old, opt.cv)) && s.unpack(old);
+    if (kept) { s.run = { ...old, list: kept }; s.resumed = !old.closed && old.todo.length > 0 && (old.i > 0 || !!R.get(old)); s.older = s.resumed && old.cv !== opt.cv; }
     else { s.run = R.create(opt.key, opt.cv, make(), { open: false }); if (old) { runs.drop(opt.key); s.changed = !opt.daily; } save(true); }
     draw(opt.start !== false);
   };
   const restart = () => { if (s.opt.key) runs.drop(s.opt.key); const { type, el, make, opt } = s; (type === 'cards' ? cards : quiz)(el, make, opt); el.scrollIntoView?.({ block: 'nearest' }); };
-  const back = () => (s.resumed ? `<p class="resume">Tiếp tục từ câu ${s.run.i + 1} của lần trước. <button class="link" data-act="restart">Làm lại từ đầu</button></p>`
+  const back = () => (s.resumed ? `<p class="resume">${s.older ? 'Bài học vừa được cập nhật, còn đây là bộ câu hỏi bạn đang làm dở. ' : ''}Tiếp tục từ câu ${s.run.i + 1} của lần trước. <button class="link" data-act="restart">Làm lại từ đầu</button></p>`
     : s.changed ? '<p class="resume">Bài học vừa được cập nhật nên phần này bắt đầu lại từ đầu.</p>' : '');
   const draw = auto => (s.type === 'cards' ? drawCard() : drawQuiz(auto));
 

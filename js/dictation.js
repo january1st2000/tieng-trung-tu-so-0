@@ -15,7 +15,7 @@ globalThis.TT.createDictation = ui => {
   const spent = () => { const ms = Math.min(300000, Date.now() - since); since = Date.now(); return ms; };
   const start = (el, opt, fresh) => {
     if (fresh) runs.drop(opt.key);
-    const old = runs.load(opt.key, opt.cv) || (opt.was && runs.load(opt.was, opt.cv)), list = good(old) && old.list.map(open), kept = list && list.every(Boolean);
+    const old = (opt.log?.type === 'chep' && opt.kinds ? TT.openRun(runs, opt.key, opt.cv) : runs.load(opt.key, opt.cv)) || (opt.was && runs.load(opt.was, opt.cv)), list = good(old) && old.list.map(open), kept = list && list.every(Boolean);
     s = { el, opt, run: kept ? { ...old, key: opt.key, list } : R.create(opt.key, opt.cv, opt.make(), { pad: blank() }), resumed: false };
     s.resumed = kept && !old.closed && (old.i > 0 || old.pad.tried || !!old.pad.typed || old.pad.hint > 0 || old.pad.tray.length > 0 || old.pad.picks.length > 0);
     if (kept && old.key !== opt.key) runs.drop(old.key);
@@ -118,7 +118,7 @@ globalThis.TT.createDictation = ui => {
   const lesson = (el, l, { record, onward, kind: asked }, chosen) => {
     const at = k => `${l.id}/chep${k ? '/' + k : ''}`; // mỗi dạng một phiên riêng, nên đổi dạng không mất phần đang làm dở
     // Đường dẫn ghi rõ dạng thì mở dạng đó, không thì mở lại phiên dở gần nhất của bài.
-    if (!chosen) kind = asked || ['', ...Object.keys(NAMES)].map(k => [k, runs.load(at(k), TT.runCv(at(k), k)) || (k && runs.load(at(''), TT.runCv(at(k), k)))]).filter(x => x[1] && !x[1].closed).sort((x, y) => (y[1].w || y[1].at) - (x[1].w || x[1].at))[0]?.[0] || '';
+    if (!chosen) kind = asked || ['', ...Object.keys(NAMES)].map(k => [k, TT.openRun(runs, at(k), TT.runCv(at(k), k)) || (k && runs.load(at(''), TT.runCv(at(k), k)))]).filter(x => x[1] && !x[1].closed).sort((x, y) => (y[1].w || y[1].at) - (x[1].w || x[1].at))[0]?.[0] || '';
     TT.audio.rate = store.state.set.speed;
     ui.setPath(at(kind).slice(l.id.length + 1));
     const opt = { key: at(kind), was: kind && at(''), cv: TT.runCv(at(kind), kind), kinds: true, kind, make: () => TT.makeDictation(l, kind || undefined), log: { lesson: l.id, skill: 'nghe', type: 'chep' }, record, end: () => `<p>Mỗi bộ câu lấy ngẫu nhiên từ từ mới, ngữ pháp và hội thoại của bài. Câu sai đã vào sổ lỗi sai.</p>${onward()}` };

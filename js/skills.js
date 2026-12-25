@@ -150,7 +150,7 @@ globalThis.TT.createSkills = ui => {
   let since = 0;
   const spent = () => { const ms = Math.min(300000, Date.now() - since); since = Date.now(); return ms; };
   const write = fresh => {
-    const key = lesson.id + '/viet', cv = TT.runCv(key), saved = !fresh && runs.load(key, cv), old = saved && Array.isArray(saved.pad?.tray) && saved.list.every(t => t.zh && t.py && (t.kind === 'type' || Array.isArray(t.tiles))) ? saved : null;
+    const key = lesson.id + '/viet', cv = TT.runCv(key), saved = !fresh && TT.openRun(runs, key, cv), old = saved && Array.isArray(saved.pad?.tray) && saved.list.every(t => t.zh && t.py && (t.kind === 'type' || Array.isArray(t.tiles))) ? saved : null;
     job = old || R.create(key, cv, TT.makeWriting(lesson), { pad: blank() });
     job.resumed = !!old && !old.closed && (old.i > 0 || old.pad.tray.length > 0 || old.pad.typed !== '' || old.pad.tried);
     if (!old) saveJob(true); since = Date.now();

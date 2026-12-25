@@ -51,7 +51,36 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.locator('[data-act=pick]').nth(i < w ? (at + 1) % 3 : at).click(); assert.match(await text(p, '#quiz .fb p'), i < w ? /Chưa đúng/ : /Đúng rồi/); await p.click('[data-act=next]');
     }
   };
+  // Lần tải sau, trang nhận giáo trình đã chuyển từ zh sang bài to. Dùng được cho cả bản lẻ và bản đóng gói.
+  const moveWord = (c, zh, to) => c.route(/\/$|index\.html$|word-info\.js$/, async r => {
+    const res = await r.fetch(), body = await res.text();
+    await r.fulfill({ response: res, body: body.replace(/TT\.HSK3 = /, `{ const T = globalThis.TT, a = T.LESSONS.find(l => l.words.some(w => w.zh === '${zh}')), i = a.words.findIndex(w => w.zh === '${zh}'); T.LESSONS.find(l => l.id === '${to}').words.push(...a.words.splice(i, 1)); }\n$&`) });
+  });
   const tests = {
+    'giáo trình chuyển 晚上 từ HSK 2 lên HSK 1: bài thi thử, bài kiểm tra đang dở và điểm cũ đều còn': async () => {
+      const p = await open();
+      await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]'); await p.click('[data-act=mock-pick]'); await p.click('[data-act=mock-next]');
+      const asked = await text(p, '.mk-question h2');
+      await p.goto(url + '#hsk2-2/kiem-tra'); await reply(p); const mid = await shown(p);
+      await p.goto(url + '#thi-hsk2'); await p.waitForSelector('[data-act=pick]'); await reply(p); const exam = await shown(p);
+      // Phiên đúng dạng của bản đang chạy trên mạng: không có bộ câu hỏi, điểm nằm trong phiên.
+      await p.goto(url + '#trang-chu');
+      await p.evaluate(() => { const k = 'tieng-trung-phien/thi-thu/hsk2', r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); const x = JSON.parse(localStorage[k]); x.key = 'thi-thu/hsk1'; x.closed = true; x.id = 'hong'; x.history = [{ day: '2026-12-19', score: 150 }]; localStorage['tieng-trung-phien/thi-thu/hsk1'] = JSON.stringify(x); localStorage.removeItem('tieng-trung-thi-thu'); });
+      await moveWord(p.context(), '晚上', 'bai-8'); await p.reload();
+      assert.equal(await p.evaluate(() => TT.lessonOf('晚上').id), 'bai-8');
+      await p.goto(url + '#thi-thu/hsk2'); assert.match(await text(p, '.mk-question'), /Câu 2/); assert.equal(await text(p, '.mk-question h2'), asked);
+      for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
+      await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /20\/12\/2026 · 120\/200 điểm/);
+      await p.click('[data-act=mock-again]'); assert.match(await text(p, '.mock'), /120\/200 điểm/); await p.click('[data-act=mock-start]');
+      assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-thi-thu']).mock.hsk2.length), 2, 'bắt đầu đề mới không làm mất điểm cũ');
+      await p.goto(url + '#hsk2-2/kiem-tra'); assert.match(await text(p, '.resume'), /Bài học vừa được cập nhật/); assert.deepEqual(await shown(p), mid);
+      await p.goto(url + '#thi-hsk2'); await p.waitForSelector('[data-act=pick]'); assert.deepEqual(await shown(p), exam);
+      // Đề không dựng lại được (phiên hỏng): nói rõ, vẫn hiện điểm, bắt đầu đề mới không xóa bản gốc.
+      await p.goto(url + '#thi-thu/hsk1'); assert.match(await text(p, '[role=status]'), /không mở lại được/); assert.match(await text(p, '.mock'), /150\/200 điểm/);
+      await p.goto(url + '#thong-ke'); assert.match(await text(p, '#diem-thi-thu'), /HSK 1 · 150\/200 điểm/);
+      await p.goto(url + '#thi-thu/hsk1'); await p.click('[data-act=mock-start]'); assert.equal(await p.evaluate(() => JSON.parse(localStorage['tieng-trung-phien/thi-thu/hsk1/cu']).id), 'hong');
+      assert.deepEqual(real(p), []); await p.context().close();
+    },
     'thi thử liên thông với trang chủ và thống kê, tách khỏi kiểm tra cuối cấp': async () => {
       const p = await open();
       await p.goto(url + '#thi-thu/hsk2'); await p.click('[data-act=mock-start]');

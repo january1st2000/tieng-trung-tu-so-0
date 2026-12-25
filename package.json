@@ -5,7 +5,7 @@
   "description": "Trang web dạy tiếng Trung cho người Việt, từ con số 0",
   "scripts": {
     "start": "npx --yes http-server . -p 8080 -c-1",
-    "test": "node --test tests/content.test.js tests/core.test.js tests/learn.test.js tests/regress.test.js tests/regress-m8.test.js tests/phrases.test.js tests/mock.test.js tests/speech.test.js",
+    "test": "node --test tests/content.test.js tests/core.test.js tests/learn.test.js tests/regress.test.js tests/regress-m8.test.js tests/phrases.test.js tests/mock.test.js tests/preserve.test.js tests/speech.test.js",
     "test:e2e": "node tests/e2e.js && node tests/e2e-speech.js",
     "strokes": "node tools/build-strokes.js"
   },
