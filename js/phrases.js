@@ -26,12 +26,13 @@
       const sound = at => q.py.every((p, k) => i.py[at + k] && (p.s === i.py[at + k].s || u(p.s) === u(i.py[at + k].s))), tone = at => q.py.every((p, k) => !p.t || !i.py[at + k].t || i.tones[at + k].has(p.t)), full = n === i.py.length;
       if (sound(0)) s = !tone(0) ? (full ? 30 : 20) : full ? 100 : 70; else if (!q.toned && i.all.startsWith(q.all)) s = 55; else if (n > 1 || q.toned) for (let k = 1; k + n <= i.py.length; k++) if (sound(k) && tone(k)) s = Math.max(s, 45);
     }
+    if (!s && q.tight.length > 3 && i.bare.some(v => v.replace(/ /g, '').startsWith(q.tight))) s = 40; // gõ liền không cách: xinchao
     return q.digits ? s : Math.max(s, q.marked ? rank(i.vi, q.words) : rank(i.bare, flat(q.words)));
   };
   TT.searchPhrases = (query, list = TT.PHRASES || []) => {
     const t = query.trim(); if (!t) return list.map(x => ({ x, s: 0 }));
     const py = /[\u4e00-\u9fff]/.test(t) ? null : TT.readPinyin(t), w = words(t); if (w.trim() === '') return [];
-    const q = { zh: han(t), py, toned: py?.some(p => p.t), all: py && u(py.map(p => p.s).join('')), digits: /\d/.test(t), marked: flat(w) !== w, words: w };
+    const q = { zh: han(t), py, toned: py?.some(p => p.t), all: py && u(py.map(p => p.s).join('')), digits: /\d/.test(t), marked: flat(w) !== w, words: w, tight: flat(w).replace(/ /g, '') };
     return list.map(x => ({ x, s: score(x, q) })).filter(r => r.s).sort((a, b) => b.s - a.s || han(a.x.zh).length - han(b.x.zh).length);
   };
 }

@@ -93,6 +93,13 @@ const PHONE = { width: 320, height: 640 }, DESK = { width: 1280, height: 800 };
       await at(p, 'bai-3/noi'); await p.click('[data-act=say-mode][data-m=vai]'); const f = await p.evaluate(() => TT.audio.file({ sentence: TT.LESSONS[2].dialog.lines[0][1] })); is(await record(p, f, '[data-act=rec]'), 'Gần với mẫu'); assert.equal(await p.locator('.syls, #noi .zh').count(), 0);
       assert.deepEqual((await log(p)).filter(e => e[2] !== 'PRACTICED'), []); clean(p);
     },
+    'nói lại câu cũ vào hôm sau: ngày mới có lượt riêng, ghi đúng là tự xác nhận hay máy đo': async () => {
+      const p = await open(), day = d => p.clock.setFixedTime(new Date(2027, 0, d, 9)), say = '[data-act=say-done]', hear = async () => { await p.click('#noi .hear'); await p.waitForSelector(say + ':enabled'); };
+      const f = await p.evaluate(() => TT.audio.file({ sentence: TT.LESSONS[2].dialog.lines[0][1] })), notes = async () => (await log(p)).filter(e => e[0] === 'noi').map(e => e[3]);
+      await day(4); await at(p, 'bai-3/noi'); await hear(); is(await record(p, f, '[data-act=rec]'), 'Gần với mẫu'); assert.deepEqual(await notes(), ['Máy: gần mẫu']);
+      await day(5); await p.reload(); await p.waitForSelector(say + ':enabled'); await p.click(say); assert.deepEqual(await notes(), ['Máy: gần mẫu', 'Tự xác nhận']); assert.ok(await p.locator(say).isDisabled());
+      await day(6); await p.reload(); is(await record(p, f, '[data-act=rec]'), 'Gần với mẫu'); assert.deepEqual(await notes(), ['Máy: gần mẫu', 'Tự xác nhận', 'Máy: gần mẫu']); clean(p);
+    },
     'mất mạng nên không tải được mẫu: không đoán bừa': async () => {
       let dead = false; const p = await open({}, p => p.route(/audio\/cau/, r => (dead ? r.abort() : r.continue()))); await at(p, 'bai-3/noi'); dead = true; is(await record(p, 'audio/am/hao3.mp3', '[data-act=rec]'), 'Chưa chắc'); assert.match(await p.innerText('.take'), /chưa tải được câu mẫu/); clean(p);
     },

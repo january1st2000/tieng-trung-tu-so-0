@@ -39,8 +39,7 @@
       total = mine.length; done = mine.filter(i => TT.said(sp[who]?.[i])).length; at = Math.max(1, mine.filter(i => i <= r.pos).length); if (done === total) return null; questionId = `noi/${id}/${who}/${r.pos}`;
     } else {
       if (!r.todo.length || r.i >= r.todo.length || !worked(r)) return null;
-      const cur = r.todo[r.i], q = r.list[cur]; total = r.todo.length; at = r.i + 1; done = r.i + ((cur in r.re ? r.re[cur] : r.ans[cur]) ? 1 : 0); questionId = typeof q === 'string' ? `the/${q}` : q ? TT.wrongId(q) : '';
-      if (done >= total) return null; // câu cuối đã trả lời, chỉ còn xem kết quả
+      const cur = r.todo[r.i], q = r.list[cur]; total = r.todo.length; at = r.i + 1; done = r.i + ((cur in r.re ? r.re[cur] : r.ans[cur]) ? 1 : 0); if (done >= total && type !== 'xep-cap') return null; /* câu cuối đã trả lời thì điểm đã ghi, chỉ còn xem kết quả; riêng xếp cấp còn có thể hỏi tiếp */ questionId = typeof q === 'string' ? `the/${q}` : q ? TT.wrongId(q) : '';
     }
     const hash = part === 'chep' && kind ? `${id}/chep/${kind}` : r.key;
     return { key: r.key, sessionId: r.id, lesson: l || null, lessonId: l ? id : '', levelId: l ? TT.levelIn(l) : level ? level.id : '', level: level || null, skillId: SKILL_OF[part] || '', exerciseType: type, kind, name: TT.PART_NAMES[type] + (kind && TT.DICT_NAMES?.[kind] ? `, ${TT.DICT_NAMES[kind].toLowerCase()}` : ''), questionId, at, total, done, rate: total ? done / total : 0, hash, when: r.w || r.at || 0 };
@@ -55,26 +54,37 @@
   TT.TASKS = { 'on-tap': 'Ôn từ cũ', 'loi-sai': 'Luyện lỗi sai', bai: 'Học bài làm quen', the: 'Học từ mới', 'ngu-phap': 'Luyện ngữ pháp', nghe: 'Nghe hiểu', chep: 'Nghe chép', doc: 'Đọc hiểu', noi: 'Luyện nói', viet: 'Luyện viết', 'kiem-tra': 'Kiểm tra cuối bài' };
   TT.UNIT = { 'on-tap': 'từ', the: 'thẻ', noi: 'câu' };
   // Mỗi dạng bài: số câu thật sự có trong một bài, và số phút ước lượng để làm hết.
-  const SIZE = { bai: l => [l.quiz?.length || 0, 12], the: l => [l.words?.length || 0, 6], 'ngu-phap': l => [l.grammar?.filter(g => g.bt).length || 0, 4], nghe: l => [l.skills?.hq.length || 0, 3], chep: l => [l.skills ? 6 : 0, 5], doc: l => [l.skills?.rq.length || 0, 3], viet: l => [l.skills ? 7 : 0, 6], noi: l => [l.dialog?.lines.length || 0, 4], 'kiem-tra': l => [l.words ? 8 + Math.min(2, SIZE['ngu-phap'](l)[0]) : 0, 4] };
+  const SIZE = { bai: l => [l.quiz?.length || 0, 12], the: l => [l.words?.length || 0, 6], 'ngu-phap': l => [l.grammar?.filter(g => g.bt).length || 0, 4], nghe: l => [l.skills?.hq.length || 0, 3], chep: l => [l.skills ? once(l.id + '/so-chep', () => Math.min(...Object.keys(TT.DICT).map(k => TT.makeDictation(l, k).length), TT.makeDictation(l).length)) : 0, 5], doc: l => [l.skills?.rq.length || 0, 3], viet: l => [l.skills ? 7 : 0, 6], noi: l => [l.dialog?.lines.length || 0, 4], 'kiem-tra': l => [l.words ? 8 + Math.min(2, SIZE['ngu-phap'](l)[0]) : 0, 4] };
   const WHOLE = new Set(['nghe', 'doc', 'ngu-phap', 'kiem-tra']); // ít câu, hoặc phải làm trọn mới có kết quả, nên không chia nhỏ
   // Một câu đã làm hôm nay thuộc về nhiệm vụ nào: cùng dạng bài, và cùng bài học nếu nhiệm vụ gắn với một bài. Hai nhiệm vụ không bao giờ trùng cả hai điều, nên không câu nào bị tính hai lần.
   const fits = (t, e) => e.day === t.date && e.exerciseType === t.exerciseType && (!t.lessonId || e.lessonId === t.lessonId) && e.firstResult !== 'SKIPPED' && e.firstResult !== 'UNANSWERED';
   TT.taskOf = (plan, e) => plan?.items.find(t => fits(t, e)) || null;
-  TT.taskCount = (state, t) => state.log.filter(e => fits(t, e)).length;
+  // Bài phải làm trọn (kể cả bài làm quen): lấy lượt đi xa nhất trong các lượt có làm hôm nay, tính cả phần đã làm từ hôm trước của lượt đó.
+  // Các dạng khác: đếm số câu hoặc số từ khác nhau, nên làm lại một câu không thành hai.
+  TT.taskCount = (state, t) => {
+    const es = state.log.filter(e => fits(t, e)); if (!es.length) return 0;
+    if (!WHOLE.has(t.exerciseType) && t.exerciseType !== 'bai') return new Set(es.map(e => (['on-tap', 'the'].includes(t.exerciseType) && e.wordId) || e.questionId)).size;
+    const runs = {}, ids = new Set(es.map(e => e.sessionId)); for (const e of state.log) if (ids.has(e.sessionId) && fits({ ...t, date: e.day }, e)) runs[e.sessionId] = (runs[e.sessionId] || 0) + 1;
+    return Math.max(...Object.values(runs));
+  };
+  // Việc đã làm hôm nay mà kế hoạch đang hiện không nhắc tới: học ngoài kế hoạch, hoặc nhiệm vụ đã xong rồi đổi số phút.
+  TT.extraWork = (state, day) => {
+    const out = new Map(); for (const e of state.log) if (e.day === day && !['SKIPPED', 'UNANSWERED'].includes(e.firstResult) && !(state.plan?.day === day && TT.taskOf(state.plan, e))) out.set(`${e.exerciseType}|${e.lessonId}`, { exerciseType: e.exerciseType, lessonId: ['on-tap', 'loi-sai', 'rieng', 'thi'].includes(e.exerciseType) ? '' : e.lessonId });
+    return [...new Map([...out.values()].map(x => [`${x.exerciseType}|${x.lessonId}`, x])).values()].map(x => ({ ...x, count: TT.taskCount(state, { ...x, date: day }) }));
+  };
   TT.makePlan = (state, min, day) => {
-    const share = { ...SHARE[min] }, path = TT.path(), due = TT.dueIds(state, day).length, bad = TT.mistakes(state).length, next = TT.current(state) || TT.nextLesson(path, state), prac = next?.words ? next : TT.practice(state), items = [];
-    const did = type => TT.taskCount(state, { date: day, exerciseType: type, lessonId: '' });
+    const share = { ...SHARE[min] }, path = TT.path(), did = type => new Set(state.log.filter(e => fits({ date: day, exerciseType: type, lessonId: '' }, e)).map(e => (type === 'on-tap' && e.wordId) || e.questionId)), oldWords = did('on-tap'), oldBad = did('loi-sai'),
+      due = TT.dueIds(state, day).filter(zh => !oldWords.has(zh)).length, bad = TT.mistakes(state).filter(w => !oldBad.has(w.id)).length, next = TT.current(state) || TT.nextLesson(path, state), prac = next?.words ? next : TT.practice(state), items = [];
     const give = (k, to) => { if (share[k]) { share[to] = (share[to] || 0) + share[k]; delete share[k]; } };
     const push = (type, l, n, minutes, skillId) => { const lessonId = l?.id || ''; items.push({ taskId: `${day}:${type}${lessonId ? ':' + lessonId : ''}`, lessonId, levelId: l ? TT.levelIn(l) : '', skillId, exerciseType: type, targetCount: n, minutes, at: type === 'on-tap' ? 'on-tap/trac-nghiem' : type === 'loi-sai' ? 'loi-sai/luyen' : type === 'bai' ? lessonId : `${lessonId}/${type}`, date: day }); };
     const has = (type, l) => items.some(i => i.exerciseType === type && i.lessonId === l.id);
-    const oldWords = did('on-tap'), oldBad = did('loi-sai');
-    if (!due && !oldWords) give('on', next ? 'moi' : 'nghe');
-    if (!bad && !oldBad) give('loi', 'nghe' in share ? 'nghe' : 'moi');
+    if (!due && !oldWords.size) give('on', next ? 'moi' : 'nghe');
+    if (!bad && !oldBad.size) give('loi', 'nghe' in share ? 'nghe' : 'moi');
     const weak = TT.skillStats(state, TT.range(day, 14)).filter(x => x.rate !== null && share[x.k]).sort((a, b) => a.rate - b.rate)[0];
     if (weak && weak.rate < 0.8) { const rich = Object.keys(share).filter(k => ['nghe', 'doc', 'noi', 'viet'].includes(k) && k !== weak.k && share[k] > 1).sort((a, b) => share[b] - share[a])[0]; if (rich) { share[rich]--; share[weak.k]++; } }
     // Phần đã làm trong ngày vẫn nằm trong mục tiêu, để đổi thời gian giữa chừng không làm mất tiến độ.
     const flow = (k, type, have, pace, before) => { if (!share[k]) return; const n = Math.max(before, Math.min(before + have, Math.max(1, Math.round(share[k] * pace)))); push(type, null, n, share[k], k); };
-    flow('on', 'on-tap', due, 5, oldWords); flow('loi', 'loi-sai', bad, 3, oldBad);
+    flow('on', 'on-tap', due, 5, oldWords.size); flow('loi', 'loi-sai', bad, 3, oldBad.size);
     let left = 0; // phút chưa dùng được, dồn cho phần sau
     // Lần lượt lấy từng dạng bài của từng bài học cho tới khi đủ phút.
     const fill = (k, types, lessons) => {

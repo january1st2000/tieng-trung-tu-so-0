@@ -1,6 +1,6 @@
 # Tiến độ giai đoạn 2.5
 
-Nhánh làm việc: `claude/giai-doan-2-5`, tách từ 9760fe1. Trang đang chạy (`main`) chưa bị đụng tới.
+Nhánh làm việc: `claude/giai-doan-2-5`, tách từ 9760fe1. Nhánh này không tự đưa gì lên trang đang chạy.
 
 | Mốc | Trạng thái | Bằng chứng | Commit |
 | --- | --- | --- | --- |
@@ -11,14 +11,10 @@ Nhánh làm việc: `claude/giai-doan-2-5`, tách từ 9760fe1. Trang đang ch�
 | M5 Từ vựng HSK | Xong | `HSK_COVERAGE.md`, `VOCABULARY_MAPPING.md` | 0d77bae |
 | M6 Cụm từ giao tiếp | Xong | `js/content-phrases.js`, `tests/phrases.test.js` | fe40ff4 |
 | M7 Soát chéo 63 bài | Xong phần AI soát được, chưa có giáo viên bản ngữ | `CONTENT_CORRECTIONS.md` | 4835e69 |
-| M8 Kiểm thử toàn diện | Đang làm: người kiểm thử độc lập đang chạy | `REGRESSION_TESTS.md` | |
+| M8 Kiểm thử toàn diện | Xong, trừ thiết bị thật | `REGRESSION_TESTS.md` | 4f621c0 |
 | M9 Hiệu năng, giao diện | Đã đo | `FINAL_REPORT.md` mục hiệu năng | |
-| M10 Báo cáo nghiệm thu | Chưa | `FINAL_REPORT.md` | |
+| M10 Báo cáo nghiệm thu | Xong | `FINAL_REPORT.md` | |
 
 M5 làm trước M2 đến M4 về thứ tự commit vì hai việc chạy song song; kiểm thử tái hiện viết trước khi sửa.
 
-## Việc tiếp theo nếu phải dừng
-
-1. Đọc kết quả của người kiểm thử độc lập, viết kiểm thử cho từng lỗi rồi sửa.
-2. Chạy lại `npm test`, `tests/e2e.js`, `tests/regress-browser.js` trên ba trình duyệt.
-3. Viết `FINAL_REPORT.md`, cập nhật bản xem trước, xin phép chủ dự án trước khi đưa lên `main`.
+Toàn bộ M1 đến M10 đã vào `main` ngày 25/12/2026 (fbf0296), chủ dự án cho phép.

@@ -84,11 +84,13 @@ globalThis.TT.createQuiz = ui => {
     if (done) $('[data-act=next]', el).focus({ preventScroll: true });
     else if (snd && auto) play(snd, $('.huge', el), true).catch(() => {});
   };
-  // ends chạy lại mỗi lần vẽ màn kết quả, nên việc ghi điểm chỉ làm một lần: opt.record.
+  // Trả lời xong câu cuối là ghi điểm ngay, không đợi bấm “Xem kết quả”. Xếp cấp (more) còn có thể hỏi tiếp; lượt ôn (once) không có điểm.
+  const close = () => { const { run, opt } = s; if (run.closed || opt.more || opt.once || run.i + 1 < run.todo.length) return; run.closed = true; opt.record?.(R.tally(run), run); };
+  // end chạy lại mỗi lần vẽ màn kết quả, nên việc ghi điểm chỉ làm một lần: opt.record.
   const finish = () => {
-    const { el, opt, run } = s, t = R.tally(run), fresh = !run.closed;
+    const { el, opt, run } = s, t = R.tally(run), fresh = s.moved; s.moved = false;
     const missed = [...new Set(run.list.filter((q, k) => q.word && run.ans[k]?.ok === false).map(q => q.word))];
-    if (fresh) { run.closed = true; opt.record?.(t, run); save(true); }
+    if (!run.closed) { run.closed = true; opt.record?.(t, run); save(true); }
     const extra = opt.end(t, missed, run);
     el.innerHTML = `<div class="result"><h2 tabindex="-1">${opt.title ? opt.title(t, run) : headline(t)}</h2>${opt.plain ? '' : board(t) + again(run)}${extra}</div>`;
     if (fresh) $('h2', el).focus({ preventScroll: true });
@@ -104,12 +106,12 @@ globalThis.TT.createQuiz = ui => {
     const from = q.of ?? at, tries = R.attempt(s.run, from); if (practice || q.again) { if (q.again) s.run.tr[from] = Math.max(tries, 2); R.settle(s.run, from, code); }
     ui.answered({ ...event(at), q, ok, p, tries: s.run.tr[from], ms }, opt.log);
     if (!ok && opt.repeat && !q.again) R.add(s.run, [{ ...q, again: true, of: at, options: TT.shuffle(q.options) }]);
-    save(); drawQuiz();
+    close(); save(); drawQuiz();
     if (q.word && !['listen', 'tone', 'sound', 'hear'].includes(q.kind)) play(q.zh ? { sentence: q.zh } : { word: q.word.zh }, null, true).catch(() => {});
   };
   // Câu mới ngắn hay dài hơn câu trước, nên kéo lại nếu phần đầu câu hỏi đã trôi lên trên.
   const top = () => { if (s && s.el.getBoundingClientRect().top < 60) s.el.scrollIntoView({ block: 'start' }); };
-  const step = () => { s.run.i++; while (R.get(s.run) === 's') s.run.i++; s.resumed = s.changed = false; };
+  const step = () => { s.moved = true; s.run.i++; while (R.get(s.run) === 's') s.run.i++; s.resumed = s.changed = false; };
   const skip = all => {
     const at = R.cur(s.run), passed = []; if (!put('s')) return;
     if (!(at in s.run.re)) passed.push(at);

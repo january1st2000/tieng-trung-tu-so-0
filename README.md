@@ -51,7 +51,8 @@ Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy m
 Tất cả nằm trong trình duyệt (localStorage):
 
 - `tieng-trung-v1`: bài đã xong, điểm kiểm tra, lịch ôn, dấu luyện nói. Bản cũ mở bằng bản mới vẫn đọc được, trường thiếu tự thêm.
-- `tieng-trung-v2`: lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, yêu thích, cài đặt, kế hoạch ngày.
+- `tieng-trung-v2`: lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, yêu thích, cài đặt.
+- `tieng-trung-ke-hoach`: kế hoạch hôm nay. Nằm riêng để trang chủ ở tab này không ghi đè bài đang làm ở tab kia.
 - `tieng-trung-nhat-ky`: từng câu đã trả lời, tối đa 1.500 câu mới nhất. `tieng-trung-dong-ho`: để hai tab không cùng cộng một giây học.
 - `tieng-trung-v1-goc`: bản gốc chụp lại lúc chuyển từ bản cũ. `tieng-trung-truoc-khi-nhap`: bản trước lần khôi phục gần nhất, dùng để hoàn tác.
 - `tieng-trung-phien/…`: bài đang làm dở, giữ tối đa 400 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước. Nội dung bài đổi thì phiên cũ của bài đó bắt đầu lại, điểm và lịch ôn không mất.

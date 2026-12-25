@@ -450,12 +450,12 @@ a.switch[aria-current] { background: var(--wall2); box-shadow: inset 0 0 0 2px v
 .exs { display: grid; gap: 14px }
 .note-in { display: grid; gap: 10px; max-width: 700px }
 .wrongs { list-style: none; margin: 28px 0 24px; padding: 0; display: grid; gap: 0 48px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)) }
-.wrongs li { display: grid; gap: 8px; align-content: start; padding: 20px 0; border-top: 2px solid var(--rule) }
+.wrongs li { min-width: 0; grid-template-columns: minmax(0, 1fr); display: grid; gap: 8px; align-content: start; padding: 20px 0; border-top: 2px solid var(--rule) }
 .wrongs h2 { font-size: 21px; font-weight: 600 }
 .ab .big, .wrongs .ask b { font-size: 28px; font-weight: 400 }
 .ab { margin: 0; display: grid; gap: 4px }
 .ab div { display: grid; grid-template-columns: 110px minmax(0, 1fr) }
-.ab dd { margin: 0 }
+.ab dd { margin: 0; overflow-wrap: anywhere }
 .ab dt, .meta { color: var(--soft) }
 .meta a { display: inline-block; padding-block: 10px }
 .cnt.left { text-align: start; margin-bottom: 8px }
