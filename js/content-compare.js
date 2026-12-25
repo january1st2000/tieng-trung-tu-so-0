@@ -16,6 +16,7 @@ TT.addCompare({
     ['好看, 好听, 好吃, 好玩儿',
       ['好看: đẹp mắt, phim sách hay', '这 本 书 很 好看。', 'Quyển sách này rất hay.', 'Nhìn hoặc đọc thấy thích.'],
       ['好听: êm tai', '她 唱 的 歌 很 好听。', 'Bài cô ấy hát rất hay.', 'Nghe thấy thích.'],
+      ['好吃: ngon', '这个 菜 真 好吃！', 'Món này ngon thật!', 'Ăn thấy thích.'],
       ['好玩儿: vui, thú vị', '北京 很 好玩儿。', 'Bắc Kinh chơi rất vui.', 'Nơi chốn, trò chơi, đồ chơi làm mình thích.']],
   ],
   'bai-10': [

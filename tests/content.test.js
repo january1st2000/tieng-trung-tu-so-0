@@ -130,6 +130,11 @@ test('mỗi cấu trúc ngữ pháp có công thức, giải thích, hai ví d�
   }
 });
 
+test('bảng phân biệt: từ nào nêu ở tên bảng cũng có dòng giải thích riêng', () => {
+  const missing = LESSONS.flatMap(l => (l.compare || []).flatMap(c => (c.title.split(':')[0].match(/[\u4e00-\u9fff]+/g) || []).filter(w => !/^Tả rõ|^Động từ/.test(c.title) && !c.rows.some(r => (r.pattern + r.ex[0]).replace(/ /g, '').includes(w))).map(w => `${l.id} ${w}`)));
+  assert.deepEqual([...missing], []);
+  const rows = LESSONS.find(l => l.id === 'bai-21').compare[0].rows; assert.deepEqual(['好看', '好听', '好吃', '好玩儿'].map(w => rows.filter(r => r.pattern.startsWith(w + ':')).length), [1, 1, 1, 1]);
+});
 test('làm quen dạy đủ 36 vần và 21 phụ âm đầu', () => {
   const py = i => INTRO[i].blocks.flatMap(b => [...(b.sounds || []), ...(b.duo || []).flat()]).map(s => s.py);
   const missing = (want, have) => want.split(' ').filter(x => !have.includes(x));
