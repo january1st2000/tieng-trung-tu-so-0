@@ -327,7 +327,7 @@
   // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.
   // ans còn có r là kết quả lần đầu, f là kết quả cuối cùng (xem TT.RESULTS). tr đếm số lần thử của từng câu. w là lúc làm việc thật gần nhất, at là lúc ghi gần nhất.
   // todo là các câu của lượt đang làm, i là vị trí trong lượt. re giữ câu trả lời khi làm lại câu sai, không tính vào điểm.
-  const KEEP = 400; // số phiên giữ lại, đủ cho mọi phần của 63 bài
+  const KEEP = 480; // số phiên giữ lại, khoảng sáu, bảy phần cho mỗi bài trong 73 bài. Quá số này chỉ bỏ phiên chưa làm gì hoặc đã làm trọn, không bỏ phiên dở
   const fits = (r, key) => !!r && r.key === key && typeof r.id === 'string' && Array.isArray(r.list) && Array.isArray(r.ans) && r.ans.length === r.list.length && Array.isArray(r.todo) && r.todo.every(k => Number.isInteger(k) && k in r.list) && count(r.i) && r.i <= r.todo.length && !!r.re && typeof r.re === 'object';
   const LESS = { log: 300, hist: 200, wrong: 200 }; // mức cắt lịch sử khi máy hết chỗ
   // Trả các khóa về đúng chữ cũ, null là khi trước chưa có. Khóa nào trả về mà nhỏ đi thì đi trước để lấy chỗ cho khóa lớn lên. Mọi khóa từng nằm vừa với nhau nên cuối cùng luôn đủ chỗ.

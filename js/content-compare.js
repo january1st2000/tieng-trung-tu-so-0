@@ -2,6 +2,22 @@
  *   mã bài: [[tên bảng, [công thức, câu ví dụ, nghĩa, khi nào dùng], …], …]
  */
 TT.addCompare({
+  'bai-14': [
+    ['这里 và 这儿: hai cách nói cùng một chỗ',
+      ['这里 / 那里 / 哪里', '这里 有 医院 吗？', 'Ở đây có bệnh viện không?', 'Dùng được cả khi nói lẫn khi viết.'],
+      ['这儿 / 那儿 / 哪儿', '你 来 我 这儿 吧。', 'Bạn sang chỗ tôi đi.', 'Hay gặp khi nói chuyện, nhất là ở miền Bắc Trung Quốc. Đứng sau tên người thì thành “chỗ của ai”.']],
+  ],
+  'bai-15': [
+    ['块 và 元',
+      ['Số + 块 (钱)', '这 件 衣服 九十 块 钱。', 'Cái áo này chín mươi tệ.', 'Dùng khi nói. Chữ 钱 có thể bỏ.'],
+      ['Số + 元', '一 本 书 二十 元。', 'Một quyển sách hai mươi tệ.', 'Dùng khi viết: bảng giá, hóa đơn. Sau 元 không thêm 钱.']],
+  ],
+  'bai-21': [
+    ['好看, 好听, 好吃, 好玩儿',
+      ['好看: đẹp mắt, phim sách hay', '这 本 书 很 好看。', 'Quyển sách này rất hay.', 'Nhìn hoặc đọc thấy thích.'],
+      ['好听: êm tai', '她 唱 的 歌 很 好听。', 'Bài cô ấy hát rất hay.', 'Nghe thấy thích.'],
+      ['好玩儿: vui, thú vị', '北京 很 好玩儿。', 'Bắc Kinh chơi rất vui.', 'Nơi chốn, trò chơi, đồ chơi làm mình thích.']],
+  ],
   'bai-10': [
     ['Lời tả + 的 + người, vật',
       ['Người + 的 + vật', '那 是 我 的 书。', 'Kia là sách của tôi.', '的 là “của”: vật của ai.'],

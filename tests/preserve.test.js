@@ -274,7 +274,7 @@ const doing = () => {
   ];
 };
 test('xếp cấp, kiểm tra cuối bài, cuối cấp, thẻ, viết, nghe chép đang làm dở: chuyển từ xong vẫn làm tiếp được', () => {
-  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, bai6, many, stage2]) {
+  for (let n = 0; n < 10; n++) for (const r of doing()) for (const T of [only, bai6, many, stage2, live]) {
     const kind = r.key.split('/')[2] || ''; assert.ok(T.runLives(r, T.runCv(r.key, kind)), r.key);
     if (r.list.length > r.i) assert.deepEqual(copy(T.sessions({ [r.key]: r }, T.blank(), '2026-12-25').map(s => s.key)), [r.key], r.key);
   }
@@ -284,7 +284,7 @@ test('nghe chép của bản trước lưu dưới tên cũ: chuyển 晚上 xon
   const l = old.LESSONS.find(x => x.id === 'hsk2-2');
   for (const kind of ['han', 'py', 'thanh', 'fill', 'xep']) {
     let list; do list = copy(old.makeDictation(l, kind).map(old.packQuestion)); while (list.length < 6); const cv = old.runCv('hsk2-2/chep/' + kind, kind), r = { ...copy(old.run.create('hsk2-2/chep', cv, list)), i: 2, w: 5, at: 5, pad: { typed: 'chữ đang gõ', tray: [], picks: [], hint: 1 } };
-    for (const T of [only, bai6, many, stage2]) {
+    for (const T of [only, bai6, many, stage2, live]) {
       const st = store(T, { [RUN + r.key]: JSON.stringify(r) }), now = T.runCv('hsk2-2/chep/' + kind, kind); assert.notEqual(now, cv); assert.equal(st.runs.load('hsk2-2/chep', now), null, 'so dấu y hệt thì mất phiên');
       const got = T.openRun(st.runs, 'hsk2-2/chep', now); assert.ok(got, kind); assert.deepEqual([got.i, got.list.length, got.pad.typed, got.pad.hint], [2, 6, 'chữ đang gõ', 1]);
       for (const k of ['', 'han', 'py', 'thanh', 'fill', 'xep']) if (k !== kind) assert.equal(T.openRun(st.runs, 'hsk2-2/chep', T.runCv('hsk2-2/chep/' + k, k)), null, `${kind} mở thành ${k}`);
@@ -322,9 +322,25 @@ test('mô phỏng chặng 2: 63 bài cũ còn nguyên mã, bài đã xong, đi�
   const v = stage2.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [12, 22]); // bài cũ vẫn tính là xong, bài mới hiện là chưa học
   T.update(s => { s.last = 'bai-12'; }); assert.equal(stage2.nextLesson(path(stage2), T.state).id, 'bai-13');
 });
+test('nội dung thật của chặng 2: đúng danh sách đã duyệt, 63 bài cũ nguyên mã, thêm đúng bai-13 đến bai-22', () => {
+  assert.deepEqual(PLAN.done(live.LESSONS, old.LESSONS), []); const ids = T => copy(T.LESSONS.map(l => l.id)), want = Array.from({ length: 10 }, (_, i) => `bai-${13 + i}`);
+  assert.deepEqual(ids(live).filter(id => !ids(old).includes(id)), want); assert.deepEqual(ids(live).filter(id => ids(old).includes(id)), ids(old)); assert.deepEqual(ids(live).slice(12, 23), [...want, 'hsk2-1']);
+  const cards = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, [w.py, w.hv, w.vi]]))), a = cards(old), b = cards(live); assert.deepEqual([Object.keys(a).length, Object.keys(b).length], [723, 827]); for (const zh in a) assert.deepEqual(copy(b[zh]), copy(a[zh]), zh); // mã từ, cách đọc, nghĩa của 723 thẻ cũ không đổi
+  // Công cụ phải bắt được khi một thẻ nằm sai bài, bị nhân đôi hoặc bị đổi nghĩa.
+  assert.ok(PLAN.done(load(T => move(T, '晚上', 'bai-14')).LESSONS, old.LESSONS).some(b => /晚上/.test(b))); assert.ok(PLAN.done(load(T => { T.LESSONS.find(l => l.id === 'bai-15').words.push({ zh: '只', py: 'zhī', vi: 'con' }); }).LESSONS, old.LESSONS).some(b => /只/.test(b))); assert.ok(PLAN.done(load(T => { T.LESSONS.find(l => l.id === 'bai-13').words.find(w => w.zh === '晚上').vi = 'khác'; }).LESSONS, old.LESSONS).some(b => /đổi vi/.test(b)));
+});
+test('mở nội dung thật của chặng 2 bằng dữ liệu cũ: học xong cả 63 bài, hoặc đang ở HSK 2, thì không mất gì và không bị kéo về HSK 1', () => {
+  const day = '2026-12-25', path = T => [...T.INTRO, ...T.LESSONS], learned = n => { const st = store(old); st.update(s => { for (const l of old.LESSONS.slice(0, n)) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; for (const w of l.words) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; s.last = l.id; } s.notes['晚上'] = 'ghi chú'; s.fav = ['手机']; }); return st; };
+  for (const n of [5, 12, 15, 29, 59]) {
+    const st = learned(n), before = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(before)) assert.equal(T.m[k], before[k], `${n} bài: ${k}`);
+    same(live.dueIds(T.state, '2027-01-02').sort(), old.dueIds(st.state, '2027-01-02').sort()); const v = live.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [Math.min(n, 12), 22]);
+    const next = live.nextLesson(path(live), T.state); if (n < 59) assert.equal(next.id, { 5: 'bai-6', 12: 'bai-13', 15: 'hsk2-4', 29: 'hsk3-1' }[n]); else assert.equal(next.id, 'lam-quen-1'); // đã hết bài phía trước thì mới gợi ý bài chưa học đầu tiên
+  }
+});
 test('mã bài sinh theo thứ tự: thêm bài ở cuối cấp thì mã cũ giữ nguyên, chèn vào giữa thì mọi mã phía sau bị lệch', () => {
   const ids = require('./fixtures/lesson-ids.json'); assert.deepEqual(copy([...live.INTRO, ...live.LESSONS].filter(l => ids[l.id]).map(l => [l.id, l.title])), Object.entries(ids), '63 mã bài cũ phải còn nguyên, đúng bài'); assert.equal(Object.keys(ids).length, 63);
-  const one = () => ({ title: 'Bài thử', scene: '', words: [], lines: [], grammar: [] }), T = load(T => T.addLevel('hsk1', [], [one(), one()])); assert.deepEqual(T.LESSONS.slice(-2).map(l => l.id).join(), 'bai-13,bai-14');
+  const one = () => ({ title: 'Bài thử', scene: '', words: [], lines: [], grammar: [] }), T = world(T => T.addLevel('hsk1', [], [one(), one()])); // xuất phát từ bản 63 bài
+  assert.deepEqual(T.LESSONS.slice(-2).map(l => l.id).join(), 'bai-13,bai-14');
   // Cùng một đoạn mã, nhưng bài thử đứng trước hai bài thật: bài thật bị đổi mã. Đây là lý do cấm chèn vào giữa.
-  const at = load(T => T.addLevel('hsk1', [], [one(), { ...one(), title: 'Bài thật' }])); assert.equal(at.LESSONS.at(-1).id, 'bai-14');
+  const at = world(T => T.addLevel('hsk1', [], [one(), { ...one(), title: 'Bài thật' }])); assert.equal(at.LESSONS.at(-1).id, 'bai-14');
 });

@@ -156,7 +156,7 @@ test('22 loại lỗi: thanh điệu, thanh mẫu, vận mẫu, chữ, nghĩa, n
   assert.equal(k({ kind: 'han', ...s }, '我想喝水'), 'chu'); assert.equal(k({ kind: 'han', ...s }, '我喝茶'), 'thieu'); assert.equal(k({ kind: 'type', ...s, py: undefined }, '我很想喝茶'), 'thua'); assert.equal(k({ kind: 'xep', ...s, tiles: [] }, '我 喝 想 茶'), 'trat-tu'); assert.equal(k(pickQ('水'), W('茶').vi), 'nghia');
   const np = (no, mine) => ({ kind: 'np', ...s, options: [{ label: s.zh, ok: true }, { label: no }] }); assert.equal(k(np('我 喝 想 茶。'), '我 喝 想 茶。'), 'trat-tu'); assert.equal(k(np('我 喝 茶。'), '我 喝 茶。'), 'ngu-phap thieu'); assert.equal(k(np('我 想 喝 茶 吗。'), '我 想 喝 茶 吗。'), 'ngu-phap thua');
 });
-test('22 mọi câu hỏi của cả 63 bài, sai kiểu nào cũng có đáp án đúng dạng, loại lỗi và lời giải thích', () => {
+test('22 mọi câu hỏi của cả 73 bài, sai kiểu nào cũng có đáp án đúng dạng, loại lỗi và lời giải thích', () => {
   let n = 0; const bad = [], one = (where, q, mine) => { n++; const d = TT.diagnose({ q: { ...q, word: q.word?.zh || q.word }, mine }), r = TT.rightOf(q); if (!r || !d.errors.length || !d.errors.every(e => TT.ERRORS[e]) || !d.why.length || d.why.some(x => !x.trim() || /undefined|null|NaN/.test(x))) bad.push(`${where} ${q.kind} ${mine}: ${JSON.stringify(d)}`); if (['py', 'thanh'].includes(q.kind) && /[\u4e00-\u9fff]/.test(r)) bad.push(`${where} ${q.kind} đáp án ${r}`); };
   for (const l of TT.INTRO) for (const q of l.quiz) for (const o of q.options) if (o !== q.a) one(l.id, { kind: 'intro', q: q.q, syl: q.syl, why: q.why, options: q.options.map(x => ({ label: x, ok: x === q.a })) }, o);
   for (const l of TT.LESSONS) {

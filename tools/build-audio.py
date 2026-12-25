@@ -15,9 +15,9 @@ lst, cmn, kok, asr = json.load(open(sys.argv[1])), Path(sys.argv[2]) / "64k", Pa
 out = Path(__file__).resolve().parent.parent / "audio"
 VOICES = {"A": [25, 30, 8, 5, 18], "B": [60, 64, 59, 98, 90]}  # A: nữ, B: nam; giọng đầu là giọng chính
 
-PICK = {"小心！": 3, "两天。": 45, "飞机几点起飞？": 15, "李华今天来吗？": 57}  # câu mà các giọng chính đọc chưa rõ, đã thử nhiều giọng để chọn
+PICK = {"小心！": 3, "两天。": 45, "飞机几点起飞？": 15, "李华今天来吗？": 57, "网上": 5}  # câu mà các giọng chính đọc chưa rõ, đã thử nhiều giọng để chọn
 # Câu quá ngắn thì máy đọc méo: để máy nói cả “谢谢，晚安！” rồi cắt lấy phần sau chỗ ngắt.
-CLIP = {"好吧！": ("谢谢，", 90), "晚安！": ("谢谢，", 90), "晚安": ("我知道了，", 30), "打包": ("我知道了，", 25)}
+CLIP = {"好吧！": ("谢谢，", 90), "晚安！": ("谢谢，", 90), "晚安": ("我知道了，", 30), "打包": ("我知道了，", 25), "五十": ("我知道了，", 8), "两只": ("我知道了，", 8)}
 HAN = re.compile("[\u4e00-\u9fff]")
 TONES = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
 def syl(py):  # 'hǎo' → 'hao3', không dấu là thanh 5

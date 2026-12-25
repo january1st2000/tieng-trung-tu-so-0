@@ -133,7 +133,7 @@ const viaWebDriver = async kind => {
     },
     '19 BUG-05 dữ liệu bản cũ: còn đủ, không bịa ngày học, không báo đã gặp hết từ': async () => {
       await fresh({ 'tieng-trung-v1': { cards: { 你: { level: 3, due: '2026-01-02' }, 好: { level: 0, due: '2026-01-01' } }, done: { 'bai-1': '2025-12-30' }, seen: { 'bai-1': ['tu'], 'bai-2': ['tu'] }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: '2025-12-30', passed: true } }, last: 'bai-1', start: 'hsk1' } });
-      await go('thong-ke'); const t = await text('main'); assert.match(t, /Chưa có dữ liệu lịch sử/); assert.match(t, /1\/63 bài/); assert.doesNotMatch(t, /723 trên 723/); const s = await st(); assert.equal(s.cards['你'].level, 3); assert.equal(s.done['bai-1'], '2025-12-30'); assert.deepEqual(s.days, {}); assert.deepEqual(s.log, []);
+      await go('thong-ke'); const t = await text('main'); assert.match(t, /Chưa có dữ liệu lịch sử/); assert.match(t, /1\/73 bài/); assert.doesNotMatch(t, /827 trên 827/); const s = await st(); assert.equal(s.cards['你'].level, 3); assert.equal(s.done['bai-1'], '2025-12-30'); assert.deepEqual(s.days, {}); assert.deepEqual(s.log, []);
     },
     '20 21 từ điển: mọi kiểu gõ đều ra 你好 và 水果, trùng khớp đứng đầu; trang cụm từ đủ thông tin': async () => {
       await fresh(); await go('tu-vung'); await until(`return !!TT.PHRASES`);
@@ -153,7 +153,7 @@ const viaWebDriver = async kind => {
     },
     '25 mọi đường dẫn bài, phần học, cụm từ, cấp đều mở được, không lỗi': async () => {
       await fresh();
-      const links = await js(`return [...TT.INTRO.map(l=>l.id),...TT.LESSONS.flatMap(l=>[l.id,...['hoi-thoai','ngu-phap','nghe','chep','noi','doc','viet','kiem-tra'].map(p=>l.id+'/'+p)]),'thi-hsk1','thi-hsk2','thi-hsk3','xep-cap','on-tap','on-tap/bo-sung','tu-vung','cum-tu','loi-sai','thong-ke','cai-dat']`); assert.equal(links.length, 4 + 59 * 9 + 11);
+      const links = await js(`return [...TT.INTRO.map(l=>l.id),...TT.LESSONS.flatMap(l=>[l.id,...['hoi-thoai','ngu-phap','nghe','chep','noi','doc','viet','kiem-tra'].map(p=>l.id+'/'+p)]),'thi-hsk1','thi-hsk2','thi-hsk3','xep-cap','on-tap','on-tap/bo-sung','tu-vung','cum-tu','loi-sai','thong-ke','cai-dat']`); assert.equal(links.length, 4 + 69 * 9 + 11);
       const miss = []; for (let i = 0; i < links.length; i += 40) { await js(`window.__kq=null;(async()=>{const bad=[];for(const h of a){location.hash=h;await new Promise(r=>setTimeout(r,12));const t=document.querySelector('main h1')?.textContent||'',l=TT.path().find(l=>l.id===h.split('/')[0]);if(!t||l&&!t.includes(l.title)||/undefined|NaN|\\[object/.test(document.querySelector('main').textContent))bad.push(h+': '+t)}window.__kq=bad})()`, links.slice(i, i + 40)); await until('return !!window.__kq', null, 'mở loạt đường dẫn', 600); miss.push(...await js('return window.__kq')); } assert.deepEqual(miss, []);
       await go('cum-tu'); await until(`return !!TT.PHRASES&&!!document.querySelector('.phrases')`); assert.deepEqual(await js(`return TT.PHRASES.filter(p=>!TT.LESSONS.some(l=>l.id===p.lesson)).map(p=>p.id)`), []); assert.deepEqual(await log(), [], 'chỉ mở xem mà đã ghi thành hoạt động'); assert.deepEqual((await st()).days, {});
     },

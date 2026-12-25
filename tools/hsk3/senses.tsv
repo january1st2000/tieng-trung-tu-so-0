@@ -2,11 +2,11 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 点1	diǎn	1	chinh	量	giờ	the	bai-6	bai-6: 现在 八 点。	
 点1	diǎn	3	them	名	điểm, chấm	khong			
 点2	diǎn	2	chinh	动	gọi (món), điểm (danh)	khong			
-还	hái	1	chinh	副	còn, vẫn	the	hsk2-15	hsk2-15: 你 还 要 什么？	
+还	hái	1	chinh	副	còn, vẫn	the	bai-20	bai-20: 你 还 要 什么？	
 还	huán	3	chinh	动	trả lại	ke	hsk3-24	hsk3-24: 我 去 图书馆 还 书。	trả lại (đồ đã mượn)
 会1	huì	1	chinh	动	biết (làm gì); sẽ	the	bai-3	bai-3: 他 会 说 汉语 吗？	
 会2	huì	3	chinh	名	cuộc họp	khong			
-只	zhī	1	chinh	量	con, chiếc (để đếm)	khong			
+只	zhī	1	chinh	量	con, chiếc (để đếm)	ke	bai-15	bai-15: 我 家 有 两只 猫。	只 đọc là zhī, thanh 1, dùng để đếm chó, mèo
 只	zhǐ	3	chinh	副	chỉ	the	hsk3-27	hsk3-27: 我 只 有 十 元。	
 长	cháng	2	chinh	形	dài	the	hsk2-8	hsk2-8: 我 喜欢 穿 长 裙子。	
 长	zhǎng	3	chinh	动、后缀	lớn lên, mọc; trông (长得…)	ke	hsk3-14	hsk3-14: 她 长 得 很 像 妈妈。	trông (长得…); lớn lên, mọc
@@ -33,23 +33,23 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 好	hǎo	2	them	副	rất, … quá	khong			
 家	jiā	1	chinh	名、量	nhà, gia đình	the	bai-5	bai-5: 我 家 有 五 口 人。	
 家	jiā	3	them	后缀	nhà, người giỏi nghề (画家)	khong			
-给	gěi	1	chinh	动	cho, đưa cho	the	hsk2-1	hsk2-1: 妈妈 给 我 钱。	
+给	gěi	1	chinh	动	cho, đưa cho	the	bai-15	bai-15: 妈妈 给 我 钱。	
 给	gěi	2	them	介	cho (làm việc gì cho ai)	ke	hsk3-23	hsk3-23: 我 给 同事 打电话。	Làm việc gì đó mà người kia là người nhận.
 那	nà	1	chinh	代	kia, đó	the	bai-8	bai-8: 那 是 我 的 书。	
 那	nà	2	them	连	vậy thì	the	bai-8	bai-10: 那 我们 看 电影 吧！	
 一会儿	yíhuìr	2	chinh	数量	một lát	the	hsk3-24	hsk3-24: 请 等 一会儿。	
 一会儿	yíhuìr	3	them	副	lát nữa	ke	hsk3-24	hsk3-24: 我 一会儿 去 找 你。	Đứng trước động từ là “lát nữa sẽ làm”.
-头	tóu	2	chinh	名	đầu	cau			
+头	tóu	2	chinh	名	đầu	the	hsk2-16	hsk2-16: 你 头 上 有 东西。	
 头	tóu	3	them	量	con (đếm bò, lợn)	khong			
-有些	yǒuxiē	1	chinh	代	có những	khong			
+有些	yǒuxiē	1	chinh	代	có những	the	bai-15	bai-15: 有些 东西 太 贵 了。	
 有些	yǒuxiē	3	them	副	hơi	khong			
-们	men	1	chinh	后缀	(chỉ nhiều người)	ke	bai-12	bai-12: 我们 是 学生。	Thêm 们 để nói về nhiều người.
-你们	nǐmen	1	chinh	代	các bạn	ke	bai-12	bai-12: 你们 是 哪 国 人？	我 / 你 / 他 + 们
-他们	tāmen	1	chinh	代	họ	ke	bai-12	bai-12: 他们 是 医生。	我 / 你 / 他 + 们
-她们	tāmen	1	chinh	代	họ (toàn nữ)	neu	bai-12		Nhóm toàn nữ thì viết 她们
-边	biān	1	chinh	名、后缀	bên, phía	ke	hsk3-21	hsk3-21: 公园 在 学校 南 边。	phương hướng + 边
-有点儿	yǒudiǎnr	1	chinh	副	hơi (điều không vừa ý)	ke	hsk3-5	hsk3-5: 我 今天 有点儿 忙。	Dùng cho chuyện không vừa ý
-不要	búyào	1	chinh	副	đừng	ke	hsk3-7	hsk3-7: 你 今天 最好 不 要 开车。	Khuyên đừng làm thì nói 最好不要
+们	men	1	chinh	后缀	(chỉ nhiều người)	the	bai-18	bai-18: 同学 们， 上课 了！	
+你们	nǐmen	1	chinh	代	các bạn	the	bai-18	bai-18: 你们 好！	
+他们	tāmen	1	chinh	代	họ	the	bai-18	bai-18: 他们 是 我 的 同学。	
+她们	tāmen	1	chinh	代	họ (toàn nữ)	the	bai-18	bai-18: 她们 都 是 女 学生。	
+边	biān	1	chinh	名、后缀	bên, phía	the	bai-14	bai-14: 猫 在 里边， 狗 在 外边。	
+有点儿	yǒudiǎnr	1	chinh	副	hơi (điều không vừa ý)	the	bai-16	bai-16: 这 件 衣服 有点儿 大。	
+不要	búyào	1	chinh	副	đừng	the	bai-20	bai-20: 不要 说话。	
 快要	kuàiyào	2	chinh	副	sắp	neu	hsk3-12		không dùng 快要…了
 可是	kěshì	3	chinh	连	nhưng	ke	hsk2-15	hsk2-8: 很 漂亮， 可是 太 大 了。	可是 cũng nghĩa là “nhưng”
 不用	búyòng	3	chinh	副	không cần	ke	hsk3-27	hsk3-8: 不用 带 东西， 人 来 就 好！	Không cần làm thì nói 不用

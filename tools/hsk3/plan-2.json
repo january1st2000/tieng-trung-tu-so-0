@@ -1,5 +1,5 @@
 {
-  "_": "Tên mười bài HSK 1 đề xuất cho chặng 2, chưa duyệt. Từ nào vào bài nào: moves-2.tsv. Trang không dùng file này.",
+  "_": "Tên mười bài HSK 1 của chặng 2, đã duyệt ngày 25/12/2026. bai-20 đổi tên khi soạn vì hsk3-13 đã tên là Đi khám bệnh. Từ nào vào bài nào: moves-2.tsv. Trang không dùng file này.",
   "moi": [
     ["bai-13", "Buổi trong ngày"],
     ["bai-14", "Chỗ này, chỗ kia"],
@@ -8,7 +8,7 @@
     ["bai-17", "Đi học"],
     ["bai-18", "Người quanh ta"],
     ["bai-19", "Đi làm"],
-    ["bai-20", "Đi khám bệnh"],
+    ["bai-20", "Gặp bác sĩ"],
     ["bai-21", "Đi chơi"],
     ["bai-22", "Số và năm"]
   ]
