@@ -11,3 +11,13 @@ Nhánh feature/codex-hsk3-qa từ be1677568f164d020860a615284706e7cffb6793. Ch�
 - P0 two-tabs tại js/store.js 339, 370. Cùng phiên n=2, A gõ 你好吗 khi đầy, B ghi 明天 sau đó. Khi giải phóng chỗ và chuyển trang A, cả hai cùng n=3, tải lại B thấy 你好吗. Cần đối chiếu phiên bản đĩa gốc trước khi ghi bù, không ghi đè nếu tab khác đã cập nhật, xử lý xung đột ngay cả khi n bằng nhau.
 
 Tiếp theo kiểm định B, sau đó giao diện và công cụ C. Chưa đủ điều kiện phát hành.
+
+## B • Sau A tại 823d5387febb2aa031e2bb13ba9092daaa0e348f
+
+- HSK_TARGET=/path/to/pr9 node tools/qa-hsk3/academic.js trả 1 do lỗi bên dưới. Tự kiểm tra bộ QA đạt 14/14. Mốc từ và tên ngữ pháp dùng dấu vân tay dữ liệu ec1c9d3 để báo thay đổi, không chứng minh đề cương gốc đúng từng chữ.
+- Đối chiếu 1.000 dòng. Cộng dồn cả cấp yêu cầu lẫn cấp dạy là 165, 310, 626. Có 614 mục trên 613 thẻ vì 花 có hai nghĩa với hai ví dụ. 12 mục giảng thêm, 92 mục trên 91 thẻ muộn. 41 mục chỉ trong câu không tính vào đã dạy. Đã đọc thẻ và đối chiếu 只 得 地 过 还 长 会 点 花 站. Đứng (站) mới nhắc, 只 zhī chưa được tính. Kiểm hai SAME cả âm đúng, thêm r và cuò, sáu PINYIN. OTHER không còn trong bộ ghép, chuyển qua bảng nghĩa. Hai âm thêm r sai được chấp nhận ở 5669785, đã bị từ chối tại ec1c9d3.
+- 244 mục, 323 tham chiếu, 193 câu mẫu, 152 liên kết luyện tập cho 118 mục. 79 đã giảng, 38 muộn, 55 chưa đủ, 21 mới gặp, 51 thiếu. Đã rà danh sách đáp án gắn mục, có 44 bài tập dùng nhiều lần, không mặc định dùng lại là sai. Công cụ kiểm liên kết, lời giảng, dấu hiệu cấu trúc và cặp không tương thích đã biết. Phải có người dạy xác nhận ngữ nghĩa và tính đầy đủ của từng lời giảng.
+- Đã so các phần tên tiếng Trung tách theo dấu với văn bản trích trang in 383–391 và đọc các chỗ ngắt dòng. Mục 1#21 mới giảng nơi chốn trong bai-9, thiếu thời gian. Trang 385 đúng là 用动态助词“了2”表示. Mục 1#55 không còn gắn bài tập thiếu số lượng. 1#58 và 2#66 cũng đã sửa so với 5669785.
+- P1 tools/hsk3/grammar.tsv dòng 122 và 208, js/content-compare.js dòng 94. 孩子突然哭起来了 minh họa bắt đầu hành động ở 3#59, không thể làm bằng chứng chỉ hướng ở 2#51. Lời giảng có 站起来 nhưng cần một câu mẫu chỉ hướng thật trong bài, liên kết đúng và sinh lại báo cáo. Không tự động đổi hết trạng thái chỉ vì sai câu.
+
+Tiếp theo C. Chưa có giáo viên xác nhận, chưa so đầy đủ danh sách chữ viết tay.

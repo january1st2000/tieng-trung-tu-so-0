@@ -6,12 +6,14 @@ module.exports = function aliases(T,match,report) {
   for (const [word,zh] of tests) {
     const hasCard=rows=>rows.some(r=>r.word===word && r.st==='the');
     if (!hasCard(baseline)) { report('error','alias-missing',word); continue; }
-    const lessons=structuredClone(T.LESSONS);
-    lessons.flatMap(l=>l.words).find(w=>w.zh===zh).py='cuò';
-    try {
-      if (hasCard(match(lessons))) report('error','alias-accepted',word,'cuò');
-    } catch(e) {
-      if (!e.message.includes(zh)) report('error','alias-exception',word,e.message);
+    for (const wrong of [zh==='面条'?'miàntiáor':'liáotiānr','cuò']) {
+      const lessons=structuredClone(T.LESSONS);
+      lessons.flatMap(l=>l.words).find(w=>w.zh===zh).py=wrong;
+      try {
+        if (hasCard(match(lessons))) report('error','alias-accepted',word,wrong);
+      } catch(e) {
+        if (!e.message.includes(zh)) report('error','alias-exception',word,e.message);
+      }
     }
   }
 };

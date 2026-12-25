@@ -121,7 +121,7 @@ test('Phát hiện bộ ghép bỏ qua cách đọc khi đối chiếu dạng c�
   const {events,report}=collect(), t=load();
   const accept=()=>['面条儿','聊天儿'].map(word=>({word,st:'the'}));
   require('./aliases')(t,accept,report);
-  assert.deepEqual(events.map(e=>e[0]),['alias-accepted','alias-accepted']);
+  assert.deepEqual(events.map(e=>e[0]),Array(4).fill('alias-accepted'));
   assert.equal(card(t,'面条').py,'miàntiáo');
 });
 test('Mục có cả bài đúng cấp và bài muộn phải theo cách tính của từng bảng',()=>{
@@ -151,4 +151,15 @@ test('Kế hoạch JSON cũ và TSV mới cùng một mốc, từ chối dữ li
     valid.replace('đếm','chỉ'),lines.slice(0,-1).join('\n'),valid+'\n'+lines[1],valid+'\n?',valid.replace('nhóm','?')])
     assert.ok(run(modern,bad).length);
   const broken=structuredClone(legacy);broken.moi[0][2]=null;assert.ok(run(broken).includes('plan-list'));
+});
+
+test('Thành phần bắt buộc trong câu mẫu và bài tập',()=>{
+  const {rules}=require('./academic');
+  for(const [id,yes,no] of [
+    ['1#55','桌子上面有两个电脑','杯子里面没有水'],
+    ['1#58','老师给我们三本书','给我一个杯子'],
+    ['2#66','他请同事看电影','医生让我在家休息']
+  ]){
+    assert.ok(rules[id].test(yes));assert.ok(!rules[id].test(no));
+  }
 });
