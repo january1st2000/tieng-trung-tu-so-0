@@ -85,10 +85,11 @@
     else if (ev.finalResult !== 'CORRECT_AFTER_RETRY') ev.finalResult = now;
     return ev;
   };
+  TT.NEAR = 'Máy: gần mẫu'; // note cho biết nguồn: người học tự xác nhận, có ghi âm, hay máy đo thấy gần mẫu
   // Việc luyện không có đúng sai: đọc to một câu. Mỗi câu của mỗi vai chỉ tính một lần trong ngày.
-  TT.practiced = (state, { id, sid = '', lesson, skill, type, question, ms = 0, day, now }) => {
-    if (state.log.some(x => x.eventId === id)) return null;
-    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: '', correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
+  TT.practiced = (state, { id, sid = '', lesson = '', skill, type, question, note = '', ms = 0, day, now }) => {
+    const old = state.log.find(x => x.eventId === id); if (old) { if (note === TT.NEAR) old.userAnswer = note; return null; } // làm lại không tính thêm lượt, chỉ ghi nhận đã có lần gần mẫu
+    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
   // Tự viết theo nét một chữ đơn, sai dưới ba nét thì tính là viết được.

@@ -17,4 +17,4 @@ Nhánh làm việc: `claude/giai-doan-2-5`, tách từ 9760fe1. Nhánh này khô
 
 M5 làm trước M2 đến M4 về thứ tự commit vì hai việc chạy song song; kiểm thử tái hiện viết trước khi sửa.
 
-`main` đã có M1 đến M7 cùng phần thi thử 3.1 (3924fd9). M8 đến M10 nằm trên nhánh này, chờ chủ dự án duyệt.
+Toàn bộ M1 đến M10 đã vào `main` ngày 25/12/2026 (fbf0296), chủ dự án cho phép.

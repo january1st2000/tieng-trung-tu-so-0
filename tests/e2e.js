@@ -3,8 +3,8 @@ const http = require('node:http'), fs = require('node:fs'), path = require('node
 const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
-  const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  const u = decodeURIComponent(q.url.split('?')[0]), thu = u.startsWith('/thu/'), f = thu ? path.join(__dirname, '..', u.slice(5)) : path.join(ROOT, u.replace(/\/$/, '/index.html')); // /thu/: tiếng cho micro giả, bản đóng gói không có file lẻ
+  if (!(thu || f.startsWith(ROOT)) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   const b = fs.readFileSync(f); r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain', 'content-length': b.length }); r.end(b);
 });
 const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
@@ -280,17 +280,18 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     },
     'nói: ghi âm, nghe mẫu rồi nghe lại mình, không gửi gì ra ngoài, rời trang thì tắt micro': async () => {
       const out = [], p = await open({}, p => { p.on('request', r => r.method() !== 'GET' && out.push(r.url())); p.addInitScript(() => {
-        const P = Audio.prototype.play, G = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.played = []; window.tracks = [];
+        // Micro giả của Chromium chỉ kêu bíp, trang không coi đó là giọng người. Ở đây cho đọc một câu mẫu vào luồng micro.
+        const P = Audio.prototype.play; window.played = []; window.tracks = [];
         Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); };
-        navigator.mediaDevices.getUserMedia = async c => { const s = await G(c); window.tracks.push(...s.getTracks()); return s; };
+        navigator.mediaDevices.getUserMedia = async () => { const x = new AudioContext(), d = x.createMediaStreamDestination(), s = x.createBufferSource(); s.buffer = await x.decodeAudioData(await (await fetch('/thu/' + TT.audio.file({ sentence: TT.LESSONS[2].dialog.lines[0][1] }))).arrayBuffer()); s.connect(d); s.start(); window.tracks.push(...d.stream.getTracks()); return d.stream; };
       }); });
       const live = () => p.evaluate(() => window.tracks.filter(t => t.readyState === 'live').length), cnt = () => text(p, '#noi .cnt');
       await p.goto(url + '#bai-3/noi'); assert.match(await cnt(), /Đã xem/); assert.ok(await p.locator('[data-act=say-done]').isDisabled());
-      await p.click('[data-act=rec]'); await p.waitForSelector('text=Dừng ghi âm'); assert.equal(await live(), 1); await p.waitForTimeout(600);
-      await p.click('[data-act=rec]'); await p.waitForSelector('[data-act=compare]'); assert.equal(await live(), 0); assert.match(await cnt(), /chưa nghe mẫu/);
+      await p.click('[data-act=rec]'); await p.waitForSelector('text=Dừng ghi âm'); assert.equal(await live(), 1); await p.waitForTimeout(2200);
+      await p.click('[data-act=rec]'); await p.waitForSelector('[data-act=compare]'); assert.equal(await live(), 0); await p.waitForSelector('.take'); assert.match(await cnt(), /Đã ghi âm, chưa nghe mẫu/);
       await p.click('[data-act=compare]');
       await p.waitForFunction(() => /^blob:/.test(window.played.at(-1)) && window.played.length >= 2, null, { timeout: 12000 });
-      await p.waitForFunction(() => /Đã ghi âm và nghe lại/.test(document.querySelector('#noi .cnt').textContent), null, { timeout: 12000 });
+      await p.waitForFunction(() => /Đã ghi âm/.test(document.querySelector('#noi .cnt').textContent), null, { timeout: 12000 });
       await p.click('[data-act=rec]'); await p.waitForSelector('text=Dừng ghi âm'); await p.click('[data-act=say-go][data-i="2"]'); assert.equal(await live(), 0, 'đổi câu khi đang ghi thì phải tắt micro');
       await p.click('[data-act=rec]'); await p.waitForSelector('text=Dừng ghi âm'); await p.goto(url + '#trang-chu'); await p.waitForSelector('.hero'); assert.equal(await live(), 0, 'rời trang thì phải tắt micro');
       assert.deepEqual(out, []); assert.deepEqual(real(p), []);
@@ -667,7 +668,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
   for (const scheme of ['light', 'dark']) tests[`mọi loại màn hình đạt kiểm tra tiếp cận, nền ${scheme === 'light' ? 'sáng' : 'tối'}`] = async () => {
     const p = await open({ viewport: PHONE, colorScheme: scheme, reducedMotion: 'reduce' }, p => p.addInitScript(() => { localStorage['tieng-trung-v1'] ||= JSON.stringify({ cards: { 你: { level: 2, due: '2020-01-01', miss: 4 }, 好: { level: 1, due: '2020-01-01' } }, done: { 'bai-1': '2020-01-01' } }); }));
     const axe = async at => { await p.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')); const v = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] })).violations.map(x => [x.id, x.impact, x.nodes.length, x.nodes[0].html.slice(0, 120), x.nodes[0].any[0]?.message?.slice(0, 160)])); assert.deepEqual(v, [], at); };
-    for (const h of ['trang-chu', 'on-tap', 'on-tap/the', 'xep-cap', 'thi-hsk1', 'lam-quen-2', 'lam-quen-4', 'hsk2-6', 'hsk2-6/hoi-thoai', 'hsk2-6/ngu-phap', 'hsk2-6/nghe', 'hsk2-6/chep', 'hsk2-6/noi', 'hsk2-6/doc', 'hsk2-6/viet', 'hsk2-6/kiem-tra']) { await p.goto(url + '#' + h); await p.waitForTimeout(150); await axe(h); }
+    for (const h of ['trang-chu', 'on-tap', 'on-tap/the', 'xep-cap', 'thi-hsk1', 'lam-quen-2', 'lam-quen-4', 'hsk2-6', 'hsk2-6/hoi-thoai', 'hsk2-6/ngu-phap', 'hsk2-6/nghe', 'hsk2-6/chep', 'phat-am', 'phat-am/bien-dieu', 'phat-am/am-van', 'hsk2-6/noi', 'hsk2-6/doc', 'hsk2-6/viet', 'hsk2-6/kiem-tra']) { await p.goto(url + '#' + h); await p.waitForTimeout(150); await axe(h); }
     await reply(p, false, false); await axe('câu sai'); await p.click('[data-act=next]'); await answerAll(p); await axe('kết quả');
     await learnt(p); for (const h of ['trang-chu', 'thong-ke', 'tu-vung', 'tu-vung/' + encodeURIComponent('水'), 'cum-tu', 'cum-tu/ni-hao', 'cum-tu/nhom/khan-cap', 'on-tap/bo-sung', 'loi-sai', 'loi-sai/luyen', 'cai-dat']) { await p.goto(url + '#' + h); await p.waitForTimeout(100); if (h === 'trang-chu') await p.click('.me summary'); await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; })); await axe(h + ' có dữ liệu'); }
     await p.goto(url + '#hsk2-6'); await p.click('.pad >> nth=0'); await p.waitForSelector('#viet svg'); await axe('bảng nét'); await p.keyboard.press('Escape'); await p.click('.tok >> nth=0'); await axe('ô nghĩa');

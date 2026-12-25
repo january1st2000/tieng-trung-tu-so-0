@@ -8,6 +8,12 @@ Mở **Của tôi → Thi thử HSK** hoặc chọn nút thi thử cuối mỗi 
 
 Đồng hồ chạy cả khi rời trang. Trang chủ cho phép tiếp tục đề đang làm. Mỗi kỹ năng tính theo tỷ lệ đúng, quy về 100 điểm và làm tròn. Thống kê hiển thị kết quả thi thử riêng với bài kiểm tra 30 câu và các bài luyện hằng ngày. Trình duyệt lưu tối đa năm điểm gần nhất mỗi cấp cùng lượt thi hiện tại.
 
+## Luyện phát âm
+
+Mở **Của tôi → Luyện phát âm**, hoặc phần **Nói** trong từng bài. Nghe mẫu, đọc theo, ghi âm; trang vẽ đường cao thấp của giọng bên cạnh mẫu và gợi ý chỗ nên chỉnh. Có ba phần: bốn thanh, biến điệu và thanh nhẹ, thanh mẫu và vận mẫu (phần cuối chỉ nghe đối chiếu, chưa tự chấm).
+
+Bản ghi được xử lý ngay trên máy, không gửi đi, không lưu lại. Nhận xét chỉ là gợi ý, chưa được thử với người học thật nên không công bố độ chính xác. Cách đo, số đo và giới hạn: `docs/giai-doan-3-2/`. Mở bằng cách bấm đúp `index.html` thì trình duyệt không cho đọc file mẫu, nên phần câu không có nhận xét; hãy dùng `npm start`.
+
 ## Chạy thử
 
 Bấm đúp vào `index.html`, hoặc:
@@ -37,6 +43,7 @@ Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy m
 
 - `js/core.js`: tạo câu hỏi, chấm, đường dẫn. `js/store.js`: lưu, sao lưu, khôi phục. `js/record.js`: cửa duy nhất ghi kết quả từng câu. `js/plan.js`: kế hoạch hôm nay, phiên đang dở. `js/learn.js`: trạng thái bài, lịch ôn, thống kê, tìm từ, chấm nghe chép. `js/phrases.js`: tìm cụm từ.
 - `js/app.js`: trang chủ, bài học, ôn từ. `js/quiz.js`, `js/skills.js`, `js/dictation.js`: trắc nghiệm, bốn kỹ năng, nghe chép.
+- Luyện nói: `js/pitch.js` đo cao độ, `js/speech.js` đổi số đo thành lời, `js/mic.js` giữ micro và bản ghi, `js/speech-view.js` vẽ kết quả, `js/page-speech.js` là màn Luyện phát âm, `js/speech-items.js` là nội dung màn đó. `js/speech-marks.js` sinh bằng `tools/build-marks.py`, chạy lại khi thêm hoặc sửa câu hội thoại.
 - `js/page-*.js`: mỗi màn phụ một file. Gỡ một màn thì bỏ file, dòng `<script>` và mục trên thanh chuyển trong `index.html`.
 
 ## Dữ liệu của người học
@@ -55,7 +62,7 @@ Ngưỡng đạt (80%), khoảng cách ôn (1, 2, 4, 8, 16, 35, 90 ngày) và ng
 
 ## Hồ sơ kiểm định
 
-`docs/audit-v2.5/` (sửa lỗi, đồng bộ dữ liệu), `docs/audit-v2/` (giai đoạn 2) và `docs/audit/` (giai đoạn 1): soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
+`docs/giai-doan-3-2/` (luyện phát âm), `docs/audit-v2.5/` (sửa lỗi, đồng bộ dữ liệu), `docs/audit-v2/` (giai đoạn 2) và `docs/audit/` (giai đoạn 1): soát từng bài, độ phủ HSK, danh sách lỗi, kết quả kiểm thử. Người soát nội dung là AI; phát âm và cách dùng chưa có giáo viên bản ngữ xác nhận.
 
 ## Nguồn và giấy phép
 
