@@ -17,14 +17,17 @@ Nhánh `claude/hsk-3-0-chang-2`, tách từ `main` 69fdc19 sau khi gộp PR 9. N
 
 Học hết HSK 2 gặp 417 trên 500 mục, học hết HSK 3 gặp 725 trên 1.000 mục. Hai cấp này chưa làm trong chặng 2.
 
-Mười bài mới có 137 thẻ, 40 mục ngữ pháp kèm câu luyện, 3 mục phân biệt, 60 câu thoại, 98 câu nghe đọc và 40 câu hỏi.
+Mười bài mới có 137 thẻ, 42 mục ngữ pháp kèm câu luyện, 3 mục phân biệt, 60 câu thoại, 98 câu nghe đọc và 40 câu hỏi.
 
 ## Giữ nguyên
 
 - 63 mã bài cũ và thứ tự của chúng. Mười bài mới xen sau bai-12, mang mã mới.
 - 723 mã từ cũ, cùng cách đọc, âm Hán Việt, nghĩa, cấp và từ loại. 16 thẻ chuyển sang bài sớm hơn được đổi câu mẫu cho vừa sức, câu cũ vẫn nằm trong phần ôn của bài cũ. Danh sách ở `ANH_HUONG_CHUYEN_TU.md`.
 - Bản đang phát hành (69fdc19) đã ghi vào `RELEASED` của `tools/build-mock-bank.js` trước khi đổi nội dung.
-- Người đã học xong 12 bài HSK 1 hoặc đang ở HSK 2, 3 không bị kéo về HSK 1. Trang ghi 12 trên 22 bài và nói rõ bài 13 đến 22 là bài bổ sung.
+- Bài được đề xuất sau khi nâng cấp phụ thuộc vào bài học gần nhất:
+  - Người vừa học xong đúng 12 bài HSK 1 của bản cũ được đề xuất bài 13, là bài bổ sung đầu tiên. Người này chưa sang HSK 2.
+  - Người đang học HSK 2 được đề xuất đúng bài HSK 2 kế tiếp của mình, không bị kéo về bài 13. HSK 3 cũng vậy.
+  - Cả hai đều thấy tiến độ HSK 1 là 12 trên 22 bài, kèm lời giải thích rằng bài 13 đến 22 là bài bổ sung.
 - `tools/qa-hsk3` không sửa.
 
 Số phiên giữ lại trên máy tăng từ 400 lên 480 vì có thêm bài. Khi quá số này, trang chỉ bỏ phiên chưa làm gì hoặc đã làm trọn.
@@ -33,15 +36,15 @@ Số phiên giữ lại trên máy tăng từ 400 lên 480 vì có thêm bài. K
 
 | Bộ | Kết quả |
 |---|---|
-| Kiểm thử tự động của dự án | 224/224 |
-| Trình duyệt Chromium, bản thường và bản đóng gói | 92/92 mỗi bản |
+| Kiểm thử tự động của dự án | 231/231 |
+| Trình duyệt Chromium, bản thường và bản đóng gói | 93/93 mỗi bản |
 | Nghe, nói, thu âm trên Chromium | 15/15 |
 | Hồi quy trên Chromium, Firefox, WebKitGTK | 29/29 mỗi trình duyệt |
 | Đề cũ của d87b444 và của 69fdc19, mở bằng nội dung thật của chặng 2 | 300/300 mỗi bản, đúng câu, đáp án và điểm |
 | Dữ liệu tạo bằng mã d87b444 rồi mở bằng bản này | không mất, không đổi khóa nào |
-| QA Codex 28de4c4, `--stage 2`, nhóm UNIT, B, QUOTA trên Chromium | không lỗi |
+| QA Codex 28de4c4, `--stage 2`, nhóm UNIT, B, QUOTA trên Chromium | 250, 2 và 18 ca, không lỗi, không ca nào bị bỏ qua |
 
-Bản đóng gói và ba bộ hồi quy chạy trước lần sửa từ loại của 只, 忙, 因为. Sau lần sửa đó đã chạy lại kiểm thử tự động, trình duyệt Chromium bản thường và QA Codex.
+Các số trên là kết quả chạy lại sau khi sửa theo lượt nghiệm thu 4ed044c. Riêng bản thường: 92 ca chạy trọn bộ, ca thứ 93 là ca mới, viết sau và chạy riêng cùng nhóm bài viết. Trang không đổi giữa hai lần chạy.
 
 Chưa chạy được: nhóm QUOTA của Codex trên Firefox và WebKit, vì máy này không có hai trình duyệt đó theo dạng Playwright. Phần `audit.test.js` và ca chuyển giả trong bộ Codex chỉ dùng cho bản trước chặng 2, theo README của bộ đó.
 
@@ -50,16 +53,44 @@ Chưa chạy được: nhóm QUOTA của Codex trên Firefox và WebKit, vì má
 - Khi bổ sung từ loại, thẻ 只 zhǐ bị ghi thành lượng từ. Chế độ chặng 2 của bộ Codex bắt được. Đã trả lại phó từ và thêm kiểm thử so cả 723 thẻ cũ với bản đang phát hành.
 - Cùng lúc đó tôi có đổi từ loại của 忙 (động từ thành tính từ) và 因为 (giới từ thành liên từ). Đã trả về như cũ vì ngoài phạm vi chặng này. Hai chỗ này nên sửa ở một chặng sau, nếu chủ dự án đồng ý.
 
+## Sửa theo lượt nghiệm thu của Codex tại 4ed044c
+
+Cả bốn phát hiện đều tái hiện được. Cột “Trước” là kết quả chạy trên 4ed044c.
+
+| Phát hiện | Trước | Sau |
+|---|---|---|
+| P1, chấm bài xếp câu | 5 trên 5 câu Codex nêu bị chấm sai | 5 trên 5 được chấm đúng |
+| P1, lỗi ngược chiều, tìm thêm khi sửa | Nhận câu sai “我有一个两和哥哥个妹妹” và “我想吃中国和米饭菜” | Cả hai bị từ chối |
+| P1, bài luyện ngữ pháp HSK 1 | Mục 16, 31, 32, 33, 48 dẫn sang HSK 2, 3; mục 27 chưa có câu luyện riêng | 70 trên 70 mục có câu luyện trong HSK 1 |
+| P2, bảng phân biệt bài 21 | Tên bảng có 好吃, bảng không có dòng đó | Có đủ bốn dòng |
+| P2, tài liệu | Viết rằng người xong 12 bài HSK 1 không được đưa về HSK 1 | Viết đúng: được đề xuất bài 13; người đang học HSK 2 tiếp tục HSK 2 |
+
+### Bài xếp câu
+
+- Nguyên nhân: bộ chấm cũ chỉ biết một danh sách ngắn từ chỉ thời gian và chủ ngữ, không có 明年, 星期天, năm bốn chữ số, 三天前, 弟弟 đứng với giờ. Nó cũng đổi chỗ hai chữ sát 和 thay vì hai cụm.
+- Nay mỗi câu có một danh sách trật tự được nhận. Danh sách sinh từ vài quy tắc (thời gian, 和, giá tiền, 住在), cộng bảng ghi tay `TT.ORDERS` trong `js/skills-hsk1.js`. Ngoài danh sách là sai.
+- Đã đọc từng câu xếp được của bài 13 đến 22 và ghi tay đáp án ở `tests/fixtures/viet-hsk1.json`. Kiểm thử thử mọi cách xếp của câu từ 7 ô trở xuống, và chỉ được nhận đúng những gì ghi tay. Câu 8, 9 ô thì so cả danh sách.
+- Vẫn từ chối câu đúng ngữ pháp nhưng khác nghĩa hoặc nhấn khác lời dịch: 我去北京坐火车 cho “tôi đi tàu tới Bắc Kinh”, 面条我想吃 cho “tôi muốn ăn mì”. Ranh giới này do Claude chọn, nên có giáo viên xem.
+- Bộ chấm dùng chung cho cả trang, nên bài 1 đến 12, HSK 2 và HSK 3 cũng đổi theo. Đã so mọi cách xếp của câu tới 8 ô: có 18 cách xếp bộ cũ nhận mà nay từ chối, đọc từng cách đều là câu sai. Các cấp này chưa có bảng đáp án ghi tay như bài 13 đến 22.
+- Đề thi thử cũ dựng lại theo cách so cũ, giữ riêng trong `js/mock.js`, nên câu hỏi không đổi. Bài thi HSK 3 chưa nộp thì được chấm theo cách mới.
+
+### Bài luyện ngữ pháp
+
+- Thêm hai phần giảng có câu luyện: 都 ở bài 18, 喂 ở bài 19. Bốn mục còn lại gắn với câu luyện sẵn có của bài 10, 13, 15, 16, 17, 18.
+- `tools/build-grammar.js` nay báo lỗi khi bài luyện nằm ở cấp cao hơn mục. Trả bảng về như 4ed044c thì công cụ báo đúng năm mục.
+- Công cụ mới còn bắt được bốn mục HSK 2 (18, 57, 69 và 29) cùng một câu luyện thừa ở mục 52 dẫn sang HSK 3. Đã bỏ các liên kết đó, ghi rõ câu luyện nằm ở đâu. Mục 18, 57, 69 vì vậy chưa có câu luyện riêng ở HSK 2, để dành cho chặng sau.
+
 ## Nội dung và âm thanh: ai đã soát
 
 - Bài do Claude soạn, và chính Claude đọc lại trọn từng bài. Đây chưa phải lượt soát độc lập như kế hoạch yêu cầu, và chưa có giáo viên hay người bản ngữ nào đọc.
-- Thêm 534 file âm thanh: 93 từ và 441 câu. 67 từ dùng bản thu người thật của Audio-CMN, 26 từ và mọi câu là giọng máy.
+- Thêm 542 file âm thanh: 93 từ và 449 câu. 67 từ dùng bản thu người thật của Audio-CMN, 26 từ và mọi câu là giọng máy.
 - Đã kiểm: đủ file, giải mã được, không cắt cụt, và cho máy nhận dạng nghe lại. Máy nghe lại còn lệch ở vài câu có âm 儿 hoặc chữ đồng âm. Chưa có người nghe, nên chưa thể coi là đã kiểm định phát âm.
 - Chưa thử trên điện thoại thật.
 
 ## Đề nghị Codex kiểm
 
-1. Đọc độc lập mười bài mới và 28 từ bù. Xuất ra để đọc: `node tools/dump-lessons.js <thư mục>`.
-2. Nâng dữ liệu người học từ 69fdc19 lên nhánh này, nhất là phiên đang dở ở 19 bài có từ chuyển đi.
-3. Nghe mẫu các câu mới.
-4. Chạy nhóm QUOTA trên Firefox và WebKit.
+1. Xem ranh giới nhận và không nhận của bài xếp câu trong `tests/fixtures/viet-hsk1.json`.
+2. Đọc độc lập mười bài mới và 28 từ bù. Xuất ra để đọc: `node tools/dump-lessons.js <thư mục>`.
+3. Nâng dữ liệu người học từ 69fdc19 lên nhánh này, nhất là phiên đang dở ở 19 bài có từ chuyển đi.
+4. Nghe mẫu các câu mới.
+5. Chạy nhóm QUOTA trên Firefox và WebKit.
