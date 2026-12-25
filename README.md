@@ -2,6 +2,10 @@
 
 Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 59 bài giao tiếp xếp theo cấp: HSK 1 (12 bài), HSK 2 (17 bài), HSK 3 (30 bài). Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). So với HSK 3.0 thì mới được một phần, số liệu ở `docs/audit/HSK_COVERAGE.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
+## Mở rộng đến HSK 6
+
+Xem [hướng dẫn nhận việc và mở cấp mới](docs/BAN-GIAO.md). Dự kiến thêm 40 bài HSK 4, 65 bài HSK 5 và 100 bài HSK 6, đưa tổng số lên 268 bài. Mục tiêu là 5.000 từ chuẩn cộng dồn theo HSK 2.0. Các cấp chưa phát hành không tính vào tiến độ, bài xếp cấp hoặc kiểm tra cuối cấp.
+
 ## Thi thử HSK
 
 Mở **Của tôi → Thi thử HSK** hoặc chọn nút thi thử cuối mỗi cấp. HSK 1 có 40 câu trong 35 phút, HSK 2 có 60 câu trong 50 phút và HSK 3 có 80 câu trong 85 phút. Đề lấy ngữ liệu từ giáo trình, dùng gợi ý tiếng Việt và thay một số câu hỏi có tranh bằng chữ. Phần Viết HSK 3 cần bàn phím tiếng Trung.
@@ -30,7 +34,7 @@ rồi mở http://localhost:8080.
 
 ## Sửa và thêm bài
 
-Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; thứ tự nạp ghi ở `tools/content-files.js` và `index.html`; cách viết có ghi chú trong `js/content.js`. Đoạn nghe, đoạn đọc và câu hỏi của từng bài nằm trong `js/skills-hsk….js`; bài viết tự lấy câu từ bài học. Từ cũ gặp lại ở bài sau nằm trong `js/content-review.js`, cụm từ giao tiếp trong `js/content-phrases.js`. Điều kiện dùng, câu sai hay gặp và bài luyện của từng cấu trúc ngữ pháp nằm trong `js/content-grammar.js`. Bản ghi âm của người học chỉ ở trong trình duyệt, không gửi đi đâu; trang không chấm điểm phát âm. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
+Nội dung nằm trong `js/content.js` (Làm quen, HSK 1) và các file `js/content-hsk….js`; khai báo thứ tự nạp trong `js/content-map.js` rồi chạy `npm run course:sync` để cập nhật `index.html`; cách viết có ghi chú trong `js/content.js`. Đoạn nghe, đoạn đọc và câu hỏi của từng bài nằm trong `js/skills-hsk….js`; bài viết tự lấy câu từ bài học. Từ cũ gặp lại ở bài sau nằm trong `js/content-review.js`, cụm từ giao tiếp trong `js/content-phrases.js`. Điều kiện dùng, câu sai hay gặp và bài luyện của từng cấu trúc ngữ pháp nằm trong `js/content-grammar.js`. Bản ghi âm của người học chỉ ở trong trình duyệt, không gửi đi đâu; trang không chấm điểm phát âm. Mã bài (`bai-1`, `hsk2-1`…) là chìa khóa lưu tiến độ của người học, đừng đổi. Nội dung do dự án tự soạn; đừng chép nguyên văn từ giáo trình có bản quyền. Sau khi thêm từ hoặc câu mới:
 
 1. `npm install`
 2. `npm run strokes` để lấy nét viết của chữ mới. Nét của trang chủ và Làm quen tải sẵn, nét của từ từng cấp tải khi cần.

@@ -128,7 +128,7 @@
   const comparePinyin = (py, mine) => { const got = TT.readPinyin(mine), want = TT.readPinyin(py); return got?.length && want ? TT.pairPinyin(want, got) : null; };
   const pinyinOf = (q, w) => (['py', 'thanh', 'tone', 'sound'].includes(q.kind) ? (q.py || w?.py) : q.kind === 'type' ? q.py : null);
   const wordFor = x => { const zh = typeof x === 'string' ? x : x?.zh; return zh && TT.lessonOf(zh)?.words.find(w => w.zh === zh); };
-  const byMeaning = vi => TT.LESSONS.flatMap(l => l.words).find(w => w.vi === vi), bag = t => t.split(' ').map(TT.bare).filter(Boolean);
+  const byMeaning = vi => TT.catalog.words.find(w => w.vi === vi), bag = t => t.split(' ').map(TT.bare).filter(Boolean);
   // m: { q, mine } của sổ lỗi sai hoặc của câu vừa trả lời. Trả về { errors: [mã lỗi], why: [câu giải thích] }.
   TT.diagnose = ({ q, mine }) => {
     const errors = new Set(), why = [], w = wordFor(q.word), py = pinyinOf(q, w), right = TT.rightOf(q), did = ['tone', 'sound', 'thanh'].includes(q.kind) ? 'chọn' : 'ghi';

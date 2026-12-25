@@ -155,8 +155,8 @@
   /* ---------- Xếp cấp ---------- */
   // Mỗi cấp 8 câu trải đều từ bài đầu đến bài cuối của cấp: 4 câu từ, 2 câu đọc, 2 câu nghe. Đúng từ 75% câu đã làm thì lên cấp.
   // Gần như chưa biết HSK 1 thì hỏi thêm 4 câu pinyin và thanh điệu, để biết nên học từ Làm quen hay vào thẳng HSK 1.
-  const STAGES = ['hsk1', 'hsk2', 'hsk3'];
-  TT.PLACE = { rate: 0.75, least: 5, blank: 2, pinyin: 3 };
+  const STAGES = TT.catalog.hsk.map(v => v.id);
+  TT.PLACE = { max: Math.max(12, STAGES.length * 8), rate: 0.75, least: 5, blank: 2, pinyin: 3 };
   TT.makePlacement = (stage, all, rand = Math.random) => {
     const pick = xs => xs[Math.floor(rand() * xs.length)], tag = qs => qs.map(q => ({ ...q, stage }));
     if (stage === 'pinyin') {
@@ -186,11 +186,12 @@
   TT.PARTS = ['', 'hoi-thoai', 'ngu-phap', '', 'kiem-tra'];
   TT.route = hash => {
     const id = String(hash || '').replace(/^#/, ''), [main, sub] = id.split('/');
-    const third = id.split('/')[2]; const intro = TT.INTRO.find(l => l.id === main), lesson = TT.LESSONS.find(l => l.id === main);
-    if (intro) return { view: 'intro', id: main, lesson: intro };
+    const third = id.split('/')[2]; const lesson = TT.catalog.byId.get(main);
+    if (lesson && !lesson.no) return { view: 'intro', id: main, lesson };
     if (lesson) return { view: 'lesson', id: main, lesson, ...(/^(nghe|noi|doc|viet|chep)$/.test(sub) && { skill: sub }), ...(sub === 'chep' && Object.hasOwn(TT.DICT, third) && { kind: third }), ...(sub && TT.PARTS.includes(sub) && { part: TT.PARTS.indexOf(sub) }), ...(sub === 'the' && { part: 0, cards: true }) };
-    if (/^thi-thu(\/hsk[123](\/mo-phong)?)?$/.test(id)) return { view: 'mock', id, level: sub, ...(third && { simulation: true }) };
-    const level = /^thi-/.test(id) && TT.LEVELS.slice(1).find(v => 'thi-' + v.id === id);
+    if (id === 'thi-thu' || (TT.mock?.levels.includes(sub) && (id === TT.mock.link(sub) ||
+      (TT.papers?.[sub] && id === TT.mock.link(sub, true))))) return { view: 'mock', id, level: sub, ...(third && { simulation: true }) };
+    const level = /^thi-/.test(id) && TT.catalog.hsk.find(v => 'thi-' + v.id === id);
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
     if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng|bo-sung)$/.test(sub) && { mode: sub }) };

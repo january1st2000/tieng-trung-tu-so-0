@@ -5,7 +5,8 @@
 const fs = require('fs'), path = require('path');
 for (const f of require('./content-files.js')) require(`../js/${f}.js`);
 const [dir, full] = process.argv.slice(2), T = globalThis.TT, words = new Set(T.LESSONS.flatMap(l => l.words.map(w => w.zh)));
-const std = {}; for (const n of [1, 2, 3]) for (const x of fs.readFileSync(path.join(dir, `L${n}.txt`), 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/)) std[x.split('\t')[0]] ??= n;
+const levels = T.catalog.hsk.map(v => +v.id.slice(3));
+const std = {}; for (const n of levels) for (const x of fs.readFileSync(path.join(dir, `L${n}.txt`), 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/)) std[x.split('\t')[0]] ??= n;
 // Từ loại gọi theo tên quen thuộc. Mã lạ (tên riêng, thành ngữ…) thì bỏ qua.
 const POS = { n: 'danh từ', nr: 'danh từ', ns: 'danh từ', t: 'từ chỉ thời gian', s: 'từ chỉ nơi chốn', f: 'từ chỉ vị trí', v: 'động từ', a: 'tính từ', b: 'tính từ', z: 'tính từ', d: 'phó từ', r: 'đại từ', m: 'số từ', q: 'lượng từ', p: 'giới từ', c: 'liên từ', u: 'trợ từ', y: 'trợ từ', e: 'thán từ', o: 'từ tượng thanh' };
 const pos = Object.fromEntries(JSON.parse(fs.readFileSync(full)).map(x => [x.simplified, [...new Set(x.pos.map(p => POS[p[0]] || POS[p]).filter(Boolean))]]));
@@ -18,6 +19,6 @@ const HAND = {
 };
 const hand = {}; for (const [p, ws] of Object.entries(HAND)) for (const w of ws.split(' ')) { if (!words.has(w)) throw Error('không có thẻ ' + w); hand[w] = [p]; }
 const info = {}; for (const w of words) { const s = std[w] || 0, p = hand[w] || (pos[w] || []).slice(0, 1); if (s || p.length) info[w] = p.length ? [s, p.join(', ')] : [s]; }
-const all = [1, 2, 3].map(n => Object.keys(std).filter(w => std[w] === n));
-fs.writeFileSync(path.join(__dirname, '../js/word-info.js'), `/* Sinh tự động bởi tools/build-word-info.js: từ → [cấp theo danh sách HSK chính thức 2012, từ loại]. 0 là không có trong ba cấp đầu. */\nTT.INFO = ${JSON.stringify(info)};\n`);
+const all = levels.map(n => Object.keys(std).filter(w => std[w] === n));
+fs.writeFileSync(path.join(__dirname, '../js/word-info.js'), `/* Sinh tự động bởi tools/build-word-info.js: từ → [cấp theo danh sách HSK chính thức 2012, từ loại]. 0 là ngoài các cấp đã mở. */\nTT.INFO = ${JSON.stringify(info)};\n`);
 console.log(all.map((x, i) => `HSK ${i + 1}: ${x.length} từ, chưa có thẻ: ${x.filter(w => !words.has(w)).join(' ') || 'không'}`).join('\n'), '\ncó từ loại:', Object.values(info).filter(x => x[1]).length, 'trên', words.size);

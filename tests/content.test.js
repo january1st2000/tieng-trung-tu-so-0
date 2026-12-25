@@ -37,11 +37,11 @@ test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () =
   assert.equal(INTRO.length, 4);
   // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
   const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
-  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
+  assert.deepEqual(LESSONS.slice(0, 59).map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
     // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.
-    const [least, most] = { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }[l.level], all = l.words.length + (l.review || []).length;
+    const [least, most] = { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }[l.level] || [1, Infinity], all = l.words.length + (l.review || []).length;
     assert.ok(l.words.length >= least && l.words.length <= most && all >= 10, `${l.id}: ${l.words.length} từ mới, ${all} từ cả bài`);
     assert.ok(l.dialog.lines.length >= 4 && l.dialog.lines.length <= 8, l.id + ' thoại');
     assert.ok(l.grammar.length >= 1);
@@ -149,8 +149,8 @@ test('mọi chữ có nét viết, mọi từ, âm và câu có file âm thanh',
   const fs = require('node:fs'), path = require('node:path');
   require('../js/strokes.js'); globalThis.TT.addStrokes = more => { for (const c of Object.keys(more)) { assert.ok(!globalThis.TT.STROKES[c], c + ' lặp'); globalThis.TT.STROKES[c] = more[c]; } };
   for (const l of [...globalThis.TT.INTRO, ...LESSONS.filter(l => l.level === 'hsk1')]) for (const c of l.sign) assert.ok(globalThis.TT.STROKES[c], 'chữ trên trang chủ phải có sẵn: ' + c);
-  for (const k of ['hsk1', 'hsk2', 'hsk3']) { require(`../js/strokes-${k}.js`); for (const c of globalThis.TT.NETS[k]) assert.ok(globalThis.TT.STROKES[c], c); }
-  const list = JSON.parse(require('node:child_process').execFileSync('node', [path.join(__dirname, '../tools/audio-list.js')]));
+  for (const { id: k } of TT.catalog.hsk) { require(`../js/strokes-${k}.js`); for (const c of globalThis.TT.NETS[k]) assert.ok(globalThis.TT.STROKES[c], c); }
+  const list = JSON.parse(require('node:child_process').execFileSync('node', [path.join(__dirname, '../tools/audio-list.js')], { maxBuffer: 32 * 1024 * 1024 }));
   require('../js/core.js'); require('../js/audio.js');
   const { STROKES, wordKey } = globalThis.TT;
   const files = [

@@ -214,5 +214,7 @@
     return { at: run.i + 1, done, total: questions.length, part: run.review ? 'Soát phần Nghe' : ps[run.section].name,
       score: run.closed ? grade(questions, run, ps).total : null, max: 100 * ps.length };
   };
-  TT.mock = { names, plan, key, link, tag, timeline, listening, sync, start, restore, submit, expire, filled, correct, grade, summary };
+  // Chỉ mở thi thử khi đã có định dạng riêng cho cấp đó.
+  const levels = TT.catalog.hsk.map(v => v.id).filter(id => Object.hasOwn(formats, id));
+  TT.mock = { levels, names, plan, key, link, tag, timeline, listening, sync, start, restore, submit, expire, filled, correct, grade, summary };
 }

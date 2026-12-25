@@ -69,7 +69,7 @@ Sinh tự động bởi \`tools/cross-check.js\`. Phần nhận định của ng
 
 ## Số liệu trích từ mã nguồn
 
-${table([['Làm quen', T.INTRO.length, '', '', ''], ...['hsk1', 'hsk2', 'hsk3'].map(by), ['Tổng', T.INTRO.length + L.length, words.length, grammar.length, sents.length]], ['Cấp độ', 'Bài học', 'Lượt thẻ từ', 'Câu luyện ngữ pháp', 'Câu tiếng Trung'])}
+${table([['Làm quen', T.INTRO.length, '', '', ''], ...T.catalog.hsk.map(v => by(v.id)), ['Tổng', T.INTRO.length + L.length, words.length, grammar.length, sents.length]], ['Cấp độ', 'Bài học', 'Lượt thẻ từ', 'Câu luyện ngữ pháp', 'Câu tiếng Trung'])}
 
 Từ duy nhất ${new Set(words.map(w => w.zh)).size}, từ chỉ có chú thích ${db.glossOnly.length}, câu hỏi soạn sẵn ${questions.length}. Từ loại của từng từ nằm ở js/word-info.js.
 

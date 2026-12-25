@@ -23,7 +23,8 @@ globalThis.TT.PAGES.push(ui => {
   /* ---------- Thống kê ---------- */
   const exams = () => {
     if (!TT.mock) return '';
-    const rows = ['hsk1', 'hsk2', 'hsk3'].flatMap(id => [false, true].map(sim => {
+    const rows = TT.mock.levels.flatMap(id => [false, true].map(sim => {
+      if (sim && !TT.papers?.[id]) return '';
       const key = TT.mock.key(id, sim), exam = TT.mock.summary(id, ui.store.runs.load(key));
       if (!exam) return '';
       const active = exam.score === null;

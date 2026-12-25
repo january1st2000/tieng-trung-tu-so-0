@@ -5,7 +5,8 @@ if (!dir) { console.error('Cách dùng: node tools/hsk-cumulative.js <thư mục
 for (const f of require('./content-files.js')) require(`../js/${f}.js`);
 const { LESSONS } = globalThis.TT, std = new Set(), have = new Set();
 let bad = 0;
-for (const n of [1, 2, 3]) {
+for (const { id } of globalThis.TT.catalog.hsk) {
+  const n = +id.slice(3);
   for (const x of fs.readFileSync(path.join(dir, `L${n}.txt`), 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/)) std.add(x.split('\t')[0].trim());
   const ls = LESSONS.filter(l => l.level === `hsk${n}`), sizes = ls.map(l => l.words.length);
   ls.forEach(l => l.words.forEach(w => have.add(w.zh)));

@@ -1,9 +1,9 @@
 /* Phần dùng chung của các màn phụ. Mỗi màn là một file page-*.js, tự ghi tên vào TT.PAGES. */
 globalThis.TT.PAGES = [];
 globalThis.TT.createPages = ui => {
-  const TT = globalThis.TT, { store, PATH, levelOf } = ui;
+  const TT = globalThis.TT, { store, levelOf } = ui;
   const today = () => TT.today(), st = () => store.state, num = n => n.toLocaleString('vi-VN');
-  const lessonOf = id => PATH.find(l => l.id === id), short = l => `${levelOf(l.level).name}${l.no ? `, bài ${l.no}` : ''}`;
+  const lessonOf = id => TT.catalog.byId.get(id), short = l => `${levelOf(l.level).name}${l.no ? `, bài ${l.no}` : ''}`;
   const dm = d => { const [, m, x] = d.split('-'); return `${+x}/${+m}`; }, vnDay = d => { const [y, m, x] = d.split('-'); return `${+x}/${+m}/${y}`; };
   const time = s => { const m = Math.round(s / 60); return m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ''}`; };
   const head = (t, p, back = '') => `<header class="plate flat"><div>${back}<h1 tabindex="-1">${t}</h1><p>${p}</p></div></header>`;

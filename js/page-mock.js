@@ -6,6 +6,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   const back = '<a href="#thi-thu">← Chọn cấp thi</a>';
   const label = () => levelOf(level).name + (sim ? ' · Mô phỏng' : '');
   const link = (id, mode) => {
+    if (mode && !TT.papers?.[id]) return '';
     const old = M.summary(id, runs.load(M.key(id, mode)));
     const action = !old ? '' : old.score !== null ? ' · Kết quả' : ' · Tiếp tục';
     const name = (mode ? 'Mô phỏng' : 'Luyện tập') + action;
@@ -31,7 +32,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, head, store, play, say, SPEAKER, lesson
   const focusTop = () => { scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); };
   const overview = () => {
     main.innerHTML = head('Thi thử HSK', 'Chọn cấp và chế độ. Đồng hồ chỉ chạy khi bạn bấm bắt đầu.') +
-      `<div class="band mock"><div class="mk-grid">${['hsk1', 'hsk2', 'hsk3'].map(id => {
+      `<div class="band mock"><div class="mk-grid">${M.levels.map(id => {
         const ps = M.plan(id);
         return `<article><h2>${levelOf(id).name}</h2><strong>${summary(ps)}</strong><p>${ps.map(p => p.name).join(' · ')}</p>
           ${link(id, false)}${link(id, true)}</article>`;
