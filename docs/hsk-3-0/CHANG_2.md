@@ -1,6 +1,6 @@
 # Chặng 2: đủ HSK 1 theo chuẩn HSK 3.0
 
-Nhánh `claude/hsk-3-0-chang-2`, tách từ `main` 69fdc19 sau khi gộp PR 9. Ngày 25/12/2026. Chờ Codex nghiệm thu, chưa đưa lên trang.
+Nhánh `claude/hsk-3-0-chang-2`, tách từ `main` 69fdc19 sau khi gộp PR 9. Ngày 25/12/2026. Codex đã nghiệm thu đạt tại 5317e6f. Đã gộp vào `main` (50f9bb9) và lên trang ngày 26/12/2026.
 
 ## Kết quả
 

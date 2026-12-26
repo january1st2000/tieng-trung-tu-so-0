@@ -1,6 +1,6 @@
 # Kế hoạch chuyển HSK 1 đến 3 sang chuẩn HSK 3.0
 
-Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 và 1.1 đã lên trang. Chặng 2 (HSK 1) đã soạn xong trên nhánh `claude/hsk-3-0-chang-2`, chờ Codex nghiệm thu, chưa lên trang.** Số liệu xét từng nghĩa và từng cách đọc. Việc đã làm: `CHANG_1_1.md`, `CHANG_2.md`.
+Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 và 1.1 đã lên trang. Chặng 2 (HSK 1) đã lên trang ngày 26/12/2026. Chặng 3 (HSK 2) đã soạn xong trên nhánh `claude/hsk-3-0-chang-3`, chờ Codex nghiệm thu, chưa lên trang.** Số liệu xét từng nghĩa và từng cách đọc. Việc đã làm: `CHANG_1_1.md`, `CHANG_2.md`, `CHANG_3.md`.
 
 ## Mục tiêu
 Học hết HSK 1, 2, 3 trên trang thì gặp đủ 300, 500, 1.000 từ của đề cương mới, học đủ ngữ pháp ba cấp, và thi thử đúng cấu trúc đề mới. Người đang học không mất tiến độ. Chưa mở sang HSK 4 đến 6.
@@ -18,15 +18,15 @@ Kết quả thi có hiệu lực hai năm. HSK 2 giờ có phần viết, nên c
 
 ## Trang đang ở đâu
 
-Sau chặng 2, tính trên nhánh `claude/hsk-3-0-chang-2`:
+Sau chặng 3, tính trên nhánh `claude/hsk-3-0-chang-3`:
 
 | Học hết | Cần | Mục có thẻ | Số thẻ riêng biệt | Mục giảng bổ sung | Đã dạy | Tỷ lệ |
 |---|---|---|---|---|---|---|
 | HSK 1 | 300 | 299 | 299 | 1 | 300 | 100,0% |
-| HSK 2 | 500 | 416 | 416 | 1 | 417 | 83,4% |
-| HSK 3 | 1.000 | 718 | 717 | 7 | 725 | 72,5% |
+| HSK 2 | 500 | 496 | 495 | 4 | 500 | 100,0% |
+| HSK 3 | 1.000 | 769 | 768 | 9 | 778 | 77,8% |
 
-Còn 281 mục từ chưa có thẻ riêng ở HSK 2 (52) và HSK 3 (229), 31 mục HSK 2 dạy muộn. HSK 1 không còn mục nào thiếu; riêng lượng từ 只 zhī được giảng ở bai-15 mà không tạo thẻ, vì trùng chữ với thẻ 只 zhǐ.
+HSK 1 và HSK 2 không còn mục nào thiếu hay dạy muộn. Bốn mục được giảng mà không tạo thẻ, vì trùng chữ với thẻ đang có: 只 zhī (bai-15), 点2 “gọi món” và 过 guò “đón, đi qua” (hsk2-23), 过去1 “đi qua đó” (hsk2-20). Còn 222 mục HSK 3 chưa dạy.
 
 Trước chặng 2 (bản d87b444, dùng làm mốc):
 
@@ -43,7 +43,7 @@ Tỷ lệ này chỉ là độ phủ từ vựng. Nó không nói lên năng l�
 - **110 từ nằm ngoài ba cấp**, như 名片, 职员, 干杯. Giữ lại, ghi là từ mở rộng, vì hội thoại công việc cần tới.
 - Danh sách từng từ: `DOI_CHIEU_TU.md`.
 
-**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Sau chặng 2: 125 mục đã giảng, 10 mục giảng muộn, 45 mục giảng chưa đủ, 14 mục mới gặp trong câu, 50 mục chưa có. HSK 1 đủ 70 trên 70. Trước chặng 2 là 79, 38, 55, 21, 51. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ của lần soát trước chặng 2:
+**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Sau chặng 3: 172 mục đã giảng, 0 mục giảng muộn, 30 mục giảng chưa đủ, 9 mục mới gặp trong câu, 33 mục chưa có. HSK 1 đủ 70 trên 70, HSK 2 đủ 78 trên 78. Trước chặng 2 là 79, 38, 55, 21, 51. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ của lần soát trước chặng 2:
 - Có dạy nhưng muộn: 有点儿 và câu hỏi A不A phải lên HSK 1; 因为…所以, 一…就…, 就要…了 phải lên HSK 2.
 - Chưa giảng đủ ở HSK 2: lặp động từ (看看), đi ra đi vào (出去, 回来, 走进来), 什么的, số ước chừng, “không cao bằng” với 没有.
 - Chưa có ở HSK 3: 看起来, 对…来说, câu hỏi vặn 不是…吗, 不比, 一会儿…一会儿….
@@ -69,8 +69,8 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 | Chặng | Việc | Xong khi |
 |---|---|---|
 | **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (đã lên trang) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
-| **2. HSK 1** (đã soạn, chờ nghiệm thu) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
-| **3. HSK 2 và viết chữ** | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
+| **2. HSK 1** (đã lên trang 26/12/2026) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
+| **3. HSK 2 và viết chữ** (từ và ngữ pháp đã soạn, chờ nghiệm thu; phần viết 100 chữ do Codex làm riêng, chưa có) | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
 | **4. HSK 3** | Thêm 229 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
 | **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
@@ -121,7 +121,8 @@ Mỗi chặng có nội dung đều phải: người soát độc lập đọc t
 ## Đã quyết và còn chờ
 1. Đã duyệt: cách A, thứ tự năm chặng, tạm giữ PR 4 và PR 7, chưa mở HSK 4 đến 6.
 2. Đã duyệt ngày 25/12/2026: gộp chặng 1.1, bản phân bổ từ ở `ANH_HUONG_CHUYEN_TU.md`, bắt đầu chặng 2.
-3. Còn chờ: Codex nghiệm thu chặng 2, rồi chủ dự án mới quyết định đưa lên trang.
+3. Đã duyệt ngày 26/12/2026: gộp chặng 2 lên trang, bắt đầu chặng 3.
+4. Còn chờ: Codex nghiệm thu chặng 3, rồi chủ dự án mới quyết định đưa lên trang. Phần luyện viết 100 chữ do Codex phụ trách riêng.
 
 ## Nguồn
 - Cấu trúc đề: chinesetest.cn, trang [HSK 1](https://www.chinesetest.cn/HSK/1?lang=cn), [HSK 2](https://www.chinesetest.cn/HSK/2?lang=cn), [HSK 3](https://www.chinesetest.cn/HSK/3?lang=cn).

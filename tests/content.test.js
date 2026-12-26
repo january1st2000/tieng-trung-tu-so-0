@@ -29,17 +29,18 @@ customPinyin({
   没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng',
   喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
   明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
+  过来: 'guò lái', 过年: 'guò nián', 过生日: 'guò shēng rì', 走过: 'zǒu guò', 看看: 'kàn kan', 问问: 'wèn wen', 走走: 'zǒu zou',
   过新年: 'guò xīn nián', 听不懂: 'tīng bu dǒng', 现在不在: 'xiàn zài bú zài', 过敏: 'guò mǐn', 拜拜: 'bái bái', 长得: 'zhǎng de', 还书: 'huán shū',
 });
 const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè').replaceAll('nǎge', 'nǎgè'); // 那个, 哪个 đọc ge hay gè đều đúng
 // 里, 上 sau danh từ đọc nhẹ, thư viện luôn ghi thanh gốc: trả về thanh gốc trước khi so.
 const full = (zh, py) => { const p = py.split(' '); return zh.split(' ').map((t, i) => ({ 里: ['li', 'lǐ'], 上: ['shang', 'shàng'] }[bare(t)]?.[0] === p[i] ? { li: 'lǐ', shang: 'shàng' }[p[i]] : p[i])).join(' '); };
 
-test('đủ 4 bài làm quen, 22 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () => {
+test('đủ 4 bài làm quen, 22 bài HSK 1, 24 bài HSK 2, 30 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
   // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
   const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
-  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 22), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
+  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 22), ...ids('hsk2-', 24), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
     // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.
