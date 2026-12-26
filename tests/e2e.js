@@ -272,7 +272,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       assert.match(await text(p, '.result h2'), /bắt đầu từ HSK 2/i); assert.match(await text(p, '.result'), /Nên luyện thêm/);
       const st = await state(p); assert.deepEqual(st.cards, {}); assert.equal(st.start, 'hsk2');
       await p.click('text=Xem lộ trình'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/);
-      await p.reload(); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/); assert.equal(await p.locator('.street li').count(), 17);
+      await p.reload(); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/); assert.equal(await p.locator('.street li').count(), 24);
       await p.click('.btn.gold'); await p.waitForURL(new RegExp('#' + st.from + '$'));
       assert.deepEqual(real(p), []);
     },
@@ -297,7 +297,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'học xong 10 bài HSK 1 từ bản cũ thì học tiếp bài 11': async () => {
       const done = Object.fromEntries([1, 2, 3, 4].map(i => ['lam-quen-' + i, '2026-12-20']).concat([...Array(10)].map((_, i) => ['bai-' + (i + 1), '2026-12-20'])));
       const p = await open({}, p => p.addInitScript(d => { localStorage['tieng-trung-v1'] ||= d; }, JSON.stringify({ cards: { 你: { level: 5, due: '2027-01-05' } }, done, last: 'bai-10', pinyin: true })));
-      assert.match(await text(p, '.say'), /14\/73 bài/); await p.click('.btn.gold'); await p.waitForURL(/#bai-11$/);
+      assert.match(await text(p, '.say'), /14\/80 bài/); await p.click('.btn.gold'); await p.waitForURL(/#bai-11$/);
       assert.deepEqual(real(p), []);
     },
     'kiểm tra cuối cấp: 30 câu, từ sai vào lịch ôn, làm lại được': async () => {
@@ -590,13 +590,13 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
   Object.assign(tests, {
     'người mới: không có số liệu giả ở bất kỳ màn nào': async () => {
       const p = await open(); assert.equal(await p.locator('.tally, .today').count(), 0);
-      await p.goto(url + '#thong-ke'); const t = await text(p, 'main'); assert.match(t, /Chưa có ngày học nào/); assert.match(t, /0\/73 bài/); assert.match(t, /Chưa đủ dữ liệu đánh giá/); assert.equal(await p.locator('.chart').count(), 0);
+      await p.goto(url + '#thong-ke'); const t = await text(p, 'main'); assert.match(t, /Chưa có ngày học nào/); assert.match(t, /0\/80 bài/); assert.match(t, /Chưa đủ dữ liệu đánh giá/); assert.equal(await p.locator('.chart').count(), 0);
       await p.goto(url + '#loi-sai'); assert.match(await text(p, 'main'), /Chưa có lỗi nào/); await p.click('main a.btn'); await p.waitForURL(/#lam-quen-1$/); assert.deepEqual(real(p), []);
     },
     'tiến độ theo cấp: học xong 1 bài HSK 1 rồi học HSK 3 thì mọi màn cùng một số': async () => {
       const p = await open({}, put({ cards: {}, done: { 'bai-1': '2026-12-01' }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: '2026-12-01', passed: true } }, last: 'bai-1' }));
       await p.goto(url + '#hsk3-5'); await p.click('text=Tiếp tục: hội thoại'); await p.goto(url + '#trang-chu');
-      const nums = q => p.evaluate(q => [...document.querySelectorAll(q + ' .tally dd')].map(x => x.textContent), q), want = ['1/73 bài', '0/4', '1/22', '0/17', '0/30'];
+      const nums = q => p.evaluate(q => [...document.querySelectorAll(q + ' .tally dd')].map(x => x.textContent), q), want = ['1/80 bài', '0/4', '1/22', '0/24', '0/30'];
       assert.match(await text(p, '.say'), /Đang học: HSK 3, bài 5: Xin nghỉ ốm/); assert.doesNotMatch(await text(p, '.say'), /đã xong 1 bài/); assert.deepEqual(await nums('.say'), want);
       assert.match(await p.locator('#cap .signs').innerText(), /Xong 1 trên 22 bài[\s\S]*Xong 0 trên 24 bài[\s\S]*Xong 0 trên 30 bài/);
       await p.goto(url + '#thong-ke'); assert.deepEqual(await nums('main'), want); const at = await text(p, 'main'); assert.match(at, /Đã đạt bài kiểm tra: 1 bài/); assert.match(await text(p, '.standing'), /Bài đang học dở\s*HSK 3, bài 5: Xin nghỉ ốm/);

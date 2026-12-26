@@ -69,8 +69,8 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 | Chặng | Việc | Xong khi |
 |---|---|---|
 | **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (đã lên trang) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
-| **2. HSK 1** (đã soạn, chờ nghiệm thu) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
-| **3. HSK 2 và viết chữ** | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
+| **2. HSK 1** (đã lên trang 26/12/2026) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
+| **3. HSK 2 và viết chữ** (từ và ngữ pháp đã soạn, chờ nghiệm thu; phần viết 100 chữ do Codex làm riêng, chưa có) | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
 | **4. HSK 3** | Thêm 229 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
 | **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
@@ -121,7 +121,8 @@ Mỗi chặng có nội dung đều phải: người soát độc lập đọc t
 ## Đã quyết và còn chờ
 1. Đã duyệt: cách A, thứ tự năm chặng, tạm giữ PR 4 và PR 7, chưa mở HSK 4 đến 6.
 2. Đã duyệt ngày 25/12/2026: gộp chặng 1.1, bản phân bổ từ ở `ANH_HUONG_CHUYEN_TU.md`, bắt đầu chặng 2.
-3. Còn chờ: Codex nghiệm thu chặng 2, rồi chủ dự án mới quyết định đưa lên trang.
+3. Đã duyệt ngày 26/12/2026: gộp chặng 2 lên trang, bắt đầu chặng 3.
+4. Còn chờ: Codex nghiệm thu chặng 3, rồi chủ dự án mới quyết định đưa lên trang. Phần luyện viết 100 chữ do Codex phụ trách riêng.
 
 ## Nguồn
 - Cấu trúc đề: chinesetest.cn, trang [HSK 1](https://www.chinesetest.cn/HSK/1?lang=cn), [HSK 2](https://www.chinesetest.cn/HSK/2?lang=cn), [HSK 3](https://www.chinesetest.cn/HSK/3?lang=cn).

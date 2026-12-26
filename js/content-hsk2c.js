@@ -226,7 +226,7 @@ TT.addLevel('hsk2', [
       ['A', '我 喜欢 游泳， 昨天 游 了 一 个 小时 泳。', 'Tôi thích bơi, hôm qua bơi một tiếng.'],
       ['B', '你 游 得 快 吗？', 'Bạn bơi có nhanh không?'],
       ['A', '比 我 弟弟 快 得 多！ 你 能 教 我 打 篮球 吗？', 'Nhanh hơn em trai tôi nhiều! Bạn dạy tôi chơi bóng rổ được không?'],
-      ['B', '能 啊。 你 看， 手 这样 动， 别 那样。', 'Được chứ. Bạn xem, tay cử động thế này, đừng làm thế kia.'],
+      ['B', '可以。 你 看， 手 这样 动， 别 那样。', 'Được chứ. Bạn xem, tay cử động thế này, đừng làm thế kia.'],
     ],
     grammar: [
       {
