@@ -22,6 +22,7 @@ globalThis.TT.PAGES.push(({ TT, main, $, store, st, head, today, vnDay, badge })
       `<div class="band hw" id="hw-list"><div class="row hw-top"><strong>Đã viết ${done}/100 chữ</strong>
         <progress max="100" value="${done}" aria-label="Số chữ đã viết"></progress></div>
         <p>Tô xong hoặc nộp bài tự viết mới được tính. Lượt gõ được ghi riêng. Ôn sau 1, 3 rồi 7 ngày. Nếu cần luyện thêm, bạn sẽ ôn lại vào ngày mai.</p>
+        <div class="pc-call"><a href="#luyen-viet/manh" class="btn">Chọn mảnh chữ còn thiếu</a><span>8 nhóm · 40 câu luyện nhận biết cấu tạo chữ</span></div>
         <div class="pick" role="group" aria-label="Lọc chữ">${Object.entries(labels).map(([k, v]) => `<button data-act="hw-filter" data-k="${k}" aria-pressed="${k === filter}">${v}</button>`).join('')}</div>
         <div class="hw-groups">${groups.join('') || '<p>Không còn chữ nào trong nhóm này.</p>'}</div>
       </div>`;

@@ -8,7 +8,7 @@ const world = (change, dir = ROOT) => {
   const load = f => vm.runInContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), c, { filename: f + '.js' });
   [...require(path.join(dir, 'tools/content-files.js')), 'word-info'].forEach(load);
   if (change) change(vm.runInContext('globalThis.TT', c));
-  ['core', 'handwriting', 'store', 'learn', 'record', 'plan', 'mock-bank', 'mock'].filter(has).forEach(load);
+  ['core', 'handwriting', 'pieces', 'store', 'learn', 'record', 'plan', 'mock-bank', 'mock'].filter(has).forEach(load);
   return vm.runInContext('globalThis.TT', c);
 };
 // Chuyển một từ sang bài khác, giữ nguyên thẻ của nó: đúng việc sẽ làm ở chặng 2.

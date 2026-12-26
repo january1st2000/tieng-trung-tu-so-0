@@ -92,6 +92,24 @@
     const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
+  TT.startPieces = (st, group, order) => {
+    const r = TT.pieces.start(group, order), id = 'pc-' + newId();
+    if (!TT.pieces.valid(r)) throw Error('Nhóm mảnh chữ không hợp lệ');
+    st.pieces[id] = r;
+    return id;
+  };
+  // Chỉ nhận một lựa chọn cho đúng câu đang mở, kể cả khi tab khác vừa ghi.
+  TT.pickPiece = (st, id, index, part, draft = false) => {
+    const r = st.pieces[id];
+    if (!r || index !== r.picks.length || index >= r.order.length ||
+        typeof part !== 'string' || part.length !== 1 || !r.options.includes(part)) return false;
+    r.day = TT.today(); r.at = Date.now();
+    if (draft) { r.draft = part; return true; }
+    delete r.draft;
+    r.picks += part;
+    today(st, r.day);
+    return true;
+  };
   // Mỗi lượt mang theo ngữ cảnh thực tế. Không lưu hình vẽ hoặc nội dung người dùng gõ.
   TT.recordWriting = (state, zh, mode, { day = TT.today(), tries = 1, ok, cue, py, pos } = {}) => {
     const item = TT.HANZI?.[zh];
