@@ -75,4 +75,98 @@ TT.addSkills({
     read: [['五 月 十 日， 我们 去 了 北京。', 'Ngày 10 tháng 5, chúng tôi đi Bắc Kinh.'], ['我 的 同学 会 说 汉语， 她 和 北京 人 说话。', 'Bạn cùng lớp tôi biết nói tiếng Trung, bạn ấy nói chuyện với người Bắc Kinh.'], ['学校 后面 有 一 个 饭馆， 菜 很 好吃。', 'Sau trường có một quán ăn, món ăn rất ngon.'], ['我 在 北京 买 了 些 书。', 'Tôi mua ít sách ở Bắc Kinh.']],
     rq: [['Quán ăn ở đâu?', 2, 'Phía sau trường học', 'Phía trước trường học', 'Trong ga tàu'], ['Người viết mua gì ở Bắc Kinh?', 3, 'Sách', 'Quần áo', 'Trà']],
   },
+  'bai-13': {
+    hear: [['A', '你 明天 几 点 起床？', 'Ngày mai mấy giờ bạn dậy?'], ['B', '五 点 半， 我 要 去 火车站。', 'Năm giờ rưỡi, tôi phải ra ga tàu.'], ['A', '太 早 了！ 你 吃 早饭 吗？', 'Sớm quá! Bạn có ăn sáng không?'], ['B', '我 在 火车站 吃。 你 呢？', 'Tôi ăn ở ga. Còn bạn?'], ['A', '我 明天 休息， 九 点 起床。', 'Mai tôi nghỉ, chín giờ dậy.']],
+    hq: [['Ngày mai người đàn ông dậy lúc mấy giờ?', 1, '5 giờ rưỡi', '5 giờ', '9 giờ'], ['Ngày mai ai được nghỉ?', 4, 'Người phụ nữ', 'Người đàn ông', 'Cả hai']],
+    read: [['我 早上 六 点 起床， 吃 两 个 苹果。', 'Buổi sáng tôi dậy lúc sáu giờ, ăn hai quả táo.'], ['白天 我 在 医院 工作， 中午 休息 四十 分钟。', 'Ban ngày tôi làm việc ở bệnh viện, buổi trưa nghỉ bốn mươi phút.'], ['晚上 七 点， 我 和 妈妈 吃 晚饭。', 'Bảy giờ tối, tôi và mẹ ăn tối.'], ['我 十一 点 半 睡觉， 太 晚 了！', 'Mười một rưỡi tôi ngủ, muộn quá!']],
+    rq: [['Buổi trưa người viết nghỉ bao lâu?', 1, '40 phút', '14 phút', 'Bốn tiếng'], ['Người viết ăn tối với ai?', 2, 'Mẹ', 'Bạn', 'Ăn một mình']],
+  },
+  'bai-14': {
+    hear: [['A', '你 现在 在 哪里？', 'Bây giờ bạn đang ở đâu?'], ['B', '我 在 商店 外边。 你 呢？', 'Tôi ở bên ngoài cửa hàng. Còn bạn?'], ['A', '我 在 里边， 你 来 吧！', 'Tôi ở bên trong, bạn vào đi!'], ['B', '里边 人 多 吗？', 'Bên trong có đông người không?'], ['A', '不 多， 这里 有 椅子。', 'Không đông, ở đây có ghế.']],
+    hq: [['Người đàn ông đang ở đâu?', 1, 'Bên ngoài cửa hàng', 'Bên trong cửa hàng', 'Ở nhà'], ['Bên trong cửa hàng thế nào?', 4, 'Không đông, có ghế', 'Rất đông người', 'Không có ghế']],
+    read: [['我 家 在 学校 后边。', 'Nhà tôi ở phía sau trường học.'], ['我 家 前面 有 两 个 商店， 一 个 大， 一 个 小。', 'Trước nhà tôi có hai cửa hàng, một cái to, một cái nhỏ.'], ['那个 小 商店 的 东西 很 好， 我 喜欢 去 那里。', 'Cửa hàng nhỏ đó có đồ rất tốt, tôi thích đến đó.'], ['三 天 前， 我 在 那儿 买 了 一 个 杯子。', 'Ba ngày trước, tôi mua một cái cốc ở đó.']],
+    rq: [['Người viết thích đến cửa hàng nào?', 2, 'Cửa hàng nhỏ', 'Cửa hàng to', 'Cả hai'], ['Người viết mua cái cốc khi nào?', 3, 'Ba ngày trước', 'Hôm nay', 'Ba tháng trước']],
+  },
+  'bai-15': {
+    hear: [['A', '你 在 书店 买 了 什么？', 'Bạn mua gì ở hiệu sách?'], ['B', '我 买 了 一些 书， 这些 都 很 便宜。', 'Tôi mua mấy quyển sách, những quyển này đều rất rẻ.'], ['A', '多少 钱？', 'Bao nhiêu tiền?'], ['B', '两 本 三十 元。', 'Hai quyển ba mươi tệ.'], ['A', '那 家 书店 在 哪儿？', 'Hiệu sách đó ở đâu?'], ['B', '在 超市 后边。', 'Ở phía sau siêu thị.']],
+    hq: [['Hai quyển sách giá bao nhiêu?', 3, '30 tệ', '20 tệ', '13 tệ'], ['Hiệu sách ở đâu?', 5, 'Phía sau siêu thị', 'Phía trước siêu thị', 'Trong siêu thị']],
+    read: [['我 家 前边 有 一 家 超市。', 'Phía trước nhà tôi có một siêu thị.'], ['超市 里 有的 东西 贵， 有的 东西 便宜。', 'Trong siêu thị có món đắt, có món rẻ.'], ['今天 那里 的 水果 很 便宜， 我 买 了 一些 苹果。', 'Hôm nay hoa quả ở đó rất rẻ, tôi mua một ít táo.'], ['妈妈 给 了 我 五十 元， 苹果 二十 元。', 'Mẹ đưa tôi năm mươi tệ, táo hết hai mươi tệ.']],
+    rq: [['Hôm nay người viết mua gì?', 2, 'Táo', 'Quần áo', 'Sách'], ['Mẹ đưa cho người viết bao nhiêu tiền?', 3, '50 tệ', '20 tệ', '15 tệ']],
+  },
+  'bai-16': {
+    hear: [['A', '你 会 做饭 吗？', 'Bạn có biết nấu ăn không?'], ['B', '会， 我 会 做 面条 和 饺子。', 'Biết, tôi biết làm mì và sủi cảo.'], ['A', '饺子 好吃 吗？', 'Sủi cảo có ngon không?'], ['B', '我 觉得 很 好吃， 你 来 我 家 吃 吧！', 'Tôi thấy rất ngon, bạn đến nhà tôi ăn đi!'], ['A', '我 和 妹妹 都 可以 去 吗？', 'Tôi và em gái đều đến được chứ?'], ['B', '可以！', 'Được chứ!']],
+    hq: [['Người đàn ông biết làm món gì?', 1, 'Mì và sủi cảo', 'Bánh bao và trứng', 'Bánh mì'], ['Người phụ nữ muốn đi cùng ai?', 4, 'Em gái', 'Mẹ', 'Bạn cùng lớp']],
+    read: [['早上 我 喝 了 一 杯 牛奶， 吃 了 两 个 鸡蛋。', 'Buổi sáng tôi uống một cốc sữa, ăn hai quả trứng.'], ['今天 我 穿 新 衣服， 衣服 有点儿 大。', 'Hôm nay tôi mặc quần áo mới, hơi rộng.'], ['中午 我 和 同学 去 饭馆 吃 面条。', 'Buổi trưa tôi và bạn cùng lớp đi quán ăn mì.'], ['晚上 爸爸 做饭， 我们 都 觉得 很 好吃。', 'Buổi tối bố nấu ăn, cả nhà đều thấy rất ngon.']],
+    rq: [['Quần áo mới thế nào?', 1, 'Hơi rộng', 'Hơi chật', 'Hơi đắt'], ['Buổi tối ai nấu ăn?', 3, 'Bố', 'Mẹ', 'Người viết']],
+  },
+  'bai-17': {
+    hear: [['A', '你 儿子 上 小学 吗？', 'Con trai bạn học tiểu học à?'], ['B', '不， 他 是 中学生。 我 女儿 上 小学。', 'Không, cháu là học sinh trung học. Con gái tôi học tiểu học.'], ['A', '他们 几 点 下课？', 'Mấy giờ các cháu tan học?'], ['B', '女儿 四 点 下课， 儿子 五 点 半 下课。', 'Con gái bốn giờ tan học, con trai năm giờ rưỡi.'], ['A', '他们 学 中文 吗？', 'Các cháu có học tiếng Trung không?'], ['B', '学， 他们 喜欢 写 汉字。', 'Có, các cháu thích viết chữ Hán.']],
+    hq: [['Con trai của người đàn ông đang học cấp nào?', 1, 'Trung học', 'Tiểu học', 'Đại học'], ['Mấy giờ con gái tan học?', 3, '4 giờ', '5 giờ rưỡi', '4 giờ rưỡi']],
+    read: [['我 是 大学生， 在 北京 学 中文。', 'Tôi là sinh viên, học tiếng Trung ở Bắc Kinh.'], ['我们 早上 八 点 上课， 中午 十二 点 下课。', 'Chúng tôi vào học lúc tám giờ sáng, mười hai giờ trưa tan học.'], ['今天 学 第 十 课， 汉字 很 多。', 'Hôm nay học bài 10, có rất nhiều chữ Hán.'], ['下午 没有 课， 我 去 书店 读书。', 'Buổi chiều không có tiết, tôi đi hiệu sách đọc sách.']],
+    rq: [['Hôm nay người viết học bài mấy?', 2, 'Bài 10', 'Bài 8', 'Bài 12'], ['Buổi chiều người viết làm gì?', 3, 'Đến hiệu sách đọc sách', 'Lên lớp', 'Về nhà ngủ']],
+  },
+  'bai-18': {
+    hear: [['A', '你 家 有 几 口 人？', 'Nhà bạn có mấy người?'], ['B', '四 口 人。 我 有 一 个 姐姐。', 'Bốn người. Tôi có một chị gái.'], ['A', '你 姐姐 有 孩子 吗？', 'Chị gái bạn có con chưa?'], ['B', '有 两 个， 他们 都 是 小学生。', 'Có hai cháu, đều là học sinh tiểu học.'], ['A', '你 对 他们 好 吗？', 'Bạn có tốt với các cháu không?'], ['B', '很 好， 他们 也 很 喜欢 我。', 'Tốt lắm, các cháu cũng rất thích tôi.']],
+    hq: [['Nhà người đàn ông có mấy người?', 1, '4 người', '5 người', '2 người'], ['Con của chị gái đang học cấp nào?', 3, 'Tiểu học', 'Trung học', 'Đại học']],
+    read: [['王 女士 是 我 的 中文 老师， 她 对 大家 很 好。', 'Cô Vương là cô giáo tiếng Trung của tôi, cô rất tốt với mọi người.'], ['我 有 很 多 同学， 男 的 女 的 都 有。', 'Tôi có rất nhiều bạn cùng lớp, có cả nam lẫn nữ.'], ['小 李 是 我 的 朋友， 他 的 女朋友 也 是 学生。', 'Tiểu Lý là bạn tôi, bạn gái của bạn ấy cũng là học sinh.'], ['小 李 家 有 一只 很 漂亮 的 狗， 我 喜欢 它。', 'Nhà Tiểu Lý có một con chó rất đẹp, tôi thích nó.']],
+    rq: [['Cô Vương là ai?', 0, 'Cô giáo tiếng Trung', 'Bác sĩ', 'Bạn gái của Tiểu Lý'], ['Nhà Tiểu Lý có con vật nào?', 3, 'Chó', 'Mèo', 'Không có con nào']],
+  },
+  'bai-19': {
+    hear: [['A', '你 今天 开车 上班 吗？', 'Hôm nay bạn lái xe đi làm à?'], ['B', '不， 我 坐 出租车。', 'Không, tôi đi taxi.'], ['A', '你 几 点 到 公司？', 'Mấy giờ bạn đến công ty?'], ['B', '八 点 半 到， 上午 有点儿 忙。', 'Tám rưỡi tôi đến, buổi sáng hơi bận.'], ['A', '下班 后 有 事 吗？', 'Tan làm bạn có việc gì không?'], ['B', '没事， 我们 去 吃 饭 吧！', 'Không có việc gì, mình đi ăn đi!']],
+    hq: [['Hôm nay người đàn ông đi làm bằng gì?', 1, 'Taxi', 'Tự lái xe', 'Tàu hỏa'], ['Tan làm họ định làm gì?', 5, 'Đi ăn', 'Về nhà ngủ', 'Đi mua sắm']],
+    read: [['我 在 一 家 大 公司 工作， 九 点 上班， 六 点 下班。', 'Tôi làm việc ở một công ty lớn, chín giờ vào làm, sáu giờ tan làm.'], ['昨天 我 很 忙， 打 了 八 个 电话。', 'Hôm qua tôi rất bận, gọi tám cuộc điện thoại.'], ['晚上 七 点 半 我 到 家 了， 看 了 一 个 小时 电视。', 'Bảy rưỡi tối tôi về đến nhà, xem tivi một tiếng.'], ['今天 不 上班， 我 在 房间 里 睡觉。', 'Hôm nay không đi làm, tôi ngủ trong phòng.']],
+    rq: [['Người viết tan làm lúc mấy giờ?', 0, '6 giờ', '9 giờ', '7 giờ rưỡi'], ['Tối hôm qua người viết xem tivi bao lâu?', 2, 'Một tiếng', 'Nửa tiếng', 'Tám tiếng']],
+  },
+  'bai-20': {
+    hear: [['A', '你 怎么 了？ 生病 了 吗？', 'Bạn sao thế? Ốm à?'], ['B', '对， 我 昨天 没 睡觉。', 'Ừ, hôm qua tôi không ngủ.'], ['A', '你 去 看病 了 吗？', 'Bạn đi khám chưa?'], ['B', '没有， 我 下午 去 医院。', 'Chưa, buổi chiều tôi đến bệnh viện.'], ['A', '你 不要 上班 了， 多 休息。', 'Bạn đừng đi làm nữa, nghỉ nhiều vào.'], ['B', '好， 谢谢 你！', 'Được, cảm ơn bạn!']],
+    hq: [['Hôm qua người đàn ông thế nào?', 1, 'Không ngủ', 'Không ăn', 'Không đi làm'], ['Khi nào người đàn ông đến bệnh viện?', 3, 'Buổi chiều', 'Buổi sáng', 'Ngày mai']],
+    read: [['我 儿子 生病 了， 今天 没 去 上学。', 'Con trai tôi bị ốm, hôm nay không đi học.'], ['上午 我们 去 看病， 医院 里 有 很 多 人。', 'Buổi sáng chúng tôi đi khám, trong bệnh viện có rất nhiều người.'], ['医生 问 了 他 几 个 问题， 他 都 听见 了。', 'Bác sĩ hỏi cháu mấy câu, câu nào cháu cũng nghe thấy.'], ['现在 他 睡觉 呢， 我 正在 做饭。', 'Bây giờ cháu đang ngủ, tôi đang nấu ăn.']],
+    rq: [['Vì sao hôm nay con trai người viết không đi học?', 0, 'Bị ốm', 'Được nghỉ', 'Dậy muộn'], ['Bây giờ con trai người viết đang làm gì?', 3, 'Ngủ', 'Nấu ăn', 'Khám bệnh']],
+  },
+  'bai-21': {
+    hear: [['A', '星期六 你 有 没有 时间？', 'Thứ Bảy bạn có thời gian không?'], ['B', '有， 我 没事。', 'Có, tôi rảnh.'], ['A', '我们 去 看 电影 吧！', 'Mình đi xem phim đi!'], ['B', '好！ 什么 电影？', 'Được! Phim gì?'], ['A', '中国 电影， 我 朋友 说 非常 好看。', 'Phim Trung Quốc, bạn tôi bảo hay lắm.'], ['B', '好， 两 点 电影院 见！', 'Được, hai giờ gặp ở rạp nhé!']],
+    hq: [['Thứ Bảy họ định làm gì?', 2, 'Đi xem phim', 'Đi hát', 'Đi mua đồ'], ['Họ hẹn gặp ở đâu?', 5, 'Rạp chiếu phim', 'Trường học', 'Nhà người đàn ông']],
+    read: [['昨天 下雨 了， 我们 没 去 外边 玩。', 'Hôm qua trời mưa, chúng tôi không ra ngoài chơi.'], ['我 在 家 听 歌， 还 看 了 电视。', 'Tôi ở nhà nghe bài hát, còn xem cả tivi.'], ['今天 雨 小 了， 我 去 找 小 王 玩。', 'Hôm nay mưa nhỏ lại, tôi đi tìm Tiểu Vương chơi.'], ['他 唱 歌 真 好听！ 我们 唱 了 两 个 小时。', 'Bạn ấy hát hay thật! Chúng tôi hát hai tiếng.']],
+    rq: [['Hôm qua người viết làm gì?', 1, 'Ở nhà nghe bài hát, xem tivi', 'Ra ngoài chơi', 'Đi hát với bạn'], ['Hôm nay họ hát bao lâu?', 3, 'Hai tiếng', 'Một tiếng', 'Nửa ngày']],
+  },
+  'bai-22': {
+    hear: [['A', '你们 大学 大 不 大？', 'Trường đại học của bạn có lớn không?'], ['B', '很 大， 有 八 千 个 学生。', 'Rất lớn, có tám nghìn sinh viên.'], ['A', '有 越南 学生 吗？', 'Có sinh viên Việt Nam không?'], ['B', '有 三 百 个。 今年 来 了 五十 个。', 'Có ba trăm người. Năm nay có thêm năm mươi người đến.'], ['A', '你 明年 做 什么？', 'Sang năm bạn làm gì?'], ['B', '明年 我 回 国 工作。', 'Sang năm tôi về nước làm việc.']],
+    hq: [['Trường có bao nhiêu sinh viên Việt Nam?', 3, '300', '50', '8.000'], ['Sang năm người đàn ông làm gì?', 5, 'Về nước làm việc', 'Học đại học', 'Ở lại Trung Quốc']],
+    read: [['我 去年 来 上海 工作， 今年 二十一 岁。', 'Năm ngoái tôi đến Thượng Hải làm việc, năm nay hai mươi mốt tuổi.'], ['我们 公司 有 两 百 个 人， 一半 是 中国 人。', 'Công ty tôi có hai trăm người, một nửa là người Trung Quốc.'], ['星期天 我 不 上班， 去 书店 买 书。', 'Chủ nhật tôi không đi làm, đi hiệu sách mua sách.'], ['那儿 的 书 有的 三十 元， 有的 一 百 元。', 'Sách ở đó có quyển ba mươi tệ, có quyển một trăm tệ.']],
+    rq: [['Công ty có bao nhiêu người Trung Quốc?', 1, '100', '200', '50'], ['Chủ nhật người viết làm gì?', 2, 'Đi hiệu sách', 'Đi làm', 'Về nước']],
+  },
 });
+
+/* Bài xếp câu: trật tự đúng khác mà quy tắc chung trong core.js không suy ra được. Đủ các chữ của câu mẫu, cùng nghĩa với lời dịch.
+ * Gồm: đưa thứ đang nói tới (cái này, cái của ai, món gì mấy phần) lên đầu câu, hỏi 有…没有, 去 đứng sau việc định làm.
+ * Không gồm câu khác nghĩa hoặc nhấn khác lời dịch, như 我去北京坐火车 (đi Bắc Kinh để đi tàu), 面条我想吃 (mì thì tôi muốn ăn, thứ khác thì không). */
+TT.ORDERS = {
+  '认识 你 我 也 很 高兴': ['我 也 很 高兴 认识 你', '我 认识 你 也 很 高兴'], '这个 字 怎么 读': ['怎么 读 这个 字'],
+  // bài 13
+  '你 想 去 哪儿 吃 午饭': ['午饭 你 想 去 哪儿 吃'], '今天 我 起床 很 早': ['今天 我 很 早 起床'], '你 今天 起床 很 早': ['你 今天 很 早 起床'],
+  '我们 在 上午 十 点 休息': ['在 上午 十 点 我们 休息', '上午 我们 在 十 点 休息', '我们 上午 在 十 点 休息'],
+  // bài 14
+  '请 坐 这儿': ['这儿 请 坐'],
+  // bài 15
+  '我 买 了 一些 水果': ['水果 我 买 了 一些'], '你 想 买 哪些': ['哪些 你 想 买'], '你 喜欢 哪些 衣服': ['哪些 衣服 你 喜欢'],
+  // bài 16
+  '我 要 两 个 包子': ['包子 我 要 两 个'], '我 要 一 杯 茶': ['茶 我 要 一 杯'], '他 喝 了 两 杯 牛奶': ['牛奶 他 喝 了 两 杯'],
+  '你 吃 饭 了 吗': ['你 饭 吃 了 吗', '饭 你 吃 了 吗'], '我 觉得 中国 菜 很 好吃': ['中国 菜 我 觉得 很 好吃'], '我 可以 坐 这儿 吗': ['这儿 我 可以 坐 吗'],
+  '我 可以 吃 这个 苹果 吗': ['这个 苹果 我 可以 吃 吗'], '你 可以 穿 我 的 衣服': ['我 的 衣服 你 可以 穿'], '我 看 一下 你 的 书': ['你 的 书 我 看 一下'],
+  // bài 17
+  '我 会 说 一点儿 中文': ['中文 我 会 说 一点儿', '我 中文 会 说 一点儿'], '你 会 写 多少 汉字': ['汉字 你 会 写 多少'],
+  '这个 汉字 怎么 写': ['怎么 写 这个 汉字'], '第 三 个 汉字 怎么 读': ['怎么 读 第 三 个 汉字'],
+  // bài 18
+  '你 有 几 个 孩子': ['孩子 你 有 几 个'], '大家 都 认识 王 老师': ['王 老师 大家 都 认识'], '大家 都 喜欢 她': ['她 大家 都 喜欢'], '我 和 妹妹 都 不 喝 茶': ['茶 我 和 妹妹 都 不 喝'], '她 有 一 个 很 漂亮 的 女儿': ['她 有 很 漂亮 的 一 个 女儿'], '那 是 一 家 很 贵 的 饭店': ['那 是 很 贵 的 一 家 饭店'],
+  // bài 19
+  '我 买 了 一 个 新 手机': ['新 手机 我 买 了 一 个'],
+  // bài 20
+  '我 妈妈 的 病 好 了': ['我 的 妈妈 病 好 了'], '你 知道 他 住 在 哪儿 吗': ['他 住 在 哪儿 你 知道 吗', '他 在 哪儿 住 你 知道 吗'],
+  '我们 去 吃 饭 吧': ['我们 吃 饭 去 吧'], '不要 喝 太 多 茶': ['茶 不要 喝 太 多'], '你 去 看病 了 吗': ['你 看病 去 了 吗'],
+  // bài 21
+  '你 去 不 去 电影院': ['电影院 你 去 不 去'], '你 有 没有 时间': ['你 有 时间 没有'], '星期六 你 有 没有 时间': ['星期六 你 有 时间 没有'], '我们 去 看 电影 吧': ['我们 看 电影 去 吧'],
+  // bài 22
+  '我们 下 了 课 去 玩': ['下 了 课 我们 去 玩'],
+  // HSK 2
+  '这 件 事情 我 已经 知道 了': ['我 已经 知道 这 件 事情 了'], '第一 题 我 不 懂': ['我 不 懂 第一 题'],
+};

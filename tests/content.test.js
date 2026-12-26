@@ -16,28 +16,30 @@ const sentences = LESSONS.flatMap(l => [
 ]);
 // Thư viện ghi thanh gốc; từ điển chuẩn (现代汉语词典) ghi thanh nhẹ ở các từ này. Đã soát tay từng từ.
 const NEUTRAL = [['xièxiè', 'xièxie'], ['kèqì', 'kèqi'], ['míngzì', 'míngzi'], ['xuéshēng', 'xuésheng'],
-  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr'], ['huìer', 'huìr'], ['huìér', 'huìr']];
+  ['duōshǎo', 'duōshao'], ['nǎér', 'nǎr'], ['péngyǒu', 'péngyou'],   ['zhèér', 'zhèr'], ['nàér', 'nàr'], ['diǎnér', 'diǎnr'], ['diǎner', 'diǎnr'], ['huìer', 'huìr'], ['huìér', 'huìr'], ['háiér', 'háir'], ['wánér', 'wánr'],
+  ['xiǎopéngyou', 'xiǎopéngyǒu'], ['xiǎoxuésheng', 'xiǎoxuéshēng'], ['zhōngxuésheng', 'zhōngxuéshēng'], ['dàxuésheng', 'dàxuéshēng']]; // bốn từ cuối: đề cương HSK 3.0 và 现代汉语词典 ghi đủ thanh
 // Thanh nhẹ hoặc chữ nhiều cách đọc mà thư viện chọn chưa đúng. Đã soát tay từng từ; mọi khác biệt khác đều bị báo lỗi.
 customPinyin({
   听不懂普通话: 'tīng bu dǒng pǔ tōng huà',
   看中国: 'kàn zhōng guó', 不漂亮: 'bú piào liang', 不应该: 'bù yīng gāi',
   东西: 'dōng xi', 早上: 'zǎo shang', 晚上: 'wǎn shang', 先生: 'xiān sheng', 父亲: 'fù qin', 母亲: 'mǔ qin', 妻子: 'qī zi', 裤子: 'kù zi',
-  裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 东边: 'dōng bian', 西边: 'xī bian', 南边: 'nán bian', 边: 'bian', 旁边: 'páng biān', 一边: 'yì biān', 因为: 'yīn wèi', 看不懂: 'kàn bu dǒng', 听不懂他: 'tīng bu dǒng tā', 行李箱: 'xíng li xiāng',
+  裙子: 'qún zi', 还是: 'hái shi', 时候: 'shí hou', 差不多: 'chà bu duō', 地方: 'dì fang', 东边: 'dōng bian', 西边: 'xī bian', 南边: 'nán bian', 边: 'biān', 里边: 'lǐ bian', 外边: 'wài bian', 前边: 'qián bian', 后边: 'hòu bian', 这边: 'zhè biān', 那边: 'nà biān', 包子: 'bāo zi', 饺子: 'jiǎo zi', 网上: 'wǎng shang',
+  一只: 'yì zhī', 两只: 'liǎng zhī', 三只: 'sān zhī', 觉: 'jiào', 小时觉: 'xiǎo shí jiào', 睡觉: 'shuì jiào', 觉得: 'jué de', 旁边: 'páng biān', 一边: 'yì biān', 因为: 'yīn wèi', 看不懂: 'kàn bu dǒng', 听不懂他: 'tīng bu dǒng tā', 行李箱: 'xíng li xiāng',
   箱子: 'xiāng zi', 舒服: 'shū fu', 事情: 'shì qing', 对不起: 'duì bu qǐ', 没关系: 'méi guān xi', 有空: 'yǒu kòng', 生意: 'shēng yi', 麻烦: 'má fan',
   没有空调: 'méi yǒu kōng tiáo', 了: 'le', 受不了: 'shòu bu liǎo', 厉害: 'lì hai', 教: 'jiāo', 过: 'guo', 过奖: 'guò jiǎng',
   喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
   明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
   过新年: 'guò xīn nián', 听不懂: 'tīng bu dǒng', 现在不在: 'xiàn zài bú zài', 过敏: 'guò mǐn', 拜拜: 'bái bái', 长得: 'zhǎng de', 还书: 'huán shū',
 });
-const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè'); // 那个 đọc nàge hay nàgè đều đúng
+const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', 'nàgè').replaceAll('nǎge', 'nǎgè'); // 那个, 哪个 đọc ge hay gè đều đúng
 // 里, 上 sau danh từ đọc nhẹ, thư viện luôn ghi thanh gốc: trả về thanh gốc trước khi so.
 const full = (zh, py) => { const p = py.split(' '); return zh.split(' ').map((t, i) => ({ 里: ['li', 'lǐ'], 上: ['shang', 'shàng'] }[bare(t)]?.[0] === p[i] ? { li: 'lǐ', shang: 'shàng' }[p[i]] : p[i])).join(' '); };
 
-test('đủ 4 bài làm quen, 12 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () => {
+test('đủ 4 bài làm quen, 22 bài HSK 1, 17 bài HSK 2, 30 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
   // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
   const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
-  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 12), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
+  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 22), ...ids('hsk2-', 17), ...ids('hsk3-', 30)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
     // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.
@@ -128,6 +130,11 @@ test('mỗi cấu trúc ngữ pháp có công thức, giải thích, hai ví d�
   }
 });
 
+test('bảng phân biệt: từ nào nêu ở tên bảng cũng có dòng giải thích riêng', () => {
+  const missing = LESSONS.flatMap(l => (l.compare || []).flatMap(c => (c.title.split(':')[0].match(/[\u4e00-\u9fff]+/g) || []).filter(w => !/^Tả rõ|^Động từ/.test(c.title) && !c.rows.some(r => (r.pattern + r.ex[0]).replace(/ /g, '').includes(w))).map(w => `${l.id} ${w}`)));
+  assert.deepEqual([...missing], []);
+  const rows = LESSONS.find(l => l.id === 'bai-21').compare[0].rows; assert.deepEqual(['好看', '好听', '好吃', '好玩儿'].map(w => rows.filter(r => r.pattern.startsWith(w + ':')).length), [1, 1, 1, 1]);
+});
 test('làm quen dạy đủ 36 vần và 21 phụ âm đầu', () => {
   const py = i => INTRO[i].blocks.flatMap(b => [...(b.sounds || []), ...(b.duo || []).flat()]).map(s => s.py);
   const missing = (want, have) => want.split(' ').filter(x => !have.includes(x));

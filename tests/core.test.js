@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const f of require('../tools/content-files.js')) require(`../js/${f}.js`);
+for (const f of [...require('../tools/content-files.js'), 'word-info']) require(`../js/${f}.js`);
 require('../js/core.js'); require('../js/store.js'); require('../js/learn.js'); require('../js/record.js'); require('../js/plan.js');
 const TT = globalThis.TT;
 
@@ -144,6 +144,40 @@ test('xếp câu: chấp nhận đổi chỗ chủ ngữ và thời gian, không
   both('我 每 个 星期 都 游泳', '每 个 星期 我 都 游泳。'); both('他 又 瘦 又 高', '他 又 高 又 瘦。');
   both('我 要 菜 和 米饭', '我 要 米饭 和 菜。'); both('她 和 我 是 朋友', '我 和 她 是 朋友。'); both('我 米饭 和 菜 要', '我 要 米饭 和 菜。', false); both('下 个 我 星期 不 工作', '下 个 星期 我 不 工作。', false);
   assert.ok(!TT.checkOrder(['我', '学校', '去'], '我 去 学校。'));
+});
+
+/* Bài xếp câu của HSK 1 bổ sung. Đáp án ở tests/fixtures/viet-hsk1.json viết tay, không lấy từ bộ chấm. */
+const ORD = require('./fixtures/viet-hsk1.json'), joined = ts => ts.join('');
+const arrange = l => { const all = [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].map(x => x[0]), seen = new Set();
+  return all.filter(zh => { const n = zh.split(' ').length, k = TT.bare(zh); return n >= 3 && n <= 9 && !/[，。！？：、] /.test(zh) && !seen.has(k) && seen.add(k); }); };
+const each = function* (a, k = a.length) { if (k < 2) { yield a; return; } for (let i = 0; i < k; i++) { yield* each(a, k - 1); const j = k % 2 ? 0 : i; [a[j], a[k - 1]] = [a[k - 1], a[j]]; } };
+test('xếp câu: năm câu đúng mà Codex báo bị chấm sai ở bài 22', () => {
+  for (const [zh, t] of [['明年 我 想 去 中国。', '我 明年 想 去 中国'], ['星期天 我们 不 上课。', '我们 星期天 不 上课'], ['他 二 零 二 零 年 来 中国。', '二 零 二 零 年 他 来 中国'], ['明年 我 回 国 工作。', '我 明年 回 国 工作'], ['你 明年 做 什么？', '明年 你 做 什么']]) {
+    assert.ok(arrange(TT.LESSONS.find(l => l.id === 'bai-22')).some(x => TT.bare(x) === TT.bare(zh)), 'câu phải có thật trong bài: ' + zh); assert.ok(TT.checkOrder(t.split(' '), zh), t);
+  }
+});
+test('xếp câu, bài 13 đến 22: thử mọi cách xếp, chỉ nhận đúng những trật tự ghi tay', () => {
+  for (const l of TT.LESSONS.filter(l => /^bai-(1[3-9]|2[0-2])$/.test(l.id))) {
+    const want = new Map(ORD.câu[l.id].map(x => [x[0], x])), pool = arrange(l); assert.deepEqual([...want.keys()].filter(k => !pool.some(zh => joined(zh.split(' ').map(TT.bare)) === k)), [], l.id + ': câu trong bảng phải có trong bài');
+    for (const zh of pool) {
+      const ts = zh.split(' ').map(TT.bare), key = joined(ts), ok = new Set(want.get(key) || [key]), got = new Set(); assert.deepEqual([...TT.orders(zh)].map(x => x.replace(/ /g, '')).sort(), [...ok].sort(), key);
+      if (ts.length <= 7) { for (const p of each([...ts])) if (TT.checkOrder(p, zh)) got.add(joined(p)); assert.deepEqual([...got].sort(), [...ok].sort(), key); }
+    }
+  }
+  for (const [zh, ...bad] of ORD.sai) {
+    const s = TT.LESSONS.flatMap(arrange).find(x => joined(x.split(' ').map(TT.bare)) === zh); assert.ok(s, 'không có câu ' + zh); const all = new Set([...TT.orders(s)].map(x => x.replace(/ /g, '')));
+    for (const t of bad) { assert.deepEqual([...t].sort(), [...zh].sort(), t + ' phải cùng chữ với câu mẫu'); assert.ok(!all.has(t), 'nhận nhầm ' + t); }
+  }
+});
+test('xếp câu: 和 chỉ đổi chỗ trọn cụm, không nhận câu ghép lẫn hai cụm', () => {
+  const no = (t, zh) => assert.ok(!TT.checkOrder(t.split(' '), zh), t), yes = (t, zh) => assert.ok(TT.checkOrder(t.split(' '), zh), t), a = '我 有 一 个 哥哥 和 两 个 妹妹。', b = '我 想 吃 米饭 和 中国 菜。', c = '今天 我 和 妈妈 买 衣服。';
+  yes('我 有 两 个 妹妹 和 一 个 哥哥', a); no('我 有 一 个 两 和 哥哥 个 妹妹', a); yes('我 想 吃 中国 菜 和 米饭', b); no('我 想 吃 中国 和 米饭 菜', b); yes('我 和 妈妈 今天 买 衣服', c); no('妈妈 我 和 今天 买 衣服', c);
+  no('下班 我 以后 去 跑步', '下班 以后 我 去 跑步。'); yes('我 下班 以后 去 跑步', '下班 以后 我 去 跑步。');
+});
+test('xếp câu: mọi trật tự được nhận đều dùng đúng các ô chữ của câu; câu trong TT.ORDERS đều có thật', () => {
+  const all = TT.LESSONS.flatMap(arrange), have = new Set(all.map(TT.bare)); assert.ok(all.length > 700);
+  for (const zh of all) { const want = zh.split(' ').map(TT.bare).sort().join(' '); for (const o of TT.orders(zh)) assert.equal(o.split(' ').sort().join(' '), want, o); }
+  for (const k in TT.ORDERS) assert.ok([...have].some(h => h === k || h === TT.bare(k)), 'câu thừa trong TT.ORDERS: ' + k);
 });
 
 test('chép câu: nhận chữ Hán, pinyin có dấu hoặc không dấu', () => {

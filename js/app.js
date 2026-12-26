@@ -96,8 +96,8 @@
     }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
-  // Trang đang chuyển từ danh sách HSK cũ sang HSK 3.0. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
-  const newHsk = () => { const vn = n => n.toLocaleString('vi-VN'), ls = TT.LEVELS.filter(v => TT.HSK3?.[v.id]); return !ls.length ? '' : `<div id="hsk-moi"><p>Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). Bài học và đề thi thử ở đây xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. Số từ của bản mới mà bạn gặp khi học hết từng cấp:</p><dl class="board">${ls.map(v => { const [n, all] = TT.HSK3[v.id]; return `<div><dt>Hết ${v.name}</dt><dd>${vn(n)} trên ${vn(all)} từ (${Math.floor(100 * n / all)}%)</dd></div>`; }).join('')}</dl><p>Tỷ lệ này chỉ tính từ vựng, chưa phải toàn bộ năng lực mà HSK 3.0 yêu cầu.</p></div>`; };
+  // HSK 1 đã theo HSK 3.0, HSK 2 và 3 đang chuyển dần. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
+  const newHsk = () => { const vn = n => n.toLocaleString('vi-VN'), ls = TT.LEVELS.filter(v => TT.HSK3?.[v.id]); return !ls.length ? '' : `<div id="hsk-moi"><p>Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). HSK 1 ở đây đã bổ sung theo bản mới. HSK 2, HSK 3 và đề thi thử còn xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. Số từ của bản mới mà bạn gặp khi học hết từng cấp:</p><dl class="board">${ls.map(v => { const [n, all] = TT.HSK3[v.id]; return `<div><dt>Hết ${v.name}</dt><dd>${vn(n)} trên ${vn(all)} từ (${Math.floor(100 * n / all)}%)</dd></div>`; }).join('')}</dl><p>Tỷ lệ này chỉ tính từ vựng, chưa phải toàn bộ năng lực mà HSK 3.0 yêu cầu.</p></div>`; };
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;
@@ -161,7 +161,9 @@
   /* ---------- Bài giao tiếp ---------- */
   const STEPS = ['Từ mới', 'Hội thoại', 'Ngữ pháp', '4 kỹ năng', 'Kiểm tra'];
   // Giữ đường dẫn khớp với phần đang mở, để tải lại hay gửi cho người khác là vào đúng chỗ. Không thêm bước vào nút quay lại.
-  const setPath = part => { const r = TT.route(location.hash), hash = `${r.id}${part ? '/' + part : ''}`; try { history.replaceState(null, '', '#' + hash); } catch { /* khung nhúng có thể cấm, không ảnh hưởng việc học */ } if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = hash; }); }; // chỉ dời chỗ đánh dấu của bài đang học thật
+  // Địa chỉ đã đúng thì không ghi lại: WebKit chỉ cho ghi 100 lần trong một khoảng ngắn, hết lượt thì đổi phần mà địa chỉ đứng yên.
+  const address = hash => { if (location.hash !== '#' + hash) try { history.replaceState(null, '', '#' + hash); } catch { /* khung nhúng có thể cấm, không ảnh hưởng việc học */ } };
+  const setPath = part => { const r = TT.route(location.hash), hash = `${r.id}${part ? '/' + part : ''}`; address(hash); if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = hash; }); }; // chỉ dời chỗ đánh dấu của bài đang học thật
   const saw = (l, part) => { if (!store.state.seen[l.id]?.includes(part)) store.update(st => { st.seen[l.id] = [...(st.seen[l.id] || []), part]; }); };
   const lessonView = l => {
     level = l.level;
@@ -290,7 +292,7 @@
       if (own) return TT.shuffle(store.state.mine.map(zh => byId[zh]).filter(Boolean)).slice(0, TT.REVIEW_SIZE);
       const ids = due().slice(0, TT.REVIEW_SIZE); return ids.length ? ids.map(id => byId[id]) : TT.shuffle(learned()).slice(0, 15); };
     const end = () => { if (mode === 'bo-sung') { const left = TT.addedWords(store.state).length; return `<div class="row">${left ? `<button class="btn" data-act="review" data-mode="bo-sung">Học tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`; } if (own) return '<div class="row"><button class="btn" data-act="review" data-mode="rieng">Luyện lượt nữa</button><a class="btn quiet" href="#tu-vung">Về Từ vựng</a></div>'; try { history.replaceState(null, '', '#on-tap'); } catch { /* khung nhúng */ } const left = due().length; return `<p>${left ? `Còn ${left} từ cần ôn hôm nay.` : 'Bạn đã ôn hết từ của hôm nay.'}</p><div class="row">${left ? `<button class="btn" data-act="review" data-mode="${mode}">Ôn tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn${left ? ' quiet' : ''}" href="#trang-chu">Về lộ trình</a><button class="btn quiet" data-act="again">Xem lịch ôn</button></div>`; };
-    try { history.replaceState(null, '', '#' + key); } catch { /* khung nhúng */ }
+    address(key);
     if (mode === 'the' || mode === 'bo-sung') quiz.cards(el, () => TT.shuffle(words()), { key, cv: TT.today(), daily: true, log: { srs: 'co', type: mode === 'the' ? 'on-tap' : 'the' }, end }); // sang ngày mới thì lấy lại từ đến hạn của ngày đó
     else quiz.quiz(el, () => { const ws = words(); return TT.makeQuiz(ws, poolFor(ws), { audio: !noSound }); }, { key, cv: TT.today(), daily: true, repeat: true, once: true, plain: true, log: { srs: 'co', type: own ? 'rieng' : 'on-tap' }, end: (t, ws) => `<p>Trả lời đúng ${t.right} trên ${t.total} từ${t.skip ? `, bỏ qua ${t.skip} câu nghe. Từ bỏ qua vẫn nằm trong lịch ôn hôm nay` : ''}.</p>` + wrongList(ws) + end() });
     el.focus({ preventScroll: true });

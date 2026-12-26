@@ -209,7 +209,7 @@ globalThis.TT.createSkills = ui => {
   };
   const VIEW = { nghe: hear, ...(TT.createDictation && { chep }), noi: speak, doc: read, viet: write };
   const open = k => {
-    stop(); now = VIEW[k] ? k : 'nghe'; ui.setPath(now); quiz.close(); ui.dictation.close(); TT.audio.rate = 1; drawTabs();
+    stop(); now = VIEW[k] ? k : 'nghe'; if (now !== 'chep') ui.setPath(now); /* nghe chép tự ghi địa chỉ kèm dạng bài */ quiz.close(); ui.dictation.close(); TT.audio.rate = 1; drawTabs();
     if (now === 'noi') { const r = runs.load(lesson.id + '/noi', TT.version(lesson.dialog)); at = 0; hinted = false; if (r && r.pos < lines().length) { at = r.pos; mode = r.mode === 'vai' ? 'vai' : 'mau'; role = r.role === 'B' ? 'B' : 'A'; } }
     VIEW[now]();
   };

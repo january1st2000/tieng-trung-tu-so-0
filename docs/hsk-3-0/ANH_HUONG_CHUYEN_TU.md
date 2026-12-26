@@ -1,8 +1,8 @@
 # Ảnh hưởng của việc chuyển từ ở chặng 2
 
-File này do `tools/plan-moves.js` sinh ra từ danh sách ghi tay `tools/hsk3/moves-2.tsv`. **Đây là đề xuất, chưa duyệt, chưa làm.** Chưa có từ nào được chuyển.
+File này do `tools/plan-moves.js` sinh ra từ danh sách ghi tay `tools/hsk3/moves-2.tsv`. **Chủ dự án duyệt phương án này ngày 25/12/2026. Nội dung đã soạn xong trên nhánh chặng 2, chưa đưa lên trang đang chạy.** Mỗi lần chạy, công cụ so nội dung thật với danh sách: thẻ nào cũng phải nằm ở đúng một bài, đúng bài đã duyệt.
 
-Mỗi dòng của danh sách ghi mục, pinyin, cấp, nghĩa, bài cũ, bài mới. Công cụ so từng dòng theo chữ, cách đọc và nghĩa với bố cục của bản d87b444. Mốc này cố định, nên số liệu không đổi khi nội dung trang thay đổi.
+Mỗi dòng của danh sách ghi mục, pinyin, cấp, nghĩa, bài cũ, bài mới. Công cụ so từng dòng theo chữ, cách đọc và nghĩa với bố cục của bản d87b444. Mốc này cố định, nên số liệu “bây giờ” bên dưới là số trước chặng 2 và không đổi khi nội dung trang thay đổi.
 
 ## Ba nhóm việc, không cộng lẫn
 
@@ -52,9 +52,11 @@ Lịch ôn, ghi chú, lỗi sai lưu theo chữ Hán. Nếu tạo thẻ thứ ha
 
 Từ chuyển đi vẫn xuất hiện ở bài cũ trong mục gặp lại, có câu mẫu, không tạo thẻ thứ hai. Hội thoại và bài đọc cũ giữ nguyên.
 
-## Nhóm 1 và nhóm 2: 10 bài HSK 1 đề xuất
+61 thẻ giữ nguyên chữ, cách đọc, âm Hán Việt và nghĩa. 16 thẻ được thay câu mẫu trên thẻ, vì câu cũ dùng từ người học HSK 1 chưa gặp: 哪里 外 元 做饭 新 觉得 可以 中文 房间 到 小时 生病 知道 吧 找 去年. Câu cũ vẫn còn ở mục gặp lại của bài cũ.
 
-Tên bài và cách chia có thể đổi khi soạn.
+## Nhóm 1 và nhóm 2: 10 bài HSK 1
+
+Đã soạn đúng cách chia này. Riêng bai-20 đổi tên thành “Gặp bác sĩ”, vì hsk3-13 đã tên là “Đi khám bệnh”.
 
 | Bài | Chủ đề | Từ mới của bài | Thẻ chuyển lên | Mục phải soạn |
 | --- | --- | --- | --- | --- |
@@ -65,14 +67,14 @@ Tên bài và cách chia có thể đổi khi soạn.
 | bai-17 | Đi học | 15 | 课 大学 中文 | 上学 上课 下课 小学 中学 小学生 中学生 大学生 读书 学 汉字 第 |
 | bai-18 | Người quanh ta | 15 | 男 女 孩子 大家 它 | 男朋友 女朋友 小朋友 家人 女士 你们 他们 她们 它们 们 |
 | bai-19 | Đi làm | 14 | 公司 上班 下班 忙 电话 手机 开车 房间 到 小时 | 事 没事 车 火车 |
-| bai-20 | Đi khám bệnh | 14 | 生病 问 问题 知道 吧 对 还 再 正在 | 病 看病 请问 听见 不要 |
+| bai-20 | Gặp bác sĩ | 14 | 生病 问 问题 知道 吧 对 还 再 正在 | 病 看病 请问 听见 不要 |
 | bai-21 | Đi chơi | 13 | 玩 雪 非常 真 找 | 好玩儿 好看 好听 唱 歌 电影院 雨 见 |
 | bai-22 | Số và năm | 10 | 百 千 一半 今年 去年 | 明年 星期日 星期天 国 你好 |
 | Cộng | | 137 | 61 thẻ | 77 mục |
 
 ## Nghĩa của các mục phải soạn
 
-105 mục của nhóm 2 và nhóm 3 đều đã ghi nghĩa. **Nghĩa do AI soạn, chưa có giáo viên duyệt.** 95 nghĩa bổ sung sau cùng đã so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT), trừ năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Đây mới là nghĩa để soạn bài: câu mẫu, âm thanh, cách viết chưa có, và chưa có mục nào trong bảng được đưa lên trang.
+105 mục của nhóm 2 và nhóm 3 đều đã ghi nghĩa. **Nghĩa do AI soạn, chưa có giáo viên duyệt.** 95 nghĩa bổ sung sau cùng đã so từng dòng với bộ từ điển mở complete-hsk-vocabulary (lấy nghĩa từ CC-CEDICT), trừ năm mục bộ đó không có: 这个, 那个, 哪个, 没事, 你好. Nghĩa in trên thẻ có thể ngắn hơn bảng này. Câu mẫu, lời giảng cũng do AI soạn. Âm thanh từ đơn lấy từ kho người đọc khi kho có, còn lại là giọng máy.
 
 | Nhóm | Mục | Pinyin | Cấp | Nghĩa | Bài |
 | --- | --- | --- | --- | --- | --- |
