@@ -161,7 +161,9 @@
   /* ---------- Bài giao tiếp ---------- */
   const STEPS = ['Từ mới', 'Hội thoại', 'Ngữ pháp', '4 kỹ năng', 'Kiểm tra'];
   // Giữ đường dẫn khớp với phần đang mở, để tải lại hay gửi cho người khác là vào đúng chỗ. Không thêm bước vào nút quay lại.
-  const setPath = part => { const r = TT.route(location.hash), hash = `${r.id}${part ? '/' + part : ''}`; try { history.replaceState(null, '', '#' + hash); } catch { /* khung nhúng có thể cấm, không ảnh hưởng việc học */ } if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = hash; }); }; // chỉ dời chỗ đánh dấu của bài đang học thật
+  // Địa chỉ đã đúng thì không ghi lại: WebKit chỉ cho ghi 100 lần trong một khoảng ngắn, hết lượt thì đổi phần mà địa chỉ đứng yên.
+  const address = hash => { if (location.hash !== '#' + hash) try { history.replaceState(null, '', '#' + hash); } catch { /* khung nhúng có thể cấm, không ảnh hưởng việc học */ } };
+  const setPath = part => { const r = TT.route(location.hash), hash = `${r.id}${part ? '/' + part : ''}`; address(hash); if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = hash; }); }; // chỉ dời chỗ đánh dấu của bài đang học thật
   const saw = (l, part) => { if (!store.state.seen[l.id]?.includes(part)) store.update(st => { st.seen[l.id] = [...(st.seen[l.id] || []), part]; }); };
   const lessonView = l => {
     level = l.level;
@@ -290,7 +292,7 @@
       if (own) return TT.shuffle(store.state.mine.map(zh => byId[zh]).filter(Boolean)).slice(0, TT.REVIEW_SIZE);
       const ids = due().slice(0, TT.REVIEW_SIZE); return ids.length ? ids.map(id => byId[id]) : TT.shuffle(learned()).slice(0, 15); };
     const end = () => { if (mode === 'bo-sung') { const left = TT.addedWords(store.state).length; return `<div class="row">${left ? `<button class="btn" data-act="review" data-mode="bo-sung">Học tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn quiet" href="#trang-chu">Về lộ trình</a></div>`; } if (own) return '<div class="row"><button class="btn" data-act="review" data-mode="rieng">Luyện lượt nữa</button><a class="btn quiet" href="#tu-vung">Về Từ vựng</a></div>'; try { history.replaceState(null, '', '#on-tap'); } catch { /* khung nhúng */ } const left = due().length; return `<p>${left ? `Còn ${left} từ cần ôn hôm nay.` : 'Bạn đã ôn hết từ của hôm nay.'}</p><div class="row">${left ? `<button class="btn" data-act="review" data-mode="${mode}">Ôn tiếp ${Math.min(left, TT.REVIEW_SIZE)} từ</button>` : ''}<a class="btn${left ? ' quiet' : ''}" href="#trang-chu">Về lộ trình</a><button class="btn quiet" data-act="again">Xem lịch ôn</button></div>`; };
-    try { history.replaceState(null, '', '#' + key); } catch { /* khung nhúng */ }
+    address(key);
     if (mode === 'the' || mode === 'bo-sung') quiz.cards(el, () => TT.shuffle(words()), { key, cv: TT.today(), daily: true, log: { srs: 'co', type: mode === 'the' ? 'on-tap' : 'the' }, end }); // sang ngày mới thì lấy lại từ đến hạn của ngày đó
     else quiz.quiz(el, () => { const ws = words(); return TT.makeQuiz(ws, poolFor(ws), { audio: !noSound }); }, { key, cv: TT.today(), daily: true, repeat: true, once: true, plain: true, log: { srs: 'co', type: own ? 'rieng' : 'on-tap' }, end: (t, ws) => `<p>Trả lời đúng ${t.right} trên ${t.total} từ${t.skip ? `, bỏ qua ${t.skip} câu nghe. Từ bỏ qua vẫn nằm trong lịch ôn hôm nay` : ''}.</p>` + wrongList(ws) + end() });
     el.focus({ preventScroll: true });
