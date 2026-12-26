@@ -3,7 +3,7 @@ globalThis.TT.PAGES.push(ui => {
   const { TT, $, store, main, say, today, st, num, head, select } = ui;
   /* ---------- Cài đặt ---------- */
   let ready = null; // bản sao lưu đã kiểm tra, chờ người học chọn gộp hay thay
-  const sumText = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.wrong} lỗi sai`, `${x.notes} ghi chú`, `${x.fav} từ yêu thích`].join(', ');
+  const sumText = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.wrong} lỗi sai`, `${x.notes} ghi chú`, `${x.fav} từ yêu thích`, `${x.writing} lượt luyện chữ`].join(', ');
   const settings = () => {
     ready = null; const used = store.size(), s = st();
     main.innerHTML = head('Cài đặt', 'Mọi thứ bạn học được lưu ngay trên trình duyệt này, không gửi đi đâu cả.') + `<div class="band part settings" id="phan" tabindex="-1">
