@@ -116,7 +116,7 @@
         ${!n && !next && !late ? '<a class="btn gold" href="#on-tap">Ôn từ</a>' : ''}</div>
         <button class="greet" data-act="play" data-sentence="你 好！" aria-label="nǐ hǎo là “xin chào”. Bấm để nghe">${SPEAKER}<span><b lang="zh-Latn">nǐ hǎo</b> là “xin chào”</span></button>
       </div>${TT.scene()}</section>${pages.resume?.(open) || ''}${started ? (pages.today?.() || '') + four : ''}
-      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p>${newHsk()}<div id="cap"></div></section>${started ? '' : four}`;
+      <section class="band walk"><h2>Lộ trình học</h2><p>Bài nào cũng mở sẵn, nhưng học theo thứ tự sẽ dễ hơn. Không rõ mình ở cấp nào thì <a href="#xep-cap">làm bài xếp cấp</a>.</p>${newHsk()}<p><a href="#luyen-viet">Luyện viết 100 chữ HSK 2</a> · Theo đề cương HSK 3.0</p><div id="cap"></div></section>${started ? '' : four}`;
     levelBlock();
   };
 
@@ -299,13 +299,17 @@
   };
 
   /* ---------- Bảng nét chữ ---------- */
-  let writer = null, writing = '';
+  let writer = null, writing, opening = 0;
   const openStrokes = async (word, i = 0) => {
     meet(word);
-    const cs = [...word], here = location.hash; writing = word;
+    const cs = [...word], here = location.hash, request = ++opening;
+    const py = TT.GLOSS[word]?.py || TT.HANZI[word]?.py;
+    if (!py || !cs[i]) return;
     try { await TT.needStrokes(word); } catch { return say('Không tải được nét chữ. Kiểm tra mạng rồi bấm lại nhé.'); }
-    if (location.hash !== here) return; // người học đã sang màn khác trong lúc chờ tải
-    strokeBox.innerHTML = `<div class="sb"><h2 id="net-ten"><span lang="zh-Hans">${word}</span> <span lang="zh-Latn">${TT.GLOSS[word].py}</span></h2>
+    if (location.hash !== here || request !== opening) return;
+    writer?.cancelQuiz();
+    writing = { zh: cs[i], cue: word, py, pos: i };
+    strokeBox.innerHTML = `<div class="sb"><h2 id="net-ten"><span lang="zh-Hans">${word}</span> <span lang="zh-Latn">${py}</span></h2>
       ${cs.length > 1 ? `<div class="pick" role="group" aria-label="Chọn chữ">${cs.map((c, k) => `<button data-act="char" data-w="${word}" data-i="${k}" aria-pressed="${k === i}" lang="zh-Hans">${c}</button>`).join('')}</div>` : ''}
       <div id="o-viet"><svg class="hz" viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98" class="g0"/><path d="M50 1V99M1 50H99M1 1L99 99M99 1L1 99" class="g1"/></svg><div id="viet"></div></div>
       <p id="net-bao" aria-live="polite">${TT.STROKES[cs[i]].strokes.length} nét. Xem thứ tự, rồi bấm “Tự viết” và vẽ theo bằng ngón tay hoặc chuột.</p>
@@ -322,13 +326,20 @@
     writer.animateCharacter();
   };
   const write = () => {
-    const bao = $('#net-bao');
+    const bao = $('#net-bao'), item = writing;
     bao.textContent = 'Vẽ nét đầu tiên. Sai ba lần sẽ có gợi ý.';
     writer.quiz({
       showHintAfterMisses: 3,
       onCorrectStroke: d => { bao.textContent = d.strokesRemaining ? `Đúng. Còn ${d.strokesRemaining} nét.` : ''; },
       onMistake: () => { bao.textContent = 'Chưa đúng nét này, thử lại nhé.'; },
-      onComplete: d => { touch(TT.route(location.hash).lesson); if ([...writing].length === 1) store.update(st => { TT.wrote(st, writing, d.totalMistakes < 3, TT.today()); }); bao.textContent = d.totalMistakes ? 'Xong! Viết thêm một lần nữa cho quen tay.' : 'Tuyệt, bạn viết đúng hết!'; },
+      onComplete: d => {
+        if (!bao.isConnected || !strokeBox.open || writing !== item) return;
+        touch(TT.route(location.hash).lesson);
+        const details = { ...item, tries: 1 + d.totalMistakes }, ok = d.totalMistakes < 3;
+        if ([...item.cue].length === 1) store.update(st => TT.wrote(st, item.zh, ok, TT.today(), details));
+        else if (TT.HANZI[item.zh]) store.update(st => TT.recordWriting(st, item.zh, 'trace', { ...details, ok }));
+        bao.textContent = d.totalMistakes ? 'Xong! Viết thêm một lần nữa cho quen tay.' : 'Tuyệt, bạn viết đúng hết!';
+      },
     });
   };
 
@@ -377,11 +388,11 @@
     playing++; TT.audio.stop(); closeTip(); quiz.close();
     if (strokeBox.open) strokeBox.close();
     skills.stop(); TT.audio.rate = 1;
-    dictation.close(); pages.stopMock?.();
+    dictation.close(); pages.stopMock?.(); pages.stopWriting?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, handwriting: () => pages.handwriting(r.zh), dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech', 'handwriting'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };
@@ -435,7 +446,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || strokeBox.open || ask.open) return;
     if (/^[1-4]$/.test(e.key) && !e.target.closest('input, textarea, select')) quiz.keys(+e.key - 1);
   });
-  strokeBox.addEventListener('close', () => { writer?.cancelQuiz(); writer = null; strokeBox.innerHTML = ''; });
+  strokeBox.addEventListener('close', () => { if (strokeBox.open) return; opening++; writer?.cancelQuiz(); writer = null; strokeBox.innerHTML = ''; });
   addEventListener('scroll', closeTip, { passive: true });
   addEventListener('hashchange', () => { go(); scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); });
   // Để trang mở qua đêm thì số từ cần ôn vẫn đúng ngày.
@@ -446,7 +457,7 @@
   const flush = () => { const day = TT.today(); if (seconds && store.state.days[day]) { const s = seconds; seconds = 0; store.update(st => TT.addTime(st, day, s)); } };
   let clockDay = TT.today();
   // Sang ngày mới thì kế hoạch, số từ cần ôn và số liệu trên màn đang mở cũng sang theo. Đang làm bài thì không đụng tới.
-  const newDay = () => { if (TT.today() === clockDay) return false; seconds = 0; clockDay = TT.today(); badge(); if (['home', 'stats'].includes(TT.route(location.hash).view)) go(true); return true; };
+  const newDay = () => { if (TT.today() === clockDay) return false; seconds = 0; clockDay = TT.today(); badge(); if (['home', 'stats'].includes(TT.route(location.hash).view) || $('#hw-list')) go(true); return true; };
   setInterval(() => {
     newDay();
     const v = TT.route(location.hash).view; if (document.hidden || v === 'home' || v === 'stats' || v === 'settings') return;
@@ -458,8 +469,8 @@
   // Tab khác vừa ghi tiến độ: đọc lại. Trang chủ và màn Ôn từ chưa có phiên làm bài thì vẽ lại luôn.
   // Một lần ghi gồm nhiều ngăn, tin báo tới lần lượt, nên đợi tới đủ rồi mới đọc.
   let news;
-  const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
-  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
+  const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || $('#hw-list') || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
+  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN, TT.WRITE].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
   addEventListener('pagehide', () => { flush(); playing++; TT.audio.stop(); skills.stop(); }); // rời trang thì tắt tiếng và trả micro
   addEventListener('online', () => { noSound = false; });
   go();
