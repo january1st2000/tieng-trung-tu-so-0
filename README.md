@@ -1,6 +1,6 @@
 # Tiếng Trung từ số 0
 
-Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 69 bài giao tiếp xếp theo cấp: HSK 1 (22 bài), HSK 2 (17 bài), HSK 3 (30 bài). HSK 1 có đủ 300 từ và 70 mục ngữ pháp của đề cương mới (HSK 3.0): bài 1 đến 12 là bài gốc, bài 13 đến 22 là bài bổ sung. Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). HSK 2 và HSK 3 đang chuyển dần sang HSK 3.0: kế hoạch ở `docs/hsk-3-0/KE_HOACH.md`, từ và ngữ pháp còn thiếu ở `docs/hsk-3-0/DOI_CHIEU_TU.md` và `DOI_CHIEU_NGU_PHAP.md`. Thêm hoặc chuyển từ xong thì làm theo mục “Việc bắt buộc” trong `docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
+Trang web dạy tiếng Trung cho người Việt chưa biết gì: 4 bài làm quen (chữ Hán, thanh điệu, phụ âm, vần), rồi 76 bài giao tiếp xếp theo cấp: HSK 1 (22 bài), HSK 2 (24 bài), HSK 3 (30 bài). Hết HSK 2 là đủ 500 từ, 70 mục ngữ pháp HSK 1 và 78 mục ngữ pháp HSK 2 của đề cương mới (HSK 3.0). Bài bổ sung là HSK 1 bài 13 đến 22 và HSK 2 bài 18 đến 24, các bài còn lại là bài gốc. Học hết là gặp đủ 598 mục từ của HSK 1–3 theo danh sách cũ (6 cấp, HSK 2.0); hết HSK 1 đủ 150 từ, hết HSK 2 đủ 301 (`docs/audit-v2.5/HSK_COVERAGE.md`). HSK 3 đang chuyển dần sang HSK 3.0: kế hoạch ở `docs/hsk-3-0/KE_HOACH.md`, từ và ngữ pháp còn thiếu ở `docs/hsk-3-0/DOI_CHIEU_TU.md` và `DOI_CHIEU_NGU_PHAP.md`. Thêm hoặc chuyển từ xong thì làm theo mục “Việc bắt buộc” trong `docs/hsk-3-0/ANH_HUONG_CHUYEN_TU.md`. Ngoài bài học có kho 140 cụm từ giao tiếp theo 16 tình huống, không tính vào số từ HSK. Mỗi bài giao tiếp có phần luyện 4 kỹ năng: nghe hiểu, nói (ghi âm so với mẫu, đóng vai), đọc hiểu, viết (xếp câu, chép câu nghe được). Có bài xếp cấp, bài kiểm tra cuối mỗi cấp, âm thanh, nét viết, trắc nghiệm và lịch ôn từ. Không cần đăng ký, tiến độ lưu trên trình duyệt của người học.
 
 ## Thi thử HSK
 
@@ -45,7 +45,7 @@ Kiểm tra trên trình duyệt: `npm run test:e2e` (cần Playwright). Chạy m
 - `js/app.js`: trang chủ, bài học, ôn từ. `js/quiz.js`, `js/skills.js`, `js/dictation.js`: trắc nghiệm, bốn kỹ năng, nghe chép.
 - Luyện nói: `js/pitch.js` đo cao độ, `js/speech.js` đổi số đo thành lời, `js/mic.js` giữ micro và bản ghi, `js/speech-view.js` vẽ kết quả, `js/page-speech.js` là màn Luyện phát âm, `js/speech-items.js` là nội dung màn đó. `js/speech-marks.js` sinh bằng `tools/build-marks.py`, chạy lại khi thêm hoặc sửa câu hội thoại.
 - Thi thử: `js/mock.js` ra đề và chấm, `js/mock-bank.js` là bản chép các ngân hàng đề đã phát hành, sinh bằng `tools/build-mock-bank.js`. Chạy lại trước mỗi lần đổi nội dung bài.
-- HSK 3.0: bảng ghi tay ở `tools/hsk3/` (từ, nghĩa, ngữ pháp, bản phân bổ từ của chặng 2), công cụ `tools/build-hsk3.js`, `tools/build-grammar.js`, `tools/plan-moves.js`.
+- HSK 3.0: bảng ghi tay ở `tools/hsk3/` (từ, nghĩa, ngữ pháp, bản phân bổ từ của chặng 2 và 3), công cụ `tools/build-hsk3.js`, `tools/build-grammar.js`, `tools/plan-moves.js`.
 - `js/page-*.js`: mỗi màn phụ một file. Gỡ một màn thì bỏ file, dòng `<script>` và mục trên thanh chuyển trong `index.html`.
 
 ## Dữ liệu của người học
@@ -57,7 +57,7 @@ Tất cả nằm trong trình duyệt (localStorage):
 - `tieng-trung-ke-hoach`: kế hoạch hôm nay. Nằm riêng để trang chủ ở tab này không ghi đè bài đang làm ở tab kia.
 - `tieng-trung-nhat-ky`: từng câu đã trả lời, tối đa 1.500 câu mới nhất. `tieng-trung-dong-ho`: để hai tab không cùng cộng một giây học.
 - `tieng-trung-v1-goc`: bản gốc chụp lại lúc chuyển từ bản cũ. `tieng-trung-truoc-khi-nhap`: bản trước lần khôi phục gần nhất, dùng để hoàn tác.
-- `tieng-trung-phien/…`: bài đang làm dở, giữ khoảng 480 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước, rồi tới phiên đã làm trọn. Phiên đang dở và lượt thi thử không bị bỏ. Nội dung bài đổi thì phiên cũ vẫn làm tiếp được, trừ khi chính câu hỏi trong phiên bị sửa hoặc từ bị bỏ. Điểm và lịch ôn không mất.
+- `tieng-trung-phien/…`: bài đang làm dở, giữ khoảng 520 phiên, thiếu chỗ thì bỏ phiên chưa làm gì trước, rồi tới phiên đã làm trọn. Phiên đang dở và lượt thi thử không bị bỏ. Nội dung bài đổi thì phiên cũ vẫn làm tiếp được, trừ khi chính câu hỏi trong phiên bị sửa hoặc từ bị bỏ. Điểm và lịch ôn không mất.
 - `tieng-trung-thi-thu`: điểm các lượt thi thử, tách khỏi phiên thi.
 - `tieng-trung-v1-hong`: bản sao khi dữ liệu bị hỏng.
 
