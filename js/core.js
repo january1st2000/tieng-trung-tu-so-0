@@ -244,6 +244,7 @@
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
     if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng|bo-sung)$/.test(sub) && { mode: sub }) };
+    if (id === 'luyen-viet/dien') return { view: 'fillHanzi', id };
     if (id === 'luyen-viet/manh') return { view: 'pieces', id };
     if (main === 'luyen-viet') {
       let zh; try { zh = decodeURIComponent(sub || ''); } catch { /* mở danh sách */ }

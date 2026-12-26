@@ -390,9 +390,9 @@
     skills.stop(); TT.audio.rate = 1;
     dictation.close(); pages.stopMock?.(); pages.stopWriting?.();
     if (!keepStep) { skills.reset(); skill = r.skill || null; chep = r.kind || ''; step = skill ? 3 : r.part || 0; inCards = !!r.cards; if (r.lesson && store.state.place.split('/')[0] === r.id) store.update(st => { st.place = location.hash.slice(1); }); }
-    ({ home, pieces: pages.pieces, handwriting: () => pages.handwriting(r.zh), dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
+    ({ home, fillHanzi: pages.fillHanzi, pieces: pages.pieces, handwriting: () => pages.handwriting(r.zh), dict: () => (pages.dict || home)(r.zh), phrases: () => (pages.phrases || home)(r), mistakes: () => (pages.mistakes || home)(r.mode), stats: () => (pages.stats || home)(), settings: () => (pages.settings || home)(), review: () => (['rieng', 'bo-sung'].includes(r.mode) ? ownView(r.mode) : reviewView(r.mode)), placement: placementView, exam: () => examView(r.level), mock: () => pages.mock(r.level), speech: () => (pages.speech || home)(r), intro: () => introView(r.lesson), lesson: () => lessonView(r.lesson) })[r.view]();
     document.querySelector('.me').open = false;
-    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech', 'handwriting', 'pieces'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    document.querySelectorAll('[data-nav]').forEach(a => (a.dataset.nav === (r.view === 'phrases' ? 'dict' : r.view) || (a.dataset.nav === 'me' && ['stats', 'mistakes', 'settings', 'mock', 'speech', 'handwriting', 'pieces', 'fillHanzi'].includes(r.view)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     badge();
   };
   const toPart = () => { const el = $('.steps') || main; el.scrollIntoView({ block: 'start' }); $('#phan')?.focus({ preventScroll: true }); };
@@ -469,8 +469,8 @@
   // Tab khác vừa ghi tiến độ: đọc lại. Trang chủ và màn Ôn từ chưa có phiên làm bài thì vẽ lại luôn.
   // Một lần ghi gồm nhiều ngăn, tin báo tới lần lượt, nên đợi tới đủ rồi mới đọc.
   let news;
-  const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || $('#hw-list') || $('#pc-list') || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
-  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN, TT.WRITE, TT.PIECES].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
+  const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || $('#hw-list') || $('#pc-list') || $('#pf-list') || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
+  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN, TT.WRITE, TT.PIECES, TT.FILL].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
   addEventListener('pagehide', () => { flush(); playing++; TT.audio.stop(); skills.stop(); }); // rời trang thì tắt tiếng và trả micro
   addEventListener('online', () => { noSound = false; });
   go();

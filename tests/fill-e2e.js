@@ -1,0 +1,136 @@
+// node tests/fill-e2e.js [thư mục đóng gói] [chromium|firefox|webkit]
+const assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const pw = require('playwright');
+const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', mp3: 'audio/mpeg' };
+const server = http.createServer((req, res) => {
+  const file = path.resolve(root, '.' + new URL(req.url, 'http://localhost').pathname.replace(/\/$/, '/index.html'));
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    res.writeHead(404); res.end(); return;
+  }
+  res.setHeader('content-type', types[file.split('.').at(-1)] || 'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+const test = async (engine, url) => {
+  const b = await pw[engine].launch(), errors = [];
+  const page = async (width, colorScheme) => {
+    const p = await b.newPage({ viewport: { width, height: 740 }, hasTouch: true, colorScheme });
+    p.setDefaultTimeout(8000);
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(url + '#luyen-viet');
+    await p.click('.pf-call a');
+    await p.waitForSelector('#pf-list');
+    return p;
+  };
+  const runs = p => p.evaluate(() => JSON.parse(localStorage.getItem(TT.FILL)).fills);
+  const fit = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const draw = async p => {
+    const pad = p.locator('#pf-body canvas');
+    await pad.scrollIntoViewIfNeeded();
+    const r = await pad.boundingBox();
+    await p.mouse.move(r.x + 20, r.y + 70); await p.mouse.down();
+    await p.mouse.move(r.x + 130, r.y + 66, { steps: 10 }); await p.mouse.up();
+  };
+  try {
+    let p = await page(320, 'light');
+    assert.equal(await p.locator('[data-act=pf-start]').count(), 20);
+    await p.tap('[data-act=pf-start][data-key="0"]');
+    assert.equal(await p.innerText('.pf-gap b'), '□');
+    assert.equal(await p.locator('#pf-compare:disabled').count(), 1);
+    await draw(p); await p.click('#pf-undo'); assert.ok(await p.isDisabled('#pf-compare'));
+    await draw(p); await p.click('#pf-compare'); await fit(p);
+    assert.equal(await p.locator('.pf-compare canvas').count(), 1);
+    assert.equal(await p.locator('.pf-compare svg').count(), 1);
+    await p.click('#pf-no'); await p.click('[data-act=pf-open]');
+    await p.tap('#pf-type');
+    for (const bad of ['abc', '你好', '1', '']) {
+      await p.fill('#pf-input', bad); await p.click('#pf-check');
+      assert.match(await p.innerText('#pf-error'), /một chữ Hán/);
+    }
+    const r = Object.values(await runs(p))[0];
+    assert.equal(r.results, 'N');
+    // Firefox tự thêm cặp compositionstart/end nếu dùng fill() với chữ Hán.
+    // Tạo duy nhất một phiên IME và bấm Enter trước khi cho phiên đó kết thúc.
+    await p.locator('#pf-input').evaluate((input, c) => {
+      input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+      input.value = c;
+      input.dispatchEvent(new InputEvent('input', { isComposing: true, data: c, bubbles: true }));
+    }, r.order[1]);
+    await p.press('#pf-input', 'Enter');
+    assert.equal(Object.values(await runs(p))[0].results, 'N');
+    await p.dispatchEvent('#pf-input', 'compositionend');
+    await p.reload(); await p.click('[data-act=pf-open]');
+    assert.equal(await p.inputValue('#pf-input'), r.order[1]);
+    await p.goto(url + '#cai-dat');
+    const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=save-file]')]);
+    const data = fs.readFileSync(await file.path());
+    assert.equal(JSON.parse(data).version, 6);
+    const original = await runs(p);
+    await p.context().close();
+    p = await page(390, 'dark');
+    await p.goto(url + '#cai-dat');
+    for (const how of ['thay', 'gop']) {
+      await p.setInputFiles('#chon-file', { name: 'fill.json', mimeType: 'application/json', buffer: data });
+      await p.click('[data-act=load-file][data-how=' + how + ']');
+      await p.waitForSelector('[data-act=undo-file]');
+      assert.deepEqual(await runs(p), original);
+    }
+    await p.goto(url + '#luyen-viet/dien'); await p.click('[data-act=pf-open]');
+    assert.equal(await p.inputValue('#pf-input'), r.order[1]);
+    await p.press('#pf-input', 'Enter'); assert.match(await p.innerText('#pf-body'), /Gõ đúng/);
+    await p.click('[data-act=pf-open]'); await p.fill('#pf-input', '猫'); await p.click('#pf-check');
+    assert.match(await p.innerText('#pf-body'), /Gõ sai/);
+    await p.click('[data-act=pf-open]'); await p.tap('#pf-show'); await p.click('[data-act=pf-open]');
+    await p.tap('#pf-ink'); await draw(p); await p.click('#pf-compare');
+    await p.reload(); await p.click('[data-act=pf-open]');
+    assert.equal(await p.locator('#pf-type').count(), 0);
+    await p.click('#pf-yes'); await p.click('[data-act=pf-review]');
+    await fit(p); assert.equal(await p.locator('.pc-answer').count(), 5);
+    assert.equal(Object.values(await runs(p))[0].results, 'N+-?Y');
+    await p.click('[data-act=pf-retry]');
+    const retry = Object.values(await runs(p)).find(x => !x.results);
+    assert.equal([...retry.order].sort().join(''), [r.order[0], r.order[2], r.order[3]].sort().join(''));
+    await p.context().close();
+
+    // Qua giao diện với 100 câu ở ngữ cảnh mới, không gọi hàm ghi tiến độ.
+    p = await page(320, 'light');
+    for (let g = 0; g < 20; g++) {
+      await p.click('[data-act=pf-start][data-key="' + g + '"]'); await p.click('#pf-type');
+      const order = Object.values(await runs(p)).find(x => x.group === g).order;
+      for (const [i, c] of [...order].entries()) {
+        const view = await p.evaluate(({ c, i }) => {
+          const el = q => document.querySelector(q);
+          const prompt = el('.pf-sentence');
+          if (prompt.textContent.includes(c) || prompt.querySelectorAll('.pf-gap').length !== 1 ||
+              !el('h1').textContent.endsWith(String(56 + i))) throw Error('Lộ chữ hoặc sai vị trí ' + c);
+          if (document.documentElement.scrollWidth > innerWidth) throw Error('Tràn ' + c);
+          const input = el('#pf-input');
+          input.value = ' ' + c + ' '; input.dispatchEvent(new Event('input', { bubbles: true }));
+          el('#pf-check').click();
+          const result = [el('.pf-gap b').textContent, el('.pf-status').textContent.includes('Gõ đúng')];
+          el('#pf-body .btn').click();
+          return result;
+        }, { c, i });
+        assert.deepEqual(view, [c, true]);
+      }
+      await fit(p);
+      await p.click('[data-act=pf-list]');
+    }
+    await p.reload();
+    assert.match(await p.innerText('.pf-status'), /100\/100 câu/);
+    assert.match(await p.innerText('.pf-status'), /Gõ đúng 100\/100/);
+    await p.setViewportSize({ width: 1280, height: 800 }); await fit(p);
+    await p.goto(url + '#luyen-viet'); assert.match(await p.innerText('.hw-top'), /0\/100/);
+    assert.deepEqual(errors, []);
+    console.log(engine, b.version(), '100 câu, gõ, tự viết, IME, ôn sai, lưu dở, sao lưu và gộp, 320/390/1280 px');
+  } finally { await b.close(); }
+};
+(async () => {
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  try {
+    for (const name of process.argv[3] ? [process.argv[3]] : ['chromium', 'firefox', 'webkit']) {
+      try { await test(name, 'http://127.0.0.1:' + server.address().port + '/'); }
+      catch (e) { console.error(name, e); process.exitCode = 1; }
+    }
+  } finally { server.close(); }
+})();

@@ -1,5 +1,5 @@
 /* Lưu dữ liệu học trên máy người học: tiến độ, phiên làm dở, sao lưu, khôi phục. Không gửi gì ra ngoài.
- * Bảy ngăn chính:
+ * Tám ngăn chính:
  *   tieng-trung-v1  phần có từ bản đầu (lịch ôn, bài đã xong, điểm). Giữ nguyên hình dạng để bản cũ của trang vẫn đọc được.
  *   tieng-trung-v2  phần thêm (lịch sử từng từ, nhật ký ngày, lỗi sai, ghi chú, cài đặt). Bản cũ không biết ngăn này nên không xóa mất.
  *   tieng-trung-ke-hoach  kế hoạch hôm nay. Nằm riêng vì trang chủ tự ghi nó, trong khi một tab khác có thể đang ghi bài học.
@@ -7,6 +7,7 @@
  *   tieng-trung-nhat-ky  từng câu đã trả lời (từ phiên bản dữ liệu 3). Nằm riêng để bản trước của trang có ghi cũng không làm mất.
  *   tieng-trung-viet-chu  lượt luyện chữ độc lập với thẻ từ. Chỉ tạo khi có lượt luyện.
  *   tieng-trung-manh-chu  các lượt chọn mảnh, gồm cả lượt dở.
+ *   tieng-trung-dien-chu  luyện câu 56–60, không lưu hình vẽ.
  * Cách chuyển dữ liệu cũ: docs/audit-v2/DATA_MIGRATION.md và docs/audit-v2.5/DATA_CONSISTENCY.md */
 {
   const TT = (globalThis.TT = globalThis.TT || {});
@@ -17,7 +18,8 @@
   const BOX_VERSION = 3; // không đổi định dạng các ngăn cũ
   const PIECES = TT.PIECES = 'tieng-trung-manh-chu';
   const WRITE_VERSION = 4;
-  TT.VERSION = 5; // Chỉ nâng phiên bản bản sao lưu khi có dữ liệu trong ngăn mới.
+  const FILL = TT.FILL = 'tieng-trung-dien-chu', PIECE_VERSION = 5;
+  TT.VERSION = 6; // Chỉ nâng phiên bản bản sao lưu khi có dữ liệu trong ngăn mới.
   const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000, words: 3000 };
 
   /* ---------- Lọc dữ liệu đọc vào ---------- */
@@ -119,6 +121,11 @@
     }
     return o;
   };
+  const cleanFills = raw => each(raw, x => {
+    if (!TT.pinyinFill?.valid(x) || !isDay(x.day) || !Number.isSafeInteger(x.at) || x.at < 0) return;
+    const { group, order, mode, draft, shown, results, day, at } = x;
+    return { group, order, mode, draft, shown, results, day, at };
+  }, /^pf-[a-z0-9-]{1,80}$/);
   const cleanPieces = raw => each(raw, x => {
     if (!TT.pieces?.valid(x) || !isDay(x.day) || !Number.isSafeInteger(x.at) || x.at < 0) return;
     const { group, order, options, picks, day, at } = x;
@@ -151,7 +158,7 @@
       mix: each(o.mix, n => (count(n) && n ? n : undefined)), // “A|B”: số lần chọn B khi đáp án là A
       mock: each(o.mock, v => { const xs = (Array.isArray(v) ? v : []).map(mockItem).filter(Boolean); return xs.length ? mergeScores(xs) : undefined; }, /^hsk[123]$/), // điểm các lượt thi thử
       met: each(o.met, day), // từ người học đã tự chạm tới, và ngày đầu tiên
-      log: cleanLog(o.log), writing: cleanWriting(o.writing), pieces: cleanPieces(o.pieces),
+      log: cleanLog(o.log), writing: cleanWriting(o.writing), pieces: cleanPieces(o.pieces), fills: cleanFills(o.fills),
       fav: wordsOf(o.fav), mine: wordsOf(o.mine),
       notes: each(o.notes, t => (typeof t === 'string' && t.trim() ? t.slice(0, CAP.note) : undefined)), // chữ tự do, chỉ vẽ ra qua TT.esc
       set: { min: [5, 10, 15, 30, 60].includes(set.min) ? set.min : 15, speed: [0.75, 1, 1.25].includes(set.speed) ? set.speed : 1 },
@@ -162,12 +169,13 @@
   TT.blank = () => ({ ...cleanMain(null), ...cleanMore(null) });
   const clean = (main, more, version) => ({ ...cleanMain(main), ...cleanMore(more, version) });
   const MAIN = Object.keys(cleanMain(null));
-  const BOXES = [KEY, MORE, LOG, PLAN, MOCK, WRITE, PIECES];
+  const BOXES = [KEY, MORE, LOG, PLAN, MOCK, WRITE, PIECES, FILL];
   const split = st => [
     Object.fromEntries(MAIN.map(k => [k, st[k]])),
-    { v: BOX_VERSION, ...Object.fromEntries(Object.entries(st).filter(([k]) => !['log', 'plan', 'mock', 'writing', 'pieces'].includes(k) && !MAIN.includes(k))) },
+    { v: BOX_VERSION, ...Object.fromEntries(Object.entries(st).filter(([k]) => !['log', 'plan', 'mock', 'writing', 'pieces', 'fills'].includes(k) && !MAIN.includes(k))) },
     { v: BOX_VERSION, log: st.log }, { v: BOX_VERSION, plan: st.plan }, { v: BOX_VERSION, mock: st.mock },
-    { v: WRITE_VERSION, writing: st.writing }, { v: TT.VERSION, pieces: st.pieces },
+    { v: WRITE_VERSION, writing: st.writing }, { v: PIECE_VERSION, pieces: st.pieces },
+    { v: TT.VERSION, fills: st.fills },
   ];
   const write = st => split(st).map(x => JSON.stringify(x));
   // Lịch sử dài quá thì bỏ phần cũ nhất. Lỗi sai thì bỏ câu đã khắc phục trước.
@@ -189,10 +197,10 @@
       const now = BOXES.map(k => storage.getItem(k));
       if (now.every((x, i) => x === was[i])) return store.state;
       was = now; broken.clear();
-      const [main, more, log, plan, mock, pen, parts] = BOXES.map((k, i) => parse(k, now[i]));
-      const st = clean(main, more || log || plan || mock || pen || parts ? {
+      const [main, more, log, plan, mock, pen, parts, fill] = BOXES.map((k, i) => parse(k, now[i]));
+      const st = clean(main, more || log || plan || mock || pen || parts || fill ? {
         v: BOX_VERSION, ...more, ...(!more?.v && more && { v: 2 }),
-        log: log?.log, ...(plan && { plan: plan.plan }), mock: mock?.mock, writing: pen?.writing, pieces: parts?.pieces,
+        log: log?.log, ...(plan && { plan: plan.plan }), mock: mock?.mock, writing: pen?.writing, pieces: parts?.pieces, fills: fill?.fills,
       } : null);
       // Ngăn hỏng hoặc thuộc phiên bản cũ thì lần tới ghi lại cả ngăn.
       base = write(st).map((x, i) => (broken.has(BOXES[i]) || (i === 1 && more && (more.v || 2) < BOX_VERSION) ? '' : x));
@@ -249,7 +257,7 @@
     store.tick = (ms, now = Date.now()) => { try { const last = +storage.getItem(CLOCK) || 0, from = Math.max(now - ms, last > now + 60000 ? 0 : last); if (now <= from) return 0; storage.setItem(CLOCK, String(now)); return now - from; } catch { return ms; } };
 
     /* ---------- Sao lưu và khôi phục ---------- */
-    store.pack = (now = new Date()) => ({ app: 'tieng-trung-tu-so-0', version: Object.keys(store.state.pieces || {}).length ? TT.VERSION : Object.keys(store.state.writing).length ? WRITE_VERSION : BOX_VERSION, savedAt: now.toISOString(), day: TT.today(now), state: { ...store.state, mock: store.allScores() }, runs: runs.all() });
+    store.pack = (now = new Date()) => ({ app: 'tieng-trung-tu-so-0', version: Object.keys(store.state.fills || {}).length ? TT.VERSION : Object.keys(store.state.pieces || {}).length ? PIECE_VERSION : Object.keys(store.state.writing).length ? WRITE_VERSION : BOX_VERSION, savedAt: now.toISOString(), day: TT.today(now), state: { ...store.state, mock: store.allScores() }, runs: runs.all() });
     // Chữ người học đang gõ dở là chữ tự do (chỉ vẽ ra qua TT.esc hoặc đặt vào ô nhập), nên không đem lọc như phần còn lại.
     const FREE = ['typed', 'first', 'mark'], quiet = r => (r.pad && typeof r.pad === 'object' && FREE.every(k => r.pad[k] === undefined || typeof r.pad[k] === 'string') ? { ...r, pad: { ...r.pad, typed: '', first: '', mark: '' } } : r);
     // Trả về { error } hoặc { data, info }. Chỉ đọc chữ, không chạy gì trong file.
@@ -264,7 +272,7 @@
       const raw = old ? x : x.state;
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Bản sao lưu thiếu phần dữ liệu học.' };
       const state = clean(raw, old ? null : raw, old ? undefined : x.version), kept = {}; let lost = 0;
-      const size = r => ['cards', 'done', 'tests', 'words', 'wrong', 'days', 'notes', 'begun', 'late', 'writing', 'pieces'].reduce((n, k) => n + Object.keys(obj(r[k])).length, 0) + ['hist', 'fav', 'mine', 'log'].reduce((n, k) => n + (Array.isArray(r[k]) ? r[k].length : 0), 0) + Object.values(obj(r.mock)).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
+      const size = r => ['cards', 'done', 'tests', 'words', 'wrong', 'days', 'notes', 'begun', 'late', 'writing', 'pieces', 'fills'].reduce((n, k) => n + Object.keys(obj(r[k])).length, 0) + ['hist', 'fav', 'mine', 'log'].reduce((n, k) => n + (Array.isArray(r[k]) ? r[k].length : 0), 0) + Object.values(obj(r.mock)).reduce((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
       lost += size(raw) - size(state);
       for (const [k, r] of Object.entries(obj(x.runs))) if (KEYS.test(k) && fits(r, k) && safe(quiet(r))) kept[k] = r; else lost++;
       state.mock = mergeMock(state.mock, mockIn(x.runs)); // bản sao lưu cũ chỉ có điểm trong phiên thi
@@ -285,6 +293,7 @@
         split(st).forEach((x, i) => {
           if (BOXES[i] === WRITE && !Object.keys(st.writing).length) return;
           if (BOXES[i] === PIECES && !Object.keys(st.pieces || {}).length) return;
+          if (BOXES[i] === FILL && !Object.keys(st.fills || {}).length) return;
           storage.setItem(BOXES[i], JSON.stringify(x));
         });
         for (const r of list) storage.setItem(RUN + r.key, JSON.stringify(r));
@@ -346,6 +355,11 @@
     const when = (st, zh) => st.words[zh]?.l || '', end = log => log.reduce((m, e) => (e.timestamp > m ? e.timestamp : m), ''), [p, q] = end(b.log) > end(a.log) ? [b, a] : [a, b]; // p: bên học gần đây hơn
     return lift(structuredClone({
       mock: mergeMock(a.mock, b.mock),
+      // Đã đối chiếu chữ mẫu thì không cho quay về trạng thái chưa thấy đáp án.
+      fills: both(a.fills || {}, b.fills || {}, (x, y) => {
+        const delta = x.results.length - y.results.length || Number(x.shown) - Number(y.shown) || x.at - y.at;
+        return delta ? (delta > 0 ? x : y) : small(x, y);
+      }),
       // Cùng mã lượt chọn mảnh, giữ bản làm được nhiều câu hơn. Không cộng trùng.
       pieces: both(a.pieces || {}, b.pieces || {}, (x, y) => x.picks.length === y.picks.length
         ? (x.at === y.at ? small(x, y) : x.at > y.at ? x : y) : x.picks.length > y.picks.length ? x : y),
@@ -370,7 +384,7 @@
     }));
   };
   // Vài con số để người học nhận ra bản sao lưu là của mình.
-  TT.sum = st => ({ done: Object.keys(st.done).length, words: Object.keys(st.cards).length, days: Object.keys(st.days).length, tests: st.hist.length, wrong: Object.keys(st.wrong).length, notes: Object.keys(st.notes).length, fav: st.fav.length, writing: Object.keys(st.writing || {}).length, pieces: Object.keys(st.pieces || {}).length });
+  TT.sum = st => ({ done: Object.keys(st.done).length, words: Object.keys(st.cards).length, days: Object.keys(st.days).length, tests: st.hist.length, wrong: Object.keys(st.wrong).length, notes: Object.keys(st.notes).length, fav: st.fav.length, writing: Object.keys(st.writing || {}).length, pieces: Object.keys(st.pieces || {}).length, fills: Object.keys(st.fills || {}).length });
 
   /* ---------- Phiên làm bài ---------- */
   // Một phiên: { key, id, cv, list, ans, todo, i, re, n, at }. ans[k] là {ok, p} khi đã trả lời, 's' khi bỏ qua, null khi chưa làm.

@@ -1,0 +1,26 @@
+.pf-call { margin-top: 12px }
+.pf-status { padding: 14px 18px; background: var(--wall2); border-radius: 12px; margin-block: 10px 18px }
+.pf-status strong { font-size: 20px }
+.pf-status [lang=zh-Hans] { font-size: 1.35em }
+.pf-sentence { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px 2px; border-block: 1px solid var(--rule); padding-block: 14px; margin-bottom: 18px }
+.pf-word { display: grid; gap: 5px; min-width: 46px; padding: 2px 4px; text-align: center; font-size: 17px }
+.pf-word b, .pf-punct { font-size: 32px; line-height: 1.3 }
+.pf-gap { color: var(--red); background: var(--wall2); border-radius: 6px; font-weight: bold }
+#pf-body .pick { justify-content: center; margin-bottom: 12px }
+#pf-body { text-align: center }
+#pf-body .row { justify-content: center; margin-block: 12px; gap: 8px }
+#pf-body .hw-pad { margin: 16px auto; max-width: min(230px, 55vw) }
+#pf-body .pf-compare { margin: 12px auto; display: flex; justify-content: center; align-items: center; gap: 12px }
+#pf-body .pf-compare > * { width: min(150px, 40vw); margin: 0 }
+.pf-label { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 16px 0 }
+#pf-input { color: var(--ink); background: var(--bg); border: 2px solid var(--soft); border-radius: 10px; width: 110px; height: 96px; text-align: center; font: inherit; font-size: 46px }
+#pf-error, #pf-warning { color: var(--red) }
+#pf-show { margin-top: 8px }
+#pf-result .pc-answer > div { min-width: 0; overflow-wrap: anywhere }
+@media(max-width: 520px) {
+  .pf-word { min-width: 38px; font-size: 16px; padding-inline: 2px }
+  .pf-word b, .pf-punct { font-size: 27px }
+  .pf-sentence { padding-block: 8px; margin-bottom: 12px }
+  #pf-body .btn { padding-inline: 10px }
+  #pf-body .pick button { font-size: 17px }
+}

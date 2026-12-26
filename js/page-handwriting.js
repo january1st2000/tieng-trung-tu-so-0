@@ -1,3 +1,39 @@
+// Cùng một ô vẽ cho luyện chữ và điền chữ. Nét vẽ chỉ giữ trong bộ nhớ màn hiện tại.
+globalThis.TT.writingPad = (pad, undo, compare) => {
+  const ctx = pad.getContext('2d'), lines = [];
+  let pointer = null, locked = false;
+  const draw = () => {
+    ctx.clearRect(0, 0, 600, 600);
+    ctx.strokeStyle = getComputedStyle(pad).color;
+    ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 15;
+    for (const points of lines) {
+      ctx.beginPath(); ctx.moveTo(...points[0]);
+      points.forEach(p => ctx.lineTo(...p)); ctx.stroke();
+    }
+    undo.disabled = compare.disabled = !lines.length || pointer !== null;
+  };
+  const point = e => {
+    const r = pad.getBoundingClientRect();
+    lines.at(-1).push([(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 600 / r.height]);
+    draw();
+  };
+  pad.onpointerdown = e => {
+    if (locked || pointer !== null || e.button !== 0) return;
+    pointer = e.pointerId; pad.setPointerCapture(pointer); lines.push([]); point(e);
+  };
+  pad.onpointermove = e => { if (pointer === e.pointerId) point(e); };
+  pad.onpointerup = e => { if (pointer === e.pointerId) { pointer = null; point(e); } };
+  pad.onlostpointercapture = pad.onpointercancel = e => {
+    if (pointer === e.pointerId) { pointer = null; lines.pop(); draw(); }
+  };
+  undo.onclick = () => { lines.pop(); draw(); };
+  return () => {
+    if (locked || !lines.length || pointer !== null) return false;
+    locked = true;
+    return true;
+  };
+};
+
 /* Luyện chữ độc lập với bài học và lịch ôn thẻ. */
 globalThis.TT.PAGES.push(({ TT, main, $, store, st, head, today, vnDay, badge }) => {
   const list = TT.writeOrder, modes = { trace: 'Tô theo nét', free: 'Tự viết', ime: 'Gõ chữ' };
@@ -23,6 +59,7 @@ globalThis.TT.PAGES.push(({ TT, main, $, store, st, head, today, vnDay, badge })
         <progress max="100" value="${done}" aria-label="Số chữ đã viết"></progress></div>
         <p>Tô xong hoặc nộp bài tự viết mới được tính. Lượt gõ được ghi riêng. Ôn sau 1, 3 rồi 7 ngày. Nếu cần luyện thêm, bạn sẽ ôn lại vào ngày mai.</p>
         <div class="pc-call"><a href="#luyen-viet/manh" class="btn">Chọn mảnh chữ còn thiếu</a><span>8 nhóm · 40 câu luyện nhận biết cấu tạo chữ</span></div>
+        <div class="pc-call pf-call"><a href="#luyen-viet/dien" class="btn">Điền chữ theo pinyin</a><span>Câu 56–60 · Viết tay hoặc gõ chữ trong 100 câu</span></div>
         <div class="pick" role="group" aria-label="Lọc chữ">${Object.entries(labels).map(([k, v]) => `<button data-act="hw-filter" data-k="${k}" aria-pressed="${k === filter}">${v}</button>`).join('')}</div>
         <div class="hw-groups">${groups.join('') || '<p>Không còn chữ nào trong nhóm này.</p>'}</div>
       </div>`;
@@ -88,37 +125,10 @@ globalThis.TT.PAGES.push(({ TT, main, $, store, st, head, today, vnDay, badge })
     $('#hw-work').innerHTML = `<div class="row"><canvas class="hw-pad" width="600" height="600" aria-label="Ô viết tay"></canvas><span id="hw-model"></span></div>
       <div class="row" id="hw-tools"><button class="btn quiet" id="hw-undo" disabled>Bỏ nét cuối</button><button class="btn" id="hw-compare" disabled>Đối chiếu mẫu</button></div>`;
     tell('Viết chữ còn thiếu bằng tay hoặc chuột, rồi tự đối chiếu. Trang không chấm nét tự viết.');
-    const pad = $('canvas', main), ctx = pad.getContext('2d'), lines = [];
-    const undo = $('#hw-undo'), compare = $('#hw-compare');
-    let pointer = null, locked = false;
-    const draw = () => {
-      ctx.clearRect(0, 0, 600, 600);
-      ctx.strokeStyle = getComputedStyle(pad).color;
-      ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 15;
-      for (const points of lines) {
-        ctx.beginPath(); ctx.moveTo(...points[0]);
-        points.forEach(p => ctx.lineTo(...p)); ctx.stroke();
-      }
-      undo.disabled = compare.disabled = !lines.length || pointer !== null;
-    };
-    const point = e => {
-      const r = pad.getBoundingClientRect();
-      lines.at(-1).push([(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 600 / r.height]);
-      draw();
-    };
-    pad.onpointerdown = e => {
-      if (locked || pointer !== null || e.button !== 0) return;
-      pointer = e.pointerId; pad.setPointerCapture(pointer); lines.push([]); point(e);
-    };
-    pad.onpointermove = e => { if (pointer === e.pointerId) point(e); };
-    pad.onpointerup = e => { if (pointer === e.pointerId) { pointer = null; point(e); } };
-    pad.onlostpointercapture = pad.onpointercancel = e => {
-      if (pointer === e.pointerId) { pointer = null; lines.pop(); draw(); }
-    };
-    undo.onclick = () => { lines.pop(); draw(); };
+    const compare = $('#hw-compare');
+    const lock = TT.writingPad($('canvas', main), $('#hw-undo'), compare);
     compare.onclick = () => {
-      if (locked || !lines.length) return;
-      locked = true;
+      if (!lock()) return;
       const id = save({}, 'So với mẫu bên cạnh, bạn thấy mình viết thế nào?');
       $('#hw-model').innerHTML = TT.hanzi(item.zh, { size: 160 });
       $('#hw-tools').innerHTML = '<button class="btn quiet" id="hw-more">Cần luyện thêm</button><button class="btn" id="hw-yes">Mình viết được</button>';

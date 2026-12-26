@@ -92,6 +92,17 @@
     const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
+  TT.startFill = (st, group, order, mode) => {
+    const id = 'pf-' + newId();
+    st.fills[id] = TT.pinyinFill.start(group, order, mode);
+    return id;
+  };
+  TT.answerFill = (st, id, index, action, value) => {
+    const r = st.fills[id];
+    if (!TT.pinyinFill.act(r, index, action, value)) return false;
+    if (r.results.length > index) today(st, r.day);
+    return true;
+  };
   TT.startPieces = (st, group, order) => {
     const r = TT.pieces.start(group, order), id = 'pc-' + newId();
     if (!TT.pieces.valid(r)) throw Error('Nhóm mảnh chữ không hợp lệ');
