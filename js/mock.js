@@ -23,7 +23,9 @@
     sentence: 'Đọc hiểu câu', passage: 'Đọc hiểu đoạn', order: 'Xếp câu', write: 'Viết chữ Hán',
   };
   // Các câu chỉ có một trật tự tự nhiên theo nghĩa gợi ý, hoặc có biến thể mà checkOrder chấp nhận.
-  const orderPool = '文件 塑料 质量 一样 起床 钥匙 身体 可以 开会 办法 认为 无聊 流利 进步 可爱 数学 季节 城市 司机 习惯 重要 把 被'.split(' ');
+  const orderPoolV1 = '文件 塑料 质量 一样 起床 钥匙 身体 可以 开会 办法 认为 无聊 流利 进步 可爱 数学 季节 城市 司机 习惯 重要 把 被'.split(' ');
+
+  const orderPool = orderPoolV1; // Danh sách hiện tại chưa đổi so với v1.
 
   // Bài học theo bố cục của một ngân hàng cũ. Phần nội dung không đổi thì lấy từ giáo trình hiện tại.
   const LIVE = 0, released = () => TT.BANKS || [], opened = new Map();
@@ -43,10 +45,21 @@
   const SWAP = new RegExp(`(^| )(${P}(?: 和 ${P})?) (${T}(?: ${T})*)(?= )`);
   const oldOrder = ts => ts.join(' ').replace(/(\S+) 和 (\S+)/, (_, a, b) => [a, b].sort().join(' 和 ')).replace(/又 (\S+) 又 (\S+)/, (_, a, b) => '又 ' + [a, b].sort().join(' 又 ')).replace(SWAP, '$1$3 $2');
   const oldSame = (tiles, zh) => oldOrder(tiles) === oldOrder(zh.split(' ').map(TT.bare));
+  // Chỉ dùng khi sinh đề. Đáp án người học vẫn được chấm bằng TT.checkOrder.
+  const orderRules = from => {
+    if (from === LIVE) return { pool: orderPool, accepts: (mixed, w) => TT.checkOrder(mixed, w.ex[0]) };
+    const b = released().find(x => x.id === from);
+    // Hai ngân hàng phát hành trước khi có trường generator.
+    if (b.generator === 1 || (b.generator === undefined && (b.id === 1 || b.id === 2)))
+      return { pool: orderPoolV1, accepts: (mixed, w) => oldSame(mixed, w.ex[0]) };
+    if (b.generator === 2)
+      return { pool: Object.keys(b.orders), accepts: (mixed, w) => b.orders[w.zh].includes(mixed.join(' ')) };
+    throw Error('Không hỗ trợ bộ sinh đề ' + b.generator);
+  };
   const oldLevel = w => w.lv ?? TT.INFO[w.zh][0];
 
   const generate = (level, seed, from = LIVE) => {
-    const LESSONS = lessonsIn(from);
+    const LESSONS = lessonsIn(from), rules = orderRules(from);
     // Cùng thứ tự rút câu và xáo đáp án khi tải lại, kể cả lúc thi dở.
     let state = seed;
     const random = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
@@ -88,10 +101,10 @@
     const gap = w => w.ex[0].replace(w.zh, '____');
     const unique = w => w.ex[0].split(w.zh).length === 2;
     const writing = level === 'hsk3' ? [
-      ...take(bank.filter(w => orderPool.includes(w.zh) && lessons.some(l => l.id === w.lesson)), 5, w => {
+      ...take(bank.filter(w => rules.pool.includes(w.zh) && lessons.some(l => l.id === w.lesson)), 5, w => {
         const tiles = w.ex[0].split(' ').map(TT.bare);
         let mixed = shuffle(tiles);
-        if ((from === LIVE ? TT.checkOrder : oldSame)(mixed, w.ex[0])) mixed = tiles.reverse();
+        if (rules.accepts(mixed, w)) mixed = tiles.reverse();
         return { kind: 'order', lines: [w.ex], prompt: w.ex[2], tiles: mixed };
       }),
       ...take(words.filter(w => w.zh.length === 1 && unique(w) && w.ex[0].split(' ').length >= 4), 5, w =>

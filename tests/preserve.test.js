@@ -44,10 +44,68 @@ test('sửa cách chấm bài xếp câu không làm đổi đề cũ: đề HSK
     for (const [seed, cv] of golden.hsk3.slice(0, 10)) { const now = T.mock.restore('hsk3', copy(bare('hsk3', seed))); assert.ok(now, `hạt giống ${seed}`); assert.equal(T.version(now.questions), cv); }
   }
 });
-test('mọi bản đã lên trang đều có trong ngân hàng đề: d87b444 và 69fdc19, đủ 59 bài, mỗi bản tự dựng lại được 100 lượt mỗi cấp', () => {
-  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/build-mock-bank.js'), 'utf8'), /RELEASED = \{ 1: 'd87b444', 2: '69fdc19' \}/); same(live.BANKS.map(b => [b.id, b.lessons.length]), [[1, 59], [2, 59]]);
+test('khóa mốc, phiên bản sinh đề và số bài của cả ba ngân hàng', () => {
+  same(live.BANKS.map(b => [b.id, b.rev, b.generator, b.lessons.length]), [
+    [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69],
+  ]);
+  const stage = live.BANKS.find(b => b.id === 3);
+  assert.equal(Object.keys(stage.orders).length, 20);
+  assert.ok(stage.orders.开会.includes('下午 两 点 我们 开会'));
+});
+test('hai ngân hàng cũ tự dựng lại được 100 lượt mỗi cấp', () => {
   for (const id of [1, 2]) { const T = load(); T.BANKS = T.BANKS.filter(b => b.id === id); for (const level of LEVELS) for (const [seed, cv] of golden[level]) { const now = T.mock.restore(level, bare(level, seed)); assert.ok(now, `ngân hàng ${id} ${level} ${seed}`); assert.equal(T.version(now.questions), cv); } }
 });
+for (const [seed, oldCv, stageCv] of [[554, '6623c6b5', '3dc17dc6'], [943, 'b0c53855', 'acd7f43f']]) {
+  test('seed ' + seed + ': khôi phục đề rút gọn chặng 2 sau khi chuyển thẻ và đổi cách chấm', () => {
+    const level = 'hsk3', { run, questions } = load(frozen(3)).mock.start(level, NOW, seed);
+    assert.equal(run.cv, stageCv);
+    const i = questions.findIndex(q => q.tiles && q.lines[0][0] === '我们 下午 两 点 开会。');
+    assert.ok(i >= 0);
+    same(questions[i].tiles, ['开会', '点', '两', '下午', '我们']);
+    run.ans[0] = 0;
+    run.ans[i] = [4, 3, 2, 1, 0];
+    run.flags[i] = true;
+    run.section = 2;
+    run.i = i;
+    const compact = copy(run);
+    delete compact.qs;
+    const T = load(t => move(t, '班', 'hsk2-17'));
+    const b = T.BANKS.find(x => x.id === 3);
+    T.checkOrder = () => false;
+    // Cùng bố cục, thuật toán cũ không tạo ra đúng ô của chặng 2.
+    T.BANKS = [{ ...b, generator: 1 }];
+    assert.equal(T.mock.restore(level, copy(compact)), null);
+    T.BANKS = [{ ...b, generator: 999 }];
+    assert.equal(T.mock.restore(level, copy(compact)), null);
+    same(T.mock.restore(level, copy(run)).questions, questions);
+    T.BANKS = [b];
+    assert.ok(T.mock.regrows(level, run));
+    const st = store(T, { [RUN + run.key]: JSON.stringify(compact) });
+    const saved = T.mock.restore(level, st.runs.load(run.key));
+    assert.ok(saved);
+    same(saved.questions, questions);
+    same(saved.run, run);
+    assert.equal(T.mock.correct(saved.questions[i], saved.run.ans[i]), false);
+    T.checkOrder = () => true;
+    assert.equal(T.mock.correct(saved.questions[i], saved.run.ans[i]), true);
+    same(T.mock.restore(level, copy(compact)).questions, questions);
+    assert.equal(T.mock.restore(level, { ...compact, cv: 'khong-khop' }), null);
+  });
+  test('seed ' + seed + ': hai ngân hàng chưa có trường generator vẫn mở đúng đề trước chặng 2', () => {
+    // cv từ mã thật của d87b444 và 69fdc19. frozen(1) chỉ đổi bố cục,
+    // nên không dùng bộ chấm hiện tại để tính cv tham chiếu.
+    const run = bare('hsk3', seed, { cv: oldCv });
+    for (const id of [1, 2]) {
+      const T = load(), { generator, rev, ...legacy } = T.BANKS.find(b => b.id === id);
+      T.BANKS = [legacy];
+      const saved = T.mock.restore('hsk3', copy(run));
+      assert.ok(saved);
+      assert.equal(T.version(saved.questions), run.cv);
+      const q = saved.questions.find(x => x.tiles && x.lines[0][0] === '我们 下午 两 点 开会。');
+      same(q.tiles, ['下午', '两', '点', '我们', '开会']);
+    }
+  });
+}
 test('lượt thi mới mang theo bộ câu hỏi: sửa câu mẫu, sửa bài đọc, bỏ hẳn một từ vẫn mở lại và làm tiếp được', () => {
   const changed = world(T => { for (const l of T.LESSONS) { for (const w of l.words) w.ex = [w.ex[0].replace(/。$/, '！'), w.ex[1], w.ex[2] + ' nhé']; l.skills = { ...l.skills, rq: l.skills.rq.map(q => ['Câu khác?', ...q.slice(1)]) }; } T.LESSONS.find(l => l.id === 'hsk2-2').words.pop(); });
   for (const level of LEVELS) {
