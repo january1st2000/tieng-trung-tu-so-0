@@ -7,6 +7,9 @@ TT.addLevel('hsk2', [
   ['跑', 'pǎo', '', 'chạy'],
   ['唱', 'chàng', 'xướng', 'hát'],
   ['打', 'dǎ', 'đả', 'đánh, chơi (bóng)'],
+  ['看看', 'kànkan', '', 'xem thử'],
+  ['问问', 'wènwen', '', 'hỏi thử'],
+  ['话', 'huà', 'thoại', 'lời nói'],
 ], [
   {
     title: 'Trong lớp học', sign: '教室', goal: 'Hỏi bài, nói mình hiểu hay chưa hiểu, nói làm xong việc gì.',
@@ -41,6 +44,16 @@ TT.addLevel('hsk2', [
         title: 'Trước khi, sau khi', pattern: 'Việc + 以前 / 以后',
         body: 'Tiếng Trung đặt 以前, 以后 ở cuối cụm, ngược với tiếng Việt.',
         ex: [['考试 以前 我 很 忙。', 'Trước khi thi tôi rất bận.'], ['下班 以后 我 去 超市。', 'Sau khi tan làm tôi đi siêu thị.']],
+      },
+      {
+        title: 'Xem thử, nghĩ một chút: nhắc đôi động từ', pattern: 'A + A   /   A + 一 + A   /   A + 了 + A   /   A + B + A + B',
+        body: 'Nhắc lại động từ để nói làm thử, làm một chút, nghe nhẹ nhàng. Động từ một chữ: 看看 và 看一看 như nhau. Việc đã làm rồi thì chen 了: 看了看. Động từ hai chữ thì nhắc cả cụm: 休息休息. Chữ nhắc lại đọc nhẹ.',
+        ex: [['你 看看 这个 题。', 'Bạn xem thử câu này.'], ['我 想 一 想。', 'Để tôi nghĩ một chút.'], ['他 看 了 看 书， 没 说话。', 'Anh ấy nhìn sách một cái, không nói gì.'], ['我们 休息 休息 吧。', 'Mình nghỉ một chút đi.']],
+      },
+      {
+        title: 'Làm rồi ra sao: động từ + 错, 懂, 好, 会, 完', pattern: 'Động từ + 错 / 懂 / 好 / 会 / 完',
+        body: 'Chữ thứ hai cho biết việc đó ra kết quả gì. 听懂: nghe và hiểu. 写错: viết sai. 做好: làm xong, dùng được rồi. 学会: học tới mức biết làm. 看完: xem hết.',
+        ex: [['老师 说 的 话 我 听 懂 了。', 'Lời thầy nói tôi nghe hiểu rồi.'], ['这个 字 我 写 错 了。', 'Chữ này tôi viết sai rồi.'], ['饭 做 好 了， 吃 吧。', 'Cơm nấu xong rồi, ăn đi.'], ['他 学 会 开车 了。', 'Anh ấy học lái xe được rồi.'], ['我 看 完 那 本 书 了。', 'Tôi đọc hết quyển sách kia rồi.']],
       },
     ],
   },
@@ -81,6 +94,11 @@ TT.addLevel('hsk2', [
         body: '再 còn nghĩa là “thêm lần nữa”, như khi gọi thêm đồ uống.',
         ex: [['先 看 菜单， 再 点菜。', 'Xem thực đơn trước rồi hãy gọi món.'], ['再 来 一 杯 水。', 'Cho thêm một cốc nước.']],
       },
+      {
+        title: 'Đi sang phải: 往 + hướng + 走', pattern: '往 + hướng / nơi chốn + động từ',
+        body: 'Khi chỉ đường, 往 và 向 thay nhau được: 往右走, 向右走. Cả cụm 往 + hướng đứng trước động từ, không đứng sau như “đi sang phải” trong tiếng Việt.',
+        ex: [['请 往 左边 走。', 'Mời đi sang bên trái.'], ['出 了 门 往 右 走。', 'Ra khỏi cửa thì đi sang phải.']],
+      },
     ],
   },
   {
@@ -117,6 +135,11 @@ TT.addLevel('hsk2', [
         body: '但是 mở đầu vế sau. 可是 cũng nghĩa là “nhưng”, hay dùng khi nói chuyện.',
         ex: [['我 想 去 旅游， 但是 太 忙 了。', 'Tôi muốn đi du lịch, nhưng bận quá.'], ['苹果 很 大， 但是 不 好吃。', 'Táo to nhưng không ngon.']],
       },
+      {
+        title: 'Tuy … nhưng vẫn …: 虽然 …， 但是 … 还是 …', pattern: '虽然 + điều có thật ， 但是 + người + (还是) + điều trái với dự đoán',
+        body: '虽然 mở vế thứ nhất, 但是 mở vế thứ hai, hai chữ thường đi thành cặp. 还是 ở đây nghĩa là “vẫn”, đứng sau người và trước động từ, không phải “A hay B”.',
+        ex: [['虽然 下雨， 但是 我们 还是 去 了。', 'Tuy trời mưa nhưng chúng tôi vẫn đi.'], ['虽然 很 忙， 但是 他 还是 来 了。', 'Tuy rất bận nhưng anh ấy vẫn đến.']],
+      },
     ],
   },
   {
@@ -152,6 +175,16 @@ TT.addLevel('hsk2', [
         title: 'Đúng lúc này đang: 正在', pattern: 'A + 正在 + động từ',
         body: 'Rõ hơn 在: nhấn rằng việc đang diễn ra ngay lúc đó.',
         ex: [['我 正在 开车。', 'Tôi đang lái xe.'], ['妈妈 正在 洗 衣服。', 'Mẹ đang giặt quần áo.']],
+      },
+      {
+        title: 'Đừng làm: 别', pattern: '(Người) + 别 + động từ   /   别 + động từ + 了',
+        body: '别 dùng để ngăn người đang nghe làm một việc. Thêm 了 ở cuối khi việc đó đang diễn ra: 别说了 là “thôi, đừng nói nữa”. Nơi chốn đứng sau 别, trước động từ.',
+        ex: [['别 走！', 'Đừng đi!'], ['别 在 这儿 说话！', 'Đừng nói chuyện ở đây!'], ['别 笑 了， 我们 上课 吧。', 'Đừng cười nữa, mình vào học thôi.']],
+      },
+      {
+        title: 'Mưa đang rơi, miệng đang hát: 着 với việc đang kéo dài', pattern: 'Động từ + 着 + vật',
+        body: 'Ở phần đầu bài, 着 nói trạng thái giữ nguyên: 门开着. Với việc làm liên tục như mưa rơi, hát, nghe, 着 cho biết việc đó đang kéo dài: 下着雨. 着 đứng ngay sau động từ, trước vật.',
+        ex: [['外边 下 着 雨。', 'Bên ngoài trời đang mưa.'], ['他 听 着 音乐 跑步。', 'Anh ấy vừa nghe nhạc vừa chạy bộ.']],
       },
     ],
   },
@@ -194,6 +227,16 @@ TT.addLevel('hsk2', [
         title: 'Bao nhiêu lần, bao lâu', pattern: 'Động từ + 过 / 了 + số lần hoặc khoảng thời gian',
         body: 'Số lần và khoảng thời gian kéo dài đứng sau động từ. Còn nói làm lúc nào (ba giờ, hôm qua) thì đứng trước động từ.',
         ex: [['我 去 过 两 次。', 'Tôi đã đi hai lần.'], ['我们 玩 了 两 个 小时。', 'Chúng tôi chơi hai tiếng.']],
+      },
+      {
+        title: 'Mấy lần: động từ + số + 次', pattern: 'Động từ + 了 / 过 + số + 次 + nơi chốn / vật',
+        body: '次 là “lần”, đếm việc đã làm. Số lần đứng sau động từ, trước nơi chốn hoặc vật: 去过两次北京. Tiếng Việt thường nói “đi Bắc Kinh hai lần”, để số lần ở cuối.',
+        ex: [['我 去 过 两 次 北京。', 'Tôi từng đi Bắc Kinh hai lần.'], ['妈妈 一 个 星期 去 两 次 超市。', 'Mỗi tuần mẹ đi siêu thị hai lần.']],
+      },
+      {
+        title: 'Ai làm nhanh hơn: 比 đi cùng 得', pattern: 'A + 比 + B + động từ + 得 + tính từ   /   A + động từ + 得 + 比 + B + tính từ',
+        body: 'So hai người cùng làm một việc. Có hai cách xếp cùng nghĩa: đặt 比 trước động từ, hoặc đặt 比 sau 得. Cách nào thì người hơn cũng đứng đầu câu và tính từ đứng cuối.',
+        ex: [['我 比 他 走 得 快。', 'Tôi đi nhanh hơn anh ấy.'], ['我 走 得 比 他 快。', 'Tôi đi nhanh hơn anh ấy.'], ['姐姐 唱 得 比 我 好。', 'Chị gái hát hay hơn tôi.']],
       },
     ],
   },

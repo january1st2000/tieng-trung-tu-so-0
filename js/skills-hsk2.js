@@ -102,4 +102,46 @@ TT.addSkills({
     read: [['经理 让 我 为 大家 买 票。', 'Quản lý bảo tôi mua vé cho mọi người.'], ['星期六 我们 一起 坐 船 去 玩， 要 坐 三 个 小时。', 'Thứ Bảy chúng tôi cùng đi chơi bằng thuyền, mất ba tiếng.'], ['我 告诉 大家， 早上 七 点 到。', 'Tôi báo mọi người bảy giờ sáng có mặt.'], ['我 希望 星期六 不 下雨。', 'Tôi mong thứ Bảy không mưa.']],
     rq: [['Người viết phải làm gì?', 0, 'Mua vé', 'Tìm khách sạn', 'Chuẩn bị đồ ăn'], ['Mọi người phải có mặt lúc mấy giờ?', 2, 'Bảy giờ', 'Ba giờ', 'Tám giờ']],
   },
+  'hsk2-18': {
+    hear: [['A', '你 在 画 什么？', 'Bạn đang vẽ gì vậy?'], ['B', '我 在 画 我 家 的 狗。', 'Tôi đang vẽ con chó nhà tôi.'], ['A', '你 家 的 狗 是 黑色 的 吗？', 'Chó nhà bạn màu đen à?'], ['B', '不 是， 是 白色 的， 眼睛 是 黑 的。', 'Không, màu trắng, mắt thì đen.'], ['A', '你 画 得 真 好！ 谁 教 你 的？', 'Bạn vẽ đẹp thật! Ai dạy bạn vậy?'], ['B', '我 姐姐， 她 在 小学 教 画 画。', 'Chị gái tôi, chị dạy vẽ ở trường tiểu học.']],
+    hq: [['Con chó nhà B màu gì?', 3, 'Màu trắng', 'Màu đen', 'Màu đỏ'], ['Ai dạy B vẽ?', 5, 'Chị gái của B', 'Mẹ của B', 'Bạn cùng lớp']],
+    read: [['今天 下午， 我们 班 有 画 画 课。', 'Chiều nay lớp tôi có giờ học vẽ.'], ['老师 让 大家 带 红色 和 绿色 的 笔。', 'Thầy bảo mọi người mang bút màu đỏ và màu xanh lá.'], ['阮明 打开 书包， 书包 里 没有 绿色 的 笔。', 'Nguyễn Minh mở cặp ra, trong cặp không có bút xanh lá.'], ['我 给 他 我 的 笔， 自己 先 画 红色 的 苹果。', 'Tôi đưa bút của tôi cho cậu ấy, còn mình thì vẽ quả táo đỏ trước.']],
+    rq: [['Thầy bảo cả lớp mang gì?', 1, 'Bút đỏ và bút xanh lá', 'Bút đen và bút trắng', 'Sách và vở'], ['Nguyễn Minh thiếu gì?', 2, 'Bút màu xanh lá', 'Bút màu đỏ', 'Cặp sách']],
+  },
+  'hsk2-19': {
+    hear: [['A', '你 在 外面 吗？ 看见 我 的 手机 了 吗？', 'Bạn đang ở ngoài à? Có thấy điện thoại của tôi không?'], ['B', '没 看见。 你 看看 床 下面。', 'Không thấy. Bạn xem dưới giường thử.'], ['A', '下面 没有， 床 上面 也 没有。', 'Bên dưới không có, trên giường cũng không có.'], ['B', '我 看见 了！ 手机 在 外面 的 椅子 上。', 'Tôi thấy rồi! Điện thoại ở trên cái ghế ngoài này.'], ['A', '太 好 了， 你 帮 我 拿 进来 吧。', 'May quá, bạn cầm vào đây giúp tôi nhé.'], ['B', '好， 我 现在 进去。', 'Được, tôi vào ngay.']],
+    hq: [['Điện thoại ở đâu?', 3, 'Trên cái ghế ở bên ngoài', 'Dưới giường', 'Trên giường'], ['A nhờ B làm gì?', 4, 'Cầm điện thoại vào', 'Ra ngoài tìm', 'Gọi điện thoại']],
+    read: [['李华， 妈妈 出去 买 菜 了。', 'Lý Hoa, mẹ ra ngoài mua thức ăn rồi.'], ['饭 已经 做 好 了， 在 桌子 上面。', 'Cơm đã nấu xong, ở trên bàn.'], ['你 的 书包 在 房间 里面， 床 上 坐 着 一只 猫。', 'Cặp của con ở trong phòng, trên giường có một con mèo đang ngồi.'], ['你 进去 拿 书包 的 时候， 别 让 猫 出来。', 'Lúc con vào lấy cặp, đừng để con mèo ra ngoài.']],
+    rq: [['Cơm ở đâu?', 1, 'Trên bàn', 'Trên giường', 'Trong cặp'], ['Mẹ dặn điều gì?', 3, 'Đừng để con mèo ra ngoài', 'Đừng vào phòng', 'Đừng ăn cơm trước']],
+  },
+  'hsk2-20': {
+    hear: [['A', '你好， 我 到 火车站 了， 酒店 怎么 走？', 'Chào bạn, tôi đến ga rồi, đi đến khách sạn thế nào?'], ['B', '出 了 火车站， 往 左 走 十 分钟。', 'Ra khỏi ga thì đi sang trái mười phút.'], ['A', '要 走过 一 家 银行 吗？', 'Có phải đi ngang qua một ngân hàng không?'], ['B', '对， 走过 银行， 酒店 就 在 右边。', 'Đúng, qua ngân hàng là khách sạn ở ngay bên phải.'], ['A', '好， 我 一 到 就 给 你 打电话。', 'Được, đến nơi là tôi gọi cho bạn ngay.'], ['B', '快 过来 吧， 我们 等 你 吃 饭。', 'Qua đây nhanh nhé, chúng tôi đợi bạn ăn cơm.']],
+    hq: [['Ra khỏi ga thì đi hướng nào?', 1, 'Sang trái', 'Sang phải', 'Đi thẳng'], ['Đến nơi A sẽ làm gì?', 4, 'Gọi điện cho B', 'Đi ăn một mình', 'Đi ngủ']],
+    read: [['爸爸 快要 出国 工作 了， 他 的 机票 已经 买 好 了。', 'Bố sắp ra nước ngoài làm việc, vé máy bay của bố đã mua xong.'], ['星期一 早上 九 点， 飞机 就 要 飞 了。', 'Chín giờ sáng thứ Hai là máy bay bay rồi.'], ['我 和 妈妈 先 送 他 去 机场， 再 坐 地铁 回去。', 'Tôi và mẹ đưa bố ra sân bay trước, rồi đi tàu điện ngầm về.'], ['爸爸 说， 他 一 到 酒店 就 给 我们 打电话。', 'Bố nói, đến khách sạn là bố gọi điện cho chúng tôi ngay.']],
+    rq: [['Máy bay bay lúc nào?', 1, '9 giờ sáng thứ Hai', '9 giờ tối thứ Hai', '10 giờ sáng Chủ nhật'], ['Hai mẹ con về bằng gì?', 2, 'Tàu điện ngầm', 'Xe buýt', 'Taxi']],
+  },
+  'hsk2-21': {
+    hear: [['A', '喂， 你 还 在 楼上 吗？ 我 在 楼下 等 车。', 'Alô, em còn ở tầng trên không? Anh đang đợi xe ở dưới.'], ['B', '在， 我 在 洗手间 洗 手。', 'Còn, em đang rửa tay trong nhà vệ sinh.'], ['A', '我 忘 了 拿 雨伞， 你 帮 我 拿 下来， 好 吗？', 'Anh quên cầm ô, em cầm xuống giúp anh nhé?'], ['B', '雨伞 在 哪儿？ 我 不 记得 了。', 'Ô ở đâu nhỉ? Em không nhớ.'], ['A', '就 在 门口 的 椅子 上。', 'Ngay trên cái ghế ở cửa.'], ['B', '看见 了， 我 现在 拿 下去。', 'Em thấy rồi, em cầm xuống ngay.']],
+    hq: [['A quên cầm gì?', 2, 'Cái ô', 'Điện thoại', 'Cặp sách'], ['Món đồ đó ở đâu?', 4, 'Trên cái ghế ở cửa', 'Trong nhà vệ sinh', 'Ở tầng dưới']],
+    read: [['大家 好， 今天 的 课 在 三 楼 的 教室。', 'Chào mọi người, buổi học hôm nay ở phòng học tầng ba.'], ['三 楼 没有 洗手间， 洗手间 在 四 楼。', 'Tầng ba không có nhà vệ sinh, nhà vệ sinh ở tầng bốn.'], ['都 七 点 了， 还 在 楼下 的 同学 快 上来 吧。', 'Bảy giờ rồi đấy, bạn nào còn ở tầng dưới thì lên nhanh nhé.'], ['外面 下雨 了， 没 带 雨伞 的 同学， 下课 后 还是 在 楼上 等 一下 吧。', 'Bên ngoài mưa rồi, bạn nào không mang ô thì tan học nên đợi ở trên một chút.']],
+    rq: [['Nhà vệ sinh ở tầng mấy?', 1, 'Tầng bốn', 'Tầng ba', 'Tầng một'], ['Ai nên đợi ở trên sau giờ học?', 3, 'Người không mang ô', 'Người đến muộn', 'Người ở tầng dưới']],
+  },
+  'hsk2-22': {
+    hear: [['A', '你 每天 都 运动 吗？', 'Ngày nào bạn cũng tập thể thao à?'], ['B', '不 是 每天， 我 一 个 星期 游 三 次 泳。', 'Không phải ngày nào cũng tập, một tuần tôi bơi ba lần.'], ['A', '我 不 会 游泳， 我 经常 跑步。', 'Tôi không biết bơi, tôi thường xuyên chạy bộ.'], ['B', '你 早上 跑 还是 晚上 跑？', 'Bạn chạy buổi sáng hay buổi tối?'], ['A', '早上 跑， 每 次 跑 半 个 小时。', 'Chạy buổi sáng, mỗi lần chạy nửa tiếng.'], ['B', '我 也 想 跑， 但是 我 比 你 慢 得 多。', 'Tôi cũng muốn chạy, nhưng tôi chậm hơn bạn nhiều.']],
+    hq: [['B bơi một tuần mấy lần?', 1, 'Ba lần', 'Hai lần', 'Ngày nào cũng bơi'], ['Mỗi lần A chạy bao lâu?', 4, 'Nửa tiếng', 'Một tiếng', 'Hai tiếng']],
+    read: [['二 班 星期一 和 星期六 打 篮球。', 'Lớp hai chơi bóng rổ vào thứ Hai và thứ Bảy.'], ['三 班 星期六 下午 游 一 个 小时 泳， 星期一 也 有 课。', 'Lớp ba chiều thứ Bảy bơi một tiếng, thứ Hai cũng có buổi tập.'], ['星期天 两 个 班 都 没有 课， 我们 一起 跑步 吧！', 'Chủ nhật cả hai lớp đều không có buổi tập, mình cùng chạy bộ nhé!'], ['跑 得 快 的 同学 跑 两 次， 跑 得 慢 的 同学 跑 半 个 小时 就 可以。', 'Bạn nào chạy nhanh thì chạy hai lần, bạn nào chạy chậm thì chạy nửa tiếng là được.']],
+    rq: [['Lớp hai chơi bóng rổ ngày nào?', 0, 'Thứ Hai và thứ Bảy', 'Thứ Bảy và Chủ nhật', 'Chỉ Chủ nhật'], ['Hai lớp cùng rảnh ngày nào?', 2, 'Chủ nhật', 'Thứ Bảy', 'Thứ Hai']],
+  },
+  'hsk2-23': {
+    hear: [['A', '你 小时候 在 哪儿 过年？', 'Hồi bé bạn ăn Tết ở đâu?'], ['B', '在 爷爷 奶奶 家， 那儿 有 很 多 鸟。', 'Ở nhà ông bà nội, ở đó có rất nhiều chim.'], ['A', '过年 时 你们 做 什么？', 'Dịp Tết mọi người làm gì?'], ['B', '奶奶 给 我们 包饺子， 爷爷 带 我们 去 看 花。', 'Bà gói sủi cảo cho chúng tôi, ông dẫn chúng tôi đi xem hoa.'], ['A', '多 有意思 啊！ 今年 你 给 他们 买 什么 了？', 'Vui biết bao! Năm nay bạn mua gì cho ông bà?'], ['B', '我 花 了 两 百 块 钱， 给 他们 买 了 茶。', 'Tôi bỏ ra hai trăm tệ mua trà cho ông bà.']],
+    hq: [['Nhà ông bà có nhiều gì?', 1, 'Chim', 'Mèo', 'Hoa quả'], ['Năm nay B mua gì cho ông bà?', 5, 'Trà', 'Hoa', 'Sủi cảo']],
+    read: [['过年 时， 我 和 家人 去 饭店 吃 饭。', 'Dịp Tết, tôi và người nhà đi nhà hàng ăn cơm.'], ['爷爷 点 了 一 条 鱼， 奶奶 点 了 羊肉 饺子。', 'Ông gọi một con cá, bà gọi sủi cảo thịt cừu.'], ['这 家 饭店 没有 去年 那 家 那么 大， 但是 菜 真 好吃 啊！', 'Nhà hàng này không to bằng nhà hàng năm ngoái, nhưng món ăn ngon thật!'], ['吃 完 饭， 我 给 奶奶 买 花， 花 了 五十 块 钱。', 'Ăn xong, tôi mua hoa cho bà, hết năm mươi tệ.']],
+    rq: [['Ông gọi món gì?', 1, 'Cá', 'Sủi cảo thịt cừu', 'Mì'], ['Năm mươi tệ để mua gì?', 3, 'Hoa', 'Trà', 'Bữa cơm']],
+  },
+  'hsk2-24': {
+    hear: [['A', '喂， 我们 今天 几 点 见？', 'Alô, hôm nay mấy giờ mình gặp nhau?'], ['B', '对不起， 我 今天 头 很 疼， 不 能 去 了。', 'Xin lỗi, hôm nay tôi đau đầu quá, không đi được rồi.'], ['A', '没关系。 你 现在 在 家 吗？', 'Không sao. Giờ bạn ở nhà à?'], ['B', '我 正 在 药店 呢， 一会儿 就 回 家。', 'Tôi đang ở hiệu thuốc, lát nữa là về nhà.'], ['A', '那 我 晚上 八 点 给 你 打电话， 好 吗？', 'Vậy tám giờ tối tôi gọi cho bạn nhé?'], ['B', '好， 但 我 的 手机 坏 了， 你 打 我 家 的 电话 吧。', 'Được, nhưng điện thoại di động của tôi hỏng rồi, bạn gọi điện thoại nhà tôi nhé.']],
+    hq: [['Vì sao B không đi được?', 1, 'Vì đau đầu', 'Vì bận làm việc', 'Vì điện thoại hỏng'], ['Tối nay A sẽ gọi vào đâu?', 5, 'Điện thoại nhà của B', 'Điện thoại di động của B', 'Điện thoại của hiệu thuốc']],
+    read: [['李华， 我 手 疼， 今天 不 能 跟 你们 打 篮球 了。', 'Lý Hoa, tôi đau tay, hôm nay không chơi bóng rổ với các bạn được rồi.'], ['学校 旁边 的 药店 八 点 开 门， 我 正 在 门口 等 着 呢。', 'Hiệu thuốc bên cạnh trường tám giờ mở cửa, tôi đang đợi ở cửa đây.'], ['医生 让 我 休息 一 个 星期， 真 没意思！', 'Bác sĩ bảo tôi nghỉ một tuần, chán thật!'], ['但 我 可以 上网 看 你们 打 球， 这样 也 很 有意思。', 'Nhưng tôi có thể lên mạng xem các bạn chơi bóng, như vậy cũng vui.']],
+    rq: [['Vì sao người viết không chơi bóng rổ được?', 0, 'Vì đau tay', 'Vì đau đầu', 'Vì bận đi học'], ['Hiệu thuốc mở cửa lúc mấy giờ?', 1, '8 giờ', '7 giờ', '9 giờ']],
+  },
 });

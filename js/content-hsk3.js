@@ -43,11 +43,10 @@ TT.addLevel('hsk3', [
     words: [
       ['办公室', 'bàngōngshì', 'biện công thất', 'văn phòng', '经理 在 办公室 吗？', 'Giám đốc có ở văn phòng không?'],
       ['文件', 'wénjiàn', 'văn kiện', 'tài liệu', '请 看 一下 这个 文件。', 'Xin xem qua tài liệu này.'],
-      ['上面', 'shàngmiàn', '', 'bên trên', '书 在 桌子 上面。', 'Sách ở trên bàn.'],
-      ['里面', 'lǐmiàn', '', 'bên trong', '办公室 里面 没有 人。', 'Trong văn phòng không có ai.'],
       ['同事', 'tóngshì', 'đồng sự', 'đồng nghiệp', '我 的 同事 都 很 好。', 'Đồng nghiệp của tôi đều rất tốt.'],
       ['头发', 'tóufa', '', 'tóc', '她 的 头发 很 黑。', 'Tóc cô ấy rất đen.'],
       ['聪明', 'cōngming', 'thông minh', 'thông minh', '你 的 孩子 很 聪明。', 'Con bạn rất thông minh.'],
+      ['名单', 'míngdān', 'danh đơn', 'danh sách (tên người)', '请 看 一下 名单。', 'Mời xem qua danh sách.'],
     ],
     scene: 'Nhân viên mới hỏi chỗ ngồi trong văn phòng.',
     lines: [
@@ -118,7 +117,6 @@ TT.addLevel('hsk3', [
       ['不如', 'bùrú', 'bất như', 'không bằng', '坐 公共汽车 不如 坐 地铁。', 'Đi xe buýt không bằng đi tàu điện ngầm.'],
       ['更', 'gèng', 'cánh', 'càng, còn … hơn', '今天 比 昨天 更 热。', 'Hôm nay còn nóng hơn hôm qua.'],
       ['旧', 'jiù', 'cựu', 'cũ', '我 的 手机 很 旧。', 'Điện thoại của tôi rất cũ.'],
-      ['舒服', 'shūfu', '', 'thoải mái, dễ chịu', '这个 椅子 很 舒服。', 'Cái ghế này rất thoải mái.'],
       ['方便', 'fāngbiàn', 'phương tiện', 'tiện, thuận tiện', '坐 地铁 很 方便。', 'Đi tàu điện ngầm rất tiện.'],
       ['安静', 'ānjìng', 'an tĩnh', 'yên tĩnh', '学校 里面 很 安静。', 'Trong trường rất yên tĩnh.'],
       ['房子', 'fángzi', '', 'căn nhà', '他们 买 房子 了。', 'Họ mua nhà rồi.'],
@@ -150,7 +148,6 @@ TT.addLevel('hsk3', [
     title: 'Sao hôm nay đi muộn', sign: '后来', goal: 'Kể lại một chuyện đã xảy ra, nói nguyên nhân và kết quả.',
     words: [
       ['突然', 'tūrán', 'đột nhiên', 'đột nhiên', '昨天 突然 下雨 了。', 'Hôm qua đột nhiên mưa.'],
-      ['忘', 'wàng', 'vong', 'quên', '我 忘 了 他 的 名字。', 'Tôi quên tên anh ấy rồi.'],
       ['钥匙', 'yàoshi', '', 'chìa khóa', '你 的 钥匙 在 桌子 上面。', 'Chìa khóa của bạn ở trên bàn.'],
       ['堵车', 'dǔchē', '', 'kẹt xe', '早上 常常 堵车。', 'Buổi sáng hay kẹt xe.'],
       ['迟到', 'chídào', 'trì đáo', 'đến muộn', '他 没有 迟到。', 'Anh ấy không đến muộn.'],
@@ -188,7 +185,7 @@ TT.addLevel('hsk3', [
       ['发烧', 'fāshāo', '', 'sốt', '我 昨天 发烧 了。', 'Hôm qua tôi bị sốt.'],
       ['应该', 'yīnggāi', 'ưng cai', 'nên', '你 应该 休息 一下。', 'Bạn nên nghỉ một chút.'],
       ['没问题', 'méiwèntí', '', 'không vấn đề gì', '没问题， 我 帮 你。', 'Không vấn đề gì, tôi giúp bạn.'],
-      ['帮', 'bāng', '', 'giúp', '你 能 帮 我 吗？', 'Bạn giúp tôi được không?'],
+      ['病人', 'bìngrén', 'bệnh nhân', 'người bệnh', '医院 里 有 很 多 病人。', 'Trong bệnh viện có rất nhiều người bệnh.'],
     ],
     scene: 'Nhân viên gọi điện cho giám đốc buổi sáng.',
     lines: [
@@ -216,7 +213,6 @@ TT.addLevel('hsk3', [
     title: 'Xin lỗi, tôi đến muộn', sign: '抱歉', goal: 'Xin lỗi, nói lý do, hứa sửa và đáp lại lời xin lỗi.',
     words: [
       ['抱歉', 'bàoqiàn', '', 'rất tiếc, xin lỗi (trang trọng)', '很 抱歉， 今天 没有 票 了。', 'Rất tiếc, hôm nay hết vé rồi.'],
-      ['不好意思', 'bùhǎoyìsi', '', 'ngại quá, xin lỗi (nhẹ)', '不好意思， 我 能 问 一下 吗？', 'Xin lỗi, cho tôi hỏi một chút được không?'],
       ['久', 'jiǔ', 'cửu', 'lâu', '你 等 多 久 了？', 'Bạn đợi bao lâu rồi?'],
       ['下次', 'xiàcì', 'hạ thứ', 'lần sau', '我们 下次 一起 去 吧。', 'Lần sau mình cùng đi nhé.'],
       ['一定', 'yídìng', 'nhất định', 'nhất định', '你 一定 要 来！', 'Bạn nhất định phải đến nhé!'],
@@ -357,7 +353,6 @@ TT.addLevel('hsk3', [
       ['总是', 'zǒngshì', 'tổng thị', 'lúc nào cũng', '他 总是 迟到。', 'Anh ấy lúc nào cũng đến muộn.'],
       ['麻烦', 'máfan', 'ma phiền', 'phiền phức', '这 件 事情 很 麻烦。', 'Việc này rất phiền phức.'],
       ['无聊', 'wúliáo', 'vô liêu', 'chán, tẻ nhạt', '这个 电影 太 无聊 了。', 'Phim này chán quá.'],
-      ['坏', 'huài', 'hoại', 'hỏng; xấu', '我 的 自行车 坏 了。', 'Xe đạp của tôi hỏng rồi.'],
       ['空调', 'kōngtiáo', '', 'máy lạnh, điều hòa', '房子 里面 没有 空调。', 'Trong nhà không có máy lạnh.'],
       ['吵', 'chǎo', 'sảo', 'ồn', '这儿 太 吵 了。', 'Ở đây ồn quá.'],
       ['生气', 'shēngqì', 'sinh khí', 'tức giận', '妈妈 生气 了。', 'Mẹ giận rồi.'],
@@ -394,7 +389,6 @@ TT.addLevel('hsk3', [
       ['流利', 'liúlì', 'lưu lợi', 'lưu loát, trôi chảy', '他 的 汉语 很 流利。', 'Tiếng Trung của anh ấy rất lưu loát.'],
       ['进步', 'jìnbù', 'tiến bộ', 'tiến bộ', '你 的 汉语 进步 了。', 'Tiếng Trung của bạn tiến bộ rồi.'],
       ['年轻', 'niánqīng', 'niên khinh', 'trẻ', '我们 的 经理 很 年轻。', 'Giám đốc của chúng tôi rất trẻ.'],
-      ['教', 'jiāo', 'giáo', 'dạy', '王 老师 教 我们 汉语。', 'Cô Vương dạy chúng tôi tiếng Trung.'],
       ['词典', 'cídiǎn', 'từ điển', 'từ điển', '我 用 词典 学 汉语。', 'Tôi dùng từ điển để học tiếng Trung.'],
     ],
     scene: 'Trò chuyện trong bữa cơm ở nhà đồng nghiệp.',
