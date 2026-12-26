@@ -36,15 +36,15 @@ Số phiên giữ lại trên máy tăng từ 400 lên 480 vì có thêm bài. K
 
 | Bộ | Kết quả |
 |---|---|
-| Kiểm thử tự động của dự án | 231/231 |
+| Kiểm thử tự động của dự án | 232/232 |
 | Trình duyệt Chromium, bản thường và bản đóng gói | 93/93 mỗi bản |
 | Nghe, nói, thu âm trên Chromium | 15/15 |
-| Hồi quy trên Chromium, Firefox, WebKitGTK | 29/29 mỗi trình duyệt |
+| Hồi quy trên Chromium, Firefox, WebKitGTK | 30/30 mỗi trình duyệt |
 | Đề cũ của d87b444 và của 69fdc19, mở bằng nội dung thật của chặng 2 | 300/300 mỗi bản, đúng câu, đáp án và điểm |
 | Dữ liệu tạo bằng mã d87b444 rồi mở bằng bản này | không mất, không đổi khóa nào |
-| QA Codex 28de4c4, `--stage 2`, nhóm UNIT, B, QUOTA trên Chromium | 250, 2 và 18 ca, không lỗi, không ca nào bị bỏ qua |
+| QA Codex 28de4c4, `--stage 2`, nhóm UNIT, B, QUOTA trên Chromium | 251, 2 và 18 ca, không lỗi, không ca nào bị bỏ qua |
 
-Các số trên là kết quả chạy lại sau khi sửa theo lượt nghiệm thu 4ed044c. Riêng bản thường: 92 ca chạy trọn bộ, ca thứ 93 là ca mới, viết sau và chạy riêng cùng nhóm bài viết. Trang không đổi giữa hai lần chạy.
+Các số trên là kết quả chạy lại sau khi sửa theo lượt nghiệm thu dd17711. Hai dòng về đề cũ là kết quả của dd17711: từ đó tới nay không đổi nội dung bài, ngân hàng đề hay cách sinh đề, và kiểm thử tự động vẫn dựng lại 100 đề mỗi cấp của từng bản.
 
 Chưa chạy được: nhóm QUOTA của Codex trên Firefox và WebKit, vì máy này không có hai trình duyệt đó theo dạng Playwright. Phần `audit.test.js` và ca chuyển giả trong bộ Codex chỉ dùng cho bản trước chặng 2, theo README của bộ đó.
 
@@ -79,6 +79,20 @@ Cả bốn phát hiện đều tái hiện được. Cột “Trước” là k�
 - Thêm hai phần giảng có câu luyện: 都 ở bài 18, 喂 ở bài 19. Bốn mục còn lại gắn với câu luyện sẵn có của bài 10, 13, 15, 16, 17, 18.
 - `tools/build-grammar.js` nay báo lỗi khi bài luyện nằm ở cấp cao hơn mục. Trả bảng về như 4ed044c thì công cụ báo đúng năm mục.
 - Công cụ mới còn bắt được bốn mục HSK 2 (18, 57, 69 và 29) cùng một câu luyện thừa ở mục 52 dẫn sang HSK 3. Đã bỏ các liên kết đó, ghi rõ câu luyện nằm ở đâu. Mục 18, 57, 69 vì vậy chưa có câu luyện riêng ở HSK 2, để dành cho chặng sau.
+
+## Sửa theo lượt nghiệm thu của Codex tại dd17711
+
+| Phát hiện | Trước | Sau |
+|---|---|---|
+| Mục 9 của bảng ngữ pháp | Có 您 trong danh sách, không dẫn nơi dạy | Dẫn tới thẻ 您 ở bài 1 |
+| Mục 11 của bảng ngữ pháp | Có 七, không dẫn nơi dạy. 四 và 八 cũng vậy, chỉ xuất hiện trong câu luyện | Dẫn tới thẻ 四, 七, 八 ở bài 4 |
+| Ghi lại địa chỉ khi không đổi | Mở thẳng nghe, nói, đọc, viết: ghi lại 1 lần. Nghe chép: 2 lần, có lúc đổi sang `/chep` rồi đổi ngược lại | Không ghi lần nào |
+
+- `tools/build-grammar.js` nay kiểm từng từ của mục danh sách từ ở cả ba cấp: mục đã nhận là giảng đủ mà có từ chưa dẫn nơi dạy thì báo lỗi. Bỏ các chỗ dẫn vừa thêm thì công cụ báo đúng 您, 四, 七, 八. Ngoài hai mục này không còn mục nào thiếu.
+- Lỗi địa chỉ gây hậu quả thật trên WebKit: trình duyệt này chỉ cho ghi địa chỉ 100 lần trong một khoảng ngắn. Trên dd17711, mở liên tục 130 phần rồi bấm từ Nghe sang Viết thì địa chỉ vẫn là Nghe, nên tải lại sẽ vào nhầm phần. Chromium và Firefox không bị.
+- Sửa ở `js/app.js` (chỗ Codex nêu và chỗ ghi địa chỉ của màn ôn tập) và `js/skills.js` (nghe chép tự ghi địa chỉ kèm dạng bài, không ghi hai lần).
+- Ca hồi quy mới chạy trên cả ba trình duyệt: đếm số lần ghi, mở 130 phần rồi đổi phần, tải lại, nút quay lại và nút tiến. Ca này trượt trên dd17711 và đạt sau khi sửa.
+- WebKit ở đây là WebKitGTK trên Linux. Chưa thử trên Safari thật.
 
 ## Nội dung và âm thanh: ai đã soát
 
