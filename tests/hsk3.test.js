@@ -70,10 +70,10 @@ test('ngoại lệ 儿 chỉ nhận đúng hai cặp 面条儿 với 面条, 聊
   assert.ok(!match.reads('面条儿', 'liáotiānr', 'liáotiān')); assert.ok(!match.reads('一点儿', 'yìdiǎnr', 'yìdiǎn'));
   for (const [id, zh, py] of [['bai-16', '面条', 'miàntiào'], ['hsk3-8', '聊天', 'liáotián']]) { const T = world(); T.LESSONS.find(l => l.id === id).words.find(w => w.zh === zh).py = py; assert.throws(() => match(T.LESSONS), new RegExp('cách đọc lệch: ' + zh)); }
 });
-test('dạy muộn hơn chuẩn: bản mốc có 92 mục trên 91 thẻ; sau chặng 2 HSK 1 không còn mục nào, còn 31 mục HSK 2 trên 30 thẻ, vì 花1 và 花2 dùng chung thẻ 花', () => {
-  const count = rows => { const late = rows.filter(r => r.card && r.card.at > r.level), n = v => late.filter(r => r.level === v), cards = l => new Set(l.map(r => r.card.zh)).size; assert.deepEqual(late.filter(r => r.card.zh === '花').map(r => r.word), ['花1', '花2']); return [late.length, cards(late), n(1).length, cards(n(1)), n(2).length, cards(n(2))]; };
-  assert.deepEqual(count(wasRows), [92, 91, 61, 61, 31, 30]); assert.deepEqual(count(rows), [31, 30, 0, 0, 31, 30]);
-  assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes('**92 mục có thẻ nhưng dạy muộn hơn chuẩn mới, nằm trên 91 thẻ**')); assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('Gồm 31 mục có thẻ, nằm trên 30 thẻ')); for (const f of ['KE_HOACH', 'DOI_CHIEU_TU', 'CHANG_1_1', 'ANH_HUONG_CHUYEN_TU', 'CHANG_2']) assert.doesNotMatch(read(`docs/hsk-3-0/${f}.md`), /92 thẻ/, f);
+test('dạy muộn hơn chuẩn: bản mốc có 92 mục trên 91 thẻ; sau chặng 3 HSK 1 và HSK 2 không còn mục nào; 花1 và 花2 dùng chung thẻ 花 nên số thẻ ít hơn một', () => {
+  const count = rows => { const late = rows.filter(r => r.card && r.card.at > r.level), n = v => late.filter(r => r.level === v), cards = l => new Set(l.map(r => r.card.zh)).size; assert.deepEqual(rows.filter(r => r.card?.zh === '花').map(r => r.word), ['花1', '花2']); return [late.length, cards(late), n(1).length, cards(n(1)), n(2).length, cards(n(2))]; };
+  assert.deepEqual(count(wasRows), [92, 91, 61, 61, 31, 30]); assert.deepEqual(count(rows), [0, 0, 0, 0, 0, 0]);
+  assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes('**92 mục có thẻ nhưng dạy muộn hơn chuẩn mới, nằm trên 91 thẻ**')); assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('Gồm 0 mục có thẻ, nằm trên 0 thẻ')); for (const f of ['KE_HOACH', 'DOI_CHIEU_TU', 'CHANG_1_1', 'ANH_HUONG_CHUYEN_TU', 'CHANG_2', 'CHANG_3']) assert.doesNotMatch(read(`docs/hsk-3-0/${f}.md`), /92 thẻ/, f);
 });
 test('HSK 1 đủ chuẩn mới: 300 trên 300 mục, 299 mục có thẻ riêng ở HSK 1, riêng lượng từ 只 zhī giảng không tạo thẻ; 70 trên 70 mục ngữ pháp đã giảng', () => {
   const one = rows.filter(r => r.level === 1); assert.equal(one.length, 300); assert.ok(one.every(r => match.taught(r) && r.at === 1)); assert.deepEqual(one.filter(r => r.st !== 'the').map(r => [r.word, r.py, r.st, r.lesson]), [['只', 'zhī', 'ke', 'bai-15']]);
@@ -83,6 +83,14 @@ test('HSK 1 đủ chuẩn mới: 300 trên 300 mục, 299 mục có thẻ riêng
   // Mục nào cũng có câu luyện, và câu luyện nằm ngay trong 22 bài HSK 1.
   for (const r of g) for (const d of r.drills) assert.equal(TT.LESSONS.find(l => l.id === d.lesson).level, 'hsk1', `mục ${r['mục']} dẫn sang ${d.lesson}`);
   assert.deepEqual(g.filter(r => !r.drills.length).map(r => +r['mục']), G.noDrill1);
+});
+test('HSK 2 đủ chuẩn mới: 500 trên 500 mục, bốn mục giảng mà không tạo thẻ; 78 trên 78 mục ngữ pháp đã giảng, mục nào cũng có câu luyện ngay trong HSK 1 và 2', () => {
+  const two = rows.filter(r => r.level <= 2); assert.equal(two.length, 500); assert.ok(two.every(r => match.taught(r) && r.at && r.at <= r.level)); assert.deepEqual(two.filter(r => r.st !== 'the').map(r => [r.word, r.py, r.lesson]), [['只', 'zhī', 'bai-15'], ['点2', 'diǎn', 'hsk2-23'], ['过', 'guò', 'hsk2-23'], ['过去1', 'guòqù', 'hsk2-20']]);
+  // Đếm lại không qua công cụ: chữ nào của HSK 1 và 2 cũng có thẻ ở một bài HSK 1 hoặc 2, trừ 只 và 过去, hai chữ có thẻ mang nghĩa khác ở HSK 3.
+  const own = new Set(TT.LESSONS.filter(l => l.level !== 'hsk3').flatMap(l => l.words.map(w => w.zh))), alias = { 面条儿: '面条' }; assert.deepEqual(SYL.filter(r => +r[0] <= 2).map(r => r[1].replace(/\d$/, '')).filter(zh => !own.has(alias[zh] || zh)), ['只', '过去']);
+  const g = require('../tools/build-grammar.js').audit(TT.LESSONS).rows.filter(r => +r['cấp'] === 2); assert.equal(g.length, 78); assert.deepEqual(g.filter(r => r.st !== 'da-giang' || !r.drills.length || !r['câu mẫu']).map(r => r['mục']), []); assert.ok(g.every(r => r.refs.every(x => x.level <= 2) && r.drills.every(d => d.level <= 2)));
+  // Mỗi hướng ghép của mục 51 có một câu riêng, đúng mười ba hướng của đề cương.
+  const dirs = '出来 出去 过来 过去 回来 回去 进来 进去 起来 上来 上去 下来 下去'.split(' '), table = L('hsk2-21').compare[0].rows.map(r => r.ex[0]); assert.equal(table.length, 13); for (const d of dirs) assert.equal(table.filter(t => new RegExp(`[走跑拿买] ${d}`).test(t)).length, 1, d);
 });
 test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo cáo đúng với bảng ghi tay', () => {
   const { audit, ST } = require('../tools/build-grammar.js'), { rows: g, bad } = audit(TT.LESSONS), doc = read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md'); assert.deepEqual(bad, []);
@@ -100,11 +108,11 @@ test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo 
   const T3 = world(); T3.LESSONS.find(l => l.id === 'bai-13').grammar.splice(1, 1); assert.ok(audit(T3.LESSONS).bad.some(b => /HSK 1 mục 21/.test(b)));
   const T4 = world(); T4.LESSONS.find(l => l.id === 'bai-16').grammar[0].bt.zh = '我 看 这 本 书。'; assert.ok(audit(T4.LESSONS).bad.some(b => /HSK 1 mục 6: bài tập/.test(b)));
   // Mục công thức: đáp án phải đủ thành phần. 杯子里面没有水 thiếu cụm số lượng, 医生让我在家休息 thiếu tân ngữ thứ hai.
-  const { FORM } = require('../tools/build-grammar.js'), plus = g.filter(r => r['nội dung'].includes('+') && r.drills.length); assert.equal(plus.length, 20); /* HSK 1: 7, HSK 2: 6, HSK 3: 7, đếm tay */ assert.deepEqual(at(1, 55).drills.map(d => d.zh), ['家里有三个人。']); assert.deepEqual(at(2, 66).drills.map(d => d.zh), ['他请同事看电影。']);
-  for (const [k, yes, no] of [['1.55', '桌子上面有两个电脑', '杯子里面没有水'], ['1.55', '银行旁边有一个超市', '杯子里面有水'], ['1.58', '老师给我们三本书', '给我一个杯子'], ['1.54', '学校后面是医院', '前边有医院'], ['1.65', '他正在看书呢', '他正在看书'], ['1.68', '这是第二课', '这是二课'], ['2.66', '他请同事看电影', '医生让我在家休息'], ['2.62', '这个比那个贵一点儿', '这个比那个贵'], ['3.81', '哥哥唱歌唱得不好听', '哥哥唱得不好听'], ['2.52', '我的字写得不漂亮', '我写字']]) { assert.ok(FORM[k].test(yes), k + yes); assert.ok(!FORM[k].test(no), k + no); }
+  const { FORM } = require('../tools/build-grammar.js'), plus = g.filter(r => r['nội dung'].includes('+') && r.drills.length); assert.equal(plus.length, 32); /* HSK 1: 7, HSK 2: 18, HSK 3: 7, đếm tay */ assert.deepEqual(at(1, 55).drills.map(d => d.zh), ['家里有三个人。']); assert.deepEqual(at(2, 66).drills.map(d => d.zh), ['老师让我写汉字。']);
+  for (const [k, yes, no] of [['1.55', '桌子上面有两个电脑', '杯子里面没有水'], ['1.55', '银行旁边有一个超市', '杯子里面有水'], ['1.58', '老师给我们三本书', '给我一个杯子'], ['1.54', '学校后面是医院', '前边有医院'], ['1.65', '他正在看书呢', '他正在看书'], ['1.68', '这是第二课', '这是二课'], ['2.66', '他请同事看电影', '医生让我在家休息'], ['2.62', '这个比那个贵一点儿', '这个比那个贵'], ['3.81', '哥哥唱歌唱得不好听', '哥哥唱得不好听'], ['2.52', '我的字写得不漂亮', '我写字'], ['2.49', '你进来吧', '你进教室'], ['2.50', '他走出车站', '他走出来了'], ['2.51', '请帮我拿上来', '他走上车'], ['2.54', '妹妹比我小三岁', '妹妹比我小'], ['2.60', '床上坐着一个孩子', '她坐着看书'], ['2.63', '今年没有去年那么冷', '今年没有去年的书'], ['2.64', '弟弟吃得比我快', '弟弟吃得快'], ['2.67', '爸爸送给我一个电脑', '爸爸给我一个电脑'], ['2.73', '他们唱着歌', '他们唱歌'], ['2.75', '他的公司在二楼', '他的公司有两个楼'], ['2.77', '公司有二十多个人', '公司有二十个人'], ['2.78', '她等了三个多小时', '她等了三个小时']]) { assert.ok(FORM[k].test(yes), k + yes); assert.ok(!FORM[k].test(no), k + no); }
   const T5 = world(); T5.LESSONS.find(l => l.id === 'bai-15').grammar[2].bt.zh = '我 给 妹妹 苹果。'; assert.ok(audit(T5.LESSONS).bad.some(b => /HSK 1 mục 58: .*thiếu thành phần/.test(b)));
-  const T = world(); T.LESSONS.find(l => l.id === 'hsk3-23').compare = []; assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
-  const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '我 想 点 菜 什么的。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 2 mục 41/.test(b)));
+  const T = world(); T.LESSONS.find(l => l.id === 'hsk2-23').grammar.splice(2, 1); assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
+  const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '你 想 去 的话， 我们 就 去。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 3 mục 31/.test(b)));
 });
 test('ngữ pháp: từng từ của mục danh sách phải dẫn tới nơi dạy từ đó; bỏ 您 ở mục 9 hoặc 四, 七, 八 ở mục 11 thì công cụ báo', () => {
   const { audit, listed } = require('../tools/build-grammar.js'), g = audit(TT.LESSONS).rows, at = n => g.find(r => +r['cấp'] === 1 && +r['mục'] === n), cards = n => at(n).refs.filter(x => x.kind === 'the').map(x => `${x.lesson}/${x.what}`);
@@ -129,17 +137,18 @@ test('bản mốc d87b444, số mục và số thẻ không lẫn: 614 mục có
   const no = rows.filter(r => r.level === 1 && !r.card); assert.equal(no.length, 77); assert.deepEqual(no.filter(r => r.st === 'ke').map(r => r.word).sort(), ['边', '不要', '们', '你们', '他们', '有点儿'].sort());
   assert.ok(read('docs/hsk-3-0/KE_HOACH.md').includes('| HSK 3 | 1.000 | 614 | 613 | 12 | 626 |'));
   // Sau chặng 2, tính tay: 614 + 76 thẻ HSK 1 + 28 thẻ HSK 2 = 718. Sáu mục giảng bổ sung đã có thẻ, thêm 只 zhī: 12 − 6 + 1 = 7.
-  assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('| HSK 3 | 1000 | 718 | 717 | 7 | 725 |'));
+  // Sau chặng 3, tính tay: 718 + 49 thẻ HSK 2 + 2 từ bù HSK 3 = 769. Thêm hai nghĩa chỉ giảng là 点2 và 过去1 (过 guò đã tính từ trước): 7 + 2 = 9.
+  assert.ok(read('docs/hsk-3-0/DOI_CHIEU_TU.md').includes('| HSK 3 | 1000 | 769 | 768 | 9 | 778 |'));
   for (const f of ['CHANG_1_1', 'KE_HOACH', 'ANH_HUONG_CHUYEN_TU', 'CHANG_2']) assert.ok(!/614 thẻ|77 mục HSK 1 cần bổ sung|HSK 1 trang chưa có/.test(read(`docs/hsk-3-0/${f}.md`)), f);
 });
 test('P1-03: 起来 chỉ hướng và 起来 chỉ sự bắt đầu có câu mẫu riêng; đổi lẫn hai câu thì công cụ báo', () => {
   const G = require('../tools/build-grammar.js'), rows = G.audit(world().LESSONS).rows, at = (l, n) => rows.find(r => +r['cấp'] === l && +r['mục'] === n), doc = read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md').split('\n');
-  assert.equal(at(2, 51)['câu mẫu'], 'hsk3-26: 老师来了，大家都站起来了。'); assert.equal(at(3, 59)['câu mẫu'], 'hsk3-26: 孩子突然哭起来了。'); assert.deepEqual([at(2, 51).st, at(3, 59).st], ['chua-du', 'chua-du']);
+  assert.equal(at(2, 51)['câu mẫu'], 'hsk2-21: 他从楼上走下来了。'); assert.equal(at(3, 59)['câu mẫu'], 'hsk3-26: 孩子突然哭起来了。'); assert.deepEqual([at(2, 51).st, at(3, 59).st], ['da-giang', 'chua-du']);
   assert.ok(!G.SENSE['2.51'].test('孩子突然哭起来了。')); assert.ok(!G.SENSE['3.59'].test('老师来了，大家都站起来了。')); assert.ok(G.SENSE['2.51'].test('他从房间里走出来了。'));
-  assert.equal(doc.filter(l => l.includes('孩子突然哭起来了。')).length, 1); assert.ok(doc.some(l => l.startsWith('| 51 | 趋向') && l.includes('大家都站起来了')));
+  assert.equal(doc.filter(l => l.includes('孩子突然哭起来了。')).length, 1); assert.ok(doc.some(l => l.startsWith('| 51 | 趋向') && l.includes('他从楼上走下来了')));
   // Chạy đúng công cụ trên bảng ghi tay bị trả về như cũ: phải báo lỗi.
   const Module = require('module'), fs = require('fs'), path = require('path'), file = path.join(__dirname, '../tools/build-grammar.js'), real = fs.readFileSync, m = new Module(file); m.filename = file; m.paths = module.paths;
-  try { fs.readFileSync = (f, ...a) => { const t = real(f, ...a); return String(f).endsWith('grammar.tsv') ? String(t).replace('老师来了，大家都站起来了。', '孩子突然哭起来了。') : t; }; m._compile(real(file, 'utf8'), file); } finally { fs.readFileSync = real; }
+  try { fs.readFileSync = (f, ...a) => { const t = real(f, ...a); return String(f).endsWith('grammar.tsv') ? String(t).replace('hsk2-21: 他从楼上走下来了。', 'hsk3-26: 孩子突然哭起来了。') : t; }; m._compile(real(file, 'utf8'), file); } finally { fs.readFileSync = real; }
   assert.ok(m.exports.audit(world().LESSONS).bad.some(b => /HSK 2 mục 51: .*không đúng nghĩa/.test(b)));
   const c = world().LESSONS.find(l => l.id === 'hsk3-26').compare[2].rows; assert.equal(c.length, 4); assert.match(c[2].when, /Hướng/); assert.match(c[3].when, /bắt đầu/);
 });
