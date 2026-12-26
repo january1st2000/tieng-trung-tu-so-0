@@ -1,0 +1,33 @@
+--- a/tools/hsk3-stage3/check-bank.js
++++ b/tools/hsk3-stage3/check-bank.js
+@@ -5,4 +5,3 @@
+ const {T,old} = project();
+-const snapshot = {id:3,words:{},skills:{},lessons:old.LESSONS.map(l=>[l.id,l.level,l.words.map(w=>w.zh).join(' ')])};
+-T.BANKS.push(snapshot);
++assert.equal(T.BANKS.filter(b=>b.id===3 && b.generator===2).length,1);
+ const level = 'hsk3', seed = 554;
+--- a/tools/hsk3-stage3/simulate.test.js
++++ b/tools/hsk3-stage3/simulate.test.js
+@@ -58,6 +58,6 @@
+
+-// Đăng ký bản trước khi chuyển từ trên bản mô phỏng riêng.
+-// Bản chụp chỉ cần bố cục vì các thẻ và skills gốc không đổi.
+-const archived = project().T;
+-archived.BANKS.push({id:3,words:{},skills:{},lessons:old.LESSONS.map(l=>[l.id,l.level,l.words.map(w=>w.zh).join(' ')])});
++// Chỉ đối chứng âm loại bỏ ngân hàng 3. Ca khôi phục phải dùng bản đã sinh thật.
++const withoutStage2 = project().T;
++withoutStage2.BANKS = withoutStage2.BANKS.filter(b=>b.id!==3);
++assert.equal(T.BANKS.filter(b=>b.id===3 && b.generator===2).length,1);
+ function checkRun(dest,source,level,run,questions) {
+@@ -84,4 +84,4 @@
+       delete compact.qs;
+-      if (isCurrent && !T.mock.restore(level,copy(compact))) missing[level]++;
+-      checkRun(isCurrent?archived:T,source,level,compact,questions);
++      if (isCurrent && !withoutStage2.mock.restore(level,copy(compact))) missing[level]++;
++      checkRun(T,source,level,compact,questions);
+     }
+@@ -90,3 +90,3 @@
+     console.log('Đề rút gọn PR #10 không mở khi bỏ qua bước lưu ngân hàng',missing);
+-    assert.ok(missing.hsk2>0 && missing.hsk3>0,'Đối chứng không còn tái hiện rủi ro, kiểm lại ngân hàng');
++    assert.deepEqual(missing,{hsk1:0,hsk2:100,hsk3:100},'Đối chứng không còn tái hiện rủi ro, kiểm lại ngân hàng');
+   }
