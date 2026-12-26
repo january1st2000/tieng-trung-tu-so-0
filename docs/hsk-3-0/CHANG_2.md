@@ -23,7 +23,7 @@ Mười bài mới có 137 thẻ, 42 mục ngữ pháp kèm câu luyện, 3 mụ
 
 - 63 mã bài cũ và thứ tự của chúng. Mười bài mới xen sau bai-12, mang mã mới.
 - 723 mã từ cũ, cùng cách đọc, âm Hán Việt, nghĩa, cấp và từ loại. 16 thẻ chuyển sang bài sớm hơn được đổi câu mẫu cho vừa sức, câu cũ vẫn nằm trong phần ôn của bài cũ. Danh sách ở `ANH_HUONG_CHUYEN_TU.md`.
-- Bản đang phát hành (69fdc19) đã ghi vào `RELEASED` của `tools/build-mock-bank.js` trước khi đổi nội dung.
+- Bản đang phát hành (69fdc19) đã ghi vào `RELEASED` của `tools/build-mock-bank.js` trước khi đổi nội dung. Bản dd17711 của nhánh này cũng đã được ghi, để dùng khi chuyển sang chặng 3.
 - Bài được đề xuất sau khi nâng cấp phụ thuộc vào bài học gần nhất:
   - Người vừa học xong đúng 12 bài HSK 1 của bản cũ được đề xuất bài 13, là bài bổ sung đầu tiên. Người này chưa sang HSK 2.
   - Người đang học HSK 2 được đề xuất đúng bài HSK 2 kế tiếp của mình, không bị kéo về bài 13. HSK 3 cũng vậy.
@@ -36,17 +36,18 @@ Số phiên giữ lại trên máy tăng từ 400 lên 480 vì có thêm bài. K
 
 | Bộ | Kết quả |
 |---|---|
-| Kiểm thử tự động của dự án | 232/232 |
+| Kiểm thử tự động của dự án | 237/237 |
 | Trình duyệt Chromium, bản thường và bản đóng gói | 93/93 mỗi bản |
 | Nghe, nói, thu âm trên Chromium | 15/15 |
 | Hồi quy trên Chromium, Firefox, WebKitGTK | 30/30 mỗi trình duyệt |
 | Đề cũ của d87b444 và của 69fdc19, mở bằng nội dung thật của chặng 2 | 300/300 mỗi bản, đúng câu, đáp án và điểm |
 | Dữ liệu tạo bằng mã d87b444 rồi mở bằng bản này | không mất, không đổi khóa nào |
-| QA Codex 28de4c4, `--stage 2`, nhóm UNIT, B, QUOTA trên Chromium | 251, 2 và 18 ca, không lỗi, không ca nào bị bỏ qua |
+| Đề rút gọn từ d87b444, 69fdc19 và dd17711, 1.000 seed mỗi cấp mỗi bản | 9.000/9.000 trên giáo trình hiện tại, 9.000/9.000 trên bố cục mô phỏng chặng 3 |
+| QA Codex 8e2578c, `--stage 2` trên Chromium | UNIT 261, B 5, QUOTA 22 ca, không lỗi, không bỏ qua ca nào. UNIT và QUOTA chạy với cả hai mốc d87b444 và 69fdc19 |
 
-Các số trên là kết quả chạy lại sau khi sửa theo lượt nghiệm thu dd17711. Hai dòng về đề cũ là kết quả của dd17711: từ đó tới nay không đổi nội dung bài, ngân hàng đề hay cách sinh đề, và kiểm thử tự động vẫn dựng lại 100 đề mỗi cấp của từng bản.
+Các số trên là kết quả chạy lại sau khi gộp 4025411 vào nhánh.
 
-Chưa chạy được: nhóm QUOTA của Codex trên Firefox và WebKit, vì máy này không có hai trình duyệt đó theo dạng Playwright. Phần `audit.test.js` và ca chuyển giả trong bộ Codex chỉ dùng cho bản trước chặng 2, theo README của bộ đó.
+Chưa chạy được: nhóm QUOTA của Codex trên Firefox và WebKit, vì máy này không có hai trình duyệt đó theo dạng Playwright.
 
 ## Lỗi tự gây ra và đã sửa
 
@@ -93,6 +94,17 @@ Cả bốn phát hiện đều tái hiện được. Cột “Trước” là k�
 - Sửa ở `js/app.js` (chỗ Codex nêu và chỗ ghi địa chỉ của màn ôn tập) và `js/skills.js` (nghe chép tự ghi địa chỉ kèm dạng bài, không ghi hai lần).
 - Ca hồi quy mới chạy trên cả ba trình duyệt: đếm số lần ghi, mở 130 phần rồi đổi phần, tải lại, nút quay lại và nút tiến. Ca này trượt trên dd17711 và đạt sau khi sửa.
 - WebKit ở đây là WebKitGTK trên Linux. Chưa thử trên Safari thật.
+
+## Gộp 4025411 của Codex: giữ đề thi rút gọn khi đổi giáo trình
+
+Commit `4025411` ở nhánh `feature/hsk3-bank-compat` do Codex viết, gộp bằng merge commit nên giữ nguyên mã. Không có xung đột, bảy file của commit giữ nguyên từng chữ. Chi tiết ở `BANK_COMPAT.md`.
+
+- Lỗi được sửa: máy hết chỗ thì lượt thi được lưu gọn, không kèm câu hỏi, và khi mở lại phải dựng đề từ seed. Cách chấm mới của chặng 2 làm hai đề HSK 3 có thứ tự ô khác với cách dựng cũ. Sau khi đổi giáo trình ở chặng 3, hai đề đó sẽ không mở lại được.
+- Nay mỗi ngân hàng đề ghi kèm phiên bản cách sinh đề. Thêm ngân hàng 3 lấy từ dd17711.
+- Claude đã chạy lại độc lập: trên 9376a61 với ngân hàng 3 chỉ có bố cục, HSK 3 mở được 998/1.000 đề, hỏng đúng seed 554 và 943. Sau khi gộp mở được đủ 1.000. Mô phỏng chặng 3 đạt 9/9.
+- Sinh lại ngân hàng bằng công cụ cho ra đúng file đã gộp. Nội dung bài không đổi từ dd17711 tới nay nên ngân hàng 3 vẫn khớp với bản này.
+- Mọi thao tác chuyển thẻ chỉ diễn ra trong bản sao tạm. Chưa có thẻ nào của chặng 3 được chuyển.
+- Công cụ sinh ngân hàng đọc trực tiếp commit dd17711 từ Git. Khi gộp PR 10 nên dùng merge commit như các PR trước, không dùng squash, để commit này còn trong lịch sử của `main`.
 
 ## Nội dung và âm thanh: ai đã soát
 
