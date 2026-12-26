@@ -12,6 +12,9 @@ const needs = t => {
   if (/……/.test(b) && !/[/+]/.test(b)) return { every: han(b.replace(/（.*?）/g, '')) };
   return /(名词|动词|代词|量词|副词|助词)$|^引出|^连接/.test(a || '') || (!a && /、/.test(b) && !/作.语/.test(b)) ? { some: [...han(b.replace(/（.*?）/g, '')), ...han(b.replace(/[（）]/g, ''))] } : {};
 };
+// Các từ mà một mục danh sách kể ra, để kiểm từng từ có nơi dạy. Mục gọi tên loại câu, loại cụm hay cách diễn đạt thì không phải danh sách từ.
+const listed = t => { const [, a, b] = t.match(/^(?:(.*?)：)?(.*)$/); return /短语|句$|作.语|表示法|[+]|……/.test(b) || (a ? !/词$|^引出|^连接/.test(a) : !/、|^.{1,3}$/.test(b)) ? [] : b.replace(/（.*?）/g, '').split(/[、/]/).map(w => w.replace(/[^\u4e00-\u9fff]/g, '')).filter(Boolean); };
+const taught = (kind, x) => flat(kind === 'np' ? [x.title, x.pattern, x.body, x.note, x.more, ...x.ex.map(e => e[0]), x.fix?.zh].join('|') : kind === 'pb' ? [x.title, ...x.rows.flatMap(r => [r.pattern, r.when, r.ex[0]])].join('|') : x.zh);
 // Mục ghi thành công thức có dấu + thì câu mẫu và đáp án câu luyện phải đủ từng thành phần, không chỉ có chữ của mục. Mẫu ghi tay, chỉ nhận từ vựng đang dùng trong các câu đó. Thêm bài tập cho mục công thức khác thì phải thêm mẫu.
 const NUM = '[一两三四五六七八九十]+[个本张条杯件位只家块]', FORM = {
   '1.41': /.(一下|[一两三]次)/, '1.54': /^.*(前|后|里|外|上|下|旁|东|西|南|北)(面|边)是./, '1.55': new RegExp(`(里|外|上|下|前|后|面|边|中间).*有${NUM}.`), '1.58': new RegExp(`^.+给(我们|我|你|他|妹妹|弟弟)${NUM}.`), '1.64': /(在|正在)(打|买|找|看|洗|开)./, '1.65': /(在|正在)(打|买|找|看|洗|开).+呢$/, '1.68': /第[一二三四五六七八九十]+[个本课天]?./,
@@ -26,10 +29,10 @@ const TO = '(出来|出去|过来|过去|回来|回去|进来|进去|起来|上�
 const audit = lessons => {
   const by = Object.fromEntries(lessons.map(l => [l.id, l])), all = lessons.flatMap(l => sentences(l).map(t => [l.id, t])), level = l => +by[l].level.slice(3), bad = [];
   const out = rows.map(r => {
-    const err = m => bad.push(`${id(r)}: ${m}`), st = r['tình trạng'], refs = r['giảng ở'].split(' ').filter(Boolean).map(x => {
+    const err = m => { bad.push(`${id(r)}: ${m}`); }, st = r['tình trạng'], refs = r['giảng ở'].split(' ').filter(Boolean).map(x => {
       const [, kind, lesson, what] = x.match(/^(np|pb|the):([a-z0-9-]+)\/(.+)$/) || [], l = by[lesson]; if (!l) return err(`không hiểu ${x}`);
       const hit = kind === 'np' ? l.grammar[what - 1] : kind === 'pb' ? (l.compare || [])[what - 1] : l.words.find(w => w.zh === what); if (!hit) return err(`không có ${x}`);
-      return { kind, lesson, level: level(lesson), name: kind === 'the' ? `thẻ ${what} “${hit.vi}”` : `${kind === 'np' ? 'phần giảng' : 'bảng'} “${hit.title}”` };
+      return { kind, lesson, level: level(lesson), text: taught(kind, hit), what, name: kind === 'the' ? `thẻ ${what} “${hit.vi}”` : `${kind === 'np' ? 'phần giảng' : 'bảng'} “${hit.title}”` };
     }).filter(Boolean);
     const drills = r['bài tập'].split(' ').filter(Boolean).map(x => { const [lesson, n] = x.split('/'), g = by[lesson]?.grammar[n - 1]; if (!g?.bt) return err(`không có bài tập ${x}`); return { lesson, level: level(lesson), title: g.title, zh: flat(g.bt.zh) }; }).filter(Boolean), { some, every } = needs(r['nội dung']);
     for (const d of drills) if ((some && !some.some(w => d.zh.includes(w))) || (every && !every.every(w => d.zh.includes(w)))) err(`bài tập “${d.zh}” của ${d.lesson} không có chữ nào của mục`);
@@ -41,6 +44,8 @@ const audit = lessons => {
     }
     if (/趋向补语\d?：.*(意义|引申)用法/.test(r['nội dung']) && r['câu mẫu']) { const form = SENSE[`${r['cấp']}.${r['mục']}`], t = flat(r['câu mẫu'].split(': ')[1] || ''); if (!form) err('mục về bổ ngữ xu hướng có câu mẫu mà chưa ghi mẫu nghĩa để kiểm'); else for (const x of [t, ...drills.map(d => d.zh)]) if (!form.test(x)) err(`“${x}” không đúng nghĩa của mục`); }
     if (drills.length && !refs.length) err('có bài tập mà không có chỗ giảng');
+    // Đã nhận là giảng đủ thì từng từ của danh sách phải có thẻ được dẫn, hoặc được nhắc trong phần giảng, bảng phân biệt được dẫn. Chỉ có mặt trong câu luyện thì chưa tính.
+    if (['da-giang', 'giang-muon'].includes(st)) for (const w of listed(r['nội dung'])) if (!refs.some(x => (x.kind === 'the' ? x.what === w : x.text.includes(w)))) err(`chưa dẫn nơi dạy ${w}`);
     if (!ST[st]) err(`tình trạng lạ ${st}`);
     if (['da-giang', 'giang-muon', 'chua-du'].includes(st) && !refs.length) err('thiếu chỗ giảng'); if (['moi-gap', 'chua-co'].includes(st) && refs.length) err('đã có chỗ giảng thì không thể ghi là mới gặp hoặc chưa có');
     const late = refs.some(x => x.level > +r['cấp']); if (st === 'da-giang' && late) err('có phần giảng ở cấp muộn hơn'); if (st === 'giang-muon' && !late) err('mọi phần giảng đều đúng cấp');
@@ -52,7 +57,7 @@ const audit = lessons => {
   });
   return { rows: out, bad };
 };
-module.exports = { audit, ST, FORM, SENSE };
+module.exports = { audit, ST, FORM, SENSE, listed };
 if (require.main === module) {
   for (const f of require('./content-files.js')) require(`../js/${f}.js`);
   const { rows: got, bad } = audit(globalThis.TT.LESSONS); if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
@@ -63,7 +68,7 @@ if (require.main === module) {
     'Hai chỗ cần biết khi đọc file gốc. HSK 1 mục 63: trang in 385 gọi 了2 là 动态助词, trong khi trang in 383 xếp 了2 vào 语气助词. Bảng giữ nguyên chữ của từng trang. HSK 3 mục 6: bản chép cộng đồng thừa 打开 và 看见, file gốc không có.', '',
     'Tình trạng do AI đọc từng phần giảng và từng câu rồi ghi. Chưa có giáo viên xem lại. Đề cương đánh số các cách dùng của cùng một chữ (呢1, 呢2, 呢3) mà không kèm ví dụ, nên các mục đó xét theo cách hiểu thông thường.', '',
     '- **Đã giảng**: mọi phần của mục có lời giảng và câu mẫu, ở đúng cấp hoặc sớm hơn.', '- **Giảng muộn**: đủ lời giảng, nhưng ít nhất một phần nằm ở cấp cao hơn đề cương.', '- **Giảng chưa đủ**: có lời giảng cho một phần. Ghi chú nói rõ còn thiếu gì.', '- **Mới gặp**: có câu mẫu, chưa có lời giảng.', '- **Chưa có**: không có lời giảng lẫn câu mẫu.', '',
-    `Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng. Mục ghi thành công thức (có dấu +) mà có bài tập thì cả câu mẫu lẫn đáp án phải đủ từng thành phần của công thức. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của ${LESSONS} bài giao tiếp và phải không thấy.`, '',
+    `Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng, từng từ của mục danh sách từ có thẻ hoặc phần giảng được dẫn. Mục ghi thành công thức (có dấu +) mà có bài tập thì cả câu mẫu lẫn đáp án phải đủ từng thành phần của công thức. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của ${LESSONS} bài giao tiếp và phải không thấy.`, '',
     `| Cấp | Số mục | ${K.map(k => ST[k]).join(' | ')} |`, `| --- | --- | ${K.map(() => '---').join(' | ')} |`, ...[1, 2, 3].map(v => `| HSK ${v} | ${n(v)} | ${K.map(k => n(v, k)).join(' | ')} |`), `| Cộng | ${n()} | ${K.map(k => n(0, k)).join(' | ')} |`, '',
     'Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mục đó, do người ghi bảng chọn cho từng mục. Phần giảng có câu luyện nhưng câu ấy luyện điểm khác thì ghi “Chưa có bài tập riêng”. Mục gồm nhiều từ có thể mới luyện một vài từ. Bài tập không được nằm ở cấp cao hơn mục, trừ mục có chỗ giảng ở cấp cao hơn. “Câu hỏi về từ” nghĩa là chỉ có câu hỏi nghĩa và mặt chữ của thẻ.',
     ...[1, 2, 3].flatMap(v => ['', `## HSK ${v}`, '', '| Mục | Nội dung | Tình trạng | Giảng ở | Câu mẫu | Bài tập | Ghi chú |', '| --- | --- | --- | --- | --- | --- | --- |', ...got.filter(r => +r['cấp'] === v).map(r => `| ${[r['mục'], r['nội dung'], ST[r.st], where(r), r['câu mẫu'], practice(r), r['ghi chú']].map(cell).join(' | ')} |`)]), ''];

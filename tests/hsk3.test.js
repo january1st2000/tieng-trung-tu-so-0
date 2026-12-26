@@ -106,6 +106,16 @@ test('ngữ pháp: đủ 244 mục, mỗi mục có bằng chứng thật, báo 
   const T = world(); T.LESSONS.find(l => l.id === 'hsk3-23').compare = []; assert.ok(audit(T.LESSONS).bad.some(b => /HSK 2 mục 24/.test(b)));
   const T2 = world(); T2.LESSONS.find(l => l.id === 'bai-1').dialog.lines[0][1] = '我 想 点 菜 什么的。'; assert.ok(audit(T2.LESSONS).bad.some(b => /HSK 2 mục 41/.test(b)));
 });
+test('ngữ pháp: từng từ của mục danh sách phải dẫn tới nơi dạy từ đó; bỏ 您 ở mục 9 hoặc 四, 七, 八 ở mục 11 thì công cụ báo', () => {
+  const { audit, listed } = require('../tools/build-grammar.js'), g = audit(TT.LESSONS).rows, at = n => g.find(r => +r['cấp'] === 1 && +r['mục'] === n), cards = n => at(n).refs.filter(x => x.kind === 'the').map(x => `${x.lesson}/${x.what}`);
+  assert.ok(cards(9).includes('bai-1/您')); for (const w of ['四', '七', '八']) assert.ok(cards(11).includes('bai-4/' + w), w);
+  // Đáp án viết tay theo trang in của đề cương.
+  assert.deepEqual(listed(at(9)['nội dung']), '我 你 您 他 她 我们 你们 他们 她们 它 它们 大家'.split(' ')); assert.deepEqual(listed(at(11)['nội dung']), '一 二 两 三 四 五 六 七 八 九 零 十 百 半 千'.split(' ')); assert.deepEqual(listed(at(15)['nội dung']), '非常 很 太 真 有点儿'.split(' ')); assert.deepEqual([31, 46, 58, 62, 70].flatMap(n => listed(at(n)['nội dung'])), []);
+  const doc = read('docs/hsk-3-0/DOI_CHIEU_NGU_PHAP.md').split('\n'); assert.ok(doc.find(l => l.startsWith('| 9 | 人称代词')).includes('bai-1: thẻ 您')); assert.ok(doc.find(l => l.startsWith('| 11 | 一、二/两')).includes('bai-4: thẻ 七'));
+  const Module = require('module'), file = path.join(ROOT, 'tools/build-grammar.js'), real = fs.readFileSync, m = new Module(file); m.filename = file; m.paths = module.paths;
+  try { fs.readFileSync = (f, ...a) => (String(f).endsWith('grammar.tsv') ? String(real(f, ...a)).replace(/ the:bai-1\/您| the:bai-4\/[四七八]/g, '') : real(f, ...a)); m._compile(real(file, 'utf8'), file); } finally { fs.readFileSync = real; }
+  assert.deepEqual(m.exports.audit(world().LESSONS).bad, ['HSK 1 mục 9: chưa dẫn nơi dạy 您', 'HSK 1 mục 11: chưa dẫn nơi dạy 四', 'HSK 1 mục 11: chưa dẫn nơi dạy 七', 'HSK 1 mục 11: chưa dẫn nơi dạy 八']);
+});
 test('ngữ pháp: bài luyện không nằm ở cấp cao hơn mục; trả bảng ghi tay về như 4ed044c thì công cụ báo đúng năm mục HSK 1', () => {
   const { audit } = require('../tools/build-grammar.js'), level = Object.fromEntries(TT.LESSONS.map(l => [l.id, +l.level[3]]));
   for (const r of audit(TT.LESSONS).rows) if (r.st === 'da-giang') for (const d of r.drills) assert.ok(level[d.lesson] <= +r['cấp'], `HSK ${r['cấp']} mục ${r['mục']}: ${d.lesson}`);
