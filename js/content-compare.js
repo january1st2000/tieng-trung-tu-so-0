@@ -128,7 +128,7 @@ TT.addCompare({
   'hsk2-23': [
     ['这么, 那么, 这样, 那样',
       ['这么 + tính từ', '你 今天 怎么 这么 忙？', 'Sao hôm nay bạn bận thế?', 'Mức độ, ngay lúc này, ngay ở đây.'],
-      ['那么 + tính từ', '昨天 没有 今天 那么 热。', 'Hôm qua không nóng bằng hôm nay.', 'Mức độ, so với mốc khác.'],
+      ['那么 + tính từ', '今天 没有 昨天 那么 热。', 'Hôm nay không nóng bằng hôm qua.', 'Mức độ, so với mốc khác.'],
       ['那么 đầu câu', '那么， 我们 走 吧。', 'Vậy thì mình đi thôi.', 'Nối ý, giống 那.'],
       ['这样 + động từ', '她 每 天 都 这样 做。', 'Ngày nào cô ấy cũng làm như thế này.', 'Cách làm, không phải mức độ.'],
       ['那样 + động từ', '我 小时候 不 那样 说话。', 'Hồi bé tôi không nói chuyện như thế.', 'Cách làm ở xa hoặc đã nhắc tới.']],

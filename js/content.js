@@ -665,7 +665,7 @@
       if (next && x === '过' && /^(生日|新年)$/.test(TT.bare(ts[i + 1]))) return 'guò'; // 过生日: động từ, không phải 过 đọc nhẹ sau động từ
       if (next && x === '一') return toneOf(next.py) === 4 ? 'yí' : 'yì';
       // 里, 上 đứng sau danh từ (家里, 桌子上) hoặc sau động từ (关上) thì đọc nhẹ; 上 đứng trước danh từ (上个月, 上大学) thì giữ thanh 4.
-      if (i && ts[i - 1] === TT.bare(ts[i - 1]) && (x === '里' || (x === '上' && (!next || /^(有|写|的)$/.test(TT.bare(ts[i + 1])))))) return x === '里' ? 'li' : 'shang';
+      if (i && ts[i - 1] === TT.bare(ts[i - 1]) && (x === '里' || (x === '上' && (!next || /^(有|写|的)$/.test(TT.bare(ts[i + 1])) || (ts[i + 1] === '坐' && ts[i + 2] === '着'))))) return x === '里' ? 'li' : 'shang';
       if (i && x === '边' && /^[东西南北]$/.test(ts[i - 1])) return 'bian'; // 东边 đọc nhẹ, 这边 và 边 đứng riêng đọc rõ thanh 1
       return g.py.replace(/ /g, '');
     }).join(' ');

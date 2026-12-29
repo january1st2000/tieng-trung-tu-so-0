@@ -423,6 +423,17 @@ test('đang học dở bản trước chặng 3 rồi mở bản mới: không m
     const v = live.progress(T.state, day).levels.find(x => x.id === 'hsk2'); assert.deepEqual([v.done, v.all], [Math.min(Math.max(n - 22, 0), 17), 24]);
   }
 });
+test('21 bài có từ chuyển đi: phiên dở, lịch ôn, ghi chú của bản cũ qua sao lưu, nhập thay, nhập gộp hai lần và hoàn tác đều còn nguyên', () => {
+  const day = '2026-12-26', homes = [...new Set(MOVES3.filter(m => m.kind === 'chuyen').map(m => m.from))], up = [...new Set(MOVES3.filter(m => m.kind === 'chuyen').map(m => m.zh))]; assert.equal(homes.length, 21);
+  const a = store(before3); a.update(s => { for (const l of before3.LESSONS) { if (!homes.includes(l.id) || homes.indexOf(l.id) % 2) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; } l.words.forEach((w, i) => { s.cards[w.zh] = { level: i % 5, due: `2026-12-${20 + i % 9}` }; }); } for (const zh of up) s.notes[zh] = 'ghi chú ' + zh; s.fav = up.slice(0, 9); });
+  // Mỗi bài một phiên thẻ và một phiên nghe chép đang ở câu 3, có câu trả lời và chữ đang gõ.
+  for (const id of homes) { const l = before3.LESSONS.find(x => x.id === id), the = before3.run.create(id + '/the', before3.runCv(id + '/the'), l.words.map(w => w.zh)); the.i = 2; the.ans[0] = { ok: true }; the.ans[1] = { ok: false }; assert.ok(a.runs.save(the)); const k = id + '/chep/han', c = before3.run.create(k, before3.runCv(k, 'han'), copy(before3.makeDictation(l, 'han').map(before3.packQuestion)), { pad: { typed: '我们', tray: [], picks: [], hint: 0, tried: false } }); c.i = 2; assert.ok(a.runs.save(c)); }
+  a.runs.flush?.(); const text = JSON.stringify(a.pack()), was = copy(a.state), runs = Object.fromEntries(Object.entries(a.m).filter(([k]) => k.startsWith(RUN))); assert.equal(Object.keys(runs).length, 42);
+  const intact = (st, name) => { for (const f of ['cards', 'done', 'tests', 'notes', 'fav']) same(st.state[f], was[f], `${name}: ${f}`); for (const k in runs) same(JSON.parse(st.m[k]), JSON.parse(runs[k]), `${name}: ${k}`); same(live.dueIds(st.state, '2026-12-27').sort(), before3.dueIds(was, '2026-12-27').sort(), name); };
+  const open = store(live, copy(a.m)); intact(open, 'mở thẳng'); for (const id of homes) for (const k of ['/the', '/chep/han']) assert.equal(open.runs.load(id + k)?.i, 2, id + k);
+  const thay = store(live); thay.update(s => { s.notes['你'] = 'của máy này'; }); const data = thay.check(text).data; assert.ok(thay.restore(copy(data), 'thay').ok); intact(thay, 'nhập thay'); assert.ok(thay.undo().ok); same(thay.state.notes, { 你: 'của máy này' });
+  const gop = store(live); for (let n = 1; n <= 2; n++) { assert.ok(gop.restore(gop.check(text).data, 'gop').ok); intact(gop, `nhập gộp lần ${n}`); }
+});
 test('mã bài sinh theo thứ tự: thêm bài ở cuối cấp thì mã cũ giữ nguyên, chèn vào giữa thì mọi mã phía sau bị lệch', () => {
   const ids = require('./fixtures/lesson-ids.json'); assert.deepEqual(copy([...live.INTRO, ...live.LESSONS].filter(l => ids[l.id]).map(l => [l.id, l.title])), Object.entries(ids), '63 mã bài cũ phải còn nguyên, đúng bài'); assert.equal(Object.keys(ids).length, 63);
   const one = () => ({ title: 'Bài thử', scene: '', words: [], lines: [], grammar: [] }), T = world(T => T.addLevel('hsk1', [], [one(), one()])); // xuất phát từ bản 63 bài
