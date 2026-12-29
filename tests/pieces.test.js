@@ -115,3 +115,37 @@ test('Hết chỗ khi ghi mảnh hoặc khôi phục, giữ nguyên bản trên 
   d.setItem = set; assert.ok(a.save()); assert.ok(a.undo().ok);
   assert.equal(a.state.done['bai-1'], T.today()); same(a.state.pieces, {});
 });
+
+test('Tab cũ không đổi bản nháp mới, không chấm nhầm cùng chỉ số sau khi thay dữ liệu', () => {
+  const d = storage(), a = T.createStore(d), b = T.createStore(d);
+  let id;
+  a.update(s => { id = T.startPieces(s, 0); });
+  const r = copy(a.state.pieces[id]);
+  b.update(s => assert.ok(T.pickPiece(s, id, 0, r.options[1], true, r)));
+  for (const draft of [true, false]) a.update(s => assert.equal(T.pickPiece(s, id, 0, r.options[0], draft, r), false));
+  const fresh = copy(a.state.pieces[id]);
+  assert.equal(fresh.draft, r.options[1]); assert.equal(fresh.picks, '');
+  const changed = copy(b.pack()); changed.state.pieces[id].options = [...r.options].reverse().join('');
+  assert.ok(b.restore(changed, 'thay').ok);
+  a.update(s => assert.equal(T.pickPiece(s, id, 0, fresh.draft, false, fresh), false));
+  assert.equal(P.stats(a.state)[0].total, 0);
+});
+
+test('左边 đọc nhẹ, tiếp tục lượt cũ không đảo thống kê lần cuối của chữ khác', () => {
+  assert.equal(P.items.边.py, 'zuǒ bian');
+  assert.equal(P.items.边.py.replace(' ', ''), T.GLOSS.左边.py);
+  const a = T.createStore(storage()), s = a.state;
+  const id = T.startPieces(s, 0), r = s.pieces[id], c = r.order[0];
+  T.pickPiece(s, id, 0, [...r.options].find(k => k !== answers[c]));
+  const retry = T.startPieces(s, 0, c);
+  T.pickPiece(s, retry, 0, answers[c]);
+  r.at = r.times[0] = 10; s.pieces[retry].at = s.pieces[retry].times[0] = 20;
+  T.pickPiece(s, id, 1, answers[r.order[1]]);
+  const file = a.pack(), parsed = a.check(JSON.stringify(file));
+  assert.equal(parsed.info.lost, 0);
+  const g = P.stats(parsed.data.state)[0];
+  same([g.last[c], g.right, g.total, g.counts[c]], [true, 2, 3, { right: 1, total: 2 }]);
+  const raw = file.state.pieces[id];
+  for (const times of [[1], [2, 1], ['x', 1], [0, r.at + 1]]) assert.equal(P.valid({ ...raw, times }), false);
+  delete raw.times; assert.ok(P.valid(raw), 'đọc lượt cũ chưa ghi mốc từng câu');
+});

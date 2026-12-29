@@ -15,7 +15,9 @@ Dùng cột lịch thử sau đổi để xếp 24 nhóm luyện, mỗi nhóm 4 
 
 ## Dữ liệu và khả năng quay lại
 
-Trước sửa, gọi `TT.wrote` lần lượt với 100 chữ chỉ có 76 mục từ ghi nhận. 24 chữ thiếu thẻ đơn là **爸 打 儿 哥 工 汉 姐 今 可 妈 么 什 生 时 同 文 午 习 现 以 语 中 子 作**. Trong đó 打 và 生 đã có mục tra nghĩa.
+Trên chặng 3 tại c51931f có **78 chữ có thẻ và 22 chữ chưa có thẻ**. 打 có thẻ ở hsk2-22 và 时 ở hsk2-23. Các chữ chưa có thẻ là **爸 儿 哥 工 汉 姐 今 可 妈 么 什 生 同 文 午 习 现 以 语 中 子 作**. Cả 100 chữ lưu lượt độc lập. Chỉ 78 chữ cập nhật thống kê thẻ. Không tạo thẻ giả, không hồi tố lượt cũ. Trong 左边, 边 đọc nhẹ, hiển thị tách tiếng zuǒ bian theo mục từ zuǒbian.
+
+Trên nền chặng 2 trước sửa, gọi `TT.wrote` lần lượt với 100 chữ chỉ có 76 mục từ ghi nhận. 24 chữ thiếu thẻ đơn là **爸 打 儿 哥 工 汉 姐 今 可 妈 么 什 生 时 同 文 午 习 现 以 语 中 子 作**. Trong đó 打 và 生 đã có mục tra nghĩa.
 
 Mỗi lượt trong `state.writing` có mã riêng, chữ, ngày, thời điểm, cách luyện, số lần thử, mẫu, âm, vị trí và kết quả tương ứng. Trình duyệt lưu ở `tieng-trung-viet-chu`. Không lưu hình vẽ hay chuỗi gõ. Không tạo thẻ, ghi chú, lịch ôn từ hoặc điểm thi. Hộp nét của thẻ đơn vẫn ghi thống kê cũ. Với từ ghép, chỉ ghi lượt luyện cho chữ đang chọn nếu chữ thuộc danh mục. Lịch sử từ trước đây giữ nguyên, không tự quy đổi sang lượt luyện chữ. Những lượt bị bỏ qua trước đây không có dữ liệu để phục hồi.
 
