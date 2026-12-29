@@ -156,8 +156,8 @@ function grammar(T, md, report) {
   });
   return stats;
 }
-function compare(old,T,report,seeds=100,stage2=false) {
-  checkCards(old,T,report,stage2);
+function compare(old,T,report,seeds=100,stage=false) {
+  checkCards(old,T,report,stage);
   const snapshots = !!T.mock.record || !!T.BANKS;
   const same = (a,b)=>JSON.stringify(a)===JSON.stringify(b);
   return ['hsk1','hsk2','hsk3'].map(level => {
@@ -205,7 +205,7 @@ function audio(T, report, quality) {
 }
 if (require.main === module) {
   const {values: opts} = require('node:util').parseArgs({options:{
-    stage2:{type:'boolean'}, simulate:{type:'boolean'}, baseline:{type:'string'}, quality:{type:'string'}, json:{type:'boolean'}, strict:{type:'boolean'}
+    stage2:{type:'boolean'}, stage3:{type:'boolean'}, simulate:{type:'boolean'}, baseline:{type:'string'}, quality:{type:'string'}, json:{type:'boolean'}, strict:{type:'boolean'}
   }});
   const issues = [], report = (severity,code,...data)=>issues.push({severity,code,data});
   const T = load(), stats = audit(T,report);
@@ -217,16 +217,17 @@ if (require.main === module) {
   stats.audio = audio(T,report,opts.quality);
   const py = spawnSync(process.execPath,['--test','--test-name-pattern=pinyin','tests/content.test.js'],{cwd:root,encoding:'utf8'});
   if (py.status !== 0 || !py.stdout.includes('pinyin khớp')) report('error','pinyin',py.stderr || py.stdout || String(py.error));
-  if ((opts.stage2 || opts.simulate) && (!opts.baseline || (opts.stage2 && opts.simulate)))
-    throw Error('Chọn một trong --stage2 hoặc --simulate kèm --baseline');
+  const modes = [opts.stage2,opts.stage3,opts.simulate].filter(Boolean);
+  if (modes.length>1 || (modes.length && !opts.baseline))
+    throw Error('Chọn một trong --stage2, --stage3 hoặc --simulate kèm --baseline');
   if (opts.baseline) {
     const old = load(path.resolve(opts.baseline));
     if (opts.simulate) stats.plan = require('./moves').checkPlan(old,
       JSON.parse(read('tools/hsk3/plan-2.json')),read('tools/hsk3/words.tsv'),report,
       fs.existsSync(path.join(root,'tools/hsk3/moves-2.tsv')) ? read('tools/hsk3/moves-2.tsv') : null);
     const target = opts.simulate ? load(root,simulate) : T;
-    stats.scenario = opts.simulate ? 'simulate-61' : opts.stage2 ? 'stage2' : 'strict';
-    stats.mock = compare(old,target,report,100,opts.simulate || opts.stage2);
+    stats.scenario = opts.simulate ? 'simulate-61' : opts.stage3 ? 'stage3' : opts.stage2 ? 'stage2' : 'strict';
+    stats.mock = compare(old,target,report,100,opts.stage3 ? 3 : opts.simulate || opts.stage2);
     stats.profileCards = checkProfile(old,target,report);
     stats.scores = target.mock.record ? checkScores(old,target,report) : 'chưa có ngăn điểm riêng';
   } else stats.mock = 'chưa kiểm tra';

@@ -5,11 +5,11 @@ Dùng một thư mục riêng cho mỗi bản phát hành. Lặp lệnh trong RE
 | Chặng | Điều kiện chạy tự động | Phải rà riêng trước khi ký |
 |---|---|---|
 | 2 | Dùng --stage 2 với d87b444. Đủ mã cũ, đúng 61 đích, 76 thẻ mới, 28 thẻ bù, 只 zhī ở bài 15 qua lời giảng. 300 từ, 70 mục đúng cấp | Xác nhận đích đã duyệt, đủ nghĩa, mỗi câu luyện đúng cấu trúc, miễn tập phải có lý do. Đọc trọn các bài mới và kiểm âm thanh từng câu |
-| 3 | Dùng --stage 3 với chặng 2. Giữ cấp 1, thêm đủ 500 từ cộng dồn và 78 mục cấp 2 | Chốt riêng danh sách chuyển đã duyệt trước khi cho phép đổi bài. So 100 chữ với bản gốc, nét, bài luyện, hai dạng viết, đáp án thay thế và lời giải thích chấm |
+| 3 | Dùng --stage 3 với chặng 2 hoặc d87b444. Đúng 30 hoặc 91 thẻ chuyển. Giữ cấp 1, đủ 500 từ cộng dồn, 78 mục cấp 2 và đúng 78/22 chữ có thẻ hoặc chưa có thẻ. | So 100 chữ với bản gốc, nét, bài luyện, hai dạng viết, đáp án thay thế và lời giải thích chấm |
 | 4 | Dùng --stage 4 với chặng 3. Đủ 1.000 từ, thêm 96 mục ngữ pháp cấp 3 | Kiểm riêng từng đợt, cộng dồn 250 chữ gồm 16 chữ chưa có trên thẻ. Mỗi ký tự cần lộ trình viết và kiểm bằng mắt |
 | 5 | Dùng --stage 5. So số câu, tổng thời gian gồm soát và điểm tối đa theo kế hoạch | Kiểm đề mẫu chính thức, ngưỡng đỗ và nhãn phiên bản đề. Kiểm thi nói HSK 3 hoặc thông báo chưa có. Chạy lại xếp cấp ở các giá trị biên |
 
-Công cụ hiện giữ chặt vị trí thẻ nếu chưa có danh sách chuyển được duyệt. Khi mở chặng 3 hoặc 4, bổ sung tập ngoại lệ đã duyệt và ca âm trước, giữ báo lỗi khi chuyển ngoài danh sách. Mốc đếm 165, 310, 626 và 79, 38, 55, 21, 51 chỉ áp dụng chặng 1. Các bộ script của ứng dụng có số cũ cố định cũng cần được chủ ứng dụng đánh giá trước khi đổi. Không sửa mốc để hợp thức hóa kết quả.
+Công cụ hiện giữ chặt vị trí thẻ nếu chưa có danh sách chuyển được duyệt. Chặng 3 dùng moves-3.tsv đã chốt. Khi mở chặng 4, bổ sung tập ngoại lệ đã duyệt và ca âm trước, giữ báo lỗi khi chuyển ngoài danh sách. Mốc đếm 165, 310, 626 và 79, 38, 55, 21, 51 chỉ áp dụng chặng 1. Các bộ script của ứng dụng có số cũ cố định cũng cần được chủ ứng dụng đánh giá trước khi đổi. Không sửa mốc để hợp thức hóa kết quả.
 
 ## Kịch bản đang tạm giữ
 

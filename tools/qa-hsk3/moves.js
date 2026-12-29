@@ -1,15 +1,19 @@
 'use strict';
 // Mốc d87b444 và phân bổ đề xuất a263b85. Không suy ra ngoại lệ từ bản đang kiểm.
 const fs = require('node:fs'), path = require('node:path');
-const moves = fs.readFileSync(path.join(__dirname,'moves-2.tsv'),'utf8').trimEnd()
+const readMoves = stage => fs.readFileSync(path.join(__dirname,'moves-'+stage+'.tsv'),'utf8').trimEnd()
   .split(/\r?\n/).slice(1).map(line=>{
     const [zh,py,vi,from,to] = line.split('\t');
     return {zh,py,vi,from,to};
   });
+// Chặng 3 chốt theo thẻ gốc 50f9bb9. 花1, 花2 chung một thẻ 花. 站1 là 站.
+const moves = readMoves(2), moves3 = readMoves(3);
 const same = (a,b)=>a.zh===b.zh && a.py===b.py && a.vi===b.vi;
-function checkCards(old,T,report,stage2=false) {
+function checkCards(old,T,report,stage=false) {
   const byId = new Map([...T.INTRO,...T.LESSONS].map(l=>[l.id,l]));
-  const expected = new Map((stage2 ? moves : []).map(m=>[m.zh,m]));
+  const done2 = old.LESSONS.some(l=>l.id==='bai-13');
+  const planned = stage===3 ? [...(done2 ? [] : moves), ...moves3] : stage ? moves : [];
+  const expected = new Map(planned.map(m=>[m.zh,m]));
   for (const l of [...old.INTRO,...old.LESSONS]) {
     if (!byId.has(l.id)) report('error','lesson-removed',l.id);
     for (const w of l.words || []) {
@@ -48,7 +52,7 @@ function simulate(T) {
   }
   T.LESSONS.splice(T.LESSONS.indexOf(base)+1,0,...fresh);
 }
-module.exports = {moves,checkCards,simulate};
+module.exports = {moves,moves3,checkCards,simulate};
 
 // Kiểm cấu trúc bản đề xuất trước khi mô phỏng. Không dùng danh sách này để cho phép chuyển thẻ.
 function checkPlan(old,plan,tsv,report,detail) {

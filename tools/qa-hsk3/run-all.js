@@ -90,7 +90,8 @@ if(wants('A','UNIT')){
   if(stage===1)suite('A/qa',['--test',qa('audit.test.js'),qa('run-all.test.js')]);
   suite('A/data',['--test',qa('data.test.js')]);
   const run=flags=>suite('A/'+(flags[0]||'baseline'),[qa('audit.js'),'--baseline',base,'--json',...flags],{custom:true});
-  run(stage===2?['--stage2']:[]);
+  if(stage===3)suite('A/stage3-checker',['--test',qa('stage3.test.js')]);
+  run(stage===3?['--stage3']:stage===2?['--stage2']:[]);
   if(o.simulate)run(['--simulate']);
 }
 if(wants('A','QUOTA'))for(const engine of browsers){

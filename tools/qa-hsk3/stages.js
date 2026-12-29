@@ -9,6 +9,14 @@ function metrics(T){
     explanations:gs.length,drills:gs.filter(g=>g.bt).length,
     questions:T.LESSONS.flatMap(l=>[...l.skills.hq,...l.skills.rq]).length,coverage:T.HSK3};
 }
+// 100 chữ theo thứ tự bảng viết tay HSK 2, trang in 374. Không dùng GLOSS thay cho thẻ đơn.
+function handwriting(words,fail){
+  const chars='爱八爸百半比边不茶打大地的点对多儿二分哥个工口国过还汉好和很后会几家间叫姐今男九可来了两六妈吗么没们名那你年七去人日三少上什生十时是书说四岁他她天同为文我五午习下小现写学要也一以有语月在长这中子女字作';
+  const missing=[...chars].filter(c=>!words.has(c)).join('');
+  if(new Set(chars).size!==100||missing!=='爸儿哥工汉姐今可妈么什生同文午习现以语中子作')
+    fail('handwriting-cards',missing);
+  return {cards:chars.length-missing.length,independent:missing.length,missing};
+}
 function stages(base,target,stage){
   const before=load(base),T=load(target),issues=[],manual=[];
   const fail=(code,...data)=>issues.push({code,data});
@@ -54,9 +62,10 @@ function stages(base,target,stage){
     }
     manual.push('So đề mẫu, ngưỡng đạt 120/180/180, nhãn điểm cũ, thi nói HSK 3 và xếp cấp.');
   }
-  return {stage,before:metrics(before),after:metrics(T),levels,issues,manual};
+  const writing=stage===3?handwriting(words,fail):undefined;
+  return {stage,writing,before:metrics(before),after:metrics(T),levels,issues,manual};
 }
-module.exports={stages};
+module.exports={stages,handwriting};
 if(require.main===module){
   const r=stages(process.env.HSK_BASELINE,process.env.HSK_TARGET,Number(process.env.HSK_STAGE||1));
   console.log(JSON.stringify(r));if(r.issues.length)process.exitCode=1;

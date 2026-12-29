@@ -94,3 +94,12 @@ Tiếp nối QA 28de4c4. Xem [STAGE2.md](STAGE2.md) cho các mốc, lỗi và k�
 ## Kiểm lại PR 10 tại dd17711 • 25/12/2026
 
 So với a513e26 chỉ khác báo cáo CHANG_2.md. Mở [STAGE2.md](STAGE2.md) để phân biệt lần chạy đầu và các lần chạy riêng. Cả hai mốc cũ đạt 22/22 ca dữ liệu sau khi thêm đề 554. Bài 13 và 22 đạt 33/33 phép chấm. Đã sửa 13/15 phát hiện trước, còn thiếu dẫn chứng 您 và 七. WebKit trượt điều hướng nhanh, thiếu MediaRecorder. Phép thử chặng 3 độc lập tái hiện rủi ro khi lưu ngân hàng PR mà không khóa phiên bản thuật toán sinh đề. Chưa đề nghị nghiệm thu toàn bộ.
+
+## Chặng 3 • 29/12/2026
+
+- Bật --stage3 trong audit khi run-all nhận --stage 3. Đóng băng 30 thẻ từ bản 50f9bb9, đối chiếu 31 dòng chuyển trong c51931f, gộp hai nghĩa 花. Thử sai đích, thiếu, trùng, đổi âm và chạy khi không bật ngoại lệ.
+- Quy tắc 2#62 nhận 妹妹比我小三岁 và 他比我大两岁, vẫn từ chối thiếu vế hoặc thiếu lượng tuổi.
+- Chạy UNIT,B với đích c51931f từ 50f9bb9 và d87b444, mỗi lượt đạt 272/272, không bỏ qua. Hai lượt dùng chung các bộ kiểm thử ứng dụng. Sau đó thêm kiểm tra 78/22 và chạy riêng C/stages trên cả hai mốc, không có lỗi. Phép thử đổi 时 lấy 生 giữ nguyên số lượng vẫn phát hiện sai.
+- Tự kiểm công cụ đạt 21 ca audit, run-all và stage3. Hai ca stage2 cần đặt HSK_TARGET về 50f9bb9 vì nền nhánh QA thiếu grammar.tsv. Cả hai đạt khi dùng đúng nền.
+- Chưa nghiệm thu nội dung thủ công, phát âm, bàn phím trên máy thật hoặc thi thử theo cấu trúc mới.
+- Trên nhánh sửa dữ liệu 61faa15 chạy lại nhóm UNIT,B từ 50f9bb9 đạt 281/281, gồm phép kiểm mới và tám ca lưu trữ. Nhóm QUOTA từ d87b444 đạt 54/54, mỗi trình duyệt 18 ca trên Chromium, Firefox và WebKit. Không cộng số ca chạy lặp thành số tình huống khác nhau.
