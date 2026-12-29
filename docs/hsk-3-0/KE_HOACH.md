@@ -1,6 +1,6 @@
 # Kế hoạch chuyển HSK 1 đến 3 sang chuẩn HSK 3.0
 
-Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 và 1.1 đã lên trang. Chặng 2 (HSK 1) đã lên trang ngày 26/12/2026. Chặng 3 (HSK 2) đã soạn xong trên nhánh `claude/hsk-3-0-chang-3`, chờ Codex nghiệm thu, chưa lên trang.** Số liệu xét từng nghĩa và từng cách đọc. Việc đã làm: `CHANG_1_1.md`, `CHANG_2.md`, `CHANG_3.md`.
+Ngày 25/12/2026. **Trạng thái: chủ dự án đã duyệt cách A, năm chặng, và tạm giữ PR 4, PR 7. Chặng 1 và 1.1 đã lên trang. Chặng 2 (HSK 1) đã lên trang ngày 26/12/2026. Chặng 3 (HSK 2) đã soạn xong trên nhánh `claude/hsk-3-0-chang-3`, chờ Codex nghiệm thu, chưa lên trang.** Số liệu xét từng nghĩa và từng cách đọc. Việc đã làm: `CHANG_1_1.md`, `CHANG_2.md`, `CHANG_3.md`. Việc sắp tới: `KE_HOACH_CHANG_4.md`, chờ duyệt.
 
 ## Mục tiêu
 Học hết HSK 1, 2, 3 trên trang thì gặp đủ 300, 500, 1.000 từ của đề cương mới, học đủ ngữ pháp ba cấp, và thi thử đúng cấu trúc đề mới. Người đang học không mất tiến độ. Chưa mở sang HSK 4 đến 6.
@@ -71,7 +71,7 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 | **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (đã lên trang) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
 | **2. HSK 1** (đã lên trang 26/12/2026) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
 | **3. HSK 2 và viết chữ** (từ và ngữ pháp đã soạn, chờ nghiệm thu; phần viết 100 chữ do Codex làm riêng, chưa có) | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
-| **4. HSK 3** | Thêm 229 từ, khoảng 19 bài, chia hai đợt. Luyện viết thêm 150 chữ, trong đó 16 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
+| **4. HSK 3** (đã có [kế hoạch chi tiết](KE_HOACH_CHANG_4.md), chờ duyệt, chưa soạn) | Thêm 222 mục từ (217 thẻ mới, 5 nghĩa trên thẻ đã có) và 72 mục ngữ pháp, 19 bài, chia hai đợt. Luyện viết thêm 150 chữ do Codex làm riêng, trong đó 15 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
 | **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
 Chặng 1 làm trước vì nhỏ, và người học cần biết ngay trang đang theo chuẩn nào. Sau chặng 2 là lúc nên cho vài người học thật dùng thử rồi mới làm tiếp.
