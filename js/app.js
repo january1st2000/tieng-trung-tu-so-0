@@ -396,7 +396,7 @@
     watch: () => { writer.cancelQuiz(); writer.showCharacter(); writer.animateCharacter(); },
     write,
     close: b => b.closest('dialog').close(),
-    pinyin: () => { store.state.pinyin = !store.state.pinyin; store.save(); badge(); document.querySelectorAll('[data-act=pinyin]').forEach(b => b.setAttribute('aria-pressed', store.state.pinyin)); },
+    pinyin: () => { store.update(s => { s.pinyin = !s.pinyin; }); badge(); document.querySelectorAll('[data-act=pinyin]').forEach(b => b.setAttribute('aria-pressed', store.state.pinyin)); },
     vi: b => { showVi = !showVi; b.setAttribute('aria-pressed', showVi); $('.talk').classList.toggle('no-vi', !showVi); },
     step: b => { if (b.closest('.fwd')) touch(TT.route(location.hash).lesson); // bấm “Tiếp tục” là chủ động học
       step = +b.dataset.i; inCards = false; if (step !== 3) setPath(TT.PARTS[step]); go(true); toPart(); }, // phần 4 kỹ năng tự ghi đường dẫn
@@ -459,7 +459,7 @@
   // Một lần ghi gồm nhiều ngăn, tin báo tới lần lượt, nên đợi tới đủ rồi mới đọc.
   let news;
   const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
-  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
+  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN, TT.MOCK].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
   addEventListener('pagehide', () => { flush(); playing++; TT.audio.stop(); skills.stop(); }); // rời trang thì tắt tiếng và trả micro
   addEventListener('online', () => { noSound = false; });
   go();
