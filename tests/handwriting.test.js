@@ -5,7 +5,9 @@ const T = world(), day = '2026-12-26', copy = x => JSON.parse(JSON.stringify(x))
 const same = (x, y) => assert.deepEqual(copy(x), copy(y));
 // Đề cương trang in 374, thứ tự gốc của stage-3-planning/chu-viet.tsv.
 const chars = '爱八爸百半比边不茶打大地的点对多儿二分哥个工口国过还汉好和很后会几家间叫姐今男九可来了两六妈吗么没们名那你年七去人日三少上什生十时是书说四岁他她天同为文我五午习下小现写学要也一以有语月在长这中子女字作';
-const missing = '爸打儿哥工汉姐今可妈么什生时同文午习现以语中子作';
+// Nhận diện nền theo bài bổ sung, không suy mốc từ kết quả đếm thẻ.
+const stage3 = T.LESSONS.some(l => l.id === 'hsk2-24');
+const missing = stage3 ? '爸儿哥工汉姐今可妈么什生同文午习现以语中子作' : '爸打儿哥工汉姐今可妈么什生时同文午习现以语中子作';
 
 test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và mở được qua đường dẫn', () => {
   const c = { TT: { addStrokes: data => Object.assign(c.TT.STROKES, data) } };
@@ -24,16 +26,22 @@ test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và
   for (const bad of ['constructor', '%', '爸爸', '英']) assert.equal(T.route('#luyen-viet/' + bad).zh, undefined);
   same(['爸', '地', '过', '还', '长', '子'].map(k => T.HANZI[k].py), ['bà', 'de', 'guo', 'hái', 'cháng', 'zi']);
   assert.equal(T.HANZI.爸.pos, 1);
+  assert.equal(T.HANZI.边.sound.replaceAll(' ', ''), T.GLOSS.左边.py);
+  assert.equal(T.HANZI.边.py, 'bian');
 });
 
-test('TT.wrote ghi cả 24 chữ thiếu thẻ, giữ thống kê cũ của 76 chữ, tải lại đủ 100', () => {
+test('TT.wrote lưu đủ 100 chữ, chia 78/22 ở chặng 3 và 76/24 ở chặng 2', () => {
   const disk = storage(), store = T.createStore(disk);
   assert.equal([...chars].filter(c => !T.lessonOf(c)).join(''), missing);
   assert.ok(T.GLOSS.打 && T.GLOSS.生 && !T.GLOSS.爸);
   assert.ok(store.update(s => { for (const c of chars) assert.ok(T.wrote(s, c, c !== '你', day)); }));
   const s = T.createStore(disk).state;
   assert.equal(Object.values(s.writing).map(x => x.zh).join(''), chars);
-  assert.equal(Object.keys(s.words).length, 76);
+  assert.equal(Object.keys(s.words).length, stage3 ? 78 : 76);
+  if (stage3) {
+    assert.equal(T.lessonOf('打').id, 'hsk2-22'); assert.equal(T.lessonOf('时').id, 'hsk2-23');
+    same(s.words.打.v, [1, 0]); same(s.words.时.v, [1, 0]);
+  }
   for (const c of missing) assert.equal(s.words[c], undefined);
   same(s.words.你.v, [0, 1]); same(s.words.爱.v, [1, 0]); same(s.cards, {});
   same(s.met, {}); same(s.notes, {}); same(s.log, []);
