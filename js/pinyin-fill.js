@@ -11,7 +11,7 @@
     ['半','我七点□起床。','wǒ qī diǎn bàn qǐ chuáng','Tôi dậy lúc bảy giờ rưỡi.','半 sau 点 thêm nửa giờ vào giờ đã nêu.'],
 
     ['比','哥哥□我高。','gē ge bǐ wǒ gāo','Anh trai cao hơn tôi.','Dùng 比 để so sánh chiều cao của hai người.'],
-    ['边','学校在左□。','xué xiào zài zuǒ biān','Trường ở bên trái.','左边 là bên trái, đối ứng với 右边.'],
+    ['边','学校在左□。','xué xiào zài zuǒ bian','Trường ở bên trái.','左边 là bên trái, đối ứng với 右边.'],
     ['不','我□喝咖啡。','wǒ bù hē kā fēi','Tôi không uống cà phê.','不 đứng trước động từ 喝 để phủ định.'],
     ['茶','请喝一杯□。','qǐng hē yì bēi chá','Mời bạn uống một tách trà.','一杯茶 là một tách trà. Chữ 茶 có 艹 ở phía trên.'],
     ['打','我想□篮球。','wǒ xiǎng dǎ lán qiú','Tôi muốn chơi bóng rổ.','Động từ đi với 篮球 là 打, có bộ tay 扌.'],

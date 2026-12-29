@@ -2,6 +2,10 @@
 
 Nhánh `feature/hsk3-missing-pieces` tiếp nối [aa7ec65 của PR #11](https://github.com/january1st2000/tieng-trung-tu-so-0/pull/11). Mở **Của tôi → Luyện viết HSK 2 → Chọn mảnh chữ còn thiếu**, hoặc đi thẳng tới `#luyen-viet/manh`.
 
+## Hiệu chỉnh sau nghiệm thu
+
+Lượt đủ năm câu ghi số 51–55. Lượt ôn ngắn đánh số riêng. Trong 左边, 边 đọc nhẹ. Khi hai tab cùng mở một câu, tab đã cũ phải mở lại nếu lựa chọn, thứ tự hoặc tiến độ đã đổi. Trường times lưu thời điểm chấm từng câu để khi tiếp tục một lượt cũ, kết quả của chữ khác không bị đẩy lên mới nhất. Bản v5 cũ chưa có trường này dùng thời điểm chung của lượt.
+
 ## Cách luyện
 
 [Trang HSK 2 của đơn vị tổ chức](https://www.chinesetest.cn/HSK/2?lang=cn) chia phần viết làm hai nhóm, mỗi nhóm 5 câu. [Trang in 12 của bản lưu mẫu, trang PDF 7](https://indopanda.co.id/wp-content/uploads/2026/01/HSK-3.0-HSK-2-Model-Test.pdf#page=7) minh họa câu 51–55 bằng ô chữ, pinyin từng tiếng và các lựa chọn A–F. Bản luyện có thêm nghĩa tiếng Việt, phản hồi từng câu và ôn câu sai. Chưa xác minh mọi quy tắc chấm của đề thi thật.

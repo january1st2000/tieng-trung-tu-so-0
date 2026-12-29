@@ -7,6 +7,8 @@ const sound = q => q.syllables[q.text.split('□')[0].replace(/，/g, '').length
 
 test('20 nhóm, mỗi nhóm 5 chữ thuộc bảng 100, mỗi câu một ô có âm và không lộ đáp án', () => {
   assert.equal(T.route('#luyen-viet/dien').view, 'fillHanzi');
+  assert.equal(sound(F.items.边), 'bian');
+  assert.equal(F.items.边.syllables.slice(-2).join(''), T.GLOSS.左边.py);
   assert.equal(F.sets.length, 20); assert.equal(F.sets.join(''), chars);
   assert.equal(Object.keys(F.items).length, 100);
   for (const c of chars) {
@@ -119,4 +121,19 @@ test('Không ghi được ngăn mới vẫn giữ dữ liệu trên máy và b�
   assert.equal(a.check(JSON.stringify(a.pack())).info.fills, 1);
   d.setItem = set; assert.ok(a.save()); assert.ok(a.undo().ok);
   assert.equal(a.state.done['bai-1'], T.today());
+});
+
+test('Hai tab cùng câu 56, bản cũ không được thay chữ đang gõ hoặc chấm đè', () => {
+  const d = storage(), a = T.createStore(d), b = T.createStore(d);
+  let id;
+  a.update(s => { id = T.startFill(s, 0, undefined, 'type'); });
+  const seen = copy(a.state.fills[id]);
+  b.update(s => assert.ok(T.answerFill(s, id, 0, 'draft', '爱', seen)));
+  for (const action of ['draft', 'type', 'show', 'mode']) {
+    a.update(s => assert.equal(T.answerFill(s, id, 0, action, action === 'mode' ? 'ink' : '八', seen), false));
+  }
+  const fresh = T.createStore(d).state.fills[id];
+  same([fresh.draft, fresh.results, fresh.mode], ['爱', '', 'type']);
+  a.update(s => assert.ok(T.answerFill(s, id, 0, 'type', '爱', fresh)));
+  assert.equal(T.createStore(d).state.fills[id].results.length, 1);
 });

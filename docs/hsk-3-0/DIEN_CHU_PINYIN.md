@@ -44,3 +44,9 @@ node tools/build-preview.js ../preview
 node tests/fill-e2e.js ../preview
 node tests/pieces-e2e.js ../preview
 ```
+
+## Hiệu chỉnh ngày 29/12/2026
+
+- Trong 学校在左边, âm của ô 边 là bian thanh nhẹ, khớp mục từ 左边 (zuǒbian) và hai màn luyện viết còn lại.
+- Khi hai tab mở cùng một câu, trước khi ghi cần đối chiếu thứ tự, chữ nháp, chế độ, trạng thái đã mở mẫu và kết quả. Nếu có thay đổi, màn cũ dừng và mời mở lại lượt. Thử lại bằng tests/pinyin-fill.test.js.
+- Đã đồng bộ sửa lưu trữ, mốc 78/22 cho giáo trình chặng 3 và bản sửa chọn mảnh. Khi kiểm tra nhánh này, dùng cả tests/storage-sync.test.js và tests/storage-e2e.js.

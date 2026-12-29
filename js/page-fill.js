@@ -73,12 +73,18 @@ globalThis.TT.PAGES.push(({ TT, main, $, st, store, badge, head, vnDay }) => {
       <div id="pf-body"></div><div id="pf-warning">${warning()}</div></div></div>`;
     top();
     const body = $('#pf-body');
+    let expected = { ...r };
     const save = (action, value) => {
       if (!body.isConnected) return false;
       let ok;
-      store.update(s => { ok = TT.answerFill(s, id, i, action, value); });
+      store.update(s => { ok = TT.answerFill(s, id, i, action, value, expected); });
       badge();
-      if (!ok) { home(); return false; }
+      if (!ok) {
+        home();
+        $('#pf-list').insertAdjacentHTML('afterbegin', '<p role="alert">Lượt này đã thay đổi ở tab khác. Hãy mở lại để xem tiến độ mới.</p>');
+        return false;
+      }
+      expected = { ...st().fills[id] };
       $('#pf-warning').innerHTML = warning();
       return true;
     };

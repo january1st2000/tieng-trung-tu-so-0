@@ -97,8 +97,11 @@
     st.fills[id] = TT.pinyinFill.start(group, order, mode);
     return id;
   };
-  TT.answerFill = (st, id, index, action, value) => {
+  TT.answerFill = (st, id, index, action, value, expected) => {
     const r = st.fills[id];
+    if (expected && (!r || r.order !== expected.order || r.group !== expected.group ||
+        r.mode !== expected.mode || r.shown !== expected.shown || r.draft !== expected.draft ||
+        r.results !== expected.results || r.at !== expected.at)) return false;
     if (!TT.pinyinFill.act(r, index, action, value)) return false;
     if (r.results.length > index) today(st, r.day);
     return true;
@@ -110,13 +113,17 @@
     return id;
   };
   // Chỉ nhận một lựa chọn cho đúng câu đang mở, kể cả khi tab khác vừa ghi.
-  TT.pickPiece = (st, id, index, part, draft = false) => {
+  TT.pickPiece = (st, id, index, part, draft = false, expected) => {
     const r = st.pieces[id];
     if (!r || index !== r.picks.length || index >= r.order.length ||
         typeof part !== 'string' || part.length !== 1 || !r.options.includes(part)) return false;
-    r.day = TT.today(); r.at = Date.now();
+    if (expected && (r.group !== expected.group || r.order !== expected.order || r.options !== expected.options ||
+        r.picks !== expected.picks || r.draft !== expected.draft || r.at !== expected.at)) return false;
+    if (!draft && !r.times) r.times = Array(index).fill(r.at);
+    r.day = TT.today(); r.at = Math.max(Date.now(), r.at + 1);
     if (draft) { r.draft = part; return true; }
     delete r.draft;
+    r.times.push(r.at);
     r.picks += part;
     today(st, r.day);
     return true;

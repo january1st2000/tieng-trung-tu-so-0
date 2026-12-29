@@ -72,9 +72,10 @@ globalThis.TT.PAGES.push(({ TT, $, main, store, st, badge, head, vnDay }) => {
     if (!r) return pieces();
     const i = r.picks.length, x = items[r.order[i]], group = groups[r.group];
     if (!x) return review(id);
+    const step = r.order.length === 5 ? 'Câu ' + (51 + i) : 'Ôn lại ' + (i + 1) + '/' + r.order.length;
     main.innerHTML = `<div class="band pc"><div class="pc-practice">
       ${button('list', '‹ Về 8 nhóm', '', true)}
-      <h1 tabindex="-1">${group.name} · Câu ${i + 1}/${r.order.length}</h1>
+      <h1 tabindex="-1">${group.name} · ${step}</h1>
       <progress value="${i}" max="${r.order.length}" aria-label="Số câu đã kiểm tra"></progress>
       <div id="pc-task" role="status">Đang tải nét chữ…</div>
     </div></div>`;
@@ -101,27 +102,35 @@ globalThis.TT.PAGES.push(({ TT, $, main, store, st, badge, head, vnDay }) => {
       opts.forEach((v, j) => v.setAttribute('aria-pressed', j === k));
       check.disabled = k < 0;
     };
+    let expected = { ...r };
+    const pick = (k, draft) => {
+      if (!task.isConnected) return false;
+      let accepted;
+      store.update(s => { accepted = TT.pickPiece(s, id, i, r.options[k], draft, expected); });
+      badge();
+      if (!accepted) {
+        pieces(); top();
+        $('#pc-list').insertAdjacentHTML('afterbegin', '<p role="alert">Lượt này đã thay đổi ở tab khác. Hãy mở lại để xem tiến độ mới.</p>');
+        return false;
+      }
+      expected = { ...st().pieces[id] };
+      return true;
+    };
     select(selected);
     opts.forEach((b, k) => {
       const svg = $('svg', b), box = $('g', svg).getBBox();
       const side = Math.max(box.width, box.height) * 1.16;
       if (side) svg.setAttribute('viewBox', [box.x + (box.width - side) / 2, 900 - box.y - (box.height + side) / 2, side, side].join(' '));
       b.onclick = () => {
-        if (answered) return;
-        let accepted;
-        store.update(s => { accepted = TT.pickPiece(s, id, i, r.options[k], true); });
-        if (!accepted) { pieces(); top(); return; }
-        select(k); badge();
+        if (answered || !pick(k, true)) return;
+        select(k);
         $('#pc-feedback').innerHTML = warning();
       };
     });
     check.onclick = () => {
       if (selected < 0 || answered) return;
       answered = true;
-      let accepted;
-      store.update(s => { accepted = TT.pickPiece(s, id, i, r.options[selected]); });
-      badge();
-      if (!accepted) { pieces(); top(); return; }
+      if (!pick(selected, false)) return;
       const now = st().pieces[id], last = now.picks.length === now.order.length;
       $('.pc-options', task).classList.add('pc-checked');
       opts.forEach((b, k) => {

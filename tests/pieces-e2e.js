@@ -29,8 +29,9 @@ const test = async (engine, url) => {
     const k = await p.evaluate(() => {
       const s = TT.createStore(localStorage).state;
       const r = Object.values(s.pieces).find(x => x.picks.length < x.order.length);
-      return { zh: r.order[r.picks.length], options: r.options };
+      return { zh: r.order[r.picks.length], options: r.options, length: r.order.length, index: r.picks.length };
     });
+    assert.ok((await p.innerText('h1')).endsWith(k.length === 5 ? 'Câu ' + (51 + k.index) : 'Ôn lại 1/1'));
     const right = k.options.indexOf(answers[k.zh]);
     assert.ok(right >= 0);
     // Đúng một nút chứa chính các đường nét bị che, không lộ chữ hoàn chỉnh ở ô đề.

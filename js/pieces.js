@@ -51,7 +51,7 @@
     ['会','开会','kāi huì','họp','云',3,4,'phía dưới','人'],
     ['在','在家','zài jiā','ở nhà','土',4,3,'phía dưới bên phải','ba nét đầu'],
     ['有','没有','méi yǒu','không có','月',3,4,'phía dưới','hai nét đầu'],
-    ['边','左边','zuǒ biān','bên trái','辶',3,3,'bên trái và phía dưới','力'],
+    ['边','左边','zuǒ bian','bên trái','辶',3,3,'bên trái và phía dưới','力'],
   ];
   // Chỉ hiện sau khi kiểm tra. Mẹo nhận mặt chữ, không dùng để suy ra nguồn gốc chữ.
   const tips = {
@@ -117,6 +117,8 @@
     const { chars, parts } = groups[x.group];
     const subset = (s, pool) => typeof s === 'string' && s.length <= pool.length && s.length > 0 &&
       new Set(s).size === s.length && [...s].every(k => pool.includes(k));
+    if (x.times !== undefined && (!Array.isArray(x.times) || x.times.length !== x.picks?.length ||
+        !x.times.every((t, i) => Number.isSafeInteger(t) && t >= 0 && t <= x.at && (!i || t >= x.times[i - 1])))) return false;
     if (x.draft !== undefined && !(typeof x.draft === 'string' && x.draft.length === 1 &&
         Object.hasOwn(parts, x.draft) && x.picks?.length < x.order?.length)) return false;
     return subset(x.order, chars) && subset(x.options, Object.keys(parts)) && x.options.length === 6 &&
@@ -125,6 +127,8 @@
   const correct = (r, i) => r.picks[i] === items[r.order[i]].part;
   const missed = r => [...r.picks].map((p, i) => correct(r, i) ? '' : r.order[i]).join('');
   const stats = state => {
+    // Một lượt cũ có thể được mở lại sau khi ôn. Chỉ lần chấm mới đổi kết quả của từng chữ.
+    const lastAt = {};
     const byGroup = groups.map(() => ({ right: 0, total: 0, done: 0, last: {}, counts: {}, pending: [] }));
     for (const [id, r] of Object.entries(state.pieces || {}).sort(([a, x], [b, y]) => x.at - y.at || a.localeCompare(b))) {
       const g = byGroup[r.group];
@@ -132,8 +136,10 @@
       else { g.done++; g.latest = id; }
       for (let i = 0; i < r.picks.length; i++) {
         const zh = r.order[i], count = g.counts[zh] ||= { total: 0, right: 0 };
-        g.total++; count.total++; g.last[zh] = correct(r, i);
-        if (g.last[zh]) { g.right++; count.right++; }
+        const when = r.times?.[i] ?? r.at, right = correct(r, i);
+        if (when >= (lastAt[zh] ?? 0)) { lastAt[zh] = when; g.last[zh] = right; }
+        g.total++; count.total++;
+        if (right) { g.right++; count.right++; }
       }
     }
     return byGroup;
