@@ -1,6 +1,6 @@
 # Kế hoạch chặng 4: đủ HSK 3 theo chuẩn HSK 3.0
 
-Ngày 29/12/2026. **Trạng thái: bản đề xuất, chờ chủ dự án duyệt.** Chưa soạn bài, chưa thêm thẻ nào. Chỉ bắt đầu sau khi PR 12 được duyệt và gộp.
+Ngày 29/12/2026, rà soát lại ngày 30/12/2026. **Trạng thái: bản đề xuất, chờ chủ dự án duyệt.** Chưa soạn bài, chưa thêm thẻ nào. Chỉ bắt đầu sau khi PR 12 được duyệt và gộp.
 
 Bảng chi tiết từng bài, từng từ, từng mục ngữ pháp: [BANG_CHANG_4.md](BANG_CHANG_4.md).
 
@@ -16,7 +16,7 @@ Bảng chi tiết từng bài, từng từ, từng mục ngữ pháp: [BANG_CHAN
 | Mục ngữ pháp HSK 3 chưa đủ | 72 | 30 giảng chưa đủ, 9 mới gặp trong câu, 33 chưa có |
 | Chữ trong 222 mục chưa có dữ liệu nét | 33 | Phải sinh thêm bằng `tools/build-strokes.js` |
 
-Danh sách 222 mục khớp từng dòng (số thứ tự, chữ, pinyin) với `khoi-luong-hsk3.tsv` của Codex, sau khi trừ hai từ bù 名单 và 病人 đã làm ở chặng 3. Từ loại chép từ trang 88 đến 106 của file PDF đề cương gốc.
+Danh sách 222 mục khớp từng dòng (số thứ tự, chữ, pinyin) với `khoi-luong-hsk3.tsv` của Codex, sau khi trừ hai từ bù 名单 và 病人 đã làm ở chặng 3. Ngày 30/12 đếm lại bằng một đoạn mã riêng, không dùng `plan-4.js`: 222 mục, 217 thẻ, 72 mục ngữ pháp, 33 chữ thiếu nét và tổng 1.095 thẻ đều khớp. Từ loại chép từ trang 88 đến 106 của file PDF đề cương gốc.
 
 **Chặng này không chuyển thẻ cũ nào.** Sau chặng 3 không còn mục nào dạy muộn. Rủi ro với dữ liệu người học vì thế nhỏ hơn hai chặng trước.
 
@@ -33,6 +33,10 @@ Danh sách 222 mục khớp từng dòng (số thứ tự, chữ, pinyin) với 
 - Mọi mục ngữ pháp nằm ở bài mới, để người đã học xong bài cũ vẫn gặp. Sáu nhóm mục rất gần nhau thì giảng chung: 31 với 90, 30 với 92, 29 với 83, 7 với 65, 40 với 41, 37 với 38. Bằng chứng vẫn ghi riêng từng mục.
 - Bài hsk3-45 có 6 mục ngữ pháp, nhiều nhất, nhưng chỉ có ba điểm phải học: 或者, 的话, 只要.
 - Mục 12 (các lượng từ) chia hai bài: 页, 节, 句 và các chữ khác ở hsk3-35, 封 ở hsk3-43. Mục này chỉ tính là xong sau hsk3-43.
+
+- Mục 58 (động từ + 出, 起, 下) nằm ở hsk3-47, cùng bài với 起. Bản ngày 29/12 xếp ở hsk3-43, trước khi học 起, là sai. Bảng cần từ giờ có thêm mục 57 (记) và 58 (起) để công cụ tự chặn.
+
+`tools/hsk3/plan-4.js` dừng và báo khi số thứ tự trùng, sai, hoán đổi, lệch dòng hoặc viết không chuẩn; khi mục ngữ pháp thiếu, ghi hai lần, nằm ở hai bài; hoặc khi mục đứng trước từ nó cần. Các trường hợp này có kiểm thử trong `tests/hsk3.test.js`. Công cụ không tự biết mọi từ mà một mục ngữ pháp cần, chỉ biết các từ ghi trong `plan-4-needs.tsv`.
 
 Tên bài và tình huống là tên tạm. Khi soạn có thể đổi, nhưng đổi chỗ từ nào thì sửa bảng và chạy lại công cụ kiểm.
 
@@ -57,6 +61,7 @@ Tên bài và tình huống là tên tạm. Khi soạn có thể đổi, nhưng 
 | 子, 员 | Đề cương ghi là hậu tố. Thẻ phải ghi rõ là phần ghép vào sau từ khác, câu mẫu dùng từ ghép thật |
 | 不同, 常见, 常用, 怎么办, 只能 | Đề cương bỏ trống từ loại. Ghi là cụm từ, không tự gán nhãn |
 | 病人 và 名单 | Đã dạy ở chặng 3, không thêm lại |
+| 把, 所, 头, 盘 (lượng từ), 不必, 看起来, 看上去, 一般来说, 对…来说, 不比 | Có trong mục ngữ pháp nhưng không có trong 222 mục từ, nên không có thẻ. Phải ghi nghĩa và cho nghe ngay trong phần ngữ pháp |
 | 比 trong mục 73, 76, 77 | 比…还, 不比 và 比…多 + động từ dễ lẫn với 没有…那么 của HSK 2. Cần bảng so sánh |
 
 Quy tắc soạn giữ như chặng 3: câu mẫu chỉ dùng từ đã học tới bài đó, câu sai trong phần “sai và đúng” phải sai thật trong tiếng Trung, câu hỏi chỉ có một đáp án đúng.
@@ -66,7 +71,7 @@ Quy tắc soạn giữ như chặng 3: câu mẫu chỉ dùng từ đã học t�
 1. PR 12 đã được chủ dự án duyệt và gộp, trang chạy ổn.
 2. Mã commit bản vừa phát hành được thêm vào `RELEASED` trong `tools/build-mock-bank.js` **trước khi** đổi nội dung. Đây là ngân hàng đề thứ tư. Trước đợt B làm lại một lần cho bản có đợt A.
 3. Bảng từ và ngữ pháp trong kế hoạch này được duyệt.
-4. Đã quyết xong nhánh sửa lưu trữ `feature/hsk3-data-safety` của Codex. Đợt A cũng phải sửa `js/store.js` (mức `KEEP`) nên cần làm sau nhánh đó.
+4. Nhánh sửa lưu trữ `feature/hsk3-data-safety` của Codex đã được gộp hoặc bị bác. PR 12 không kèm bản sửa này. Đợt A cũng phải sửa `js/store.js` (mức `KEEP`) nên cần làm sau nhánh đó.
 
 ## Các bước của mỗi đợt
 
@@ -76,7 +81,7 @@ Mỗi bước là một commit, đẩy lên nhánh riêng. Đợt A dùng nhánh
 2. **Viết kiểm thử độ phủ trước.** Đợt A: học hết HSK 3 gặp 901 trên 1.000 mục, 63 trên 96 mục ngữ pháp đã giảng. Đợt B: 1.000 trên 1.000 và 96 trên 96. Kiểm thử phải trượt trước khi có bài.
 3. **Soạn từ, câu mẫu, hội thoại.** File mới `js/content-hsk3c.js` cho đợt A, `js/content-hsk3d.js` cho đợt B, khai báo trong `tools/content-files.js`.
 4. **Soạn ngữ pháp, bảng so sánh, nghe và đọc.** Cập nhật `tools/hsk3/grammar.tsv` và `senses.tsv` bằng tay sau khi đọc từng câu.
-5. **Dữ liệu nét chữ và âm thanh.** Chạy `check-audio.py`, cho máy nghe lại mọi câu, rồi chạy `tools/check-pauses.py`. File nào ngắt giữa từ thì đổi giọng.
+5. **Dữ liệu nét chữ và âm thanh.** Chạy `check-audio.py`, cho máy nghe lại mọi câu, rồi chạy `tools/check-pauses.py`. File ghi “ngắt giữa từ” thì đổi giọng. File ghi “nghi tụt tiếng” thì soi lại hoặc nhờ người nghe.
 6. **Đáp án xếp câu** ghi tay vào `tests/fixtures`, không sinh từ công cụ.
 7. **Kiểm dữ liệu người học, trình duyệt, tự đọc soát** theo bảng dưới. Viết báo cáo, tạo PR, dừng chờ nghiệm thu.
 
@@ -121,4 +126,4 @@ Hai bên cùng sinh lại `js/mock-bank.js` thì dễ đụng nhau. Đề nghị
 1. Làm hai đợt hay một đợt. Đề nghị hai đợt.
 2. Có mời được người biết tiếng Trung đọc và nghe thử không. Nếu chỉ xem được một phần, nên ưu tiên bài hsk3-34 (把), hsk3-37 (so sánh), hsk3-38 (có gì xuất hiện, biến mất) và hsk3-44 (từ để hỏi dùng không phải để hỏi), vì bốn chỗ này AI dễ viết gượng.
 3. Thứ tự gộp PR 11 và PR 12. Ghép thử 9a90cb7 với 6852920 trên máy: không đụng dòng nào, 256/256 kiểm thử tự động đạt. Chưa chạy kiểm thử trình duyệt trên bản ghép.
-4. Có ghép nhánh sửa lưu trữ 61faa15 vào PR 12 không. Đề nghị có, xem `CHANG_3.md`.
+4. Khi nào gộp nhánh sửa lưu trữ 61faa15. Nhánh này để riêng, không nằm trong PR 12. Đề nghị gộp trước đợt A, xem `CHANG_3.md`.
