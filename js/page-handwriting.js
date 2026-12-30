@@ -164,7 +164,7 @@ globalThis.TT.PAGES.push(({ TT, main, $, store, st, head, today, vnDay, badge })
       <h1 tabindex="-1">Nhóm ${group} · Chữ ${i + 1}/100</h1>
       <div class="pick" role="group" aria-label="Cách luyện">${Object.entries(modes).map(([k, v]) => `<button data-act="hw-mode" data-k="${k}" aria-pressed="${mode === k}">${v}</button>`).join('')}</div>
       <div class="hw-sheet"><div><p class="hw-cue" lang="zh-Hans">${example}</p><p lang="zh-Latn">${sound}</p>
-        <p><b lang="zh-Latn">${py}</b> · ${mode === 'trace' ? vi : vi.replaceAll(zh, '□')}</p><p id="hw-count"></p></div>
+        <p><b lang="zh-Latn">${py}</b>${item.cuePy === py ? '' : ' (đọc nhẹ ' + item.cuePy + ' trong từ trên)'} · ${mode === 'trace' ? vi : vi.replaceAll(zh, '□')}</p><p id="hw-count"></p></div>
         <div><div id="hw-work"></div><p role="status" id="hw-note"></p></div></div>
       <div class="row">${i ? `<a class="btn quiet" href="${link(list[i - 1])}">Chữ trước</a>` : ''}
         <button class="btn quiet" data-act="hw-mode" data-k="${mode}">Luyện lại</button>
