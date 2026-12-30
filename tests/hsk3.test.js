@@ -169,3 +169,28 @@ test('ảnh hưởng của chặng 2: đúng 61 từ, 19 bài, 8 bài thiếu; b
   // Mức tối thiểu ở công cụ này phải đúng là mức mà kiểm thử nội dung đang giữ.
   const rule = read('tests/content.test.js').match(/\{ hsk1: \[\d+, \d+\][^}]*\}/)[0]; assert.deepEqual(vm.runInNewContext(`JSON.stringify(${rule})`), JSON.stringify(LIMIT)); assert.deepEqual(LIMIT, { hsk1: [10, 16], hsk2: [10, 15], hsk3: [6, 13] }); assert.equal(ALL, 10); assert.match(read('tests/content.test.js'), /all >= 10/);
 });
+
+/* ---------- Kế hoạch chặng 4 ---------- */
+const plan4 = require('../tools/hsk3/plan-4.js'), wordRows = () => plan4.load(plan4.FILES.words).trimEnd().split('\n').map(l => l.split('\t')), errsOf = rows => plan4({ words: rows.map(r => r.join('\t')).join('\n') }).errs;
+test('kế hoạch chặng 4 đủ 222 mục từ, 72 mục ngữ pháp, và bảng đã sinh khớp với dữ liệu', () => {
+  const r = plan4(); assert.deepEqual(r.errs, []); assert.equal(wordRows().length - 1, 222); assert.match(r.line, /217 thẻ, 5 nghĩa\), 72 mục ngữ pháp, 19 bài/);
+  assert.equal(fs.readFileSync(plan4.OUT, 'utf8'), r.md, 'chạy lại node tools/hsk3/plan-4.js');
+});
+test('P2-03: kế hoạch chặng 4 báo lỗi khi STT trùng, sai, hoán đổi, lệch cả đoạn hoặc viết không chuẩn', () => {
+  const change = f => { const rows = wordRows(); f(rows); return errsOf(rows); }, has = (e, re) => assert.ok(e.some(x => re.test(x)), JSON.stringify(e.slice(0, 5)));
+  for (const i of [1, 2, 111, 221, 222]) { // đầu, giữa, cuối bảng
+    const j = i === 222 ? 221 : i + 1, name = wordRows()[i][1];
+    has(change(r => { r[i][0] = r[j][0]; }), /^STT \d+ xuất hiện nhiều lần$/); // trùng
+    has(change(r => { r[i][0] = '999'; }), new RegExp(`^${name} .*STT ghi “999”, đúng ra là`)); // sai
+    const e = change(r => { [r[i][0], r[j][0]] = [r[j][0], r[i][0]]; }); assert.equal(e.filter(x => /đúng ra là/.test(x)).length, 2, 'hoán đổi phải báo cả hai mục'); // hoán đổi số
+    for (const bad of ['', 'abc', '0', '-5', ' ' + wordRows()[i][0], '0' + wordRows()[i][0], wordRows()[i][0] + '.0']) assert.ok(change(r => { r[i][0] = bad; }).length, `STT “${bad}” phải bị báo`);
+  }
+  assert.equal(change(r => { for (const x of r.slice(1)) x[0] = String(+x[0] + 1); }).filter(x => /đúng ra là/.test(x)).length, 222, 'lệch cả cột');
+  has(change(r => { [r[1], r[2]] = [r[2], r[1]]; }), /đứng sai thứ tự/); // đổi chỗ cả dòng
+  has(change(r => { const [a, b] = [r[1], r[2]]; [a[1], a[2], b[1], b[2]] = [b[1], b[2], a[1], a[2]]; }), /đúng ra là/); // giữ số, đổi chữ
+});
+test('kế hoạch chặng 4 báo lỗi khi mục ngữ pháp thiếu, ghi hai lần, nằm ở hai bài hoặc đứng trước từ nó cần', () => {
+  const T4 = plan4.load(plan4.FILES.lessons), swap = (id, f) => plan4({ lessons: T4.trimEnd().split('\n').map(l => { const r = l.split('\t'); if (r[0] === id) r[4] = f(r[4]); return r.join('\t'); }).join('\n') }).errs, has = (e, re) => assert.ok(e.some(x => re.test(x)), JSON.stringify(e));
+  has(swap('hsk3-49', x => x.replace('46 ', '')), /^thiếu mục ngữ pháp 46$/); has(swap('hsk3-49', x => x + ' 56'), /56 ghi hai lần/); has(swap('hsk3-49', x => x + ' 1'), /mục ngữ pháp 1 nằm ở nhiều bài/); has(swap('hsk3-49', x => x + ' 97'), /không có mục ngữ pháp 97/);
+  const early = T4.trimEnd().split('\n').map(l => { const r = l.split('\t'); if (r[0] === 'hsk3-47') r[4] = r[4].replace(' 58', ''); if (r[0] === 'hsk3-43') r[4] += ' 58'; return r.join('\t'); }).join('\n'); assert.deepEqual(plan4({ lessons: early }).errs, ['mục 58 đứng trước từ 起']);
+});

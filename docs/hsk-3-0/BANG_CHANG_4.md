@@ -204,7 +204,6 @@ Chữ chưa có dữ liệu nét: 封 码 收
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
 | 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 把, 封, 页, 节, 所, 头, 句 và 班 làm lượng từ (chia ở hsk3-35 và hsk3-43) |
-| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Mới gặp | Mới gặp 收下. Chưa có 出, 起 |
 | 71 | 被动句1：主语+被+动词+其他成分 | Giảng chưa đủ | Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ |
 
 ## hsk3-44. Làm sao bây giờ (đợt B)
@@ -261,6 +260,7 @@ Chữ chưa có dữ liệu nét: 活
 | 19 | 频率副词：总、总是、又、常常 | Giảng chưa đủ | Thiếu 总 đứng một mình |
 | 22 | 语气副词：当然、其实、终于、才2、才3、就4 | Giảng chưa đủ | Thiếu 才 và 就 để nhấn mạnh. 才 “mới chỉ” mới nhắc ở hsk3-4 |
 | 45 | 从……起 | Chưa có | Cả mục |
+| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Mới gặp | Mới gặp 收下. Chưa có 出, 起 |
 
 ## hsk3-48. Đêm hội của công ty (đợt B)
 
