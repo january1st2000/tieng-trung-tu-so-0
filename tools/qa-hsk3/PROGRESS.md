@@ -103,3 +103,7 @@ So với a513e26 chỉ khác báo cáo CHANG_2.md. Mở [STAGE2.md](STAGE2.md) �
 - Tự kiểm công cụ đạt 21 ca audit, run-all và stage3. Hai ca stage2 cần đặt HSK_TARGET về 50f9bb9 vì nền nhánh QA thiếu grammar.tsv. Cả hai đạt khi dùng đúng nền.
 - Chưa nghiệm thu nội dung thủ công, phát âm, bàn phím trên máy thật hoặc thi thử theo cấu trúc mới.
 - Trên nhánh sửa dữ liệu 61faa15 chạy lại nhóm UNIT,B từ 50f9bb9 đạt 281/281, gồm phép kiểm mới và tám ca lưu trữ. Nhóm QUOTA từ d87b444 đạt 54/54, mỗi trình duyệt 18 ca trên Chromium, Firefox và WebKit. Không cộng số ca chạy lặp thành số tình huống khác nhau.
+
+## Kiểm tra lại ngày 30/12/2026
+
+Đã siết mẫu ngữ pháp 2#62, thêm phép đối chiếu bản sao lưu v3–v6 và 1.000 seed mỗi cấp. Xem [báo cáo trước và sau](RECHECK_2026-12-30.md) cho các mốc ứng dụng, kết quả chạy trên bản ghép eefbc7a, cách chạy lại và giới hạn.
