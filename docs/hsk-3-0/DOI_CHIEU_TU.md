@@ -1,4 +1,4 @@
-# Đối chiếu 80 bài với danh sách từ HSK 3.0, cấp 1 đến 3
+# Đối chiếu 90 bài với danh sách từ HSK 3.0, cấp 1 đến 3
 
 File này do `tools/build-hsk3.js` sinh ra từ nội dung thật của trang. Không sửa tay.
 
@@ -14,7 +14,7 @@ Số sau chữ (như 打1) là cách đề cương tách các nghĩa của cùng
 | Giảng bổ sung | Không có thẻ riêng cho nghĩa này, nhưng có lời giảng và câu mẫu trong bài | Có, đếm riêng |
 | Mới nhắc nghĩa | Nghĩa có ghi trên thẻ hoặc trong lời giảng, chưa có câu mẫu | Không |
 | Mới gặp trong câu | Chữ có xuất hiện trong câu, không có lời giảng | Không |
-| Chưa có | Không có trong 80 bài | Không |
+| Chưa có | Không có trong 90 bài | Không |
 
 ## Học hết từng cấp
 
@@ -22,7 +22,7 @@ Số sau chữ (như 打1) là cách đề cương tách các nghĩa của cùng
 | --- | --- | --- | --- | --- | --- | --- |
 | HSK 1 | 300 | 299 | 299 | 1 | 300 | 100,0% |
 | HSK 2 | 500 | 496 | 495 | 4 | 500 | 100,0% |
-| HSK 3 | 1000 | 769 | 768 | 9 | 778 | 77,8% |
+| HSK 3 | 1000 | 888 | 887 | 13 | 901 | 90,1% |
 
 Số thẻ có thể ít hơn số mục, vì 花1 “tiêu, tốn” và 花2 “hoa” dùng chung một thẻ 花. Tỷ lệ này chỉ nói về độ phủ từ vựng. Nó không nói gì về ngữ pháp, chữ viết tay hay bốn kỹ năng.
 
@@ -30,7 +30,7 @@ Số thẻ có thể ít hơn số mục, vì 花1 “tiêu, tốn” và 花2 �
 | --- | --- | --- | --- | --- | --- | --- |
 | HSK 1 | 300 | 300 | 0 | 0 | 0 | 0 |
 | HSK 2 | 200 | 200 | 0 | 0 | 0 | 0 |
-| HSK 3 | 500 | 278 | 0 | 1 | 10 | 211 |
+| HSK 3 | 500 | 401 | 0 | 0 | 5 | 94 |
 
 ## HSK 1: chưa dạy (0)
 
@@ -48,13 +48,13 @@ Mới gặp trong câu: Không có.
 
 Chưa có: Không có.
 
-## HSK 3: chưa dạy (222)
+## HSK 3: chưa dạy (99)
 
-Mới nhắc nghĩa: 站2 zhàn
+Mới nhắc nghĩa: Không có.
 
-Mới gặp trong câu: 搬家 bānjiā、查 chá、常 cháng、春天 chūntiān、的话 dehuà、好多 hǎoduō、后天 hòutiān、秋天 qiūtiān、跳 tiào、牙 yá
+Mới gặp trong câu: 查 chá、常 cháng、的话 dehuà、牙 yá、只能 zhǐ néng
 
-Chưa có: 爱人 àiren、安全 ānquán、班级 bānjí、办 bàn、半天 bàntiān、北 běi、比如 bǐrú、笔记 bǐjì、变 biàn、变成 biànchéng、遍 biàn、别的 biéde、冰 bīng、冰激凌 bīngjīlíng、不见 bújiàn、不久 bùjiǔ、不同 bù tóng、不行 bùxíng、草地 cǎodì、尝 cháng、常见 cháng jiàn、常用 cháng yòng、出发 chūfā、出生 chūshēng、出院 chūyuàn、初中 chūzhōng、大概 dàgài、大人 dàren、大小 dàxiǎo、大熊猫 dàxióngmāo、大衣 dàyī、到处 dàochù、得 dé、得到 dédào、得分 défēn、得 děi、地 dì、地点 dìdiǎn、电 diàn、电子书 diànzǐshū、丢 diū、东北 dōngběi、东方 dōngfāng、东南 dōngnán、懂得 dǒngde、动物园 dòngwùyuán、短裤 duǎnkù、对话 duìhuà、耳机 ěrjī、发生 fāshēng、发展 fāzhǎn、方便面 fāngbiànmiàn、方法 fāngfǎ、方向 fāngxiàng、放假 fàngjià、放学 fàngxué、分开 fēnkāi、封 fēng、夫妻 fūqī、服务 fúwù、该1 gāi、感到 gǎndào、干 gàn、刚 gāng、刚刚 gānggāng、高铁 gāotiě、工作日 gōngzuòrì、关机 guānjī、关注 guānzhù、过节 guòjié、好久 hǎojiǔ、好像 hǎoxiàng、号码 hàomǎ、合适 héshì、红绿灯 hóng-lǜdēng、后年 hòunián、画家 huàjiā、黄色 huángsè、会2 huì、或 huò、鸡 jī、急 jí、记 jì、季 jì、加 jiā、坚持 jiānchí、检票 jiǎnpiào、街 jiē、节 jié、姐妹 jiěmèi、酒 jiǔ、句 jù、卡 kǎ、开花 kāihuā、开机 kāijī、开心 kāixīn、看来 kànlái、可 kě、课本 kèběn、课文 kèwén、矿泉水 kuàngquánshuǐ、来自 láizì、老人 lǎorén、练 liàn、凉快 liángkuai、聊 liáo、留学生 liúxuéshēng、楼梯 lóutī、路边 lùbiān、路口 lùkǒu、马路 mǎlù、毛 máo、面前 miànqián、名人 míngrén、男生 nánshēng、南方 nánfāng、难看 nánkàn、难题 nántí、难听 nántīng、牛 niú、女生 nǚshēng、爬 pá、怕 pà、拍照 pāizhào、平时 píngshí、起 qǐ、汽车 qìchē、前年 qiánnián、前天 qiántiān、球场 qiúchǎng、认得 rènde、扫 sǎo、沙发 shāfā、山 shān、上衣 shàngyī、勺子 sháozi、身边 shēnbiān、身高 shēngāo、生活 shēnghuó、声 shēng、市 shì、室 shì、收 shōu、收到 shōudào、受 shòu、受到 shòudào、四季 sìjì、体育馆 tǐyùguǎn、听说 tīngshuō、挺 tǐng、外地 wàidì、外卖 wàimài、外语 wàiyǔ、晚点 wǎndiǎn、晚会 wǎnhuì、网球 wǎngqiú、网站 wǎngzhàn、卫生间 wèishēngjiān、屋子 wūzi、西北 xīběi、西方 xīfāng、西南 xīnán、洗衣机 xǐyījī、喜爱 xǐ’ài、相机 xiàngjī、小区 xiǎoqū、校园 xiàoyuán、心里 xīnlǐ、行 xíng、行李 xíngli、休假 xiūjià、选 xuǎn、学期 xuéqī、牙刷 yáshuā、羊 yáng、养 yǎng、页 yè、一块儿 yíkuàir、以上 yǐshàng、以外 yǐwài、以下 yǐxià、银行卡 yínhángkǎ、邮件 yóujiàn、邮箱 yóuxiāng、游客 yóukè、有关 yǒuguān、有用 yǒuyòng、羽毛球 yǔmáoqiú、雨衣 yǔyī、语言 yǔyán、遇见 yùjiàn、园 yuán、员 yuán、运动会 yùndònghuì、运动员 yùndòngyuán、咱们 zánmen、脏 zāng、怎么办 zěnme bàn、怎样 zěnyàng、照 zhào、照相 zhàoxiàng、直到 zhídào、只能 zhǐ néng、只是 zhǐshì、只要 zhǐyào、纸 zhǐ、中 zhōng、住院 zhùyuàn、子 zi、总 zǒng、做客 zuòkè
+Chưa có: 爱人 àiren、办 bàn、半天 bàntiān、北 běi、比如 bǐrú、不久 bùjiǔ、不同 bù tóng、不行 bùxíng、常见 cháng jiàn、常用 cháng yòng、出发 chūfā、出生 chūshēng、出院 chūyuàn、大概 dàgài、地点 dìdiǎn、电 diàn、电子书 diànzǐshū、东北 dōngběi、东方 dōngfāng、东南 dōngnán、耳机 ěrjī、发生 fāshēng、发展 fāzhǎn、方便面 fāngbiànmiàn、方法 fāngfǎ、分开 fēnkāi、封 fēng、夫妻 fūqī、服务 fúwù、感到 gǎndào、高铁 gāotiě、工作日 gōngzuòrì、关机 guānjī、关注 guānzhù、过节 guòjié、好像 hǎoxiàng、号码 hàomǎ、画家 huàjiā、会2 huì、或 huò、检票 jiǎnpiào、姐妹 jiěmèi、卡 kǎ、开机 kāijī、看来 kànlái、来自 láizì、老人 lǎorén、名人 míngrén、南方 nánfāng、难听 nántīng、起 qǐ、认得 rènde、身边 shēnbiān、生活 shēnghuó、市 shì、室 shì、收 shōu、收到 shōudào、受 shòu、受到 shòudào、听说 tīngshuō、外地 wàidì、外卖 wàimài、晚点 wǎndiǎn、晚会 wǎnhuì、网站 wǎngzhàn、西北 xīběi、西方 xīfāng、西南 xīnán、心里 xīnlǐ、行 xíng、行李 xíngli、休假 xiūjià、牙刷 yáshuā、以上 yǐshàng、以外 yǐwài、以下 yǐxià、银行卡 yínhángkǎ、邮件 yóujiàn、邮箱 yóuxiāng、游客 yóukè、有关 yǒuguān、有用 yǒuyòng、遇见 yùjiàn、员 yuán、怎么办 zěnme bàn、怎样 zěnyàng、直到 zhídào、只要 zhǐyào、纸 zhǐ、中 zhōng、住院 zhùyuàn、子 zi、总 zǒng
 
 ## Đang dạy muộn hơn chuẩn mới (0 mục)
 
@@ -81,10 +81,10 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 长 | cháng | HSK 2 | 形 | dài | Có thẻ | hsk2-8 | 我喜欢穿长裙子。 |
 | 长 | zhǎng | HSK 3 | 动、后缀 | lớn lên, mọc; trông (长得…) | Giảng bổ sung | hsk3-14 | 她长得很像妈妈。 |
 | 地 | de | HSK 2 | 助 | (nối lời tả với động từ) | Có thẻ | hsk2-22 | 她高兴地笑了。 |
-| 地 | dì | HSK 3 | 名 | đất, mặt đất | Chưa có |  |  |
+| 地 | dì | HSK 3 | 名 | đất, mặt đất | Giảng bổ sung | hsk3-34 | 地上有很多水。 |
 | 得 | de | HSK 2 | 助 | (nối động từ với lời nhận xét) | Có thẻ | hsk2-17 | 他跑得很快。 |
-| 得 | dé | HSK 3 | 动 | được, đạt được | Chưa có |  |  |
-| 得 | děi | HSK 3 | 动 | phải | Chưa có |  |  |
+| 得 | dé | HSK 3 | 动 | được, đạt được | Giảng bổ sung | hsk3-37 | 我得了第二。 |
+| 得 | děi | HSK 3 | 动 | phải | Giảng bổ sung | hsk3-40 | 你得小心一点儿。 |
 | 过 | guo | HSK 2 | 助 | đã từng | Có thẻ | hsk2-10 | 我去过上海。 |
 | 过 | guò | HSK 2 | 动 | đón, trải qua; đi qua | Giảng bổ sung | hsk2-23 | 明天奶奶过生日。 |
 | 过去1 | guòqù | HSK 2 | 动 | đi qua | Giảng bổ sung | hsk2-20 | 他在那边，我们过去吧。 |
@@ -92,11 +92,11 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 花1 | huā | HSK 2 | 动 | tiêu (tiền), tốn (thời gian) | Có thẻ | hsk2-23 | 你花了多少钱？ |
 | 花2 | huā | HSK 2 | 名 | hoa | Có thẻ | hsk2-23 | 奶奶喜欢红色的花。 |
 | 站1 | zhàn | HSK 2 | 名 | trạm, ga | Có thẻ | hsk2-20 | 地铁站在前面。 |
-| 站2 | zhàn | HSK 3 | 动 | đứng | Mới nhắc nghĩa | hsk2-20 |  |
+| 站2 | zhàn | HSK 3 | 动 | đứng | Giảng bổ sung | hsk3-40 | 请站在这儿等。 |
 | 分 | fēn | HSK 1 | 量 | phút | Có thẻ | bai-6 | 八点十分 |
 | 分 | fēn | HSK 3 | 动、名 | chia; điểm số | Chưa có |  |  |
 | 回 | huí | HSK 1 | 动 | về, quay lại | Có thẻ | bai-11 | 我想回家。 |
-| 回 | huí | HSK 3 | 量 | lần, hồi | Chưa có |  |  |
+| 回 | huí | HSK 3 | 量 | lần, hồi | Giảng bổ sung | hsk3-35 | 北京我去过两回。 |
 | 多 | duō | HSK 1 | 形、动、代 | nhiều; bao nhiêu (多大) | Có thẻ | bai-10 | 他的朋友很多。 |
 | 多 | duō | HSK 2 | 数、副 | biết bao (多…啊); hơn, ngoài (十多个) | Giảng bổ sung | hsk2-23 | 这儿多漂亮啊！ |
 | 好 | hǎo | HSK 1 | 形 | tốt, khỏe | Có thẻ | bai-1 | 我很好。 |
@@ -110,9 +110,9 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 一会儿 | yíhuìr | HSK 2 | 数量 | một lát | Có thẻ | hsk2-24 | 请等一会儿。 |
 | 一会儿 | yíhuìr | HSK 3 | 副 | lát nữa | Giảng bổ sung | hsk3-24 | 我一会儿去找你。 |
 | 头 | tóu | HSK 2 | 名 | đầu | Có thẻ | hsk2-16 | 你头上有东西。 |
-| 头 | tóu | HSK 3 | 量 | con (đếm bò, lợn) | Chưa có |  |  |
+| 头 | tóu | HSK 3 | 量 | con (đếm bò, lợn) | Giảng bổ sung | hsk3-35 | 爷爷家有三头牛。 |
 | 有些 | yǒuxiē | HSK 1 | 代 | có những | Có thẻ | bai-15 | 有些东西太贵了。 |
-| 有些 | yǒuxiē | HSK 3 | 副 | hơi | Chưa có |  |  |
+| 有些 | yǒuxiē | HSK 3 | 副 | hơi | Giảng bổ sung | hsk3-33 | 这条短裤有些短。 |
 | 们 | men | HSK 1 | 后缀 | (chỉ nhiều người) | Có thẻ | bai-18 | 同学们，上课了！ |
 | 你们 | nǐmen | HSK 1 | 代 | các bạn | Có thẻ | bai-18 | 你们好！ |
 | 他们 | tāmen | HSK 1 | 代 | họ | Có thẻ | bai-18 | 他们是我的同学。 |
@@ -133,15 +133,14 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 才1 | cái | HSK 3 | 副 | mới | Có thẻ | hsk3-4 | 她十点才来。 |
 | 打1 | dǎ | HSK 2 | 动 | đánh, chơi (bóng) | Có thẻ | hsk2-22 | 我不会打篮球。 |
 | 面1 | miàn | HSK 2 | 后缀 | mặt, phía | Có thẻ | hsk2-19 | 左面是银行，右面是超市。 |
-| 该1 | gāi | HSK 3 | 动 | nên, đến lượt | Chưa có |  |  |
+| 该1 | gāi | HSK 3 | 动 | nên, đến lượt | Có thẻ | hsk3-40 | 太晚了，我该回家了。 |
 
-## Có thẻ nhưng chưa phủ hết từ loại (17)
+## Có thẻ nhưng chưa phủ hết từ loại (14)
 
 Đề cương ghi một mục với nhiều từ loại. Trang có thẻ cho mục đó, còn các nghĩa dưới đây chưa có câu mẫu. Mục vẫn tính là có thẻ.
 
 | Mục | Cấp | Từ loại | Nghĩa còn thiếu |
 | --- | --- | --- | --- |
-| 把 | HSK 3 | 量 | cái, chiếc (đếm vật có tay cầm) |
 | 张 | HSK 3 | 动 | mở ra |
 | 差 | HSK 3 | 动 | thiếu, kém (差五分八点); nghĩa có ghi trên thẻ, chưa có câu mẫu |
 | 比较 | HSK 3 | 动 | so sánh; nghĩa có ghi trên thẻ, chưa có câu mẫu |
@@ -150,10 +149,8 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 号 | HSK 1 | 名 | số, cỡ |
 | 高 | HSK 2 | 名 | chiều cao, độ cao |
 | 下 | HSK 1 | 量 | (số lần của động tác) |
-| 老 | HSK 3 | 前缀 | đứng trước họ (老李) |
 | 忙 | HSK 1 | 动 | bận làm việc gì |
 | 累 | HSK 2 | 动 | làm cho mệt |
-| 少 | HSK 1 | 动 | thiếu, mất |
 | 经过 | HSK 3 | 名 | quá trình, diễn biến |
 | 比 | HSK 2 | 动 | so, thi với |
 | 天 | HSK 1 | 名 | trời, bầu trời |

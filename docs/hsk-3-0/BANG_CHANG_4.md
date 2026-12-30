@@ -14,14 +14,12 @@ Tình huống: Hai bạn học cũ gặp lại, kể hôm kia làm gì, hẹn ng
 
 Thẻ mới (13): 不见 bújiàn, 刚 gāng, 刚刚 gānggāng, 好久 hǎojiǔ, 后年 hòunián, 后天 hòutiān, 开心 kāixīn, 聊 liáo, 平时 píngshí, 前年 qiánnián, 前天 qiántiān, 一块儿 yíkuàir, 咱们 zánmen
 
-Chữ chưa có dữ liệu nét: 咱
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 1 | 老— | Chưa có | Cả mục |
-| 10 | 人称代词：别人、咱们 | Giảng chưa đủ | Thiếu 咱们 |
-| 18 | 时间副词：才1、马上、先、一会儿、刚、刚刚、一直 | Giảng chưa đủ | Thiếu 刚, 刚刚 |
-| 64 | 数量补语3：表示动作结束到某个时间点的间隔时间 | Mới gặp | Chưa giảng |
+| 1 | 老— | Đã giảng | Cả mục |
+| 10 | 人称代词：别人、咱们 | Đã giảng | Cả mục |
+| 18 | 时间副词：才1、马上、先、一会儿、刚、刚刚、一直 | Đã giảng | Cả mục |
+| 64 | 数量补语3：表示动作结束到某个时间点的间隔时间 | Đã giảng | Cả mục |
 
 ## hsk3-32. Làm khách nhà bạn (đợt A)
 
@@ -29,14 +27,12 @@ Tình huống: Chủ nhà mời nếm món, hỏi có thêm đá không, khách 
 
 Thẻ mới (12): 冰 bīng, 冰激凌 bīngjīlíng, 尝 cháng, 好多 hǎoduō, 鸡 jī, 加 jiā, 酒 jiǔ, 矿泉水 kuàngquánshuǐ, 牛 niú, 勺子 sháozi, 羊 yáng, 做客 zuòkè
 
-Chữ chưa có dữ liệu nét: 激 凌 尝 矿 泉 勺
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 13 | 借用名量词：碗、盘 | Giảng chưa đủ | Thiếu 盘 |
-| 47 | 一……也/都+不/没…… | Giảng chưa đủ | Mới có 一点儿也不. Thiếu 一 + lượng từ + 也 / 都 + 不 / 没 |
-| 51 | X什么(啊) | Chưa có | Cả mục |
-| 62 | 程度补语1：形容词+得很 | Chưa có | Cả mục |
+| 13 | 借用名量词：碗、盘 | Đã giảng | Cả mục |
+| 47 | 一……也/都+不/没…… | Đã giảng | Cả mục |
+| 51 | X什么(啊) | Đã giảng | Cả mục |
+| 62 | 程度补语1：形容词+得很 | Đã giảng | Cả mục |
 
 ## hsk3-33. Đi mua áo khoác (đợt A)
 
@@ -44,14 +40,12 @@ Tình huống: Thử áo, chê màu, hỏi cỡ, trả tiền lẻ.
 
 Thẻ mới (12): 别的 biéde, 大小 dàxiǎo, 大衣 dàyī, 短裤 duǎnkù, 合适 héshì, 黄色 huángsè, 毛 máo, 难看 nánkàn, 上衣 shàngyī, 挺 tǐng, 选 xuǎn, 只是 zhǐshì
 
-Chữ chưa có dữ liệu nét: 适 毛 挺
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 11 | 指示代词：别的、其他 | Giảng chưa đủ | Thiếu 别的 |
-| 16 | 程度副词：比较、还3、更、特别、挺、有些、越、极 | Giảng chưa đủ | Thiếu 挺, 有些 và 还 so sánh |
-| 35 | 四字格：不A 不 B | Giảng chưa đủ | Giảng dạng 不…也不…, thiếu dạng bốn chữ 不大不小 |
-| 43 | 其他：不怎么样 | Chưa có | Cả mục |
+| 11 | 指示代词：别的、其他 | Đã giảng | Cả mục |
+| 16 | 程度副词：比较、还3、更、特别、挺、有些、越、极 | Đã giảng | Cả mục |
+| 35 | 四字格：不A 不 B | Đã giảng | Cả mục |
+| 43 | 其他：不怎么样 | Đã giảng | Cả mục |
 
 ## hsk3-34. Dọn vào nhà mới (đợt A)
 
@@ -61,13 +55,11 @@ Thẻ mới (11): 搬家 bānjiā, 到处 dàochù, 干 gàn, 楼梯 lóutī, �
 
 Nghĩa giảng trên thẻ đã có: 地 dì (名)
 
-Chữ chưa có dữ liệu nét: 处 沙 卫 屋 区 脏
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 17 | 范围副词：就3、一块儿、一共、只、到处、只是 | Giảng chưa đủ | Thiếu 就 (chỉ), 一块儿, 到处, 只是 |
-| 68 | “把”字句1：主语+把+宾语1+动词（+给）+宾语2 | Chưa có | Cả mục |
-| 69 | “把”字句1：主语+把+宾语+动词+结果补语/趋向补语/状态补语 | Giảng chưa đủ | Thiếu 把 với từ chỉ hướng (拿出来) và với 得 |
+| 17 | 范围副词：就3、一块儿、一共、只、到处、只是 | Đã giảng | Cả mục |
+| 68 | “把”字句1：主语+把+宾语1+动词（+给）+宾语2 | Đã giảng | Cả mục |
+| 69 | “把”字句1：主语+把+宾语+动词+结果补语/趋向补语/状态补语 | Đã giảng | Cả mục |
 
 ## hsk3-35. Trong giờ học (đợt A)
 
@@ -75,15 +67,13 @@ Tình huống: Thầy bảo mở trang, đọc lại từng câu, ghi chép và 
 
 Thẻ mới (12): 班级 bānjí, 笔记 bǐjì, 遍 biàn, 懂得 dǒngde, 记 jì, 节 jié, 句 jù, 课本 kèběn, 课文 kèwén, 练 liàn, 声 shēng, 页 yè
 
-Chữ chưa có dữ liệu nét: 遍 页
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 把, 封, 页, 节, 所, 头, 句 và 班 làm lượng từ (chia ở hsk3-35 và hsk3-43) |
-| 14 | 动量词：口、回、遍、声 | Chưa có | Cả mục |
-| 15 | 量词重叠：个个、张张 | Chưa có | Cả mục |
-| 34 | 其他结构类型：数量重叠：数词+量词+数词+量词 | Chưa có | Cả mục |
-| 57 | 结果补语2：动词+到/住/走/上 | Giảng chưa đủ | Thiếu 住 (记住). 走 mới gặp trong 借走 |
+| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 封 (chia ở hsk3-35 và hsk3-43) |
+| 14 | 动量词：口、回、遍、声 | Đã giảng | Cả mục |
+| 15 | 量词重叠：个个、张张 | Đã giảng | Cả mục |
+| 34 | 其他结构类型：数量重叠：数词+量词+数词+量词 | Đã giảng | Cả mục |
+| 57 | 结果补语2：动词+到/住/走/上 | Đã giảng | Cả mục |
 
 ## hsk3-36. Đời học sinh (đợt A)
 
@@ -91,14 +81,12 @@ Tình huống: Kể học kỳ này, bạn cùng lớp là lưu học sinh, bao 
 
 Thẻ mới (12): 初中 chūzhōng, 对话 duìhuà, 放假 fàngjià, 放学 fàngxué, 留学生 liúxuéshēng, 男生 nánshēng, 难题 nántí, 女生 nǚshēng, 外语 wàiyǔ, 校园 xiàoyuán, 学期 xuéqī, 语言 yǔyán
 
-Chữ chưa có dữ liệu nét: 初 言
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 5 | 动宾式离合词：放假、见面、结婚、洗澡 | Mới gặp | Chưa có 放假. Cách tách đôi giảng ở bai-22 với các từ của HSK 1, chưa có câu nào tách các từ này |
-| 32 | 其他结构类型：同位短语 | Mới gặp | Chưa giảng |
-| 54 | 动词或动词性短语、形容词或形容词性短语作主语 | Mới gặp | Chưa giảng |
-| 55 | 主谓短语作主语 | Mới gặp | Chưa giảng |
+| 5 | 动宾式离合词：放假、见面、结婚、洗澡 | Đã giảng | Cả mục |
+| 32 | 其他结构类型：同位短语 | Đã giảng | Cả mục |
+| 54 | 动词或动词性短语、形容词或形容词性短语作主语 | Đã giảng | Cả mục |
+| 55 | 主谓短语作主语 | Đã giảng | Cả mục |
 
 ## hsk3-37. Đại hội thể thao (đợt A)
 
@@ -108,14 +96,12 @@ Thẻ mới (11): 得到 dédào, 得分 défēn, 坚持 jiānchí, 球场 qiúc
 
 Nghĩa giảng trên thẻ đã có: 得 dé (动)
 
-Chữ chưa có dữ liệu nét: 坚 羽 毛
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 60 | 趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来 | Chưa có | 下来, 下去 ở hsk2-21 chỉ hướng, không phải nghĩa kéo dài |
-| 73 | 比较句2：A比B+更/还+形容词 | Giảng chưa đủ | Thiếu 比…还 |
-| 76 | 比较句2：A不比B+形容词 | Chưa có | Cả mục |
-| 77 | 比较句2：A比B+多/少/早/晚+动词+数量短语 | Chưa có | Cả mục |
+| 60 | 趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来 | Đã giảng | 下来, 下去 ở hsk2-21 chỉ hướng, không phải nghĩa kéo dài |
+| 73 | 比较句2：A比B+更/还+形容词 | Đã giảng | Cả mục |
+| 76 | 比较句2：A不比B+形容词 | Đã giảng | Cả mục |
+| 77 | 比较句2：A比B+多/少/早/晚+动词+数量短语 | Đã giảng | Cả mục |
 
 ## hsk3-38. Đi vườn thú ngày mưa (đợt A)
 
@@ -123,14 +109,12 @@ Tình huống: Đưa trẻ con đi xem gấu trúc, có con vật chạy ra, có
 
 Thẻ mới (12): 草地 cǎodì, 大人 dàren, 大熊猫 dàxióngmāo, 动物园 dòngwùyuán, 可 kě, 爬 pá, 怕 pà, 山 shān, 喜爱 xǐ’ài, 养 yǎng, 雨衣 yǔyī, 园 yuán
 
-Chữ chưa có dữ liệu nét: 养
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Giảng chưa đủ | Đã giảng 起来 chỉ sự bắt đầu. Thiếu 上 (爱上) |
-| 78 | 存现句3：表示出现：处所词+动词+趋向补语/结果补语+动态助词（了）+数量短语+人/物 | Mới gặp | Chưa giảng |
-| 79 | 存现句3：表示消失：处所词+动词+结果补语+动态助词（了）+数量短语+人/物 | Chưa có | Cả mục |
-| 88 | 转折复句：虽然……，可是…… | Giảng chưa đủ | Có nói dùng 可是 được, chưa có câu 虽然…可是 |
+| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Đã giảng | Cả mục |
+| 78 | 存现句3：表示出现：处所词+动词+趋向补语/结果补语+动态助词（了）+数量短语+人/物 | Đã giảng | Cả mục |
+| 79 | 存现句3：表示消失：处所词+动词+结果补语+动态助词（了）+数量短语+人/物 | Đã giảng | Cả mục |
+| 88 | 转折复句：虽然……，可是…… | Đã giảng | Cả mục |
 
 ## hsk3-39. Bốn mùa trong ảnh (đợt A)
 
@@ -138,14 +122,12 @@ Tình huống: Xem ảnh chụp từng mùa, nói trông như thế nào, nêu �
 
 Thẻ mới (12): 变 biàn, 变成 biànchéng, 春天 chūntiān, 季 jì, 开花 kāihuā, 凉快 liángkuai, 拍照 pāizhào, 秋天 qiūtiān, 四季 sìjì, 相机 xiàngjī, 照 zhào, 照相 zhàoxiàng
 
-Chữ chưa có dữ liệu nét: 凉 拍
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 40 | 其他：看起来 | Chưa có | Cả mục |
-| 41 | 其他：看上去 | Chưa có | Cả mục |
-| 80 | “是……的”句2：强调说话人的看法或态度 | Chưa có | Chưa có câu và lời giảng nào về 是…的 nêu ý kiến. hsk2-10 giảng kiểu nhấn thời điểm |
-| 94 | 紧缩复句：……了……（就）…… | Giảng chưa đủ | Mới giảng 就 nối hai việc. Chưa nói riêng về 了 sau động từ đầu và dạng không có 就 |
+| 40 | 其他：看起来 | Đã giảng | Cả mục |
+| 41 | 其他：看上去 | Đã giảng | Cả mục |
+| 80 | “是……的”句2：强调说话人的看法或态度 | Đã giảng | hsk2-10 giảng kiểu nhấn thời điểm, không phải kiểu này |
+| 94 | 紧缩复句：……了……（就）…… | Đã giảng | Cả mục |
 
 ## hsk3-40. Qua đường an toàn (đợt A)
 
@@ -155,14 +137,12 @@ Thẻ mới (12): 安全 ānquán, 丢 diū, 方向 fāngxiàng, 该1 gāi, 红�
 
 Nghĩa giảng trên thẻ đã có: 得 děi (动), 站2 zhàn (动)
 
-Chữ chưa có dữ liệu nét: 全 丢
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 4 | 能愿动词：需要、该、应该、愿意、得 | Giảng chưa đủ | Thiếu 该 và 得 đọc děi |
-| 23 | 否定副词：不必、不用 | Giảng chưa đủ | Thiếu 不必 |
-| 24 | 引出对象：为1、向1、关于 | Giảng chưa đủ | Thiếu 向 + người (向他学习) |
-| 52 | 该……了 | Chưa có | Cả mục |
+| 4 | 能愿动词：需要、该、应该、愿意、得 | Đã giảng | Cả mục |
+| 23 | 否定副词：不必、不用 | Đã giảng | Cả mục |
+| 24 | 引出对象：为1、向1、关于 | Đã giảng | Cả mục |
+| 52 | 该……了 | Đã giảng | Cả mục |
 
 ## hsk3-41. Đi tàu cao tốc (đợt B)
 
@@ -203,7 +183,7 @@ Chữ chưa có dữ liệu nét: 封 码 收
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 把, 封, 页, 节, 所, 头, 句 và 班 làm lượng từ (chia ở hsk3-35 và hsk3-43) |
+| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 封 (chia ở hsk3-35 và hsk3-43) |
 | 71 | 被动句1：主语+被+动词+其他成分 | Giảng chưa đủ | Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ |
 
 ## hsk3-44. Làm sao bây giờ (đợt B)

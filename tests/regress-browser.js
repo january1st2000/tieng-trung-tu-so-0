@@ -133,7 +133,7 @@ const viaWebDriver = async kind => {
     },
     '19 BUG-05 dữ liệu bản cũ: còn đủ, không bịa ngày học, không báo đã gặp hết từ': async () => {
       await fresh({ 'tieng-trung-v1': { cards: { 你: { level: 3, due: '2026-01-02' }, 好: { level: 0, due: '2026-01-01' } }, done: { 'bai-1': '2025-12-30' }, seen: { 'bai-1': ['tu'], 'bai-2': ['tu'] }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: '2025-12-30', passed: true } }, last: 'bai-1', start: 'hsk1' } });
-      await go('thong-ke'); const t = await text('main'); assert.match(t, /Chưa có dữ liệu lịch sử/); assert.match(t, /1\/80 bài/); assert.doesNotMatch(t, /878 trên 878/); const s = await st(); assert.equal(s.cards['你'].level, 3); assert.equal(s.done['bai-1'], '2025-12-30'); assert.deepEqual(s.days, {}); assert.deepEqual(s.log, []);
+      await go('thong-ke'); const t = await text('main'); assert.match(t, /Chưa có dữ liệu lịch sử/); assert.match(t, /1\/90 bài/); assert.doesNotMatch(t, /997 trên 997/); const s = await st(); assert.equal(s.cards['你'].level, 3); assert.equal(s.done['bai-1'], '2025-12-30'); assert.deepEqual(s.days, {}); assert.deepEqual(s.log, []);
     },
     '20 21 từ điển: mọi kiểu gõ đều ra 你好 và 水果, trùng khớp đứng đầu; trang cụm từ đủ thông tin': async () => {
       await fresh(); await go('tu-vung'); await until(`return !!TT.PHRASES`);

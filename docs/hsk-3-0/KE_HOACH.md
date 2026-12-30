@@ -18,15 +18,15 @@ Kết quả thi có hiệu lực hai năm. HSK 2 giờ có phần viết, nên c
 
 ## Trang đang ở đâu
 
-Sau chặng 3, tính trên nhánh `claude/hsk-3-0-chang-3`:
+Sau đợt 4A, tính trên nhánh `claude/hsk-3-0-chang-4a` (chưa lên trang; sau chặng 3 là 769, 768, 9, 778):
 
 | Học hết | Cần | Mục có thẻ | Số thẻ riêng biệt | Mục giảng bổ sung | Đã dạy | Tỷ lệ |
 |---|---|---|---|---|---|---|
 | HSK 1 | 300 | 299 | 299 | 1 | 300 | 100,0% |
 | HSK 2 | 500 | 496 | 495 | 4 | 500 | 100,0% |
-| HSK 3 | 1.000 | 769 | 768 | 9 | 778 | 77,8% |
+| HSK 3 | 1.000 | 888 | 887 | 13 | 901 | 90,1% |
 
-HSK 1 và HSK 2 không còn mục nào thiếu hay dạy muộn. Bốn mục được giảng mà không tạo thẻ, vì trùng chữ với thẻ đang có: 只 zhī (bai-15), 点2 “gọi món” và 过 guò “đón, đi qua” (hsk2-23), 过去1 “đi qua đó” (hsk2-20). Còn 222 mục HSK 3 chưa dạy.
+HSK 1 và HSK 2 không còn mục nào thiếu hay dạy muộn. Bốn mục được giảng mà không tạo thẻ, vì trùng chữ với thẻ đang có: 只 zhī (bai-15), 点2 “gọi món” và 过 guò “đón, đi qua” (hsk2-23), 过去1 “đi qua đó” (hsk2-20). Đợt 4A thêm bốn nghĩa giảng trên thẻ cũ ở HSK 3: 得 dé, 得 děi, 地 dì, 站2 “đứng”. Còn 99 mục HSK 3 chưa dạy, để ở đợt 4B.
 
 Trước chặng 2 (bản d87b444, dùng làm mốc):
 
@@ -43,7 +43,7 @@ Tỷ lệ này chỉ là độ phủ từ vựng. Nó không nói lên năng l�
 - **110 từ nằm ngoài ba cấp**, như 名片, 职员, 干杯. Giữ lại, ghi là từ mở rộng, vì hội thoại công việc cần tới.
 - Danh sách từng từ: `DOI_CHIEU_TU.md`.
 
-**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Sau chặng 3: 172 mục đã giảng, 0 mục giảng muộn, 30 mục giảng chưa đủ, 9 mục mới gặp trong câu, 33 mục chưa có. HSK 1 đủ 70 trên 70, HSK 2 đủ 78 trên 78. Trước chặng 2 là 79, 38, 55, 21, 51. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ của lần soát trước chặng 2:
+**Ngữ pháp.** Đề cương có 244 mục cho ba cấp (70, 78, 96). Nhiều mục là khái niệm cơ bản mà bài nào cũng có. Sau đợt 4A: 211 mục đã giảng, 0 mục giảng muộn, 13 mục giảng chưa đủ, 3 mục mới gặp trong câu, 17 mục chưa có. HSK 1 đủ 70 trên 70, HSK 2 đủ 78 trên 78, HSK 3 đạt 63 trên 96. Trước chặng 2 là 79, 38, 55, 21, 51. Bằng chứng từng mục ở `DOI_CHIEU_NGU_PHAP.md`. Vài ví dụ của lần soát trước chặng 2:
 - Có dạy nhưng muộn: 有点儿 và câu hỏi A不A phải lên HSK 1; 因为…所以, 一…就…, 就要…了 phải lên HSK 2.
 - Chưa giảng đủ ở HSK 2: lặp động từ (看看), đi ra đi vào (出去, 回来, 走进来), 什么的, số ước chừng, “không cao bằng” với 没有.
 - Chưa có ở HSK 3: 看起来, 对…来说, câu hỏi vặn 不是…吗, 不比, 一会儿…一会儿….
@@ -71,7 +71,7 @@ Mỗi chặng một nhánh và một PR. Bạn duyệt rồi mới lên trang.
 | **1. Nói rõ và khóa chuẩn** (đã lên trang), **1.1** (đã lên trang) | Ghi trên trang là nội dung đang chuyển từ 2.0 sang 3.0. So đủ 1.000 từ và 244 mục ngữ pháp với file gốc. Từ điển ghi cấp theo chuẩn mới, vẫn cho xem cấp cũ | Mọi mục đã so với file gốc, có bảng ghi chỗ lệch. Kiểm thử cũ vẫn đạt |
 | **2. HSK 1** (đã lên trang 26/12/2026) | Ba nhóm từ tách riêng: chuyển 61 thẻ từ 19 bài lên; làm nốt 77 mục HSK 1 chưa có thẻ riêng, trong đó 6 mục đã giảng bổ sung (76 thẻ mới, riêng lượng từ 只 zhī chỉ giảng, không tạo thẻ vì trùng chữ với 只 zhǐ); bù 28 từ HSK 2 cho 8 bài. Thêm ngữ pháp thiếu, khoảng 10 bài đủ nghe, nói, đọc, viết | 300 trên 300 từ, 70 trên 70 mục ngữ pháp “Đã giảng”, và tiêu chí chung ở dưới |
 | **3. HSK 2 và viết chữ** (từ và ngữ pháp đã soạn, chờ nghiệm thu; phần viết 100 chữ do Codex làm riêng, chưa có) | Đưa 31 mục (30 thẻ) lên sớm, thêm 52 từ còn lại, khoảng 7 đến 9 bài. Luyện viết 100 chữ | 500 trên 500 từ, 78 trên 78 mục ngữ pháp, đủ 100 chữ viết tay, hai dạng viết của đề mới, và tiêu chí chung |
-| **4. HSK 3** (đã có [kế hoạch chi tiết](KE_HOACH_CHANG_4.md), chờ duyệt, chưa soạn) | Thêm 222 mục từ (217 thẻ mới, 5 nghĩa trên thẻ đã có) và 72 mục ngữ pháp, 19 bài, chia hai đợt. Luyện viết thêm 150 chữ do Codex làm riêng, trong đó 15 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
+| **4. HSK 3** (đã có [kế hoạch chi tiết](KE_HOACH_CHANG_4.md), đợt 4A đã soạn, chờ nghiệm thu; đợt 4B chưa soạn) | Thêm 222 mục từ (217 thẻ mới, 5 nghĩa trên thẻ đã có) và 72 mục ngữ pháp, 19 bài, chia hai đợt. Luyện viết thêm 150 chữ do Codex làm riêng, trong đó 15 chữ hiện chưa có trong thẻ từ nào | 1.000 trên 1.000 từ, 96 trên 96 mục ngữ pháp, đủ 250 chữ viết tay, và tiêu chí chung |
 | **5. Thi thử và xếp cấp** | Đề mô phỏng theo cấu trúc mới, xếp cấp và kiểm tra cuối cấp theo từ mới | Đúng số câu, thời gian, điểm đạt ở bảng trên. Đã xem đề mẫu chính thức. Đã rõ cấu trúc thi nói HSK 3, hoặc trang ghi rõ là chưa có |
 
 Chặng 1 làm trước vì nhỏ, và người học cần biết ngay trang đang theo chuẩn nào. Sau chặng 2 là lúc nên cho vài người học thật dùng thử rồi mới làm tiếp.

@@ -11,10 +11,10 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 长	cháng	2	chinh	形	dài	the	hsk2-8	hsk2-8: 我 喜欢 穿 长 裙子。	
 长	zhǎng	3	chinh	动、后缀	lớn lên, mọc; trông (长得…)	ke	hsk3-14	hsk3-14: 她 长 得 很 像 妈妈。	trông (长得…); lớn lên, mọc
 地	de	2	chinh	助	(nối lời tả với động từ)	the	hsk2-22	hsk2-22: 她 高兴 地 笑 了。	
-地	dì	3	chinh	名	đất, mặt đất	khong			
+地	dì	3	chinh	名	đất, mặt đất	ke	hsk3-34	hsk3-34: 地 上 有 很 多 水。	đất, mặt đất, sàn nhà
 得	de	2	chinh	助	(nối động từ với lời nhận xét)	the	hsk2-17	hsk2-17: 他 跑 得 很 快。	
-得	dé	3	chinh	动	được, đạt được	khong			
-得	děi	3	chinh	动	phải	khong			
+得	dé	3	chinh	动	được, đạt được	ke	hsk3-37	hsk3-37: 我 得 了 第二。	được, đạt được (điểm, giải)
+得	děi	3	chinh	动	phải	ke	hsk3-40	hsk3-40: 你 得 小心 一点儿。	phải, cần phải
 过	guo	2	chinh	助	đã từng	the	hsk2-10	hsk2-10: 我 去 过 上海。	
 过	guò	2	chinh	动	đón, trải qua; đi qua	ke	hsk2-23	hsk2-23: 明天 奶奶 过 生日。	đón, trải qua (ngày lễ, sinh nhật); đi qua
 过去1	guòqù	2	chinh	动	đi qua	ke	hsk2-20	hsk2-20: 他 在 那边， 我们 过去 吧。	Rời chỗ này đi tới chỗ kia. Đứng sau người, là việc làm.
@@ -22,11 +22,11 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 花1	huā	2	chinh	动	tiêu (tiền), tốn (thời gian)	the	hsk2-23	hsk2-23: 你 花 了 多少 钱？	
 花2	huā	2	chinh	名	hoa	the	hsk2-23	hsk2-23: 奶奶 喜欢 红色 的 花。	
 站1	zhàn	2	chinh	名	trạm, ga	the	hsk2-20	hsk2-20: 地铁 站 在 前面。	
-站2	zhàn	3	chinh	动	đứng	neu	hsk2-20		
+站2	zhàn	3	chinh	动	đứng	ke	hsk3-40	hsk3-40: 请 站 在 这儿 等。	đứng
 分	fēn	1	chinh	量	phút	the	bai-6	bai-6: 八 点 十 分	
 分	fēn	3	them	动、名	chia; điểm số	khong			
 回	huí	1	chinh	动	về, quay lại	the	bai-11	bai-11: 我 想 回 家。	
-回	huí	3	them	量	lần, hồi	khong			
+回	huí	3	them	量	lần, hồi	ke	hsk3-35	hsk3-35: 北京 我 去 过 两 回。	lần (đếm số lần làm)
 多	duō	1	chinh	形、动、代	nhiều; bao nhiêu (多大)	the	bai-10	bai-10: 他 的 朋友 很 多。	
 多	duō	2	them	数、副	biết bao (多…啊); hơn, ngoài (十多个)	ke	hsk2-23	hsk2-23: 这儿 多 漂亮 啊！	多 và 好 đứng trước tính từ để khen
 好	hǎo	1	chinh	形	tốt, khỏe	the	bai-1	bai-1: 我 很 好。	
@@ -40,9 +40,9 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 一会儿	yíhuìr	2	chinh	数量	một lát	the	hsk2-24	hsk2-24: 请 等 一会儿。	
 一会儿	yíhuìr	3	them	副	lát nữa	ke	hsk3-24	hsk3-24: 我 一会儿 去 找 你。	Đứng trước động từ là “lát nữa sẽ làm”.
 头	tóu	2	chinh	名	đầu	the	hsk2-16	hsk2-16: 你 头 上 有 东西。	
-头	tóu	3	them	量	con (đếm bò, lợn)	khong			
+头	tóu	3	them	量	con (đếm bò, lợn)	ke	hsk3-35	hsk3-35: 爷爷 家 有 三 头 牛。	con (đếm bò)
 有些	yǒuxiē	1	chinh	代	có những	the	bai-15	bai-15: 有些 东西 太 贵 了。	
-有些	yǒuxiē	3	them	副	hơi	khong			
+有些	yǒuxiē	3	them	副	hơi	ke	hsk3-33	hsk3-33: 这 条 短裤 有些 短。	有些 đứng trước tính từ là “hơi”
 们	men	1	chinh	后缀	(chỉ nhiều người)	the	bai-18	bai-18: 同学 们， 上课 了！	
 你们	nǐmen	1	chinh	代	các bạn	the	bai-18	bai-18: 你们 好！	
 他们	tāmen	1	chinh	代	họ	the	bai-18	bai-18: 他们 是 我 的 同学。	
@@ -63,4 +63,4 @@ mục	pinyin	cấp	phần	từ loại	nghĩa	tình trạng	bài	câu mẫu	chỗ
 才1	cái	3	chinh	副	mới	the	hsk3-4	hsk3-4: 她 十 点 才 来。	
 打1	dǎ	2	chinh	动	đánh, chơi (bóng)	the	hsk2-22	hsk2-22: 我 不 会 打 篮球。	
 面1	miàn	2	chinh	后缀	mặt, phía	the	hsk2-19	hsk2-19: 左 面 是 银行， 右 面 是 超市。	
-该1	gāi	3	chinh	动	nên, đến lượt	khong			
+该1	gāi	3	chinh	动	nên, đến lượt	the	hsk3-40	hsk3-40: 太 晚 了， 我 该 回 家 了。	
