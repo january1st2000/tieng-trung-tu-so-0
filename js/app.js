@@ -334,6 +334,7 @@
 
   /* ---------- Nghĩa của từ trong câu ---------- */
   const openTip = btn => {
+    playing++; // đang nghe cả đoạn thì dừng hẳn, kể cả khi bấm đúng quãng nghỉ giữa hai câu
     // Chữ có hai âm (还 hái, huán) thì theo đúng âm đang ghi trên đầu chữ.
     const said = $('rt', btn)?.textContent, alt = TT.ALT[btn.dataset.w]?.find(x => x.py === said), g = TT.GLOSS[btn.dataset.w], wide = TT.WIDER?.[btn.dataset.w], w = { ...g, ...(wide && { vi: `${g.vi}; ${wide}` }), ...alt }, r = btn.getBoundingClientRect(), what = alt ? { syl: TT.sylOf(alt.py) } : { word: w.zh }; meet(w.zh);
     tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${TT.showPy(w.py)}</span>${listen(what, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
