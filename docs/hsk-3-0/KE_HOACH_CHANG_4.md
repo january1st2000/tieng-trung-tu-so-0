@@ -1,6 +1,6 @@
 # Kế hoạch chặng 4: đủ HSK 3 theo chuẩn HSK 3.0
 
-Ngày 29/12/2026, rà soát lại ngày 30/12/2026. **Trạng thái: bản đề xuất, chờ chủ dự án duyệt.** Chưa soạn bài, chưa thêm thẻ nào. Chỉ bắt đầu sau khi PR 12 được duyệt và gộp.
+Ngày 29/12/2026, rà soát lại ngày 30/12/2026. **Trạng thái: chủ dự án đã giao soạn đợt A. Đợt A đã soạn trên nhánh `claude/hsk-3-0-chang-4a`, tách từ 78bb5a2 khi PR 12 còn chờ gộp. Kết quả ở [CHANG_4A.md](CHANG_4A.md). Đợt B chưa soạn.** Các con số “còn thiếu” dưới đây là lúc chưa có đợt A.
 
 Bảng chi tiết từng bài, từng từ, từng mục ngữ pháp: [BANG_CHANG_4.md](BANG_CHANG_4.md).
 
@@ -67,6 +67,8 @@ Tên bài và tình huống là tên tạm. Khi soạn có thể đổi, nhưng 
 Quy tắc soạn giữ như chặng 3: câu mẫu chỉ dùng từ đã học tới bài đó, câu sai trong phần “sai và đúng” phải sai thật trong tiếng Trung, câu hỏi chỉ có một đáp án đúng.
 
 ## Điều kiện bắt đầu
+
+Đợt A được chủ dự án cho soạn trước khi đủ bốn điều kiện này, với điều kiện không gộp và không sửa bộ lưu dữ liệu. Điều kiện 1, 2 và 4 vì thế trở thành việc phải làm trước khi gộp đợt A.
 
 1. PR 12 đã được chủ dự án duyệt và gộp, trang chạy ổn.
 2. Mã commit bản vừa phát hành được thêm vào `RELEASED` trong `tools/build-mock-bank.js` **trước khi** đổi nội dung. Đây là ngân hàng đề thứ tư. Trước đợt B làm lại một lần cho bản có đợt A.

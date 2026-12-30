@@ -94,7 +94,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.goto(url + '#trang-chu');
       await p.evaluate(() => { const k = 'tieng-trung-phien/thi-thu/hsk2', r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); const x = JSON.parse(localStorage[k]); x.key = 'thi-thu/hsk1'; x.closed = true; x.id = 'hong'; x.history = [{ day: '2026-12-19', score: 150 }]; localStorage['tieng-trung-phien/thi-thu/hsk1'] = JSON.stringify(x); localStorage.removeItem('tieng-trung-thi-thu'); });
       await move(); await p.reload(); // từ đây là nội dung thật của chặng 2: chuyển 61 thẻ, thêm 10 bài
-      assert.deepEqual(await p.evaluate(() => [TT.lessonOf('晚上').id, TT.LESSONS.length]), ['bai-13', 76]);
+      assert.deepEqual(await p.evaluate(() => [TT.lessonOf('晚上').id, TT.LESSONS.length]), ['bai-13', 86]);
       await p.goto(url + '#thi-thu/hsk2'); assert.match(await text(p, '.mk-question'), /Câu 2/); assert.equal(await text(p, '.mk-question h2'), asked);
       for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
       await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /20\/12\/2026 · 120\/200 điểm/);
@@ -287,7 +287,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     },
     'chọn cấp trên trang chủ, học bài cuối HSK 1 thì sang HSK 2': async () => {
       const p = await open(); assert.equal(await p.locator('.street li').count(), 4);
-      await p.click('[data-act=level][data-v=hsk3]'); assert.equal(await p.locator('.street li').count(), 30);
+      await p.click('[data-act=level][data-v=hsk3]'); assert.equal(await p.locator('.street li').count(), 40);
       await p.click('.street a >> nth=29'); await p.waitForURL(/#hsk3-30$/);
       await p.click('.plate a'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 3/);
       await p.goto(url + '#bai-22'); await p.click('.steps button >> nth=4'); await answerAll(p);
@@ -549,10 +549,10 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       assert.deepEqual(real(p), []);
     },
     'nghe cả đoạn mà bấm một từ thì dừng đoạn, từ được đọc trọn; đang tải nét mà sang trang khác thì không bật bảng': async () => {
-      const p = await open({}, async p => { await p.route(/strokes-hsk3/, async r => { await new Promise(x => setTimeout(x, 1200)); await r.continue(); }); await p.addInitScript(() => { const P = Audio.prototype.play; window.played = []; Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); }; }); });
+      const p = await open({}, async p => { await p.route(/strokes-hsk3/, async r => { await new Promise(x => setTimeout(x, 1200)); await r.continue(); }); await p.addInitScript(() => { const P = Audio.prototype.play; window.played = []; Audio.prototype.play = function () { window.played.push(this.src); return P.call(this); }; addEventListener('click', e => { if (e.target.closest('.tok')) window.before = window.played.length; }, true); }); });
       await p.goto(url + '#bai-1/hoi-thoai'); await p.click('[data-act=play-all]'); await p.waitForFunction(() => window.played.length === 1, null, { timeout: 15000 }); await p.waitForTimeout(600); const word = await text(p, '.talk .tok >> nth=0'); await p.click('.talk .tok >> nth=0'); await p.waitForTimeout(1500);
       // Bản đóng gói phát từ gói, tên file không còn, nên so với đúng đoạn của từ đó trong gói.
-      const l = await p.evaluate(() => window.played), want = await p.evaluate(async zh => (TT.PACK ? await TT.PACK.url(TT.audio.file({ word: zh })) : new URL(TT.audio.file({ word: zh }), location).href), word.match(/\p{Script=Han}+/u)[0]); assert.equal(l.length, 2); assert.equal(l[1], want);
+      const l = await p.evaluate(() => window.played), want = await p.evaluate(async zh => (TT.PACK ? await TT.PACK.url(TT.audio.file({ word: zh })) : new URL(TT.audio.file({ word: zh }), location).href), word.match(/\p{Script=Han}+/u)[0]); const before = await p.evaluate(() => window.before); assert.ok(before >= 1); assert.deepEqual(l.slice(before), [want]); // từ lúc bấm chỉ phát đúng từ đó, không còn câu nào của đoạn (máy chậm thì trước lúc bấm có thể đã sang câu hai)
       await p.goto(url + '#hsk3-20'); await p.click('.pad >> nth=0'); await p.evaluate(() => { location.hash = 'trang-chu'; }); await p.waitForTimeout(1800); assert.equal(await p.locator('#net-chu[open]').count(), 0); assert.deepEqual(real(p), []);
     },
     'xếp cấp: câu nghe bỏ qua không kéo bài bắt đầu xuống; học hết mà còn câu nghe thì trang chủ dẫn tới': async () => {
@@ -668,7 +668,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       const n3 = await p.evaluate(() => Object.keys(TT.INFO).filter(zh => TT.newLevels(zh).includes(1)).length); await p.selectOption('#tv-hsk3', '1'); assert.match(await text(p, '.count'), new RegExp(`^${n3} từ`)); await p.goto(url + '#tu-vung/' + encodeURIComponent('晚上')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 1 HSK cũ \(2\.0\) HSK 2/); await p.goto(url + '#tu-vung'); await p.selectOption('#tv-hsk3', '');
       // Từ thuộc hai cấp phải có mặt khi lọc ở cả hai cấp, và trang riêng nói rõ từng nghĩa.
       for (const [zh, has, not] of [['站', ['2', '3'], ['1', '0']], ['长', ['2', '3'], ['1']], ['给', ['1', '2'], ['3']], ['只', ['1', '3'], ['2']]]) { await p.fill('#tv-tim', zh); await p.waitForTimeout(200); for (const v of [...has, ...not]) { await p.selectOption('#tv-hsk3', v); assert.equal((await p.locator('.dict b').allInnerTexts()).includes(zh), has.includes(v), `${zh}, HSK ${v}`); } await p.selectOption('#tv-hsk3', ''); } await p.fill('#tv-tim', '');
-      await p.goto(url + '#tu-vung/' + encodeURIComponent('站')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 2, HSK 3/); const sense = (await p.locator('.senses li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')); assert.equal(sense.length, 2); assert.match(sense[0], /zhàn trạm, ga.*HSK 2\. Thẻ từ này dạy/); assert.match(sense[1], /zhàn đứng.*HSK 3\. Mới nhắc nghĩa.*chưa có câu mẫu/);
+      await p.goto(url + '#tu-vung/' + encodeURIComponent('站')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 2, HSK 3/); const sense = (await p.locator('.senses li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ')); assert.equal(sense.length, 2); assert.match(sense[0], /zhàn trạm, ga.*HSK 2\. Thẻ từ này dạy/); assert.match(sense[1], /zhàn đứng.*HSK 3\. Giảng thêm ở HSK 3, bài 40/);
       await p.goto(url + '#tu-vung/' + encodeURIComponent('只')); assert.match((await p.locator('.senses li').first().innerText()).replace(/\s+/g, ' '), /zhī.*HSK 1\. Giảng thêm ở HSK 1, bài 15/);
       await p.goto(url + '#trang-chu'); const n3all = await p.evaluate(() => Object.values(TT.HSK3).map(([a, b]) => `${a} trên ${b.toLocaleString('vi-VN')} từ`)); for (const v of ['hsk1', 'hsk2', 'hsk3', 'lam-quen']) { await p.click(`[data-act=level][data-v=${v}]`); const note = await text(p, '#hsk-moi'); assert.match(note, /bản cũ \(HSK 2\.0\)[\s\S]*chỉ tính từ vựng/); for (const x of n3all) assert.ok(note.includes(x), `${v}: ${x}`); } await p.goto(url + '#tu-vung'); if (!(await p.locator('#tv-cap').isVisible())) await p.click('.fold summary');
       await p.selectOption('#tv-cap', 'hsk1'); await p.selectOption('#tv-bai', 'bai-7'); assert.ok((await p.locator('.dict b').allInnerTexts()).includes('水'));
