@@ -11,7 +11,7 @@
     ["百", "bǎi", "trăm", "一百块钱", "yì bǎi kuài qián", 1],
     ["半", "bàn", "nửa", "八点半", "bā diǎn bàn", 2],
     ["比", "bǐ", "so với", "他比我高。", "tā bǐ wǒ gāo", 17],
-    ["边", "bian", "bên", "左边", "zuǒ bian", 14],
+    ["边", "biān", "bên", "左边", "zuǒ bian", 14],
     ["不", "bù", "không", "我不喝茶。", "wǒ bù hē chá", 2],
     ["茶", "chá", "trà", "一杯茶", "yì bēi chá", 5],
     ["打", "dǎ", "chơi bóng", "打篮球", "dǎ lán qiú", 22],
@@ -55,7 +55,7 @@
     ["么", "me", "âm cuối trong 什么", "什么", "shén me", 12],
     ["没", "méi", "không", "没有", "méi yǒu", 12],
     ["们", "men", "hậu tố số nhiều", "我们", "wǒ men", 12],
-    ["名", "míng", "tên", "名字", "míng zì", 9],
+    ["名", "míng", "tên", "名字", "míng zi", 9],
     ["那", "nà", "kia", "那本书", "nà běn shū", 13],
     ["你", "nǐ", "bạn", "你好！", "nǐ hǎo", 13],
     ["年", "nián", "năm", "今年", "jīn nián", 13],
@@ -107,7 +107,7 @@
     ["作", "zuò", "làm trong 工作", "工作", "gōng zuò", 24],
   ];
   TT.HANZI = Object.fromEntries(rows.map(([zh, py, vi, cue, sound, group], i) =>
-    [zh, { zh, py, vi, cue, sound, group, no: i + 1, pos: cue.indexOf(zh) }]));
+    [zh, { zh, py, cuePy: zh === '边' ? 'bian' : py, vi, cue, sound, group, no: i + 1, pos: cue.indexOf(zh) }]));
   TT.writeOrder = Object.values(TT.HANZI).sort((a, b) => a.group - b.group);
 
   // Chỉ tính ngày đã viết tay. Gõ và tự đánh giá có số đếm riêng.

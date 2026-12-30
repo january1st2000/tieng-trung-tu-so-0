@@ -40,7 +40,7 @@
     ['和','我□妹妹去学校。','wǒ hé mèi mei qù xué xiào','Tôi và em gái đi đến trường.','和 nối hai người cùng thực hiện hành động.'],
     ['很','这本书□有意思。','zhè běn shū hěn yǒu yì si','Quyển sách này rất thú vị.','很 bổ sung mức độ cho 有意思.'],
 
-    ['后','学校在我家□面。','xué xiào zài wǒ jiā hòu mian','Trường ở phía sau nhà tôi.','后面 chỉ phía sau, đối lập với 前面.'],
+    ['后','学校在我家□面。','xué xiào zài wǒ jiā hòu miàn','Trường ở phía sau nhà tôi.','后面 chỉ phía sau, đối lập với 前面.'],
     ['会','我□说汉语。','wǒ huì shuō hàn yǔ','Tôi biết nói tiếng Trung.','会 đứng trước 说 để chỉ kỹ năng đã học.'],
     ['几','你家有□口人？','nǐ jiā yǒu jǐ kǒu rén','Nhà bạn có mấy người?','几 đứng trước lượng từ 口 để hỏi số người.'],
     ['家','下午我回□。','xià wǔ wǒ huí jiā','Buổi chiều tôi về nhà.','回家 nghĩa là về nhà. Chú ý phần mái 宀 của 家.'],

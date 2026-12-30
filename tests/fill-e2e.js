@@ -13,8 +13,8 @@ const server = http.createServer((req, res) => {
 });
 const test = async (engine, url) => {
   const b = await pw[engine].launch(), errors = [];
-  const page = async (width, colorScheme) => {
-    const p = await b.newPage({ viewport: { width, height: 740 }, hasTouch: true, colorScheme });
+  const page = async (width, colorScheme, hasTouch = true) => {
+    const p = await b.newPage({ viewport: { width, height: 740 }, hasTouch, colorScheme });
     p.setDefaultTimeout(8000);
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(url + '#luyen-viet');
@@ -27,14 +27,30 @@ const test = async (engine, url) => {
   const draw = async p => {
     const pad = p.locator('#pf-body canvas');
     await pad.scrollIntoViewIfNeeded();
+    await pad.evaluate(el => { el.addEventListener('pointerdown', e => { el.dataset.pointer = e.pointerType; }, { once: true }); });
     const r = await pad.boundingBox();
     await p.mouse.move(r.x + 20, r.y + 70); await p.mouse.down();
     await p.mouse.move(r.x + 130, r.y + 66, { steps: 10 }); await p.mouse.up();
+    assert.equal(await pad.getAttribute('data-pointer'), 'mouse');
+    await p.waitForSelector('#pf-compare:enabled');
   };
   try {
-    let p = await page(320, 'light');
+    // Tách thao tác cảm ứng khỏi kéo chuột. Firefox có thể gửi sự kiện chuột
+    // tương thích sau tap. Xác minh trực tiếp loại con trỏ và trạng thái ô vẽ.
+    const touch = await page(320, 'light');
+    await touch.tap('[data-act=pf-start][data-key="0"]');
+    const pad = touch.locator('#pf-body canvas');
+    await pad.evaluate(el => el.addEventListener('pointerdown', e => { el.dataset.pointer = e.pointerType; }));
+    await pad.tap();
+    assert.equal(await pad.getAttribute('data-pointer'), 'touch');
+    await touch.tap('#pf-undo'); await touch.waitForSelector('#pf-compare:disabled');
+    await touch.tap('#pf-type'); await touch.waitForSelector('#pf-input');
+    await touch.tap('#pf-ink'); await touch.waitForSelector('#pf-body canvas');
+    await touch.tap('#pf-show'); await touch.waitForSelector('.pf-status');
+    await touch.context().close();
+    let p = await page(320, 'light', false);
     assert.equal(await p.locator('[data-act=pf-start]').count(), 20);
-    await p.tap('[data-act=pf-start][data-key="0"]');
+    await p.click('[data-act=pf-start][data-key="0"]');
     assert.equal(await p.innerText('.pf-gap b'), '□');
     assert.equal(await p.locator('#pf-compare:disabled').count(), 1);
     await draw(p); await p.click('#pf-undo'); assert.ok(await p.isDisabled('#pf-compare'));
@@ -42,7 +58,7 @@ const test = async (engine, url) => {
     assert.equal(await p.locator('.pf-compare canvas').count(), 1);
     assert.equal(await p.locator('.pf-compare svg').count(), 1);
     await p.click('#pf-no'); await p.click('[data-act=pf-open]');
-    await p.tap('#pf-type');
+    await p.click('#pf-type');
     for (const bad of ['abc', '你好', '1', '']) {
       await p.fill('#pf-input', bad); await p.click('#pf-check');
       assert.match(await p.innerText('#pf-error'), /một chữ Hán/);
@@ -67,7 +83,7 @@ const test = async (engine, url) => {
     assert.equal(JSON.parse(data).version, 6);
     const original = await runs(p);
     await p.context().close();
-    p = await page(390, 'dark');
+    p = await page(390, 'dark', false);
     await p.goto(url + '#cai-dat');
     for (const how of ['thay', 'gop']) {
       await p.setInputFiles('#chon-file', { name: 'fill.json', mimeType: 'application/json', buffer: data });
@@ -80,8 +96,8 @@ const test = async (engine, url) => {
     await p.press('#pf-input', 'Enter'); assert.match(await p.innerText('#pf-body'), /Gõ đúng/);
     await p.click('[data-act=pf-open]'); await p.fill('#pf-input', '猫'); await p.click('#pf-check');
     assert.match(await p.innerText('#pf-body'), /Gõ sai/);
-    await p.click('[data-act=pf-open]'); await p.tap('#pf-show'); await p.click('[data-act=pf-open]');
-    await p.tap('#pf-ink'); await draw(p); await p.click('#pf-compare');
+    await p.click('[data-act=pf-open]'); await p.click('#pf-show'); await p.click('[data-act=pf-open]');
+    await p.click('#pf-ink'); await draw(p); await p.click('#pf-compare');
     await p.reload(); await p.click('[data-act=pf-open]');
     assert.equal(await p.locator('#pf-type').count(), 0);
     await p.click('#pf-yes'); await p.click('[data-act=pf-review]');

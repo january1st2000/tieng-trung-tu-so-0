@@ -58,6 +58,38 @@ const test = async (engine, url) => {
     await a.evaluate(async () => { await window.finishRead(); await new Promise(resolve => setTimeout(resolve, 50)); });
     assert.equal(await a.locator('[data-act=load-file]').count(), 0);
     assert.equal(await note(), 'bai-2');
+    // A còn nút hoàn tác cũ. B vừa ghi thêm thì nút này không còn hiệu lực.
+    await choose(); await a.click('[data-how=thay]');
+    await a.waitForSelector('[data-act=undo-file]');
+    assert.ok(await record(other, 'bai-3'));
+    const oldBack = await a.evaluate(()=>localStorage.getItem('tieng-trung-truoc-khi-nhap'));
+    await a.click('[data-act=undo-file]');
+    assert.equal(await note(),'bai-3');
+    assert.equal(await a.evaluate(()=>localStorage.getItem('tieng-trung-truoc-khi-nhap')),oldBack);
+    // Một tác vụ mỗi tab, không chờ storage giữa từng câu hoặc từng bài.
+    const race = (page, offset) => page.evaluate(offset => {
+      const t=TT.createStore(localStorage), day=TT.today(), w=TT.GLOSS.你;
+      for(let j=1;j<=6;j++) {
+        const id='race-'+(j+offset);
+        if (!t.update(s=>{
+          s.done[id]=day;
+          TT.answer(s,{id,day,sid:id,self:true,srs:'co',ok:true,
+            q:{kind:'meaning',word:w,options:[{label:w.vi,ok:true,word:w}]}});
+        })) throw Error('Ghi thất bại '+id);
+      }
+    },offset);
+    await Promise.all([race(a,0),race(other,6)]);
+    const third=await ctx.newPage();
+    await third.goto(url+'#cai-dat');
+    const check=()=>third.evaluate(()=>{
+      const t=TT.createStore(localStorage), s=t.state;
+      const events=s.log.filter(e=>e.eventId.startsWith('race-'));
+      return [Object.keys(s.done).filter(id=>id.startsWith('race-')).length,events.length,
+        new Set(events.map(e=>e.eventId)).size,s.words.你.t[0],s.days[TT.today()].k.the[0]];
+    });
+    assert.deepEqual(await check(),[12,12,12,12,12]);
+    await a.close(); await other.close(); await third.reload();
+    assert.deepEqual(await check(),[12,12,12,12,12]);
     assert.deepEqual(errors, []);
     console.log(engine, b.version(), 'hai tab, xuất, xem trước cũ, thay, hoàn tác, đọc file đảo thứ tự');
   } finally { await b.close(); }

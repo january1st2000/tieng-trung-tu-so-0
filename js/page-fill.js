@@ -13,6 +13,7 @@ globalThis.TT.PAGES.push(({ TT, main, $, st, store, badge, head, vnDay }) => {
     return `Gõ đúng ${t.right}/${t.typed} · Tự đánh giá viết được ${t.yes}/${t.drawn} · Xem đáp án ${t.revealed}`;
   };
   const fillHanzi = () => {
+    store.reload();
     const data = F.stats(st()), codes = data.map(g => g.codes).join('');
     const seen = data.reduce((n, g) => n + Object.keys(g.last).length, 0);
     main.innerHTML = head('Điền chữ theo pinyin', 'HSK 2 · Câu 56–60. Đọc cả câu, rồi viết hoặc gõ một chữ Hán vào ô trống.', back) +
@@ -60,6 +61,9 @@ globalThis.TT.PAGES.push(({ TT, main, $, st, store, badge, head, vnDay }) => {
     top();
   };
   const open = id => {
+    // WebKit có thể chuyển route trước khi gửi storage. Lấy cả mode và draft
+    // ngay khi tiếp tục, không chờ sự kiện hoặc vẽ lại ô đang viết.
+    store.reload();
     const r = st().fills[id];
     if (!r) return home();
     const i = r.results.length, q = F.items[r.order[i]];

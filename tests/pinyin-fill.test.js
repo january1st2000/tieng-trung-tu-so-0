@@ -8,6 +8,13 @@ const sound = q => q.syllables[q.text.split('□')[0].replace(/，/g, '').length
 test('20 nhóm, mỗi nhóm 5 chữ thuộc bảng 100, mỗi câu một ô có âm và không lộ đáp án', () => {
   assert.equal(T.route('#luyen-viet/dien').view, 'fillHanzi');
   assert.equal(sound(F.items.边), 'bian');
+  for (const q of Object.values(F.items)) {
+    const text = q.full.replace(/[，。？]/g, '');
+    for (const word of ['名字','后面','左边']) if (text.includes(word)) {
+      const i = text.indexOf(word);
+      assert.equal(q.syllables.slice(i,i+2).join(''), T.GLOSS[word].py);
+    }
+  }
   assert.equal(F.items.边.syllables.slice(-2).join(''), T.GLOSS.左边.py);
   assert.equal(F.sets.length, 20); assert.equal(F.sets.join(''), chars);
   assert.equal(Object.keys(F.items).length, 100);
@@ -18,7 +25,7 @@ test('20 nhóm, mỗi nhóm 5 chữ thuộc bảng 100, mỗi câu một ô có 
     assert.equal(q.text.replace(/[，。？]/g, '').length, q.syllables.length);
     assert.ok(q.syllables.every(x => /^\p{Letter}+$/u.test(x)));
     assert.equal(q.full, q.text.replace('□', c));
-    const expected = { 个: 'ge', 少: 'shao', 字: 'zi' }[c] || T.HANZI[c].py;
+    const expected = { 个: 'ge', 少: 'shao', 字: 'zi' }[c] || T.HANZI[c].cuePy;
     assert.equal(sound(q).toLowerCase(), expected.toLowerCase(), c);
   }
 });
