@@ -11,6 +11,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, store, st, badge, head, vnDay }) => {
   const warning = () => store.persistent ? '' : '<p role="alert">Chưa lưu được trên máy. Hãy tải bản sao lưu trước khi đóng trang.</p>';
   const top = () => { scrollTo(0, 0); $('h1', main)?.focus({ preventScroll: true }); };
   const pieces = () => {
+    store.reload();
     const data = stats(st()), sum = key => data.reduce((n, g) => n + g[key], 0);
     const seen = data.reduce((n, g) => n + Object.keys(g.last).length, 0);
     const cards = groups.map(({ name, chars }, i) => {
@@ -68,6 +69,7 @@ globalThis.TT.PAGES.push(({ TT, $, main, store, st, badge, head, vnDay }) => {
     top();
   };
   const open = async id => {
+    store.reload();
     const r = st().pieces[id];
     if (!r) return pieces();
     const i = r.picks.length, x = items[r.order[i]], group = groups[r.group];

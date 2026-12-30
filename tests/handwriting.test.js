@@ -18,7 +18,8 @@ test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và
   for (const [i, zh] of [...chars].entries()) {
     const x = T.HANZI[zh], d = c.TT.STROKES[zh];
     assert.equal(x.no, i + 1); assert.ok(x.vi);
-    assert.equal(x.cue[x.pos], zh); assert.equal(x.py, x.sound.split(' ')[x.pos]);
+    assert.equal(x.cue[x.pos], zh); assert.equal(x.cuePy, x.sound.split(' ')[x.pos]);
+    assert.equal(x.py, zh === '边' ? 'biān' : x.cuePy);
     assert.equal(T.route('#luyen-viet/' + encodeURIComponent(zh)).zh, zh);
     assert.ok(d.strokes.length && d.strokes.length === d.medians.length);
     assert.ok(d.medians.every(line => line.length > 1 && line.flat().every(Number.isFinite)));
@@ -27,7 +28,11 @@ test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và
   same(['爸', '地', '过', '还', '长', '子'].map(k => T.HANZI[k].py), ['bà', 'de', 'guo', 'hái', 'cháng', 'zi']);
   assert.equal(T.HANZI.爸.pos, 1);
   assert.equal(T.HANZI.边.sound.replaceAll(' ', ''), T.GLOSS.左边.py);
-  assert.equal(T.HANZI.边.py, 'bian');
+  assert.equal(T.HANZI.边.py, T.GLOSS.边.py);
+  assert.equal(T.HANZI.边.cuePy, 'bian');
+  assert.equal(T.HANZI.名.sound, 'míng zi');
+  assert.equal(T.HANZI.后.sound, 'hòu miàn');
+  for (const c of '名后') assert.equal(T.HANZI[c].sound.replaceAll(' ', ''), T.GLOSS[T.HANZI[c].cue].py);
 });
 
 test('TT.wrote lưu đủ 100 chữ, chia 78/22 ở chặng 3 và 76/24 ở chặng 2', () => {
