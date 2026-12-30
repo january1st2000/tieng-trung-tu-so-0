@@ -2,10 +2,10 @@
 globalThis.TT.PAGES.push(ui => {
   const { TT, $, store, main, say, today, st, num, head, select } = ui;
   /* ---------- Cài đặt ---------- */
-  let ticket = 0, snapshot, ready = null; // bản sao lưu đã kiểm tra, chờ người học chọn gộp hay thay
+  let ticket = 0, snapshot, undoStamp, ready = null; // bản sao lưu đã kiểm tra, chờ người học chọn gộp hay thay
   const sumText = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.wrong} lỗi sai`, `${x.notes} ghi chú`, `${x.fav} từ yêu thích`].join(', ');
   const settings = () => {
-    ticket++; ready = null; const used = store.size(), s = st();
+    ticket++; undoStamp = store.undoStamp(); ready = null; const used = store.size(), s = st();
     main.innerHTML = head('Cài đặt', 'Mọi thứ bạn học được lưu ngay trên trình duyệt này, không gửi đi đâu cả.') + `<div class="band part settings" id="phan" tabindex="-1">
       <section><h2>Sao lưu</h2><p>Đổi máy, đổi trình duyệt hay xóa dữ liệu trình duyệt thì tiến độ sẽ mất. Thỉnh thoảng hãy tải một bản về giữ.</p><p>Trên máy đang có: ${sumText(TT.sum(s))}.</p><div class="row"><button class="btn" data-act="save-file">Tải bản sao lưu</button></div></section>
       <section><h2>Khôi phục</h2><p>Chọn file sao lưu đã tải. Trang kiểm tra file và cho bạn xem trước, chưa thay đổi gì ngay.</p><label class="file"><span>File sao lưu</span><input type="file" id="chon-file" accept=".json,application/json"></label><div id="xem-truoc" role="status"></div>${store.canUndo() ? '<div class="row"><button class="btn quiet" data-act="undo-file">Hoàn tác lần khôi phục gần nhất</button></div>' : ''}</section>
@@ -30,14 +30,16 @@ globalThis.TT.PAGES.push(ui => {
         const seq = ++ticket, f = el.files[0], box = $('#xem-truoc');
         ready = null; box.textContent = '';
         if (!f) return;
-        if (f.size > 2e7) { box.textContent = 'File quá lớn, không phải bản sao lưu của trang này.'; return; }
+        if (f.size > TT.BACKUP_LIMIT) { box.textContent = 'File quá lớn, không phải bản sao lưu của trang này.'; return; }
         const show = text => { if (ticket === seq && el.isConnected) preview(text); };
         f.text().then(show, () => show(''));
       }
     },
     act: {
       'save-file': () => {
-        const url = URL.createObjectURL(new Blob([JSON.stringify(store.pack())], { type: 'application/json' })), a = document.createElement('a');
+        const file = new Blob([JSON.stringify(store.pack())], { type: 'application/json' });
+        if (file.size > TT.BACKUP_LIMIT) return say('Bản sao lưu vượt 64 MiB. Trang chưa tạo file vì không thể nhập lại.');
+        const url = URL.createObjectURL(file), a = document.createElement('a');
         a.href = url; a.download = `tieng-trung-${today()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); say('Đã tạo bản sao lưu. Hãy giữ file ở chỗ dễ tìm.');
       },
       'load-file': b => {
@@ -49,7 +51,7 @@ globalThis.TT.PAGES.push(ui => {
         }
         after(store.restore(ready, b.dataset.how), b.dataset.how === 'gop' ? 'Đã gộp xong.' : 'Đã khôi phục xong.');
       },
-      'undo-file': () => after(store.undo(), 'Đã trả lại dữ liệu trước lần khôi phục.'),
+      'undo-file': () => after(store.undo(undoStamp), 'Đã trả lại dữ liệu trước lần khôi phục.'),
     },
   };
 });
