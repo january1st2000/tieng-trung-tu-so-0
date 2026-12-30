@@ -73,6 +73,9 @@ const test = async (engine, url) => {
         const id='race-'+(j+offset);
         if (!t.update(s=>{
           s.done[id]=day;
+          const zh = [...new Set(TT.LESSONS.flatMap(l=>l.words.map(w=>w.zh)))][offset+j-1];
+          s.notes[zh]=id; s.fav.push(zh); s.mine.push(zh);
+          if (offset) s.set.min=30; else { s.set.speed=0.75; s.pinyin=false; }
           TT.answer(s,{id,day,sid:id,self:true,srs:'co',ok:true,
             q:{kind:'meaning',word:w,options:[{label:w.vi,ok:true,word:w}]}});
         })) throw Error('Ghi thất bại '+id);
@@ -84,12 +87,14 @@ const test = async (engine, url) => {
     const check=()=>third.evaluate(()=>{
       const t=TT.createStore(localStorage), s=t.state;
       const events=s.log.filter(e=>e.eventId.startsWith('race-'));
-      return [Object.keys(s.done).filter(id=>id.startsWith('race-')).length,events.length,
+      const words=[...new Set(TT.LESSONS.flatMap(l=>l.words.map(w=>w.zh)))].slice(0,12);
+      const count=words.filter((w,i)=>s.notes[w]==='race-'+(i+1)&&s.fav.includes(w)&&s.mine.includes(w)).length;
+      return [count,s.set.min,s.set.speed,s.pinyin,Object.keys(s.done).filter(id=>id.startsWith('race-')).length,events.length,
         new Set(events.map(e=>e.eventId)).size,s.words.你.t[0],s.days[TT.today()].k.the[0]];
     });
-    assert.deepEqual(await check(),[12,12,12,12,12]);
+    assert.deepEqual(await check(),[12,30,0.75,false,12,12,12,12,12]);
     await a.close(); await other.close(); await third.reload();
-    assert.deepEqual(await check(),[12,12,12,12,12]);
+    assert.deepEqual(await check(),[12,30,0.75,false,12,12,12,12,12]);
     assert.deepEqual(errors, []);
     console.log(engine, b.version(), 'hai tab, xuất, xem trước cũ, thay, hoàn tác, đọc file đảo thứ tự');
   } finally { await b.close(); }

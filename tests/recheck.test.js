@@ -110,3 +110,89 @@ test('Thay thế hoặc đặt lại không hồi sinh bài và câu của các 
   assert.equal(s.state.log.length,12);
   s.reset();assert.equal(s.pack().state.log.length,0);assert.deepEqual(copy(s.state.done),{});
 });
+
+test('Hai bộ đệm độc lập giữ 12 ghi chú, yêu thích, từ riêng và từng cài đặt', () => {
+  const words = [...new Set(T.LESSONS.flatMap(l=>l.words.map(w=>w.zh)))].slice(0,12);
+  const s = race((st,n)=>{
+    const w=words[n-1];
+    st.notes[w]='note-'+n;
+    st.fav.push(w); st.mine.push(w);
+    st.seen['bai-'+n]=['doc'];
+    if(n<=6) {st.set.min=30;st.pinyin=false;} else st.set.speed=0.75;
+  });
+  const x=s.pack().state;
+  assert.equal(Object.keys(x.notes).length,12);
+  for(const [i,w] of words.entries()){
+    assert.equal(x.notes[w],'note-'+(i+1));
+    assert.ok(x.fav.includes(w)&&x.mine.includes(w)&&x.seen['bai-'+(i+1)]);
+  }
+  assert.deepEqual(copy(x.set),{min:30,speed:0.75});
+  assert.equal(x.pinyin,false);
+});
+
+test('Rollback chỉ trả khóa A đã ghi và vẫn sở hữu, giữ nguyên phiên 554 của B',()=>{
+  for(const after of [false,true]) for(const blocked of [false,true]){
+    const d=storage(), a=T.createStore(d), b=T.createStore(d), set=d.setItem;
+    const {run}=T.mock.start('hsk2',Date.now(),554);
+    delete run.qs;run.i=1;run.ans[0]=1;
+    assert.ok(b.runs.save(run));
+    a.update(s=>{s.notes.你='cũ';});
+    const key='tieng-trung-phien/'+run.key, file=data('bai-2');
+    file.runs[run.key]={...run,i:2};
+    let saved, active=true;
+    d.setItem=(k,v)=>{
+      if(active && k===(after?'tieng-trung-truoc-khi-nhap':T.MORE)){
+        active=false;
+        run.i=4;run.ans[3]=0;run.flags[2]=true;
+        assert.ok(b.runs.save(run));saved=d.getItem(key);
+        if(blocked)d.setItem=()=>{throw Error('blocked');};
+        throw Error('quota');
+      }
+      set(k,v);
+    };
+    const result=a.restore(file,'thay');d.setItem=set;
+    assert.ok(saved);assert.ok(result.error);
+    const fresh=T.createStore(d);
+    assert.equal(fresh.runs.load(run.key).i,4);
+    assert.equal(d.getItem(key),saved);
+    assert.equal(fresh.state.notes.你,'cũ');
+    assert.deepEqual(copy(fresh.state.done),{});
+    assert.equal(fresh.canUndo(),false);
+  }
+});
+
+test('Xóa ghi chú, bỏ yêu thích và đặt lại không bị tab cũ làm sống lại',()=>{
+  const d=storage(), a=T.createStore(d);
+  assert.ok(a.update(s=>{s.notes.你='cũ';s.fav.push('你');s.mine.push('你');s.set.min=30;}));
+  const b=T.createStore(d);
+  assert.ok(a.update(s=>{delete s.notes.你;s.fav=[];s.mine=[];s.set.min=15;}));
+  b.state.notes.好='mới';assert.ok(b.save());
+  const c=T.createStore(d);
+  assert.deepEqual(copy(c.state.notes),{好:'mới'});
+  assert.equal(c.state.set.min,15);
+  assert.equal(c.state.fav.length+c.state.mine.length,0);
+  a.reset();assert.ok(c.update(s=>{s.set.speed=1.25;}));
+  assert.deepEqual(copy(T.createStore(d).state),copy({...T.blank(),set:{min:15,speed:1.25}}));
+});
+
+test('Một tab bỏ yêu thích trong khi tab kia thêm từ, xóa dữ liệu cả bản dự phòng',()=>{
+  const d=storage(), a=T.createStore(d);
+  a.update(s=>{s.fav.push('你');s.mine.push('你');});
+  const b=T.createStore(d);
+  assert.ok(a.update(s=>{
+    s.fav.push('好'); s.mine.push('好');
+    assert.ok(b.update(t=>{t.fav=[];t.mine=[];}));
+  }));
+  const c=T.createStore(d);
+  for (const k of ['fav','mine']) assert.deepEqual(copy(c.state[k]),['好']);
+  d.setItem(T.KEY+'-goc','old');d.setItem(T.MORE+'-hong','old');d.setItem('unrelated','keep');
+  c.reset();
+  assert.deepEqual(d.m,{unrelated:'keep'});
+});
+
+test('Hai tab cùng lưu điểm một cấp giữ cả hai mã lượt',()=>{
+  const s=race((st,n)=>{
+    (st.mock.hsk2 ||= []).push({id:'thi-'+n,day,at:n,max:200,score:n});
+  });
+  assert.equal(new Set(s.state.mock.hsk2.map(h=>h.id)).size,12);
+});

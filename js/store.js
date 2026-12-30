@@ -177,9 +177,8 @@
     const parse = (key, raw) => { try { return JSON.parse(raw); } catch { // hỏng thì cất bản gốc sang ngăn khác rồi bắt đầu lại, không xóa
       store.damaged = true; broken.add(key); try { storage.setItem(key + '-hong', raw); } catch { /* hết chỗ */ } return null; } };
     const broken = new Set();
-    // Hai tiến trình có thể cùng đọc một ngăn cũ trước khi sự kiện storage đến.
-    // Mỗi lần ghi thêm bài hoặc câu có một khóa riêng. Đọc lại theo mã sự kiện,
-    // kể cả khi tab đã đóng trước khi các ngăn chung kịp đồng bộ.
+    // Lưu thay đổi theo từng mục, kể cả thao tác xóa. Hai tab có thể cùng
+    // đọc một bản cũ rồi cùng ghi nguyên ngăn trước khi nhận sự kiện storage.
     const PREFIX = KEY + '-cong/', PENDING = KEY + '-dang-nhap';
     const receipts = () => {
       const keys = [];
@@ -190,33 +189,103 @@
       return keys.sort();
     };
     let observed = '', repair = false, scheduled = false;
-    const delta = st => {
-      const prior = base[0] && JSON.parse(base[0]).done || {};
-      const done = Object.fromEntries(Object.entries(st.done).filter(([id]) => !prior[id]));
-      const events = new Map((base[2] && JSON.parse(base[2]).log || []).map(e => [e.eventId, e]));
-      // Một lần trả lời ghi một câu. Giới hạn phần lặp trong trường hợp dựng
-      // cả lịch sử nhiều năm một lần. Ngăn chính vẫn lưu theo CAP.log.
-      const log = st.log.filter(e => !events.has(e.eventId) || far(e) > far(events.get(e.eventId))).slice(-64);
-      if (!log.length && !Object.keys(done).length) return;
-      const select = (dict, key) => Object.fromEntries(log.filter(e => e[key] && dict[e[key]]).map(e => [e[key], dict[e[key]]]));
-      return JSON.stringify({ done, log, cards: select(st.cards, 'wordId'), words: select(st.words, 'wordId'),
-        wrong: select(st.wrong, 'questionId'), days: select(st.days, 'day') });
+    // base theo ngăn vật lý để ghi bù. logical là bản sau khi ghép để
+    // lần ghi bù không tự phát sinh thay đổi mới hoặc hồi sinh mục đã xóa.
+    let logical = [];
+    const unpack = parts => Object.assign({}, ...parts.filter(Boolean).map(x => JSON.parse(x)));
+    const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    const membership = k => k === 'fav' || k === 'mine';
+    const fields = (k,v) => {
+      if (membership(k)) return Object.fromEntries(v.map(w => [w,true]));
+      if (k === 'mock') return Object.fromEntries(Object.entries(v).flatMap(([level,results]) =>
+        results.map(h => [level + '/' + h.id,h])));
+      if (k === 'hist') return Object.fromEntries(v.map(h => [h.id,h]));
+      return v;
     };
-    const include = (st, keys) => {
-      const ids = new Map(st.log.map(e => [e.eventId, e]));
-      let result = st;
-      for (const k of keys) {
-        const part = parse(k, storage.getItem(k));
-        if (!part) continue;
-        const missing = Object.keys(obj(part.done)).some(id => !result.done[id]);
-        const changed = cleanLog(part.log).some(e => !ids.has(e.eventId) || far(e) > far(ids.get(e.eventId)));
-        if (!missing && !changed) continue;
-        const addition = clean(part, { v: 3, done: part.done, log: part.log, words: part.words, days: part.days, wrong: part.wrong });
-        result = TT.merge(result, addition);
-        for (const e of result.log) ids.set(e.eventId, e);
+    const delta = st => {
+      const old = unpack(logical), ops = [];
+      for (const k of Object.keys(st)) {
+        if (k === 'log' || same(old[k],st[k])) continue;
+        if (k === 'plan' || typeof st[k] !== 'object') { ops.push([k,null,st[k]]); continue; }
+        const a = fields(k,old[k] || (Array.isArray(st[k]) ? [] : {})), b = fields(k,st[k]);
+        for (const id of new Set([...Object.keys(a),...Object.keys(b)])) {
+          if (!Object.hasOwn(b,id)) ops.push([k,id]);
+          else if (!Object.hasOwn(a,id) || !same(a[id],b[id])) ops.push([k,id,b[id]]);
+        }
       }
-      repair = result !== st;
-      return result;
+      const events = new Map((old.log || []).map(e => [e.eventId,e]));
+      // Giữ cửa sổ sự kiện như bản trước cho lần dựng lịch sử nhiều năm.
+      const log = st.log.filter(e => !events.has(e.eventId) || far(e) > far(events.get(e.eventId))).slice(-64);
+      if (!ops.length && !log.length) return;
+      // Gộp các giá trị trùng trong một lô lớn, không bỏ thay đổi nào.
+      const refs = new Map();
+      if (ops.length > 64) ops.forEach((op,i) => {
+        if (op.length !== 3) return;
+        const value = JSON.stringify(op[2]);
+        if (value.length < 16) return;
+        if (refs.has(value)) ops[i] = [op[0],op[1],null,refs.get(value)];
+        else refs.set(value,i);
+      });
+      return JSON.stringify({ ops,log });
+    };
+    const include = (st,keys) => {
+      if (!keys.length) { repair = false; return st; }
+      let result = st;
+      const lists = new Map(), events = new Map(st.log.map(e => [e.eventId,e]));
+      let added = false;
+      for (const k of keys) {
+        const part = parse(k,storage.getItem(k));
+        if (!part) continue;
+        if (!Array.isArray(part.ops)) {
+          // Nhật ký cũ chỉ có bài, câu và các thống kê liên quan.
+          const missing = Object.keys(obj(part.done)).some(id => !result.done[id]);
+          if (missing || cleanLog(part.log).some(e => !events.has(e.eventId) || far(e)>far(events.get(e.eventId)))) {
+            result = TT.merge(result, clean(part,{v:3,...part}));
+            for (const e of result.log) events.set(e.eventId,e);
+          }
+          continue;
+        }
+        for (const op of part.ops) {
+          if (!Array.isArray(op)) continue;
+          const [field,id] = op;
+          const value = op.length === 4 ? part.ops[op[3]]?.[2] : op[2];
+          if (!Object.hasOwn(result,field) || field === 'log') continue;
+          if (id === null) {
+            if (field === 'plan' || typeof result[field] !== 'object') result[field] = value;
+            continue;
+          }
+          if (typeof id !== 'string' || id === '__proto__' || field === 'plan') continue;
+          let dest = result[field];
+          if (Array.isArray(dest) || field === 'mock') {
+            if (!lists.has(field)) lists.set(field,new Map(Object.entries(fields(field,dest))));
+            const list = lists.get(field);
+            if (op.length === 2) list.delete(id); else list.set(id,value);
+          } else if (dest && typeof dest === 'object') {
+            if (op.length === 2) delete dest[id]; else dest[id] = value;
+          }
+        }
+        for (const e of cleanLog(part.log)) {
+          if (!events.has(e.eventId) || far(e)>far(events.get(e.eventId))) {
+            events.set(e.eventId,e); added = true;
+          }
+        }
+      }
+      for (const [field,list] of lists) {
+        if (field !== 'mock') result[field] = membership(field) ? [...list.keys()] : [...list.values()];
+        else {
+          result.mock = {};
+          for (const [key,h] of list) {
+            const level = key.split('/')[0];
+            if (Object.hasOwn(FULL,level)) (result.mock[level] ||= []).push(h);
+          }
+        }
+      }
+      if (added) result.log = TT.mergeLog([], [...events.values()]);
+      const merged = clean(result,{...result,v:3});
+      if (added || write(merged).some((x,i) => x !== base[i])) lift(merged);
+      trim(merged);
+      repair = write(merged).some((x,i) => x !== base[i]);
+      return merged;
     };
     // Nén vào các ngăn dùng chung sau khi các tác vụ đồng thời đã kết thúc.
     // Giữ các khóa gần nhất để tab đang ghi chậm vẫn có thể đối chiếu.
@@ -229,33 +298,41 @@
         if (repair) store.save();
       }).catch(() => { store.persistent = false; }).finally(() => { scheduled = false; });
     };
-    // Nếu trình duyệt chặn cả việc trả lại dữ liệu, giữ bản gốc bền vững
-    // và thử lại khi mở trang. Chỉ chấp nhận các khóa của ứng dụng.
+    // Mỗi giao dịch có mã riêng và giữ cả giá trị trước lẫn sau. Khi mở
+    // lại sau sự cố, chỉ trả khóa còn đúng giá trị giao dịch đã đặt.
     let blocked = false;
-    // Ghi văn bản theo độ dài để không nhân đôi ký tự escape trong đề thi.
-    const encode = rows => JSON.stringify(rows.map(([k,v]) => [k, v === null ? -1 : v.length])) + '\n' +
-      rows.map(([,v]) => v || '').join('');
-    const recover = () => {
+    const length = s => s === null ? -1 : s.length;
+    const encode = (id,rows) => JSON.stringify({id,rows:rows.map(([k,a,b]) => [k,length(a),length(b)])}) + '\n' +
+      rows.map(([,a,b]) => (a || '') + (b || '')).join('');
+    const recover = (owner, applied) => {
       const raw = storage.getItem(PENDING);
       if (!raw) return true;
+      if (owner && raw !== owner) return false;
       let pos = raw.indexOf('\n') + 1;
-      const entries = JSON.parse(raw.slice(0, pos)).map(([k,n]) => {
+      const header = JSON.parse(raw.slice(0,pos)), legacy = Array.isArray(header);
+      const take = n => {
         if (!Number.isSafeInteger(n) || n < -1) throw Error('Độ dài không hợp lệ');
-        return [k, n === -1 ? null : raw.slice(pos, pos += n)];
-      });
-      if (pos !== raw.length) return false;
-      if (!Array.isArray(entries) || !entries.every(x => Array.isArray(x) && x.length === 2 &&
-          typeof x[0] === 'string' && (BOXES.includes(x[0]) || x[0] === BACK || x[0].startsWith(RUN) || x[0].startsWith(PREFIX)) &&
-          (x[1] === null || typeof x[1] === 'string'))) return false;
-      const remaining = entries.filter(([k,v]) => storage.getItem(k) !== v);
-      if (remaining.length && !putBack(storage, remaining)) {
-        // Chỉ thu nhỏ bản cất sau khi xác nhận các ngăn khác đã nguyên trạng.
-        const pending = remaining.filter(([k,v]) => storage.getItem(k) !== v);
-        storage.setItem(PENDING, encode(pending));
-        if (!putBack(storage, pending)) return false;
+        return n === -1 ? null : raw.slice(pos,pos += n);
+      };
+      const rows = (legacy ? header : header.rows).map(([k,a,b]) => [k,take(a),legacy ? storage.getItem(k) : take(b)]);
+      if (pos !== raw.length || !rows.every(([k]) => typeof k === 'string' &&
+        (BOXES.includes(k) || k === BACK || k.startsWith(RUN) || k.startsWith(PREFIX)))) return false;
+      // Xử lý ngăn thu nhỏ trước. Kiểm tra quyền sở hữu lại ở mỗi lần thử,
+      // kể cả khi tab B vừa lưu trong lúc lần hoàn nguyên đầu bị từ chối.
+      const growth = ([,a,b]) => length(a)-length(b);
+      let left = rows.filter(([k]) => !applied || applied.has(k)).sort((a,b)=>growth(a)-growth(b));
+      for (let turn=0; left.length && turn<3; turn++) {
+        left = left.filter(([k,a,b]) => {
+          if (storage.getItem(PENDING) !== raw || storage.getItem(k) !== b || a === b) return false;
+          try {
+            if (a === null) storage.removeItem(k); else storage.setItem(k,a);
+          } catch { return true; }
+          return storage.getItem(k) === b;
+        });
       }
+      if (left.length || storage.getItem(PENDING) !== raw) return false;
       storage.removeItem(PENDING);
-      return true;
+      return storage.getItem(PENDING) === null;
     };
     try { blocked = !recover(); } catch { blocked = true; }
     const read = () => {
@@ -271,7 +348,9 @@
       } : null);
       // Ngăn hỏng hoặc thuộc phiên bản cũ thì lần tới ghi lại cả ngăn.
       base = write(st).map((x, i) => (broken.has(BOXES[i]) || (i === 1 && more && (more.v || 2) < BOX_VERSION) ? '' : x));
-      return include(st, keys);
+      const result = include(st, keys);
+      logical = repair ? write(result) : base;
+      return result;
     };
     try { store.state = read(); } catch { /* trình duyệt chặn */ }
     try { storage.setItem(KEY + '-thu', '1'); storage.removeItem(KEY + '-thu'); } catch { store.persistent = false; }
@@ -288,17 +367,19 @@
     // Đồng bộ ngay cả khi sự kiện storage chưa đến hoặc tab này còn dữ liệu trong RAM.
     // So ba bản. Chỉ đem thay đổi cục bộ lên bản mới, tránh hồi sinh mục tab kia đã xóa.
     const sync = () => {
-      const mine = store.state, previous = base, disk = read();
+      const mine = store.state, previous = logical, disk = read();
       if (disk === mine) return;
       if (!previous.length) { store.state = disk; return; }
-      const original = Object.assign({}, ...previous.filter(Boolean).map(x => JSON.parse(x)));
-      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const original = unpack(previous);
       const pick = (before, local, remote, merged) => same(local, before) ? remote :
         same(remote, before) ? local : merged;
       const joined = TT.merge(mine, disk);
       for (const k of Object.keys(disk)) {
         const a = mine[k], b = disk[k], prev = original[k];
-        if (prev && a && b && typeof a === 'object' && !Array.isArray(a) && k !== 'plan') {
+        if (membership(k)) {
+          // Bỏ yêu thích ở một tab và thêm từ khác ở tab kia không triệt tiêu nhau.
+          joined[k] = [...new Set([...b,...a])].filter(w => prev.includes(w) ? a.includes(w) && b.includes(w) : true);
+        } else if (prev && a && b && typeof a === 'object' && !Array.isArray(a) && k !== 'plan') {
           const result = {};
           for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
             const value = pick(prev[id], a[id], b[id], joined[k][id]);
@@ -323,9 +404,10 @@
       // Bỏ hết mà vẫn không ghi được thì trả lại nguyên các ngăn và những gì đã bỏ. RAM giữ bản mới nhất, lịch sử trong RAM cũng không bị cắt.
       const written = new Map();
       let conflict = false;
-      const change = delta(store.state);
-      const key = change && PREFIX + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      let change = delta(store.state);
       const known = receipts();
+      const last = parseInt(known.at(-1)?.slice(PREFIX.length),36) || 0;
+      const key = PREFIX + Math.max(Date.now(),last+1).toString(36) + '-' + Math.random().toString(36).slice(2);
       if (!held || (was.length && held.some((v,i) => v !== was[i])) || known.join('|') !== observed) {
         store.persistent = false; return false;
       }
@@ -355,7 +437,7 @@
         }
         if (change) observed = [...known, key].sort().join('|');
         if (change) settle();
-        base = texts; if (less) trim(store.state, LESS);
+        logical = base = texts; if (less) trim(store.state, LESS);
         store.persistent = true; store.full = step > 0; /* đã phải bỏ bản cất cũ hoặc cắt lịch sử thì báo sắp hết chỗ */ if (runs.late().length) runs.flush(); else runs.tell?.(); undoStamp = stamp(); return true;
       } catch {
         if (!conflict && runs.dropOldest([], gone)) continue;
@@ -369,7 +451,7 @@
           putBack(storage, gone); store.full = !!storage; store.persistent = false; runs.tell?.(); return false;
         }
         if (step === 1) { try { take(KEY + '-goc'); } catch { /* bị chặn */ } continue; }
-        const cut = JSON.parse(JSON.stringify(store.state)); trim(cut, LESS); texts = write(cut); less = true;
+        const cut = JSON.parse(JSON.stringify(store.state)); trim(cut, LESS); texts = write(cut); change = delta(cut); less = true;
       }
     };
     // Điểm thi thử mà bản trước cất trong phiên thi: chép sang ngăn riêng. Chạy lại bao nhiêu lần cũng không nhân đôi.
@@ -389,9 +471,12 @@
     // Sửa tiến độ: đọc lại bản mới nhất trước khi ghi, vì tab khác có thể vừa ghi.
     store.update = fn => { store.reload(); fn(store.state); return store.save(); };
     store.reset = () => {
-      try { for (const k of [...receipts(), BACK, PENDING]) storage.removeItem(k); } catch { store.persistent = false; }
+      try {
+        if (storage.getItem(PENDING)) { store.persistent = false; return false; }
+        for (const k of [...receipts(), BACK, KEY + '-goc', ...BOXES.map(k => k + '-hong')]) storage.removeItem(k);
+      } catch { store.persistent = false; return false; }
       observed = ''; undoStamp = null; blocked = false;
-      was = []; store.stuck = false; store.state = TT.blank(); base = write(store.state); runs.clear(); for (const k of [...BOXES, CLOCK]) try { storage.removeItem(k); } catch { store.persistent = false; } };
+      was = []; store.stuck = false; store.state = TT.blank(); logical = base = write(store.state); runs.clear(); for (const k of [...BOXES, CLOCK]) try { storage.removeItem(k); } catch { store.persistent = false; } };
 
     // Đồng hồ chung của mọi tab: khoảng thời gian nào đã có tab tính rồi thì tab khác không tính nữa. Trả về số mili giây được cộng.
     store.tick = (ms, now = Date.now()) => { try { const last = +storage.getItem(CLOCK) || 0, from = Math.max(now - ms, last > now + 60000 ? 0 : last); if (now <= from) return 0; storage.setItem(CLOCK, String(now)); return now - from; } catch { return ms; } };
@@ -462,7 +547,8 @@
       trim(next);
       // Không xóa trước khi ghi. Cất nguyên văn các khóa sắp đổi để lần khởi
       // động sau vẫn có thể hoàn nguyên nếu trình duyệt chặn luôn rollback.
-      let staged = false;
+      let staged;
+      const applied = new Set();
       try {
         if (storage.getItem(PENDING)) throw Error('Đang nhập');
         const target = new Map([...BOXES, ...runs.keys(), ...receipts()].map(k => [k, null]));
@@ -476,13 +562,14 @@
           const old = storage.getItem(k);
           if (old !== v) prior.set(k, old);
         }
-        const pending = encode([...prior]);
+        const pending = encode(Math.random().toString(36),Array.from(prior,([k,v]) => [k,v,target.get(k)]));
         storage.setItem(PENDING, pending);
         if (storage.getItem(PENDING) !== pending) throw Error('Chưa cất được bản gốc');
-        staged = true;
+        staged = pending;
         const commit = k => {
           const v = target.get(k);
-          if (storage.getItem(k) !== prior.get(k)) throw Error('Đã thay đổi');
+          if (storage.getItem(PENDING) !== staged || storage.getItem(k) !== prior.get(k)) throw Error('Đã thay đổi');
+          applied.add(k);
           if (v === null) storage.removeItem(k); else storage.setItem(k, v);
           if (storage.getItem(k) !== v) throw Error('Chưa ghi');
         };
@@ -490,10 +577,11 @@
         const writes = [...prior.keys()].filter(k => target.get(k) !== null);
         for (const k of writes.sort((a,b) => growth(a) - growth(b))) commit(k);
         for (const k of prior.keys()) if (target.get(k) === null) commit(k);
+        if (storage.getItem(PENDING) !== staged || [...target].some(([k,v]) => storage.getItem(k) !== v)) throw Error('Đã thay đổi');
         storage.removeItem(PENDING);
       } catch {
-        if (!staged) return { error: 'Máy hết chỗ để cất bản hiện tại hoặc đang nhập ở tab khác. Dữ liệu cũ vẫn nguyên.' };
-        try { blocked = !recover(); } catch { blocked = true; }
+        if (!staged) return { error: 'Máy hết chỗ để cất và trả lại bản hiện tại hoặc đang nhập ở tab khác. Dữ liệu cũ vẫn nguyên.' };
+        try { blocked = !recover(staged,applied); } catch { blocked = true; }
         if (blocked) {
           store.persistent = false;
           return { error: 'Hoàn nguyên chưa xong. Đã giữ bản gốc. Hãy giải phóng dung lượng và tải lại trước khi tiếp tục.' };
