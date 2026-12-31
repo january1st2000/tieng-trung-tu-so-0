@@ -1,6 +1,6 @@
 # Bàn giao dự án
 
-Cập nhật 31/12/2026, giờ UTC 05:20. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 31/12/2026, giờ UTC 07:46. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
 **Trang đang chạy:** `main` `50f9bb9`, 73 bài, 827 thẻ từ, đến hết chặng 2 của kế hoạch HSK 3.0. Chưa gộp hay phát hành thêm gì từ khi Claude nhận việc.
 
@@ -9,9 +9,9 @@ Cập nhật 31/12/2026, giờ UTC 05:20. Claude đang tạm làm trưởng dự
 | Phần | Nhánh, PR | SHA | Trạng thái |
 | --- | --- | --- | --- |
 | Chặng 3 | `claude/hsk-3-0-chang-3`, PR 12 | `78bb5a2` | Đạt nghiệm thu kỹ thuật. Chờ chủ dự án cho gộp |
-| Chặng 4A | `claude/hsk-3-0-chang-4a` | `252de53` trên GitHub | Có thêm mục 28, 74 và mốc 79/21 ở máy Claude, chưa đẩy vì đang chạy kiểm thử |
+| Chặng 4A | `claude/hsk-3-0-chang-4a` | `11dfc60` | Xong nội dung và kiểm thử của dự án, mốc viết 79/21. Bộ QA còn mốc cũ. Chưa mở PR |
 | Chặng 4B | `claude/hsk-3-0-chang-4b` | `f69f24a` | Xong nội dung và kiểm thử của dự án. Bộ QA còn mốc cũ. Chưa mở PR |
-| P0-A mất phiên thi | `claude/p0-giu-phien-thi` | `c3a6a95` | Đang chạy đủ kiểm thử. Codex chưa soát |
+| P0-A mất phiên thi | `claude/p0-giu-phien-thi` | `0ca220c` | Hết mất phiên trong mọi ca đã thử. Còn 1 ca WebKit trượt (P2, xem dưới). Codex chưa soát |
 | Luyện viết | `feature/hsk3-handwriting-100`, PR 11 | `bbc96cd` | Đặt trên nhánh chặng 2 cũ, phải đổi nền sang `main` |
 | Giữ dữ liệu | `feature/hsk3-data-safety` | `77e58eb` | **Không đạt.** Xem P0-A |
 | SYNC-5 kế hoạch | PR 15 | `3db538e` | Chỉ tài liệu. Chờ chủ dự án |
@@ -23,12 +23,14 @@ Cập nhật 31/12/2026, giờ UTC 05:20. Claude đang tạm làm trưởng dự
 
 | Mức | Lỗi | Người xử lý | Trạng thái |
 | --- | --- | --- | --- |
-| **P0-A** | Phiên thi vừa lưu ở tab B mất khi tab A nhập hoặc hoàn tác bản sao lưu. Ở `77e58eb` vẫn mất 8/16 ca dừng và 14/60 lượt ngẫu nhiên trên Chromium | Claude sửa, Codex soát | Bản sửa `c3a6a95`: 16/16 ca giữ được, 0/150 lượt mất trên Chromium. Firefox, WebKit chưa chạy xong |
+| **P0-A** | Phiên thi vừa lưu ở tab B mất khi tab A nhập hoặc hoàn tác bản sao lưu. Ở `77e58eb` vẫn mất 8/16 ca dừng và 14/60 lượt ngẫu nhiên trên Chromium | Claude sửa, Codex soát | Bản sửa `0ca220c`: 20/20 ca dừng giữ được, 0/150 lượt mất trên Chromium. Ca hai tab va nhau đạt trên cả Chromium, Firefox, WebKit. Chờ Codex soát |
+| P1 | Nhật ký giữa các tab (`tieng-trung-v1-cong/`) ở mọi nhánh có bản vá `77e58eb` không bao giờ được dọn: 600 lần lưu để lại 600 khóa | Claude | Đã sửa trong `0ca220c`, còn 65 khóa. Các nhánh luyện viết chưa có |
+| P2 | Gần đầy bộ nhớ trên WebKit: một câu trả lời cần 2.000 đến 2.500 ký tự trống, trước bản vá của Codex là 1.000 đến 1.500. Trang báo hết chỗ đúng, không mất dữ liệu, nhưng ca P0-03 trượt | Codex | Mở. Có sẵn trong bản vá `77e58eb` |
 | **P0-B** | Phát hành 4A mà chưa thêm ngân hàng đề của chặng 3 thì đề HSK 3 đang làm dở không mở lại được | Claude | Đã chuẩn bị lệnh, chờ SHA thật sau khi PR 12 được gộp |
 | P1 | PR 16: đóng trang trước khi chọn nhập, học thêm ở chế độ khách thì tài khoản đó không mở được nữa | Codex | Đã báo, có cách tái hiện |
 | P1 | PR 16: ghi chú viết lại sau khi xóa bị bỏ | Codex | Đã báo, có cách tái hiện |
 | P1 | Mốc viết trong `tests/handwriting.test.js` phải theo từng chặng: 4A 79/21, 4B 81/19 | Codex | Codex báo đã sửa cho 4A. Claude **chưa kiểm** |
-| P2 | Phiên đã bỏ có thể hiện lại từ ngăn chờ | Claude | Đã sửa trong `c3a6a95` |
+| P2 | Phiên đã bỏ có thể hiện lại từ ngăn chờ | Claude | Đã sửa trong `0ca220c` |
 | P2 | Bộ QA chưa có mốc 4A, 4B ở bản đang dùng. Bản `b325a70` có mốc 4A, Claude chưa chạy | Codex | Mở |
 | P2 | Chưa có người đọc và nghe lại bài mới. Âm thanh 4A, 4B phần lớn là giọng máy | Chủ dự án chọn người | Mở |
 
@@ -36,7 +38,7 @@ Cập nhật 31/12/2026, giờ UTC 05:20. Claude đang tạm làm trưởng dự
 
 | Ai | Việc tiếp theo |
 | --- | --- |
-| Claude | Chốt kiểm thử P0-A, đẩy 4A, soát lại PR 16 sau khi Codex sửa, chuẩn bị cấu hình Supabase |
+| Claude | Soát lại PR 16 sau khi Codex sửa, chạy ma trận P0 của SYNC-5 khi web nối được máy chủ thử, thêm ngân hàng đề chặng 3 sau khi PR 12 được gộp |
 | Codex | Xác nhận đặc tả 1.1 và soát phân quyền ở PR 17; sửa 2 lỗi P1 rồi nối PR 16 vào máy chủ thử; soát P0-A rồi chuyển sang các nhánh luyện viết; đổi nền PR 11 sau khi PR 12 được gộp; thêm mốc 4B vào bộ QA |
 | Chủ dự án | Quyết định gộp PR 12; tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth |
 
@@ -54,7 +56,8 @@ Cập nhật 31/12/2026, giờ UTC 05:20. Claude đang tạm làm trưởng dự
 | --- | --- | --- |
 | `main` `50f9bb9` | `npm test` 237/237 | |
 | 4B | `npm test` 250/250, 97 ca Chromium ở trang thường và ở bản đóng gói, hồi quy 30/30 ở mỗi trình duyệt Chromium, Firefox, WebKit Linux | Điện thoại thật, Safari thật, người nghe |
-| P0-A `c3a6a95` | `npm test` 267/267, thử hai tab Chromium đạt | Các bộ còn lại đang chạy |
+| 4A `11dfc60` | `npm test` 250/250. Ở `28845ec`: 97 ca Chromium ở mỗi bản, hồi quy 30/30 ở mỗi trình duyệt, 10.370 nút nghe không hỏng. QA UNIT 276/277, trượt vì mốc viết cũ | Trình duyệt sau khi sửa một câu giảng bài 39; điện thoại thật, người nghe |
+| P0-A `0ca220c` | `npm test` 269/269, 95 ca Chromium ở mỗi bản, hồi quy Chromium 31/31, Firefox 31/31, **WebKit 30/31**, 15 ca giọng nói, 9.210 nút nghe không hỏng, QA `98fa667` B 5/5, QUOTA 18/18, UNIT 296/296 | Điện thoại thật, Safari thật. Trình duyệt bị tắt đột ngột (không kịp báo rời trang) trong khoảng nửa giây sau khi lưu, đúng lúc tab khác nhập |
 | SYNC-5 máy chủ `b4dd1f2` | `run.js`, `mo-phong.js`, `api.js` đều đạt trên PostgreSQL, PostgREST, Supabase Auth ở máy thử | Supabase thật, Google thật, SMTP thật |
 | PR 16 `df4808c` | 7/7 ca Node; kịch bản trình duyệt đạt khi chạy cả ba vai bằng Chromium | Firefox, WebKit |
 
@@ -70,5 +73,5 @@ SYNC-5: **chưa mục nào trong 13 mục P0 đạt trọn vẹn.**
 
 ## Bị chặn
 
-- Chưa có dự án Supabase. Môi trường của Claude chưa được mở mạng tới supabase.com. Các bước cho chủ dự án ở `docs/sync/cau-hinh.md` trên PR 17.
+- Chưa có dự án Supabase. Chủ dự án đã từ chối mở mạng tới supabase.com cho môi trường của Claude, nên Claude không tự thử trên Supabase thật được. Không đề nghị lại. Các bước cho chủ dự án ở `docs/sync/cau-hinh.md` trên PR 17.
 - Chưa quyết định ai sao lưu cơ sở dữ liệu, bao lâu một lần. Gói Free không có sao lưu tự động.
