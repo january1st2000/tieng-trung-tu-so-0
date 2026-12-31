@@ -8,6 +8,8 @@ for (const f of require('../content-files.js')) require(`../../js/${f}.js`);
 const T = globalThis.TT, match = require('./match.js'), parse = text => text.trimEnd().split('\n').slice(1).map(l => l.split('\t')), load = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const FILES = { lessons: 'plan-4-lessons.tsv', words: 'plan-4-words.tsv', needs: 'plan-4-needs.tsv', grammar: 'grammar.tsv', list: 'words.tsv' };
 // over: chữ thay cho một bảng, để kiểm thử thử bảng sai mà không đụng tới file thật. Trả về { errs, md, line }.
+// 72 mục ngữ pháp chưa giảng đủ khi lập kế hoạch (bản 78bb5a2). Danh sách cố định: soạn xong rồi vẫn phải thấy đủ 72 mục trong bảng bài.
+const TODO = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 21 22 23 24 26 29 30 31 32 34 35 36 37 38 40 41 42 43 45 46 47 51 52 53 54 55 56 57 58 59 60 62 63 64 65 66 68 69 71 73 76 77 78 79 80 83 84 88 90 92 94 95 96'.split(' ');
 const plan = (over = {}) => {
 const read = k => parse(over[k] ?? load(FILES[k]));
 const lessons = read('lessons').map(([id, dot, title, scene, np]) => ({ id, dot, title, scene, np: np.split(' ') })), words = read('words').map(([no, word, py, pos, how, id, dot]) => ({ no, word, zh: word.replace(/\d$/, ''), py, pos, how, id, dot }));
@@ -31,7 +33,7 @@ const last = Math.max(...T.LESSONS.filter(l => /^hsk3-/.test(l.id)).map(l => +l.
 lessons.forEach((l, i) => { ok(l.id === `hsk3-${31 + i}`, `mã bài ${l.id} không nối tiếp`); ok(size(l) >= 6 && size(l) <= 13, `${l.id}: ${size(l)} thẻ`); });
 // Ngữ pháp: đủ mọi mục chưa giảng, và không đứng trước từ mà nó cần. Mục chia hai bài thì xong ở bài sau.
 const planned = grammar.filter(g => lessons.some(l => l.np.includes(g.no))), open = grammar.filter(g => g.st !== 'da-giang'), done = no => Math.max(...lessons.map((l, i) => (l.np.includes(no) ? i : -1)));
-for (const g of open) ok(done(g.no) >= 0, `thiếu mục ngữ pháp ${g.no}`);
+for (const no of new Set([...TODO, ...open.map(g => g.no)])) ok(done(no) >= 0, `thiếu mục ngữ pháp ${no}`);
 for (const l of lessons) for (const no of l.np) ok(grammar.some(g => g.no === no), `${l.id}: không có mục ngữ pháp ${no}`);
 for (const l of lessons) for (const no of new Set(l.np)) ok(l.np.filter(x => x === no).length === 1, `${l.id}: mục ngữ pháp ${no} ghi hai lần`);
 for (const no of new Set(lessons.flatMap(l => l.np))) ok(no === '12' || lessons.filter(l => l.np.includes(no)).length === 1, `mục ngữ pháp ${no} nằm ở nhiều bài`); // chỉ mục 12 (các lượng từ) chủ ý chia hai bài

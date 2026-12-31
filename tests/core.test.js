@@ -156,7 +156,7 @@ test('xếp câu: năm câu đúng mà Codex báo bị chấm sai ở bài 22', 
     assert.ok(arrange(TT.LESSONS.find(l => l.id === 'bai-22')).some(x => TT.bare(x) === TT.bare(zh)), 'câu phải có thật trong bài: ' + zh); assert.ok(TT.checkOrder(t.split(' '), zh), t);
   }
 });
-for (const [name, ORDS, ids] of [['bài 13 đến 22', ORD, /^bai-(1[3-9]|2[0-2])$/], ['HSK 2 bài 18 đến 24', ORD2, /^hsk2-(1[89]|2[0-4])$/], ['HSK 3 bài 31 đến 40', ORD3, /^hsk3-(3[1-9]|40)$/]]) test(`xếp câu, ${name}: thử mọi cách xếp, chỉ nhận đúng những trật tự đã soát`, () => {
+for (const [name, ORDS, ids] of [['bài 13 đến 22', ORD, /^bai-(1[3-9]|2[0-2])$/], ['HSK 2 bài 18 đến 24', ORD2, /^hsk2-(1[89]|2[0-4])$/], ['HSK 3 bài 31 đến 49', ORD3, /^hsk3-(3[1-9]|4[0-9])$/]]) test(`xếp câu, ${name}: thử mọi cách xếp, chỉ nhận đúng những trật tự đã soát`, () => {
   for (const l of TT.LESSONS.filter(l => ids.test(l.id))) {
     const want = new Map(ORDS.câu[l.id].map(x => [x[0], x])), pool = arrange(l); assert.deepEqual([...want.keys()].filter(k => !pool.some(zh => joined(zh.split(' ').map(TT.bare)) === k)), [], l.id + ': câu trong bảng phải có trong bài');
     for (const zh of pool) {

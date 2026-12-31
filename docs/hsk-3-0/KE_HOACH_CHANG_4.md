@@ -1,6 +1,6 @@
 # Kế hoạch chặng 4: đủ HSK 3 theo chuẩn HSK 3.0
 
-Ngày 29/12/2026, rà soát lại ngày 30/12/2026. **Trạng thái: chủ dự án đã giao soạn đợt A. Đợt A đã soạn trên nhánh `claude/hsk-3-0-chang-4a`, tách từ 78bb5a2 khi PR 12 còn chờ gộp. Kết quả ở [CHANG_4A.md](CHANG_4A.md). Đợt B chưa soạn.** Các con số “còn thiếu” dưới đây là lúc chưa có đợt A.
+Ngày 29/12/2026, rà soát lại ngày 30/12/2026. **Trạng thái: chủ dự án đã giao soạn đợt A. Đợt A đã soạn trên nhánh `claude/hsk-3-0-chang-4a`, tách từ 78bb5a2 khi PR 12 còn chờ gộp. Kết quả ở [CHANG_4A.md](CHANG_4A.md). Đợt B đã soạn trên nhánh `claude/hsk-3-0-chang-4b`, tách từ 252de53. Kết quả ở [CHANG_4B.md](CHANG_4B.md).** Các con số “còn thiếu” dưới đây là lúc chưa có đợt A.
 
 Bảng chi tiết từng bài, từng từ, từng mục ngữ pháp: [BANG_CHANG_4.md](BANG_CHANG_4.md).
 

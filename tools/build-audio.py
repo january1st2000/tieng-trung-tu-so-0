@@ -18,6 +18,8 @@ VOICES = {"A": [25, 30, 8, 5, 18], "B": [60, 64, 59, 98, 90]}  # A: nữ, B: nam
 PICK = {"真可爱！这个周末咱们一块儿去，怎么样？": 5, "我弟弟后年大学毕业。": 42, "大家都喜爱熊猫。": 12, "他们是去年结的婚。": 42, "我得了第二。": 30, "你看起来很累。": 12, "虽然他怕狗，可是他很喜爱猫。": 42, "李华身高不比我高，可是跑得很快。": 34, "我们是前年认识的。": 12, "每天放学以后，我们留学生一起练习对话。": 26, "最后，大树后面跑出来了一只小羊！": 47, "好。你觉得学数学难还是学外语难？": 72, "是，我是越南人，从初中开始学汉语。": 90, "山上跑下来了一只羊。": 3, "树后面跑出来了一只小狗。": 47, "网球比羽毛球还难。": 42, "他的身高是一米八。": 40, "他身高不比别人高，可是跳得最好。": 88, "这张照片看起来很旧。": 12, "这件上衣挺舒服的。": 3, "你看，前面走过来了一只大熊猫！": 7, "有。要加冰吗？": 37, "三班星期六下午游一个小时泳，星期一也有课。": 48, "他家没有那么远。": 12, "二班星期一和星期六打篮球。": 50, "都十二点了，他还没起床。": 50, "今天没有昨天那么热。": 12, "他快要吃饭了。": 12, "在爷爷奶奶家，那儿有很多鸟。": 90, "小心！": 3, "两天。": 45, "飞机几点起飞？": 15, "李华今天来吗？": 57, "网上": 5, "问问": 45, "我问问老师。": 45, "在家上网没意思。": 12, "两包牛奶多少钱？": 3, "但我可以上网看你们打球，这样也很有意思。": 42, "李华，我手疼，今天不能跟你们打篮球了。": 57, "阮明打开书包，书包里没有绿色的笔。": 15, "五楼。都八点了，你快上来吧！": 59}  # câu mà các giọng chính đọc chưa rõ, đã thử nhiều giọng để chọn
 # Câu quá ngắn thì máy đọc méo: để máy nói cả “谢谢，晚安！” rồi cắt lấy phần sau chỗ ngắt.
 CLIP = {"好吧！": ("谢谢，", 90), "晚安！": ("谢谢，", 90), "晚安": ("我知道了，", 30), "打包": ("我知道了，", 25), "五十": ("我知道了，", 8), "两只": ("我知道了，", 8)}
+# Bản thu của 子 trong kho đọc đủ thanh ba (zǐ). Bài dạy 子 là đuôi ghép đọc nhẹ, nên cắt lấy tiếng sau trong bản thu của 桌子, từ giây 0,61.
+TAIL = {"子": ("桌子", 0.61)}
 HAN = re.compile("[\u4e00-\u9fff]")
 TONES = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
 def syl(py):  # 'hǎo' → 'hao3', không dấu là thanh 5
@@ -104,9 +106,9 @@ def load(lexfile):
 
 TRIM = "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse"
 
-def encode(src, dst, extra=""):
+def encode(src, dst, extra="", start=0):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-af", f"{TRIM},{extra}loudnorm=I=-18:TP=-2,aresample=24000",
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-i", str(src), "-af", f"{TRIM},{extra}loudnorm=I=-18:TP=-2,aresample=24000",
                     "-ac", "1", "-b:a", "48k", "-map_metadata", "-1", str(dst)], check=True)
 
 plain = lambda t: re.sub(r"[^\u4e00-\u9fff]", "", t).replace("她", "他").replace("儿", "")  # 一块儿 máy hay chép thành 一块, không phải đọc sai
@@ -150,7 +152,8 @@ if __name__ == "__main__":
         if len(w) == 1 and (cmn / "syllabs" / f"cmn-{syl(py)}.mp3").exists(): src = cmn / "syllabs" / f"cmn-{syl(py)}.mp3"
         # Bản thu của 这个 và 吧 (cmn-ba5) trong kho bị hỏng.
         dst = out / "tu" / f"{key(w)}.mp3"
-        if src.exists() and w not in ("这个", "吧"): copy.append((src, dst))
+        if w in TAIL: copy.append((cmn / "hsk" / f"cmn-{TAIL[w][0]}.mp3", dst, "", TAIL[w][1]))
+        elif src.exists() and w not in ("这个", "吧"): copy.append((src, dst))
         else: jobs.append((w, dst, "A"))
     hi = next(((k, v) for k, v in lst["sent"].items() if v["text"] == "早！"), None)  # một tiếng: dùng bản thu người đọc
     if hi: copy.append((cmn / "syllabs" / "cmn-zao3.mp3", out / "cau" / f"{hi[0]}.mp3"))

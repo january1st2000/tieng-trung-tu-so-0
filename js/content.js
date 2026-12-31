@@ -644,7 +644,7 @@
     { id: 'lam-quen', name: 'Làm quen', note: 'Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.' },
     { id: 'hsk1', name: 'HSK 1', note: 'Chào hỏi, giới thiệu, ăn uống, mua sắm, hỏi đường. Đủ dùng cho những câu chuyện đầu tiên. Bài 13 đến 22 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 12 bài đầu hoặc đang ở cấp trên thì tiến độ vẫn giữ nguyên, muốn học thêm lúc nào cũng được.' },
     { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, rồi lớp học, hỏi đường, tả người. Bài 18 đến 24 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 17 bài đầu hoặc đang ở HSK 3 thì tiến độ vẫn giữ nguyên, muốn học thêm lúc nào cũng được.' },
-    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc. Bài 31 đến 40 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 30 bài đầu thì tiến độ vẫn giữ nguyên, cứ học tiếp từ bài 31.' },
+    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc. Bài 31 đến 49 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 30 bài đầu thì tiến độ vẫn giữ nguyên, cứ học tiếp từ bài 31.' },
   ];
 
   /* ---------- Thêm bài cho cấp trên ----------
@@ -659,7 +659,7 @@
     return ts.map((t, i) => {
       const x = TT.bare(t), g = TT.GLOSS[x], next = t === x && ts[i + 1] && TT.GLOSS[TT.bare(ts[i + 1])];
       if (!g) throw new Error(`Thiếu chú thích cho “${x}” trong câu: ${zh}`);
-      if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂
+      if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看|分|离|完)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂, 分不开
       if (next && x === '不') return toneOf(next.py) === 4 ? 'bú' : 'bù';
       if (next && x === '一' && i && TT.bare(ts[i + 1]) === ts[i - 1] && ts[i - 2] !== '一') return 'yi'; // 想一想; 一句一句 thì vẫn đọc rõ
       if (next && x === '过' && /^(生日|新年|马路)$/.test(TT.bare(ts[i + 1]))) return 'guò'; // 过生日, 过马路: động từ, không phải 过 đọc nhẹ sau động từ

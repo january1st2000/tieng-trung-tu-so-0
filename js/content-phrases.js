@@ -36,7 +36,6 @@
     ['拜拜', 'báibái', '', 'tạm biệt, bai bai'],
     ['晚安', 'wǎn’ān', 'vãn an', 'chúc ngủ ngon'],
     ['辛苦', 'xīnkǔ', 'tân khổ', 'vất vả'],
-    ['收到', 'shōudào', 'thu đáo', 'đã nhận được'],
     ['打包', 'dǎbāo', 'đả bao', 'gói đồ mang về'],
     ['预订', 'yùdìng', 'dự đính', 'đặt trước'],
     ['退房', 'tuìfáng', 'thoái phòng', 'trả phòng'],

@@ -30,6 +30,8 @@ customPinyin({
   喂: 'wéi', 教室: 'jiào shì', 意思: 'yì si', 有意思: 'yǒu yì si', 左边: 'zuǒ bian', 右边: 'yòu bian', 眼睛: 'yǎn jing', 告诉: 'gào su', 葡萄: 'pú tao', 清楚: 'qīng chu',
   明白: 'míng bai', 月亮: 'yuè liang', 经过: 'jīng guò', 故事: 'gù shi', 别人: 'bié ren', 难过: 'nán guò', 过去: 'guò qù', 关系: 'guān xi', 了解: 'liǎo jiě', 只: 'zhǐ', 地: 'de', 地铁: 'dì tiě', 地图: 'dì tú', 听不清楚: 'tīng bu qīng chu', 看不清楚: 'kàn bu qīng chu', 大城市: 'dà chéng shì', 主要是: 'zhǔ yào shì', 谁: 'shéi', 得: 'de', 走路: 'zǒu lù',
   过来: 'guò lái', 过年: 'guò nián', 过生日: 'guò shēng rì', 走过: 'zǒu guò', 看看: 'kàn kan', 问问: 'wèn wen', 走走: 'zǒu zou',
+  // HSK 3 bài 41 đến 49. Thư viện đọc nhầm 外地, 地点 (地 thành de), 过节 (过 thành guo), 没收 (thành mò). 不 đứng giữa động từ và bổ ngữ đọc nhẹ, 子 là đuôi ghép đọc nhẹ. Thanh của thẻ theo đề cương HSK 3.0.
+  外地: 'wài dì', 地点: 'dì diǎn', 过节: 'guò jié', 没收到: 'méi shōu dào', 分不开: 'fēn bu kāi', 离不开: 'lí bu kāi', 完不成: 'wán bu chéng', 爱人: 'ài ren', 子: 'zi', 电子: 'diàn zǐ',
   // HSK 3 bài 31 đến 40. Thanh theo đề cương HSK 3.0; các dạng nhắc đôi và 爱上 đọc nhẹ tiếng cuối.
   一块儿: 'yí kuàir', 勺子: 'sháo zi', 干: 'gàn', 干净: 'gān jìng', 留学生: 'liú xué shēng', 得到: 'dé dào', 得分: 'dé fēn', 得了第: 'dé le dì', 得了十分: 'dé le shí fēn', 得了五分: 'dé le wǔ fēn', 我得: 'wǒ děi', 你得: 'nǐ děi', 们得: 'men děi', 马路得: 'mǎ lù děi',
   草地: 'cǎo dì', 大人: 'dà ren', 聊聊: 'liáo liao', 尝尝: 'cháng chang', 假: 'jià', 爱上: 'ài shang', 地上: 'dì shàng', 马路上: 'mǎ lù shàng', 干杯: 'gān bēi', 我得了: 'wǒ dé le', 过马路得: 'guò mǎ lù děi', 一句一句: 'yí jù yí jù', 一页一页: 'yí yè yí yè', 一个一个: 'yí gè yí gè', 扫地: 'sǎo dì', 把地: 'bǎ dì', 过马路: 'guò mǎ lù', 凉快: 'liáng kuai',
@@ -39,11 +41,11 @@ const flat = s => s.toLowerCase().replace(/[\s'’]/g, '').replaceAll('nàge', '
 // 里, 上 sau danh từ đọc nhẹ, thư viện luôn ghi thanh gốc: trả về thanh gốc trước khi so.
 const full = (zh, py) => { const p = py.split(' '); return zh.split(' ').map((t, i) => ({ 里: ['li', 'lǐ'], 上: ['shang', 'shàng'] }[bare(t)]?.[0] === p[i] ? { li: 'lǐ', shang: 'shàng' }[p[i]] : p[i])).join(' '); };
 
-test('đủ 4 bài làm quen, 22 bài HSK 1, 24 bài HSK 2, 40 bài HSK 3', () => {
+test('đủ 4 bài làm quen, 22 bài HSK 1, 24 bài HSK 2, 49 bài HSK 3', () => {
   assert.equal(INTRO.length, 4);
   // Mã bài là chìa khóa lưu tiến độ của người học: không được đổi mã bài đã có.
   const ids = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
-  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 22), ...ids('hsk2-', 24), ...ids('hsk3-', 40)]);
+  assert.deepEqual(LESSONS.map(l => l.id), [...ids('bai-', 22), ...ids('hsk2-', 24), ...ids('hsk3-', 49)]);
   assert.deepEqual([...new Set(LESSONS.map(l => l.level))], TT.LEVELS.slice(1).map(x => x.id));
   LESSONS.forEach(l => {
     // Từ mới của bài, và tổng số từ của bài kể cả từ gặp lại.

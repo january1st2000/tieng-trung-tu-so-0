@@ -240,4 +240,58 @@ TT.addSkills({
     read: [['今天 早上， 我 在 街 上 丢 了 手机。', 'Sáng nay tôi đánh rơi điện thoại trên phố.'], ['我 急 得 很， 站 在 路边 到处 看。', 'Tôi sốt ruột lắm, đứng bên lề đường nhìn khắp nơi.'], ['一 个 小学生 走 到 我 面前， 把 手机 给 了 我。', 'Một học sinh tiểu học đi tới trước mặt, đưa điện thoại cho tôi.'], ['他 是 在 路口 看见 的。 大家 都 该 向 他 学习！', 'Em ấy nhìn thấy nó ở ngã tư. Mọi người đều nên học theo em ấy!']],
     rq: [['Người viết đánh rơi gì?', 0, 'Điện thoại', 'Chìa khóa', 'Máy ảnh'], ['Ai trả lại đồ?', 2, 'Một học sinh tiểu học', 'Một tài xế', 'Một cô giáo']],
   },
+  'hsk3-41': {
+    hear: [['A', '您 好， 去 上海 的 高铁 在 哪儿 检票？', 'Xin chào, tàu cao tốc đi Thượng Hải soát vé ở đâu ạ?'], ['B', '在 前面， 可是 今天 晚点 了。', 'Ở phía trước, nhưng hôm nay tàu trễ rồi.'], ['A', '要 等 多 久？', 'Phải đợi bao lâu?'], ['B', '大概 二 三十 分钟。', 'Khoảng hai ba mươi phút.'], ['A', '好， 那 我 先 去 买 一 杯 咖啡。', 'Được, vậy tôi đi mua cốc cà phê trước.'], ['B', '别 走 太 远， 不一会儿 就 要 检票 了。', 'Đừng đi xa quá, chẳng mấy chốc là soát vé đấy.']],
+    hq: [['Tàu đi Thượng Hải hôm nay thế nào?', 1, 'Bị trễ giờ', 'Đã chạy rồi', 'Đến sớm hơn'], ['A định làm gì trong lúc đợi?', 4, 'Mua một cốc cà phê', 'Về nhà lấy hành lý', 'Đổi vé khác']],
+    read: [['我 休假 的 时候， 和 朋友 坐 高铁 去 外地 玩。', 'Lúc nghỉ phép, tôi cùng bạn đi tàu cao tốc tới tỉnh khác chơi.'], ['我们 早上 出发， 大概 坐 了 三 四 个 小时。', 'Chúng tôi lên đường buổi sáng, ngồi khoảng ba bốn tiếng.'], ['那个 城市 不 大， 可是 游客 很 多。', 'Thành phố đó không lớn nhưng đông khách du lịch.'], ['走 在 老 街 上， 我 好像 回 到 了 过去。', 'Đi trên con phố cổ, tôi như được quay về ngày xưa.']],
+    rq: [['Người viết đi bằng gì?', 0, 'Tàu cao tốc', 'Máy bay', 'Xe khách'], ['Đi đường mất bao lâu?', 1, 'Khoảng ba bốn tiếng', 'Khoảng nửa tiếng', 'Cả một ngày']],
+  },
+  'hsk3-42': {
+    hear: [['A', '听说 你 去 过 中国 的 西南？', 'Nghe nói bạn đi vùng tây nam Trung Quốc rồi à?'], ['B', '去 过。 那儿 山 很 多， 夏天 很 凉快。', 'Đi rồi. Ở đó nhiều núi, mùa hè rất mát.'], ['A', '那儿 的 菜 辣 不 辣？', 'Món ăn ở đó có cay không?'], ['B', '一般来说 都 很 辣， 我 吃 了 几 天 就 习惯 了。', 'Nói chung đều cay, tôi ăn vài ngày là quen.'], ['A', '西北 呢？ 你 也 去 过 吗？', 'Còn vùng tây bắc? Bạn cũng đi rồi chứ?'], ['B', '还 没有。 明年 春天 我 想 去 西北 看看。', 'Chưa. Mùa xuân năm sau tôi muốn tới vùng tây bắc xem sao.']],
+    hq: [['Vùng tây nam mà B kể thế nào?', 1, 'Nhiều núi, mùa hè mát', 'Ít mưa, nhiều gió', 'Mùa đông rất lạnh'], ['Mùa xuân năm sau B muốn đi đâu?', 5, 'Vùng tây bắc', 'Vùng đông nam', 'Phương Tây']],
+    read: [['我 来自 越南 的 一 个 小 城市。', 'Tôi đến từ một thành phố nhỏ của Việt Nam.'], ['十 年 以前， 这里 只有 几 条 小 街。', 'Mười năm trước, nơi này chỉ có vài con phố nhỏ.'], ['在 大家 的 努力 下， 城市 发展 得 很 快。', 'Nhờ mọi người cố gắng, thành phố phát triển rất nhanh.'], ['现在 的 游客 中， 有 很 多 西方 人。', 'Trong số khách du lịch bây giờ có nhiều người phương Tây.']],
+    rq: [['Mười năm trước nơi này thế nào?', 1, 'Chỉ có vài con phố nhỏ', 'Đã rất đông khách', 'Có nhiều nhà cao'], ['Bây giờ khách du lịch có những ai?', 3, 'Nhiều người phương Tây', 'Chỉ có người trong nước', 'Toàn sinh viên']],
+  },
+  'hsk3-43': {
+    hear: [['A', '你 的 手机 怎么 关机 了？', 'Sao điện thoại của bạn tắt máy vậy?'], ['B', '手机 坏 了， 不 能 开机。', 'Điện thoại hỏng rồi, không bật lên được.'], ['A', '那 我 怎么 找 你？', 'Vậy tôi tìm bạn bằng cách nào?'], ['B', '你 可以 给 我 发 邮件。', 'Bạn gửi email cho tôi cũng được.'], ['A', '我 昨天 给 你 发 了 一 封， 你 收到 了 吗？', 'Hôm qua tôi gửi cho bạn một cái, bạn nhận được chưa?'], ['B', '没 收到。 我 换 了 新 邮箱。', 'Chưa. Tôi đổi hộp thư mới rồi.']],
+    hq: [['Vì sao không gọi được cho B?', 1, 'Điện thoại hỏng', 'B quên mang điện thoại', 'B đang họp'], ['Vì sao B không nhận được email?', 5, 'Đã đổi hộp thư', 'Chưa mở máy tính', 'A chưa gửi']],
+    read: [['今天 早上， 李华 的 书包 被 拿 走 了。', 'Sáng nay, ba lô của Lý Hoa bị lấy mất.'], ['里面 有 耳机 和 两 张 银行卡， 她 很 着急。', 'Bên trong có tai nghe và hai thẻ ngân hàng, cô ấy rất lo.'], ['下午 她 收到 了 一 封 邮件： 书包 在 图书馆！', 'Buổi chiều cô ấy nhận được một email: ba lô ở thư viện!'], ['她 找 到 了 书包， 东西 一 个 也 没 少。', 'Cô ấy tìm lại được ba lô, đồ không thiếu món nào.']],
+    rq: [['Trong ba lô có gì?', 1, 'Tai nghe và hai thẻ ngân hàng', 'Máy tính và sách', 'Hộ chiếu và vé tàu'], ['Lý Hoa biết ba lô ở đâu nhờ gì?', 2, 'Một email', 'Một cuộc gọi', 'Một người bạn cùng lớp']],
+  },
+  'hsk3-44': {
+    hear: [['A', '你 怎么 没 来 上课？ 发生 什么 事 了？', 'Sao bạn không đi học? Có chuyện gì vậy?'], ['B', '我 感冒 了， 什么 都 不 想 吃。', 'Tôi bị cảm, chẳng muốn ăn gì cả.'], ['A', '你 身边 有 人 照顾 吗？', 'Bên cạnh bạn có ai chăm không?'], ['B', '没有， 我 只能 自己 做饭。', 'Không, tôi đành tự nấu ăn.'], ['A', '这样 不行。 你 想 吃 什么， 我 就 给 你 送 什么。', 'Thế không được. Bạn muốn ăn gì, tôi mang tới cái đó.'], ['B', '谢谢 你！ 我 想 吃 鸡蛋 面条。', 'Cảm ơn bạn! Tôi muốn ăn mì trứng.']],
+    hq: [['B bị làm sao?', 1, 'Bị cảm, không muốn ăn gì', 'Đau chân, không đi được', 'Dậy muộn'], ['A sẽ làm gì?', 4, 'Mang đồ ăn đến cho B', 'Đưa B đi bệnh viện', 'Xin nghỉ học hộ B']],
+    read: [['怎样 记 词语 最 快？ 每 个 人 的 方法 都 不 一样。', 'Nhớ từ thế nào là nhanh nhất? Mỗi người một cách.'], ['有的 人 喜欢 写， 有的 人 喜欢 听。', 'Có người thích viết, có người thích nghe.'], ['我 看见 什么， 就 用 汉语 说 什么。', 'Tôi thì thấy gì nói nấy bằng tiếng Trung.'], ['遇到 不 认识 的 字， 我 马上 拿 手机 查。', 'Gặp chữ không biết, tôi lấy điện thoại ra tra ngay.']],
+    rq: [['Người viết nhớ từ bằng cách nào?', 2, 'Thấy gì nói nấy bằng tiếng Trung', 'Chép mỗi từ mười lần', 'Nghe nhạc Trung'], ['Gặp chữ lạ thì người viết làm gì?', 3, 'Tra ngay bằng điện thoại', 'Hỏi thầy cô', 'Bỏ qua']],
+  },
+  'hsk3-45': {
+    hear: [['A', '您 好！ 您 点 的 外卖 到 了。', 'Xin chào! Đồ ăn anh chị gọi tới rồi ạ.'], ['B', '我 正在 开会， 不 能 出去 拿。', 'Tôi đang họp, không ra lấy được.'], ['A', '您 不 方便 的话， 我 放 在 门口， 行 吗？', 'Nếu anh chị không tiện thì tôi để ở cửa, được không?'], ['B', '行， 请 放 在 椅子 上。', 'Được, để trên ghế nhé.'], ['A', '没问题。 您 还 需要 什么 吗？', 'Không vấn đề gì. Anh chị còn cần gì nữa không?'], ['B', '不用 了。 谢谢， 你们 的 服务 真 好。', 'Không ạ. Cảm ơn, bên bạn phục vụ tốt thật.']],
+    hq: [['Vì sao B không ra lấy đồ ăn?', 1, 'Đang họp', 'Đang ngủ', 'Đang nấu ăn'], ['B nhờ để đồ ăn ở đâu?', 3, 'Trên ghế', 'Trong bếp', 'Dưới tầng một']],
+    read: [['王 先生 工作日 很 忙， 不 常 做饭。', 'Ngày đi làm ông Vương rất bận, không hay nấu ăn.'], ['他 或者 点 外卖， 或者 吃 方便面。', 'Ông ấy hoặc gọi đồ ăn về, hoặc ăn mì ăn liền.'], ['医生 说： 只有 多 吃 水果 和 菜， 身体 才 会 好。', 'Bác sĩ nói: phải ăn nhiều hoa quả và rau thì mới khỏe.'], ['现在 周末 有 时间 的话， 他 就 自己 做饭。', 'Bây giờ cuối tuần có thời gian là ông ấy tự nấu ăn.']],
+    rq: [['Ngày đi làm ông Vương thường ăn gì?', 1, 'Đồ ăn giao tới hoặc mì ăn liền', 'Cơm tự nấu', 'Bánh mì và sữa'], ['Bác sĩ khuyên gì?', 2, 'Ăn nhiều hoa quả và rau', 'Ngủ sớm hơn', 'Tập thể dục mỗi ngày']],
+  },
+  'hsk3-46': {
+    hear: [['A', '爷爷， 您 今天 感到 怎么样？', 'Ông ơi, hôm nay ông thấy trong người thế nào?'], ['B', '好 多 了， 可是 牙 还 有点儿 疼。', 'Đỡ nhiều rồi, nhưng răng vẫn hơi đau.'], ['A', '昨天 晚上 睡 得 好 吗？', 'Tối qua ông ngủ ngon không?'], ['B', '不 好， 直到 两 点 才 睡。', 'Không, mãi hai giờ mới ngủ.'], ['A', '您 别 为 家 里 的 事 担心， 好好 休息。', 'Ông đừng lo chuyện nhà, cứ nghỉ cho khỏe.'], ['B', '我 知道。 后天 我 就 能 出院 了。', 'Ông biết rồi. Ngày kia là ông ra viện được.']],
+    hq: [['Ông còn đau ở đâu?', 1, 'Răng', 'Đầu', 'Chân'], ['Khi nào ông ra viện?', 5, 'Ngày kia', 'Ngày mai', 'Tuần sau']],
+    read: [['我 家 附近 有 一 位 老人， 去年 冬天 住院 了。', 'Gần nhà tôi có một cụ già, mùa đông năm ngoái phải nằm viện.'], ['邻居 们 都 为 他 担心， 每天 去 看 他。', 'Hàng xóm đều lo cho cụ, ngày nào cũng đến thăm.'], ['受到 大家 的 关心， 他 心里 高兴 极 了。', 'Được mọi người quan tâm, trong lòng cụ vui vô cùng.'], ['春天 他 出院 了， 现在 一点儿 也 不 像 病人。', 'Mùa xuân cụ ra viện, bây giờ trông không giống người bệnh chút nào.']],
+    rq: [['Hàng xóm đã làm gì?', 1, 'Ngày nào cũng đến thăm', 'Gửi email hỏi thăm', 'Nấu cơm mỗi tối'], ['Cụ ra viện vào mùa nào?', 3, 'Mùa xuân', 'Mùa đông', 'Mùa hè']],
+  },
+  'hsk3-47': {
+    hear: [['A', '你们 夫妻 是 怎么 认识 的？', 'Vợ chồng bạn quen nhau thế nào?'], ['B', '我们 是 在 图书馆 遇见 的。', 'Chúng tôi tình cờ gặp nhau ở thư viện.'], ['A', '你们 都 是 北方 人 吗？', 'Hai người đều là người miền Bắc à?'], ['B', '不 是。 我 出生 在 南方， 她 是 北方 人。', 'Không. Tôi sinh ở miền Nam, cô ấy là người miền Bắc.'], ['A', '那 过节 的 时候 去 谁 家？', 'Vậy dịp lễ thì về nhà ai?'], ['B', '今年 去 我 家， 明年 去 她 家。', 'Năm nay về nhà tôi, sang năm về nhà cô ấy.']],
+    hq: [['Hai vợ chồng gặp nhau lần đầu ở đâu?', 1, 'Thư viện', 'Trên tàu cao tốc', 'Siêu thị'], ['Năm nay dịp lễ họ về đâu?', 5, 'Nhà của B', 'Nhà của vợ B', 'Không về đâu cả']],
+    read: [['我 和 妹妹 从小 就 分 不 开。', 'Tôi với em gái từ nhỏ đã không rời nhau.'], ['从 去年 起， 她 在 北方 上学， 我 在 南方 生活。', 'Từ năm ngoái, em học ở miền Bắc, tôi sống ở miền Nam.'], ['每天 晚上 她 总 给 我 打电话。', 'Tối nào em cũng gọi điện cho tôi.'], ['只有 过节 的 时候， 我们 姐妹 才 能 见面。', 'Chỉ dịp lễ chị em tôi mới gặp được nhau.']],
+    rq: [['Bây giờ em gái ở đâu?', 1, 'Miền Bắc', 'Miền Nam', 'Nước ngoài'], ['Khi nào hai chị em gặp nhau?', 3, 'Dịp lễ', 'Mỗi tối', 'Cuối tuần']],
+  },
+  'hsk3-48': {
+    hear: [['A', '你 知道 吗？ 明天 的 晚会 有 名人 来。', 'Bạn biết chưa? Đêm hội ngày mai có người nổi tiếng tới.'], ['B', '谁 啊？ 是 运动员 吗？', 'Ai vậy? Vận động viên à?'], ['A', '不 是， 是 一 位 画家。 我 一直 关注 他。', 'Không, là một họa sĩ. Tôi vẫn theo dõi ông ấy.'], ['B', '啊， 我 认得 他。 他 不 是 常常 画 鸟 吗？', 'À, tôi biết mặt. Chẳng phải ông ấy hay vẽ chim sao?'], ['A', '对！ 在 我 看来， 他 画 得 最 好。', 'Đúng! Theo tôi thì ông ấy vẽ đẹp nhất.'], ['B', '看来 我 明天 要 早 一点儿 去。', 'Xem ra mai tôi phải đi sớm một chút.']],
+    hq: [['Ai sẽ đến đêm hội?', 2, 'Một họa sĩ', 'Một vận động viên', 'Một ca sĩ'], ['Người đó hay vẽ gì?', 3, 'Chim', 'Hoa', 'Núi']],
+    read: [['昨天 开 了 一 天 的 会， 晚上 公司 有 晚会。', 'Hôm qua họp cả ngày, buổi tối công ty có đêm hội.'], ['经理 也 唱 了 歌， 他 唱 得 有点儿 难听， 可是 大家 都 很 开心。', 'Quản lý cũng hát, anh ấy hát hơi dở nhưng mọi người đều vui.'], ['服务员 给 我们 送 来 了 水果 和 饮料。', 'Nhân viên phục vụ mang hoa quả và đồ uống tới cho chúng tôi.'], ['在 我 看来， 晚会 比 开会 有意思 多 了。', 'Theo tôi, đêm hội thú vị hơn họp nhiều.']],
+    rq: [['Ai hát hơi dở?', 1, 'Quản lý', 'Một họa sĩ', 'Nhân viên phục vụ'], ['Người viết thấy đêm hội thế nào?', 3, 'Thú vị hơn họp nhiều', 'Chán và ồn', 'Kéo dài quá']],
+  },
+  'hsk3-49': {
+    hear: [['A', '你 在 看 什么？', 'Bạn đang xem gì vậy?'], ['B', '一 本 跟 动物 有关 的 电子书。', 'Một quyển sách điện tử về động vật.'], ['A', '对 孩子 来说， 看 电子书 好 吗？', 'Với trẻ con thì đọc sách điện tử có tốt không?'], ['B', '不 能 看 太 久。 一 个 小时 以上， 眼睛 就 会 累。', 'Không đọc lâu quá được. Trên một tiếng là mắt sẽ mỏi.'], ['A', '那 还是 纸 书 好。', 'Vậy sách giấy vẫn tốt hơn.'], ['B', '对， 我 也 给 孩子 买 了 几 本 常见 的 故事 书。', 'Đúng, tôi cũng mua cho con mấy quyển truyện hay gặp.']],
+    hq: [['Sách B đang đọc nói về gì?', 1, 'Động vật', 'Lịch sử', 'Sức khỏe'], ['Theo B, đọc bao lâu thì mắt sẽ mỏi?', 3, 'Trên một tiếng', 'Mười phút', 'Cả một ngày']],
+    read: [['现在 看 电子书 的 人 越来越 多。', 'Bây giờ người đọc sách điện tử ngày càng nhiều.'], ['电子书 又 轻 又 方便， 对 常 出门 的 人 来说 很 有用。', 'Sách điện tử vừa nhẹ vừa tiện, rất có ích với người hay đi xa.'], ['可是 有些 书， 比如 孩子 看 的 书， 还是 纸 的 更 好。', 'Nhưng có những sách, ví dụ sách cho trẻ con, thì bản giấy vẫn tốt hơn.'], ['不同 的 人 有 不同 的 选择。', 'Mỗi người có một lựa chọn khác nhau.']],
+    rq: [['Sách điện tử có ích với ai?', 1, 'Người hay đi xa', 'Trẻ nhỏ', 'Người bán sách'], ['Loại sách nào thì bản giấy tốt hơn?', 2, 'Sách cho trẻ con', 'Từ điển', 'Sách lịch sử']],
+  },
 });

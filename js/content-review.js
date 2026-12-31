@@ -261,3 +261,6 @@ TT.addReview('hsk3-40', [
   ['得', 'mo-rong', ['你 得 小心 一点儿。', 'nǐ děi xiǎoxīn yìdiǎnr', 'Bạn phải cẩn thận một chút.'], { py: 'děi', vi: 'phải, cần phải' }],
   ['站', 'mo-rong', ['请 站 在 这儿 等。', 'qǐng zhàn zài zhèr děng', 'Xin đứng đây đợi.'], { vi: 'đứng' }],
 ]);
+TT.addReview('hsk3-48', [
+  ['会', 'mo-rong', ['下午 有 一 个 会。', 'xiàwǔ yǒu yí gè huì', 'Buổi chiều có một cuộc họp.'], { vi: 'cuộc họp' }],
+]);

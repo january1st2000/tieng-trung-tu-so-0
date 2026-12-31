@@ -148,76 +148,76 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 2	77	概数表达法1：数词+多+量词	da-giang	np:hsk2-11/3	hsk2-11: 这里有三十多个人。		hsk2-11/3	
 2	78	概数表达法1：数词+量词+多	da-giang	np:hsk2-11/4	hsk2-11: 我学了两个多小时。		hsk2-11/4	
 3	1	老—	da-giang	np:hsk3-31/1	hsk3-31: 老李，你也在这儿啊！		hsk3-31/1	
-3	2	—家、—子、—员	moi-gap		hsk2-4: 他是公司职员。			Có 服务员, 职员, 房子, 国家. Chưa giảng 家, 子, 员 là đuôi ghép
-3	3	方位名词：东、南、西、北、北方、东方、南方、西方、中间	chua-du	np:hsk3-21/1 np:hsk3-21/2 the:hsk3-21/北方	hsk3-21: 北方的冬天很冷。		hsk3-21/1 hsk3-21/2	Thiếu 东方, 南方, 西方
+3	2	—家、—子、—员	da-giang	np:hsk3-48/1 the:hsk3-48/员 the:hsk3-48/子	hsk3-48: 她的爱人是画家。		hsk3-48/1	
+3	3	方位名词：东、南、西、北、北方、东方、南方、西方、中间	da-giang	np:hsk3-21/1 np:hsk3-21/2 the:hsk3-21/北方 np:hsk3-42/1 the:hsk3-42/东方 the:hsk3-42/南方 the:hsk3-42/西方	hsk3-42: 她喜欢东方音乐，也喜欢西方音乐。		hsk3-21/1 hsk3-21/2 hsk3-42/1	
 3	4	能愿动词：需要、该、应该、愿意、得	da-giang	the:hsk3-5/应该 the:hsk3-25/愿意 pb:hsk3-27/1 np:hsk3-40/1	hsk3-40: 我得先回家。		hsk3-40/1	
 3	5	动宾式离合词：放假、见面、结婚、洗澡	da-giang	np:hsk3-36/1	hsk3-36: 我们放了三天假。		hsk3-36/1	
-3	6	动补式离合词：离开、完成、分开	moi-gap		hsk3-24: 工作都完成了。			Chưa có 分开. Chưa giảng cách tách đôi
-3	7	疑问代词：怎样	chua-co			怎样		
-3	8	疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词	chua-co			(谁|什么|哪儿)都		
-3	9	疑问代词的非疑问用法：不定指用法	chua-co			[吃喝买看]点?儿?什么[吧。]		
+3	6	动补式离合词：离开、完成、分开	da-giang	np:hsk3-47/2	hsk3-47: 她们姐妹分不开。		hsk3-47/2	
+3	7	疑问代词：怎样	da-giang	np:hsk3-44/1 the:hsk3-44/怎样	hsk3-44: 你是怎样学汉语的？		hsk3-44/1	
+3	8	疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词	da-giang	np:hsk3-44/2 np:hsk3-44/3	hsk3-44: 这件事谁都知道。		hsk3-44/2 hsk3-44/3	
+3	9	疑问代词的非疑问用法：不定指用法	da-giang	np:hsk3-44/4 pb:hsk3-44/1	hsk3-44: 你想喝什么吗？		hsk3-44/4	
 3	10	人称代词：别人、咱们	da-giang	the:hsk3-25/别人 np:hsk3-31/2	hsk3-31: 咱们一块儿去吧。		hsk3-31/2	
 3	11	指示代词：别的、其他	da-giang	the:hsk3-25/其他 np:hsk3-33/1 pb:hsk3-33/1	hsk3-33: 我想看看别的颜色。		hsk3-33/1	
-3	12	专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米	chua-du	the:hsk3-17/双 the:hsk2-15/张 the:hsk3-2/种 the:hsk3-15/层 the:hsk3-22/辆 the:hsk3-29/段 the:hsk2-1/斤 the:hsk2-15/公斤 np:hsk3-17/1 the:hsk3-24/刻 np:hsk3-22/2 np:hsk3-35/1 the:hsk3-35/节 the:hsk3-35/句 the:hsk3-35/页	hsk3-22: 这条路长三百米。		hsk3-17/1 hsk3-22/2 hsk3-35/1	Thiếu 封
+3	12	专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米	da-giang	the:hsk3-17/双 the:hsk2-15/张 the:hsk3-2/种 the:hsk3-15/层 the:hsk3-22/辆 the:hsk3-29/段 the:hsk2-1/斤 the:hsk2-15/公斤 np:hsk3-17/1 the:hsk3-24/刻 np:hsk3-22/2 np:hsk3-35/1 the:hsk3-35/节 the:hsk3-35/句 the:hsk3-35/页 np:hsk3-43/1 the:hsk3-43/封	hsk3-22: 这条路长三百米。		hsk3-17/1 hsk3-22/2 hsk3-35/1 hsk3-43/1	
 3	13	借用名量词：碗、盘	da-giang	the:hsk3-30/碗 np:hsk3-32/1	hsk3-32: 我们点了三盘菜。		hsk3-32/1	
 3	14	动量词：口、回、遍、声	da-giang	np:hsk3-35/2	hsk3-35: 这课课文我读了三遍。		hsk3-35/2	
 3	15	量词重叠：个个、张张	da-giang	np:hsk3-35/3	hsk3-35: 我们班的学生个个都很认真。		hsk3-35/3	
 3	16	程度副词：比较、还3、更、特别、挺、有些、越、极	da-giang	the:hsk3-3/比较 the:hsk3-3/更 the:hsk3-13/特别 np:hsk3-28/1 np:hsk3-13/2 np:hsk3-33/2	hsk3-33: 这件上衣挺舒服的。		hsk3-28/1 hsk3-33/2	
 3	17	范围副词：就3、一块儿、一共、只、到处、只是	da-giang	the:hsk2-1/一共 the:hsk3-27/只 np:hsk3-34/1	hsk3-34: 小区里到处都是花。		hsk3-34/1	
 3	18	时间副词：才1、马上、先、一会儿、刚、刚刚、一直	da-giang	np:hsk3-4/1 the:hsk3-13/马上 the:hsk2-12/先 np:hsk3-24/1 np:hsk3-28/2 np:hsk3-31/3	hsk3-31: 我刚下班。		hsk3-24/1 hsk3-28/2 hsk3-31/3	
-3	19	频率副词：总、总是、又、常常	chua-du	the:hsk3-10/总是 pb:hsk2-14/1 the:hsk2-9/常常	hsk2-14: 他昨天又来了。			Thiếu 总 đứng một mình
+3	19	频率副词：总、总是、又、常常	da-giang	the:hsk3-10/总是 pb:hsk2-14/1 the:hsk2-9/常常 np:hsk3-47/4 the:hsk3-47/总	hsk3-47: 他总说自己很忙。		hsk3-47/4	
 3	20	关联副词：一边	da-giang	np:hsk3-23/1	hsk3-23: 我们一边喝茶一边说话。		hsk3-23/1	
-3	21	情态副词：大概、必须、差不多、一定、好像、几乎	chua-du	pb:hsk3-27/1 the:hsk2-11/差不多 the:hsk3-6/一定 the:hsk3-28/几乎	hsk3-27: 我们必须今天决定。			Thiếu 大概, 好像
-3	22	语气副词：当然、其实、终于、才2、才3、就4	chua-du	the:hsk3-27/当然 np:hsk3-26/2 the:hsk3-28/终于 np:hsk3-4/1	hsk3-28: 太阳终于出现了。		hsk3-26/2	Thiếu 才 và 就 để nhấn mạnh. 才 “mới chỉ” mới nhắc ở hsk3-4
+3	21	情态副词：大概、必须、差不多、一定、好像、几乎	da-giang	pb:hsk3-27/1 the:hsk2-11/差不多 the:hsk3-6/一定 the:hsk3-28/几乎 np:hsk3-41/1 the:hsk3-41/大概 the:hsk3-41/好像	hsk3-41: 他好像感冒了。		hsk3-41/1	
+3	22	语气副词：当然、其实、终于、才2、才3、就4	da-giang	the:hsk3-27/当然 np:hsk3-26/2 the:hsk3-28/终于 np:hsk3-4/1 np:hsk3-47/5	hsk3-47: 这才是我想要的生活。		hsk3-26/2 hsk3-47/5	
 3	23	否定副词：不必、不用	da-giang	pb:hsk3-27/1 np:hsk3-40/2	hsk3-40: 不必着急，时间还早。		hsk3-40/2	
 3	24	引出对象：为1、向1、关于	da-giang	the:hsk2-17/为 the:hsk3-23/关于 np:hsk3-40/3	hsk3-40: 我们要向他学习。		hsk3-40/3	
 3	25	引出方向、路径：向2	da-giang	np:hsk2-14/1	hsk2-14: 到学校向右走。		hsk2-14/1	
-3	26	引出目的、原因：为了、为2	chua-du	the:hsk3-12/为了	hsk3-12: 为了孩子，她每天努力工作。			Thiếu 为 nghĩa “vì”
+3	26	引出目的、原因：为了、为2	da-giang	the:hsk3-12/为了 np:hsk3-46/1 np:hsk3-46/2	hsk3-46: 妈妈为我担心。		hsk3-46/1 hsk3-46/2	
 3	27	引出施事、受事：把、被	da-giang	np:hsk3-30/1 np:hsk3-30/2	hsk3-30: 苹果被孩子吃完了。		hsk3-30/1 hsk3-30/2	
 3	28	引出凭借、依据：根据	da-giang	the:hsk3-29/根据	hsk3-29: 根据客户的意见，我们改了产品。			
-3	29	连接词或者短语：或、或者	chua-du	np:hsk3-27/2	hsk3-27: 我想喝茶或者咖啡。		hsk3-27/2	Thiếu 或 đứng một mình
-3	30	连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后	chua-du	the:hsk3-9/只有 np:hsk3-27/3 np:hsk3-7/1 np:hsk2-15/2 np:hsk2-12/1	hsk3-7: 如果你忙，我们就明天去吧。		hsk2-12/1 hsk3-7/1 hsk3-27/3	Thiếu 只要 và 可
-3	31	其他助词：的话	chua-co			的话[，。就]		说的话 ở hsk2-13, hsk2-24 là danh từ 话 “lời nói”, không phải 的话 “nếu”
+3	29	连接词或者短语：或、或者	da-giang	np:hsk3-27/2 np:hsk3-45/4 the:hsk3-45/或	hsk3-45: 可以用银行卡或手机买单。		hsk3-27/2 hsk3-45/4	
+3	30	连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后	da-giang	the:hsk3-9/只有 np:hsk3-27/3 np:hsk3-7/1 np:hsk2-15/2 np:hsk2-12/1 np:hsk3-45/2 np:hsk3-45/3 the:hsk3-45/只要 the:hsk3-38/可	hsk3-7: 如果你忙，我们就明天去吧。		hsk2-12/1 hsk3-7/1 hsk3-27/3 hsk3-45/2 hsk3-45/3	
+3	31	其他助词：的话	da-giang	np:hsk3-45/1 the:hsk3-45/的话	hsk3-45: 不喜欢的话，可以换。		hsk3-45/1	
 3	32	其他结构类型：同位短语	da-giang	np:hsk3-36/2	hsk3-36: 我的同学阮明是越南人。		hsk3-36/2	
 3	33	其他结构类型：动补短语2	da-giang	np:hsk3-6/1 np:hsk3-16/2	hsk3-6: 我找到钥匙了。		hsk3-19/1	
 3	34	其他结构类型：数量重叠：数词+量词+数词+量词	da-giang	np:hsk3-35/4	hsk3-35: 这本书我一页一页地看。		hsk3-35/4	
 3	35	四字格：不A 不 B	da-giang	np:hsk3-20/1 np:hsk3-33/3	hsk3-33: 这条裤子不长不短。		hsk3-33/3	
-3	36	其他：不一会儿	chua-co			不一会儿		
-3	37	其他：看来	chua-co			看来		
-3	38	其他：在……看来	chua-co			在[^，。]*看来		
+3	36	其他：不一会儿	da-giang	np:hsk3-41/4	hsk3-41: 孩子太累了，不一会儿就睡了。		hsk3-41/4	
+3	37	其他：看来	da-giang	np:hsk3-48/2 the:hsk3-48/看来	hsk3-48: 看来今天要下雨。		hsk3-48/2	
+3	38	其他：在……看来	da-giang	np:hsk3-48/3	hsk3-48: 在我看来，这个办法最好。		hsk3-48/3	
 3	39	其他：越来越	da-giang	np:hsk2-7/1	hsk2-7: 天气越来越热了。		hsk2-7/1	
 3	40	其他：看起来	da-giang	np:hsk3-39/1	hsk3-39: 你看起来很累。		hsk3-39/1	
 3	41	其他：看上去	da-giang	np:hsk3-39/2	hsk3-39: 爷爷看上去很年轻。		hsk3-39/2	
-3	42	其他：一般来说	chua-co			一般来说		
+3	42	其他：一般来说	da-giang	np:hsk3-42/2	hsk3-42: 一般来说，夏天的水果更便宜。		hsk3-42/2	
 3	43	其他：不怎么样	da-giang	np:hsk3-33/4	hsk3-33: 这家饭店的菜不怎么样。		hsk3-33/4	
 3	44	除了 ……（以外），……还/也/都……	da-giang	np:hsk3-29/1	hsk3-29: 除了茶，我也喜欢咖啡。		hsk3-29/1	
-3	45	从……起	chua-co			从[^，。]*起(?!床)		
-3	46	对……来说	chua-co			来说		
+3	45	从……起	da-giang	np:hsk3-47/1	hsk3-47: 从明天起，我每天跑步。		hsk3-47/1	
+3	46	对……来说	da-giang	np:hsk3-49/1	hsk3-49: 对我来说，汉语不难。		hsk3-49/1	
 3	47	一……也/都+不/没……	da-giang	pb:hsk3-5/1 np:hsk3-32/2	hsk3-32: 冰箱里一个鸡蛋也没有。		hsk3-32/2	
-3	48	一点儿也不	da-giang	pb:hsk3-5/1	hsk3-5: 这个药一点儿也不贵。			Có bảng phân biệt, chưa có bài tập riêng
+3	48	一点儿也不	da-giang	pb:hsk3-5/1 np:hsk3-46/5	hsk3-46: 我的牙一点儿也不疼了。		hsk3-46/5	
 3	49	越……越……	da-giang	np:hsk3-28/1	hsk3-28: 他越跑越快。		hsk3-28/1	
 3	50	（在）……以前/以后/前/后	da-giang	np:hsk2-13/2 np:bai-14/1	hsk2-13: 考试以前我很忙。		hsk2-13/2	Dạng rút gọn 前, 后 (三天前, 两天后) ở bai-14
 3	51	X什么(啊)	da-giang	np:hsk3-32/3	hsk3-32: 贵什么啊，才十块钱。		hsk3-32/3	
 3	52	该……了	da-giang	np:hsk3-40/4	hsk3-40: 九点了，该上班了。		hsk3-40/4	
-3	53	在……上/下/中	chua-du	np:hsk3-15/1	hsk3-15: 书放在桌子上。			Mới dùng cho nơi chốn. Thiếu 在…下, 在…中 và nghĩa trừu tượng
+3	53	在……上/下/中	da-giang	np:hsk3-15/1 np:hsk3-42/3 pb:hsk3-42/1	hsk3-42: 在老师的帮助下，我进步很大。		hsk3-42/3	
 3	54	动词或动词性短语、形容词或形容词性短语作主语	da-giang	np:hsk3-36/3	hsk3-36: 学语言要多听多说。		hsk3-36/3	
 3	55	主谓短语作主语	da-giang	np:hsk3-36/4	hsk3-36: 他不来没关系。		hsk3-36/4	
-3	56	多项定语	chua-du	np:hsk2-8/1 pb:hsk2-16/1	hsk2-16: 前面那个很高的男人是她丈夫。		hsk2-8/1	Có nói số lượng đứng trước màu. Thiếu thứ tự khi có nhiều lời tả
+3	56	多项定语	da-giang	np:hsk2-8/1 pb:hsk2-16/1 np:hsk3-49/2	hsk3-49: 她买了一件很漂亮的红色大衣。		hsk2-8/1 hsk3-49/2	
 3	57	结果补语2：动词+到/住/走/上	da-giang	np:hsk3-6/1 np:hsk3-30/1 np:hsk3-35/5	hsk3-35: 这些词我都记住了。		hsk3-35/5	
-3	58	趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下	moi-gap		hsk3-12: 这是我送您的小礼物，请收下。			Mới gặp 收下. Chưa có 出, 起
+3	58	趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下	da-giang	np:hsk3-47/3	hsk3-47: 说起小时候的事，妈妈就笑了。		hsk3-47/3	
 3	59	趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来	da-giang	pb:hsk3-26/3 np:hsk3-38/1	hsk3-38: 他爱上了这个城市。		hsk3-38/1	
 3	60	趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来	da-giang	np:hsk3-37/1	hsk3-37: 汉语很难，可是我想学下去。		hsk3-37/1	下来, 下去 ở hsk2-21 chỉ hướng, không phải nghĩa kéo dài
 3	61	可能补语1：动词+得/不+动词/形容词	da-giang	np:hsk3-19/1 pb:hsk3-19/2	hsk3-19: 你听得懂吗？		hsk3-19/1	
 3	62	程度补语1：形容词+得很	da-giang	np:hsk3-32/4	hsk3-32: 今天热得很。		hsk3-32/4	
-3	63	程度补语1：形容词/动词+极了/坏了	chua-du	np:hsk3-13/2	hsk3-13: 孩子高兴极了。		hsk3-13/2	Thiếu 坏了 (累坏了)
+3	63	程度补语1：形容词/动词+极了/坏了	da-giang	np:hsk3-13/2 np:hsk3-46/3	hsk3-46: 我今天累坏了。		hsk3-13/2 hsk3-46/3	
 3	64	数量补语3：表示动作结束到某个时间点的间隔时间	da-giang	np:hsk3-31/4	hsk3-31: 我们毕业三年了。		hsk3-31/4	
-3	65	疑问句：“怎样+动词”的特指问句	chua-co			怎样		
-3	66	反问句1：用反问句表示强调：不是……吗？	chua-co			不是[^，。]*吗		
+3	65	疑问句：“怎样+动词”的特指问句	da-giang	np:hsk3-44/1	hsk3-44: 这个问题怎样解决？		hsk3-44/1	
+3	66	反问句1：用反问句表示强调：不是……吗？	da-giang	np:hsk3-48/4	hsk3-48: 你不是去过北京吗？		hsk3-48/4	
 3	67	“把”字句1：主语+把+宾语+动词+在/到+处所	da-giang	np:hsk3-30/1	hsk3-30: 请把书放在桌子上。		hsk3-30/1	Chưa có câu với 到
 3	68	“把”字句1：主语+把+宾语1+动词（+给）+宾语2	da-giang	np:hsk3-34/2	hsk3-34: 他把旧沙发送给邻居了。		hsk3-34/2	
 3	69	“把”字句1：主语+把+宾语+动词+结果补语/趋向补语/状态补语	da-giang	np:hsk3-30/1 np:hsk3-34/3	hsk3-34: 你把地扫干净吧。		hsk3-34/3	
 3	70	被动句1：主语+被+宾语+动词+其他成分	da-giang	np:hsk3-30/2	hsk3-30: 我的自行车被他借走了。		hsk3-30/2	
-3	71	被动句1：主语+被+动词+其他成分	chua-du	np:hsk3-30/2	hsk3-30: 蛋糕被弟弟吃了。			Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ
+3	71	被动句1：主语+被+动词+其他成分	da-giang	np:hsk3-30/2 np:hsk3-43/2	hsk3-43: 蛋糕被吃完了。		hsk3-43/2	
 3	72	连动句2：“着”表示动作的伴随：动词1+着+动词2	da-giang	np:hsk2-16/1	hsk2-16: 她坐着看书。		hsk2-16/1	
 3	73	比较句2：A比B+更/还+形容词	da-giang	the:hsk3-3/更 np:hsk3-37/2	hsk3-37: 弟弟比哥哥还高。		hsk3-37/2	
 3	74	比较句2：A跟B一样	da-giang	np:hsk3-3/1	hsk3-3: 我的手机跟你的一样。			
@@ -229,17 +229,17 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 3	80	“是……的”句2：强调说话人的看法或态度	da-giang	np:hsk3-39/3	hsk3-39: 学外语是很有意思的。		hsk3-39/3	hsk2-10 giảng kiểu nhấn thời điểm, không phải kiểu này
 3	81	重动句：主语+动词+宾语+动词+补语	da-giang	np:hsk2-17/1 np:hsk3-11/1	hsk3-11: 他做饭做得很好吃。		hsk2-17/1	
 3	82	承接复句：先……，再/然后……	da-giang	np:hsk2-12/1 np:hsk3-19/2	hsk3-19: 先复习，再做作业。		hsk2-12/1 hsk3-19/2	
-3	83	选择复句：或者……，或者……	chua-du	np:hsk3-27/2	hsk3-27: 周末我游泳或者跑步。			Thiếu cặp 或者…，或者…
-3	84	并列复句：一会儿……，一会儿……	chua-co			一会儿[^。]*一会儿		
+3	83	选择复句：或者……，或者……	da-giang	np:hsk3-27/2 np:hsk3-45/4	hsk3-45: 周末我或者看书，或者听音乐。		hsk3-45/4	
+3	84	并列复句：一会儿……，一会儿……	da-giang	np:hsk3-46/4	hsk3-46: 孩子一会儿哭，一会儿笑。		hsk3-46/4	
 3	85	并列复句：又……，又……	da-giang	np:hsk3-1/2	hsk3-1: 苹果又便宜又好吃。		hsk3-1/2	
 3	86	并列复句：一边……，一边……	da-giang	np:hsk3-23/1	hsk3-23: 他一边开车一边唱歌。		hsk3-23/1	
 3	87	递进复句：不但……，而且……	da-giang	np:hsk3-27/3	hsk3-27: 这个房子不但大，而且很便宜。		hsk3-27/3	
 3	88	转折复句：虽然……，可是……	da-giang	np:hsk3-27/1 np:hsk3-38/4	hsk3-38: 虽然山很高，可是大家都爬上去了。		hsk3-38/4	
 3	89	假设复句：如果……，就……	da-giang	np:hsk3-7/1	hsk3-7: 如果太贵，我就不买。		hsk3-7/1	
-3	90	假设复句：……的话，就……	chua-co			的话[，。就]		
-3	91	条件复句：只有……，才……	da-giang	the:hsk3-9/只有	hsk3-9: 只有努力，才能成功。			Giảng trên thẻ từ, chưa có bài tập riêng cho mẫu câu
-3	92	条件复句：只要……，就……	chua-co			只要		
-3	93	目的复句：为了……，……	da-giang	the:hsk3-12/为了	hsk3-12: 为了感谢大家，今天晚上我请客。			Giảng trên thẻ từ, chưa có bài tập riêng cho mẫu câu
+3	90	假设复句：……的话，就……	da-giang	np:hsk3-45/1	hsk3-45: 下雨的话，我们就不去了。		hsk3-45/1	
+3	91	条件复句：只有……，才……	da-giang	the:hsk3-9/只有 np:hsk3-45/3	hsk3-45: 只有多听，才能听懂。		hsk3-45/3	
+3	92	条件复句：只要……，就……	da-giang	np:hsk3-45/2	hsk3-45: 只要有时间，我就去运动。		hsk3-45/2	
+3	93	目的复句：为了……，……	da-giang	the:hsk3-12/为了 np:hsk3-46/2	hsk3-46: 为了健康，他每天跑步。		hsk3-46/2	
 3	94	紧缩复句：……了……（就）……	da-giang	np:hsk2-20/3 np:hsk3-39/4	hsk3-39: 到了春天就开花。		hsk2-20/3 hsk3-39/4	
-3	95	概数表达法2：用“大概”表示概数	chua-co			大概		
-3	96	概数表达法2：相邻数词连用表示概数	chua-co			两三|三四|四五|五六|六七|七八|八九[个天点]		
+3	95	概数表达法2：用“大概”表示概数	da-giang	np:hsk3-41/2	hsk3-41: 我们大概十点到。		hsk3-41/2	
+3	96	概数表达法2：相邻数词连用表示概数	da-giang	np:hsk3-41/3	hsk3-41: 我去过三四次上海。		hsk3-41/3	

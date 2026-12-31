@@ -1,4 +1,4 @@
-# Đối chiếu 90 bài với danh sách từ HSK 3.0, cấp 1 đến 3
+# Đối chiếu 99 bài với danh sách từ HSK 3.0, cấp 1 đến 3
 
 File này do `tools/build-hsk3.js` sinh ra từ nội dung thật của trang. Không sửa tay.
 
@@ -14,7 +14,7 @@ Số sau chữ (như 打1) là cách đề cương tách các nghĩa của cùng
 | Giảng bổ sung | Không có thẻ riêng cho nghĩa này, nhưng có lời giảng và câu mẫu trong bài | Có, đếm riêng |
 | Mới nhắc nghĩa | Nghĩa có ghi trên thẻ hoặc trong lời giảng, chưa có câu mẫu | Không |
 | Mới gặp trong câu | Chữ có xuất hiện trong câu, không có lời giảng | Không |
-| Chưa có | Không có trong 90 bài | Không |
+| Chưa có | Không có trong 99 bài | Không |
 
 ## Học hết từng cấp
 
@@ -22,7 +22,7 @@ Số sau chữ (như 打1) là cách đề cương tách các nghĩa của cùng
 | --- | --- | --- | --- | --- | --- | --- |
 | HSK 1 | 300 | 299 | 299 | 1 | 300 | 100,0% |
 | HSK 2 | 500 | 496 | 495 | 4 | 500 | 100,0% |
-| HSK 3 | 1000 | 888 | 887 | 13 | 901 | 90,1% |
+| HSK 3 | 1000 | 986 | 985 | 14 | 1000 | 100,0% |
 
 Số thẻ có thể ít hơn số mục, vì 花1 “tiêu, tốn” và 花2 “hoa” dùng chung một thẻ 花. Tỷ lệ này chỉ nói về độ phủ từ vựng. Nó không nói gì về ngữ pháp, chữ viết tay hay bốn kỹ năng.
 
@@ -30,7 +30,7 @@ Số thẻ có thể ít hơn số mục, vì 花1 “tiêu, tốn” và 花2 �
 | --- | --- | --- | --- | --- | --- | --- |
 | HSK 1 | 300 | 300 | 0 | 0 | 0 | 0 |
 | HSK 2 | 200 | 200 | 0 | 0 | 0 | 0 |
-| HSK 3 | 500 | 401 | 0 | 0 | 5 | 94 |
+| HSK 3 | 500 | 500 | 0 | 0 | 0 | 0 |
 
 ## HSK 1: chưa dạy (0)
 
@@ -48,13 +48,13 @@ Mới gặp trong câu: Không có.
 
 Chưa có: Không có.
 
-## HSK 3: chưa dạy (99)
+## HSK 3: chưa dạy (0)
 
 Mới nhắc nghĩa: Không có.
 
-Mới gặp trong câu: 查 chá、常 cháng、的话 dehuà、牙 yá、只能 zhǐ néng
+Mới gặp trong câu: Không có.
 
-Chưa có: 爱人 àiren、办 bàn、半天 bàntiān、北 běi、比如 bǐrú、不久 bùjiǔ、不同 bù tóng、不行 bùxíng、常见 cháng jiàn、常用 cháng yòng、出发 chūfā、出生 chūshēng、出院 chūyuàn、大概 dàgài、地点 dìdiǎn、电 diàn、电子书 diànzǐshū、东北 dōngběi、东方 dōngfāng、东南 dōngnán、耳机 ěrjī、发生 fāshēng、发展 fāzhǎn、方便面 fāngbiànmiàn、方法 fāngfǎ、分开 fēnkāi、封 fēng、夫妻 fūqī、服务 fúwù、感到 gǎndào、高铁 gāotiě、工作日 gōngzuòrì、关机 guānjī、关注 guānzhù、过节 guòjié、好像 hǎoxiàng、号码 hàomǎ、画家 huàjiā、会2 huì、或 huò、检票 jiǎnpiào、姐妹 jiěmèi、卡 kǎ、开机 kāijī、看来 kànlái、来自 láizì、老人 lǎorén、名人 míngrén、南方 nánfāng、难听 nántīng、起 qǐ、认得 rènde、身边 shēnbiān、生活 shēnghuó、市 shì、室 shì、收 shōu、收到 shōudào、受 shòu、受到 shòudào、听说 tīngshuō、外地 wàidì、外卖 wàimài、晚点 wǎndiǎn、晚会 wǎnhuì、网站 wǎngzhàn、西北 xīběi、西方 xīfāng、西南 xīnán、心里 xīnlǐ、行 xíng、行李 xíngli、休假 xiūjià、牙刷 yáshuā、以上 yǐshàng、以外 yǐwài、以下 yǐxià、银行卡 yínhángkǎ、邮件 yóujiàn、邮箱 yóuxiāng、游客 yóukè、有关 yǒuguān、有用 yǒuyòng、遇见 yùjiàn、员 yuán、怎么办 zěnme bàn、怎样 zěnyàng、直到 zhídào、只要 zhǐyào、纸 zhǐ、中 zhōng、住院 zhùyuàn、子 zi、总 zǒng
+Chưa có: Không có.
 
 ## Đang dạy muộn hơn chuẩn mới (0 mục)
 
@@ -75,7 +75,7 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 还 | hái | HSK 1 | 副 | còn, vẫn | Có thẻ | bai-20 | 你还要什么？ |
 | 还 | huán | HSK 3 | 动 | trả lại | Giảng bổ sung | hsk3-24 | 我去图书馆还书。 |
 | 会1 | huì | HSK 1 | 动 | biết (làm gì); sẽ | Có thẻ | bai-3 | 他会说汉语吗？ |
-| 会2 | huì | HSK 3 | 名 | cuộc họp | Chưa có |  |  |
+| 会2 | huì | HSK 3 | 名 | cuộc họp | Giảng bổ sung | hsk3-48 | 下午有一个会。 |
 | 只 | zhī | HSK 1 | 量 | con, chiếc (để đếm) | Giảng bổ sung | bai-15 | 我家有两只猫。 |
 | 只 | zhǐ | HSK 3 | 副 | chỉ | Có thẻ | hsk3-27 | 我只有十元。 |
 | 长 | cháng | HSK 2 | 形 | dài | Có thẻ | hsk2-8 | 我喜欢穿长裙子。 |
@@ -102,7 +102,7 @@ Nguồn: `tools/hsk3/senses.tsv`, người làm đọc từng câu rồi ghi tay
 | 好 | hǎo | HSK 1 | 形 | tốt, khỏe | Có thẻ | bai-1 | 我很好。 |
 | 好 | hǎo | HSK 2 | 副 | rất, … quá | Giảng bổ sung | hsk2-23 | 这个菜好辣啊！ |
 | 家 | jiā | HSK 1 | 名、量 | nhà, gia đình | Có thẻ | bai-5 | 我家有五口人。 |
-| 家 | jiā | HSK 3 | 后缀 | nhà, người giỏi nghề (画家) | Chưa có |  |  |
+| 家 | jiā | HSK 3 | 后缀 | nhà, người giỏi nghề (画家) | Giảng bổ sung | hsk3-48 | 她的爱人是画家。 |
 | 给 | gěi | HSK 1 | 动 | cho, đưa cho | Có thẻ | bai-15 | 妈妈给我钱。 |
 | 给 | gěi | HSK 2 | 介 | cho (làm việc gì cho ai) | Giảng bổ sung | hsk2-23 | 我给妈妈买了花。 |
 | 那 | nà | HSK 1 | 代 | kia, đó | Có thẻ | bai-8 | 那是我的书。 |

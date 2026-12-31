@@ -69,7 +69,7 @@ Thẻ mới (12): 班级 bānjí, 笔记 bǐjì, 遍 biàn, 懂得 dǒngde, 记 
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 封 (chia ở hsk3-35 và hsk3-43) |
+| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Đã giảng | Cả mục (chia ở hsk3-35 và hsk3-43) |
 | 14 | 动量词：口、回、遍、声 | Đã giảng | Cả mục |
 | 15 | 量词重叠：个个、张张 | Đã giảng | Cả mục |
 | 34 | 其他结构类型：数量重叠：数词+量词+数词+量词 | Đã giảng | Cả mục |
@@ -150,14 +150,12 @@ Tình huống: Soát vé, tàu trễ, đoán mấy giờ tới nơi.
 
 Thẻ mới (11): 出发 chūfā, 大概 dàgài, 高铁 gāotiě, 好像 hǎoxiàng, 检票 jiǎnpiào, 市 shì, 外地 wàidì, 晚点 wǎndiǎn, 行李 xíngli, 休假 xiūjià, 游客 yóukè
 
-Chữ chưa có dữ liệu nét: 概
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 21 | 情态副词：大概、必须、差不多、一定、好像、几乎 | Giảng chưa đủ | Thiếu 大概, 好像 |
-| 36 | 其他：不一会儿 | Chưa có | Cả mục |
-| 95 | 概数表达法2：用“大概”表示概数 | Chưa có | Cả mục |
-| 96 | 概数表达法2：相邻数词连用表示概数 | Chưa có | Cả mục |
+| 21 | 情态副词：大概、必须、差不多、一定、好像、几乎 | Đã giảng | Cả mục |
+| 36 | 其他：不一会儿 | Đã giảng | Cả mục |
+| 95 | 概数表达法2：用“大概”表示概数 | Đã giảng | Cả mục |
+| 96 | 概数表达法2：相邻数词连用表示概数 | Đã giảng | Cả mục |
 
 ## hsk3-42. Bạn là người miền nào (đợt B)
 
@@ -165,13 +163,11 @@ Tình huống: Giới thiệu quê, so các miền, nói điều người ta th�
 
 Thẻ mới (12): 北 běi, 东北 dōngběi, 东方 dōngfāng, 东南 dōngnán, 发展 fāzhǎn, 来自 láizì, 南方 nánfāng, 听说 tīngshuō, 西北 xīběi, 西方 xīfāng, 西南 xīnán, 中 zhōng
 
-Chữ chưa có dữ liệu nét: 展
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 3 | 方位名词：东、南、西、北、北方、东方、南方、西方、中间 | Giảng chưa đủ | Thiếu 东方, 南方, 西方 |
-| 42 | 其他：一般来说 | Chưa có | Cả mục |
-| 53 | 在……上/下/中 | Giảng chưa đủ | Mới dùng cho nơi chốn. Thiếu 在…下, 在…中 và nghĩa trừu tượng |
+| 3 | 方位名词：东、南、西、北、北方、东方、南方、西方、中间 | Đã giảng | Cả mục |
+| 42 | 其他：一般来说 | Đã giảng | Cả mục |
+| 53 | 在……上/下/中 | Đã giảng | Cả mục |
 
 ## hsk3-43. Đổi điện thoại (đợt B)
 
@@ -179,12 +175,10 @@ Tình huống: Lập hộp thư, nhận một lá thư, điện thoại bị l�
 
 Thẻ mới (12): 耳机 ěrjī, 封 fēng, 关机 guānjī, 号码 hàomǎ, 卡 kǎ, 开机 kāijī, 收 shōu, 收到 shōudào, 网站 wǎngzhàn, 银行卡 yínhángkǎ, 邮件 yóujiàn, 邮箱 yóuxiāng
 
-Chữ chưa có dữ liệu nét: 封 码 收
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | Thiếu 封 (chia ở hsk3-35 và hsk3-43) |
-| 71 | 被动句1：主语+被+动词+其他成分 | Giảng chưa đủ | Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ |
+| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Đã giảng | Cả mục (chia ở hsk3-35 và hsk3-43) |
+| 71 | 被动句1：主语+被+动词+其他成分 | Đã giảng | Cả mục |
 
 ## hsk3-44. Làm sao bây giờ (đợt B)
 
@@ -194,10 +188,10 @@ Thẻ mới (10): 办 bàn, 不行 bùxíng, 查 chá, 发生 fāshēng, 方法 
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 7 | 疑问代词：怎样 | Chưa có | Cả mục |
-| 8 | 疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词 | Chưa có | Cả mục |
-| 9 | 疑问代词的非疑问用法：不定指用法 | Chưa có | Cả mục |
-| 65 | 疑问句：“怎样+动词”的特指问句 | Chưa có | Cả mục |
+| 7 | 疑问代词：怎样 | Đã giảng | Cả mục |
+| 8 | 疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词 | Đã giảng | Cả mục |
+| 9 | 疑问代词的非疑问用法：不定指用法 | Đã giảng | Cả mục |
+| 65 | 疑问句：“怎样+动词”的特指问句 | Đã giảng | Cả mục |
 
 ## hsk3-45. Gọi đồ ăn về nhà (đợt B)
 
@@ -207,12 +201,12 @@ Thẻ mới (10): 半天 bàntiān, 常 cháng, 的话 dehuà, 地点 dìdiǎn, 
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 29 | 连接词或者短语：或、或者 | Giảng chưa đủ | Thiếu 或 đứng một mình |
-| 30 | 连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后 | Giảng chưa đủ | Thiếu 只要 và 可 |
-| 31 | 其他助词：的话 | Chưa có | 说的话 ở hsk2-13, hsk2-24 là danh từ 话 “lời nói”, không phải 的话 “nếu” |
-| 83 | 选择复句：或者……，或者…… | Giảng chưa đủ | Thiếu cặp 或者…，或者… |
-| 90 | 假设复句：……的话，就…… | Chưa có | Cả mục |
-| 92 | 条件复句：只要……，就…… | Chưa có | Cả mục |
+| 29 | 连接词或者短语：或、或者 | Đã giảng | Cả mục |
+| 30 | 连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后 | Đã giảng | Cả mục |
+| 31 | 其他助词：的话 | Đã giảng | Cả mục |
+| 83 | 选择复句：或者……，或者…… | Đã giảng | Cả mục |
+| 90 | 假设复句：……的话，就…… | Đã giảng | Cả mục |
+| 92 | 条件复句：只要……，就…… | Đã giảng | Cả mục |
 
 ## hsk3-46. Thăm bạn nằm viện (đợt B)
 
@@ -222,9 +216,9 @@ Thẻ mới (10): 出院 chūyuàn, 感到 gǎndào, 老人 lǎorén, 受 shòu,
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 26 | 引出目的、原因：为了、为2 | Giảng chưa đủ | Thiếu 为 nghĩa “vì” |
-| 63 | 程度补语1：形容词/动词+极了/坏了 | Giảng chưa đủ | Thiếu 坏了 (累坏了) |
-| 84 | 并列复句：一会儿……，一会儿…… | Chưa có | Cả mục |
+| 26 | 引出目的、原因：为了、为2 | Đã giảng | Cả mục |
+| 63 | 程度补语1：形容词/动词+极了/坏了 | Đã giảng | Cả mục |
+| 84 | 并列复句：一会儿……，一会儿…… | Đã giảng | Cả mục |
 
 ## hsk3-47. Chuyện vợ chồng, chị em (đợt B)
 
@@ -232,15 +226,13 @@ Tình huống: Kể sinh ở đâu, sống xa nhau, về nhà dịp lễ.
 
 Thẻ mới (10): 爱人 àiren, 出生 chūshēng, 分开 fēnkāi, 夫妻 fūqī, 过节 guòjié, 姐妹 jiěmèi, 起 qǐ, 生活 shēnghuó, 遇见 yùjiàn, 总 zǒng
 
-Chữ chưa có dữ liệu nét: 活
-
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 6 | 动补式离合词：离开、完成、分开 | Mới gặp | Chưa có 分开. Chưa giảng cách tách đôi |
-| 19 | 频率副词：总、总是、又、常常 | Giảng chưa đủ | Thiếu 总 đứng một mình |
-| 22 | 语气副词：当然、其实、终于、才2、才3、就4 | Giảng chưa đủ | Thiếu 才 và 就 để nhấn mạnh. 才 “mới chỉ” mới nhắc ở hsk3-4 |
-| 45 | 从……起 | Chưa có | Cả mục |
-| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Mới gặp | Mới gặp 收下. Chưa có 出, 起 |
+| 6 | 动补式离合词：离开、完成、分开 | Đã giảng | Cả mục |
+| 19 | 频率副词：总、总是、又、常常 | Đã giảng | Cả mục |
+| 22 | 语气副词：当然、其实、终于、才2、才3、就4 | Đã giảng | Cả mục |
+| 45 | 从……起 | Đã giảng | Cả mục |
+| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Đã giảng | Cả mục |
 
 ## hsk3-48. Đêm hội của công ty (đợt B)
 
@@ -252,10 +244,10 @@ Nghĩa giảng trên thẻ đã có: 会2 huì (名)
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 2 | —家、—子、—员 | Mới gặp | Có 服务员, 职员, 房子, 国家. Chưa giảng 家, 子, 员 là đuôi ghép |
-| 37 | 其他：看来 | Chưa có | Cả mục |
-| 38 | 其他：在……看来 | Chưa có | Cả mục |
-| 66 | 反问句1：用反问句表示强调：不是……吗？ | Chưa có | Cả mục |
+| 2 | —家、—子、—员 | Đã giảng | Cả mục |
+| 37 | 其他：看来 | Đã giảng | Cả mục |
+| 38 | 其他：在……看来 | Đã giảng | Cả mục |
+| 66 | 反问句1：用反问句表示强调：不是……吗？ | Đã giảng | Cả mục |
 
 ## hsk3-49. Sách giấy hay sách điện tử (đợt B)
 
@@ -265,8 +257,8 @@ Thẻ mới (13): 比如 bǐrú, 不久 bùjiǔ, 不同 bù tóng, 常见 cháng
 
 | Mục | Nội dung trong đề cương | Hiện nay | Còn thiếu gì |
 | --- | --- | --- | --- |
-| 46 | 对……来说 | Chưa có | Cả mục |
-| 56 | 多项定语 | Giảng chưa đủ | Có nói số lượng đứng trước màu. Thiếu thứ tự khi có nhiều lời tả |
+| 46 | 对……来说 | Đã giảng | Cả mục |
+| 56 | 多项定语 | Đã giảng | Cả mục |
 
 ## 222 mục từ
 
