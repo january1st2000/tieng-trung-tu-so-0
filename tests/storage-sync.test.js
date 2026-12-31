@@ -103,3 +103,20 @@ test('Tab B ghi sau ngăn thứ nhất, A gặp lỗi không được trả lùi
   assert.ok(a.save());
   assert.deepEqual(copy(T.createStore(d).state.notes), { 你: 'A', 好: 'B' });
 });
+
+test('nhật ký giữa các tab không phình mãi khi học nhiều ngày', () => {
+  const { world, storage } = require('./lib/world'), T = world(), clock = T.constructor.constructor('return globalThis')();
+  const d = storage(), s = T.createStore(d), real = Date.now(), left = () => Array.from({ length: d.length }, (_, i) => d.key(i)).filter(k => /-cong\//.test(k));
+  for (let i = 1; i <= 200; i++) { clock.Date.now = () => real + i * 120000; assert.equal(s.update(x => { x.notes['水'] = 'ghi chú ' + i; }), true); }
+  assert.ok(left().length <= 65, 'còn ' + left().length + ' khóa'); assert.ok(left().every(k => !/undefine/.test(k)));
+  assert.equal(T.createStore(d).state.notes['水'], 'ghi chú 200');
+});
+
+// Tab vừa mở có thể còn đọc bản kho cũ: phiên trông như vẫn còn trong khi tab khác vừa nhập đè. Mở trang xong chưa được bỏ bản giữ ngay.
+test('Mở trang chậm, kho đọc được còn cũ: bản giữ của tab đã đóng chưa bị bỏ, và phiên về lại khi kho cập nhật', () => {
+  const key = 'thi-thu/hsk2', K = 'tieng-trung-phien/' + key, G = 'tieng-trung-v1-phien-giu/tab-cu/' + key, run = JSON.stringify({ key, id: 'x', i: 5, n: 3, at: Date.now() - 5000 });
+  const d = storage({ [K]: run, [G]: '\n' + run }); T.createStore(d);
+  assert.equal(d.getItem(G), '\n' + run, 'bản giữ còn sau khi mở trang');
+  d.removeItem(K); d.setItem(BACK, '{"savedAt":"2026-12-31T00:00:00.000Z"}'); T.createStore(d);
+  assert.equal(d.getItem(K), run, 'phiên về lại');
+});

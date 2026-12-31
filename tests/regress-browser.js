@@ -218,7 +218,22 @@ const viaWebDriver = async kind => {
       await say('bai-1'); assert.ok(await js(`return !document.querySelector('#bao-day').hidden&&!document.querySelector('#bao-do').hidden`), 'phải báo ngay'); assert.deepEqual(boxes(await all()), before); assert.ok(await js(`return TT.createStore(localStorage).canUndo()`));
       await js(`window.__sl='';const f=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>{window.__sl=t});return f.call(URL,b)}`); await go('cai-dat'); await d.click('[data-act=save-file]'); await until(`return !!window.__sl`); assert.equal(await js(`return JSON.parse(window.__sl).state.log.length`), 2);
       await js(`localStorage.removeItem('day-bo-nho')`); await kind('bai-1', 'py'); await next(); await say('bai-1'); assert.equal((await log()).length, 3); assert.ok(await js(`return document.querySelector('#bao-day').hidden`)); assert.equal((await st()).notes['你'], 'ghi chú');
-      await go('cai-dat'); await d.click('[data-act=undo-file]'); assert.deepEqual(Object.keys((await st()).done), ['bai-1'], 'bấm hoàn tác trên trang vẫn về đúng dữ liệu trước khi nhập');
+      await go('cai-dat'); await d.click('[data-act=undo-file]'); await until(`return !!JSON.parse(localStorage['tieng-trung-v1']).done['bai-1']`); /* hoàn tác chờ khóa giữa các tab */ assert.deepEqual(Object.keys((await st()).done), ['bai-1'], 'bấm hoàn tác trên trang vẫn về đúng dữ liệu trước khi nhập');
+    },
+    'P0-A hai tab: A nhập thay đúng lúc B lưu phiên thi, rồi B rời trang ngay: phiên của B còn, không để lại bản giữ thừa': async () => {
+      const KEY = 'thi-thu/hsk2', K = 'tieng-trung-phien/' + KEY;
+      let hits = 0; for (const [busy, leave] of [[false, false], [true, false], [true, true]]) for (let turn = 1, met = false; !met && turn <= 3; turn++) { // busy: B đang bận tính nên chưa hay biết A bắt đầu nhập
+        await fresh(); const i = await d.tab(); await d.open(url); await until(`return !!document.querySelector('main h1')`);
+        await js(`window.s=TT.createStore(localStorage);window.run=TT.mock.start('hsk2',Date.now(),554).run;run.i=2;if(!s.runs.save(run))throw Error('chuẩn bị')`); await wait(600);
+        // A kiểm xong thì dừng 700 ms ngay trước khi đụng ngăn của phiên, B lưu vào giữa lúc đó.
+        const go = Date.now() + 1500; await d.use(0);
+        await js(`window.kq=null;const P=Storage.prototype,own=P.removeItem;let hit=false;setTimeout(async()=>{const s=TT.createStore(localStorage);P.removeItem=function(k){if(k===a.K&&!hit){hit=true;window.tu=Date.now();while(Date.now()<tu+700);window.den=Date.now()}return own.call(this,k)};try{let x;await s.exclusive(()=>{x=s.restore({state:{...TT.blank(),done:{'bai-2':'2026-12-30'}},runs:{}},'thay')});window.kq={ok:!!x.ok,tu:window.tu,den:window.den}}catch(e){window.kq={loi:String(e)}}finally{P.removeItem=own}},a.go-Date.now())`, { K, go });
+        await d.use(i); await js(`window.luu=null;setTimeout(()=>{while(a.busy&&Date.now()<a.go+300);const gio=Date.now();run.i=5;run.flags[4]=true;const ok=s.runs.save(run);sessionStorage.gio=gio;sessionStorage.luu=ok;if(a.leave)location.reload()},a.go+(a.busy?-60:300)-Date.now())`, { go, leave, busy }); await wait(2600);
+        assert.equal(await js(`return sessionStorage.luu`), 'true', 'B phải báo đã lưu'); const at = +(await js(`return sessionStorage.gio`)); await d.use(0); await until(`return !!window.kq`); const kq = await js(`return window.kq`); assert.ok(!kq.loi, kq.loi); met = kq.tu <= at && at < kq.den; if (met) hits++;
+        await until(`return JSON.parse(localStorage.getItem(a)||'{}').i===5`, K, 'phiên của B' + (busy ? ', B đang bận' : '') + (leave ? ', B đã rời trang' : '')); await wait(2600);
+        assert.deepEqual(await js(`return Object.keys(localStorage).filter(k=>/phien-giu|phien-cho|dang-nhap/.test(k))`), []); assert.equal((await st()).done['bai-2'], '2026-12-30'); await d.use(i); await d.shut();
+      }
+      console.log(`    B lưu đúng lúc A đang nhập: ${hits}/3 kiểu`); assert.equal(hits, 3, 'chưa va nhau đúng lúc');
     },
     'P0-04 hai tab cùng phiên nghe chép, bộ nhớ thật đầy: tab A gõ 你好吗 không lưu được, tab B lưu 明天; có chỗ lại thì bản của B còn, A được nhắc chữ của mình': async () => {
       const K = 'hsk2-2/chep/han', get = () => js(`return JSON.parse(localStorage['tieng-trung-phien/'+a])`, K), val = () => js(`return document.querySelector('#go-chep').value`), box = () => until(`return !!document.querySelector('#go-chep')`);

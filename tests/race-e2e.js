@@ -6,7 +6,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, new URL(q
 (async () => {
   await new Promise(k => server.listen(0, '127.0.0.1', k)); const url = `http://127.0.0.1:${server.address().port}/#cai-dat`, b = await engine.launch(), c = await b.newContext({ serviceWorkers: 'block' });
   const open = async () => { const p = await c.newPage(); await p.goto(url); await p.waitForSelector('#chon-file'); return p; }, A = await open(), B = await open(); let bad = 0;
-  const once = async ({ undo, replace, busy, lock, hold, off }) => {
+  const once = async ({ undo, replace, busy, lock, hold, off, leave }) => {
     await Promise.all([A, B].map(p => p.evaluate(() => { window.s?.runs.release?.(); })));
     await A.evaluate(() => localStorage.clear()); await A.waitForTimeout(20);
     await A.evaluate(({ undo, replace, KEY }) => { // A chuẩn bị file, và nếu thử hoàn tác thì nhập trước một lần
@@ -25,8 +25,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, new URL(q
         while (performance.timeOrigin + performance.now() < go); let x; const f = () => { x = undo ? s.undo(token) : s.restore(file, 'thay'); };
         try { if (lock && s.exclusive) await s.exclusive(f); else f(); } finally { Object.assign(P, own); } return { ...x, hit };
       }, { go, lock, hold, undo, K }),
-      B.evaluate(async ({ go, busy, off }) => { run.i = 5; run.flags[4] = true; if (busy) while (performance.timeOrigin + performance.now() < go + off); else await new Promise(k => setTimeout(k, go + off - Date.now())); const ok = s.runs.save(run), note = s.update(x => { x.notes['水'] = 'ghi chú của B'; }); return [ok, note]; }, { go, busy, off })]);
+      B.evaluate(async ({ go, busy, off, leave }) => { run.i = 5; run.flags[4] = true; if (busy) while (performance.timeOrigin + performance.now() < go + off); else await new Promise(k => setTimeout(k, go + off - Date.now())); const ok = s.runs.save(run), note = s.update(x => { x.notes['水'] = 'ghi chú của B'; }); if (leave) setTimeout(() => location.reload()); return [ok, note]; }, { go, busy, off, leave })]);
     if (hold) assert.ok(a.hit || a.error, 'chưa chặn đúng chỗ');
+    if (leave) { await B.waitForTimeout(300); await B.waitForSelector('#chon-file'); }
     const early = Math.random() < .5; if (!early) await B.waitForTimeout(40); // có lúc mở lại ngay, có lúc chờ một chút
     const C = await open(), read = () => C.evaluate(KEY => { const s = TT.createStore(localStorage), r = s.runs.load(KEY), back = JSON.parse(localStorage.getItem('tieng-trung-truoc-khi-nhap') || '{}'), u = back.runs?.[KEY]; return { i: r?.i ?? null, co: !!r?.flags?.[4], undo: u?.i ?? null, note: s.state.notes['水'] || back.state?.notes?.['水'] || null }; }, KEY);
     let end = await read(); if (early && end.i !== 5) { await C.waitForTimeout(500); end = await read(); }
@@ -35,6 +36,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, new URL(q
   const say = (name, r) => { console.log(r.lost || r.lostNote ? '✖' : '✔', name, JSON.stringify(r)); if (r.lost || r.lostNote) bad++; };
   for (const undo of [false, true]) for (const replace of [false, true]) for (const busy of [false, true]) for (const lock of [false, true])
     say(`${undo ? 'hoàn tác' : 'nhập'}, ${replace ? 'ghi đè' : 'xóa'}, B ${busy ? 'bận' : 'rảnh'}, A ${lock ? 'qua khóa' : 'gọi thẳng'}, dừng 400 ms giữa kiểm và ghi`, await once({ undo, replace, busy, lock, hold: 400, off: 150 }));
+  for (const undo of [false, true]) for (const replace of [false, true]) say(`${undo ? 'hoàn tác' : 'nhập'}, ${replace ? 'ghi đè' : 'xóa'}, B lưu xong tải lại trang ngay`, await once({ undo, replace, busy: true, lock: true, hold: 400, off: 150, leave: true }));
   let lost = 0, notes = 0; for (let n = 0; n < N; n++) { const r = await once({ undo: n % 4 === 3, replace: n % 3 === 2, busy: n % 2 === 0, lock: true, hold: 0, off: (n * 7 % 70) / 10 - 1 }); if (r.lost) lost++; if (r.lostNote) notes++; }
   console.log(lost ? '✖' : '✔', `ngẫu nhiên, không dừng: mất phiên ${lost}/${N}, mất ghi chú đã báo lưu ${notes}/${N}`); bad += lost + notes;
   // Yên rồi thì không để lại bản giữ thừa. Bỏ phiên hoặc xóa hết thì phiên không tự hiện lại.
