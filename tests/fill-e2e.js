@@ -12,7 +12,23 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 const test = async (engine, url) => {
-  const b = await pw[engine].launch(), errors = [];
+  let b = await pw[engine].launch(), socket, seq = 0;
+  const errors = [];
+  // Playwright 1.57 trên Firefox 144 gửi pointerType rỗng khi gọi mouse.
+  // Dùng nguồn chuột WebDriver BiDi của chính Firefox, giữ kiểm tra loại
+  // con trỏ. Chỉ bật cổng loopback cho phiên kiểm thử tạm của bản này.
+  const command = (method,params = {}) => new Promise((resolve,reject) => {
+    const id = ++seq;
+    const timer = setTimeout(() => reject(Error(method)),8000);
+    socket.onmessage = e => {
+      const reply = JSON.parse(e.data);
+      if (reply.id !== id) return;
+      clearTimeout(timer);
+      if (reply.type === 'success') resolve(reply.result);
+      else reject(Error(method + ' ' + reply.message));
+    };
+    socket.send(JSON.stringify({ id,method,params }));
+  });
   const page = async (width, colorScheme, hasTouch = true) => {
     const p = await b.newPage({ viewport: { width, height: 740 }, hasTouch, colorScheme });
     p.setDefaultTimeout(8000);
@@ -25,16 +41,52 @@ const test = async (engine, url) => {
   const runs = p => p.evaluate(() => JSON.parse(localStorage.getItem(TT.FILL)).fills);
   const fit = async p => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const draw = async p => {
-    const pad = p.locator('#pf-body canvas');
-    await pad.scrollIntoViewIfNeeded();
-    await pad.evaluate(el => { el.addEventListener('pointerdown', e => { el.dataset.pointer = e.pointerType; }, { once: true }); });
-    const r = await pad.boundingBox();
-    await p.mouse.move(r.x + 20, r.y + 70); await p.mouse.down();
-    await p.mouse.move(r.x + 130, r.y + 66, { steps: 10 }); await p.mouse.up();
-    assert.equal(await pad.getAttribute('data-pointer'), 'mouse');
-    await p.waitForSelector('#pf-compare:enabled');
+    const r = JSON.parse(await p.evaluate(() => {
+      const el = document.querySelector('#pf-body canvas');
+      el.scrollIntoView({block:'center',behavior:'instant'});
+      el.addEventListener('pointerdown', e => { if (e.isTrusted) el.dataset.pointer = e.pointerType; }, { once:true });
+      const {x,y} = el.getBoundingClientRect();
+      return JSON.stringify({x,y});
+    }));
+    if (socket) {
+      const { contexts } = await command('browsingContext.getTree');
+      const { context } = contexts.find(c => c.url === p.url());
+      const move = (x,y) => ({ type:'pointerMove',x:Math.round(r.x+x),y:Math.round(r.y+y) });
+      await command('input.performActions', { context,actions:[{
+        type:'pointer',id:'penMouse',parameters:{pointerType:'mouse'},
+        actions:[move(20,70),{type:'pointerDown',button:0},
+          ...Array.from({length:10},(_,i)=>move(31+11*i,70-0.4*(i+1))),{type:'pointerUp',button:0}]
+      }] });
+    } else {
+      await p.mouse.move(r.x + 20, r.y + 70); await p.mouse.down();
+      await p.mouse.move(r.x + 130, r.y + 66, { steps: 10 }); await p.mouse.up();
+    }
+    assert.equal(await p.evaluate(()=>document.querySelector('#pf-body canvas').dataset.pointer),'mouse');
+    assert.ok(await p.evaluate(()=>!!document.querySelector('#pf-compare:enabled')));
+  };
+  // Sau input.performActions trên Firefox 144, dùng ngữ cảnh trang để
+  // lấy tọa độ vì ngữ cảnh locator của Playwright mất hiệu lực tới khi tải lại.
+  const clickInk = async (p,selector) => {
+    if (!socket) return p.click(selector);
+    const pos = await p.evaluate(sel=>{
+      const el = document.querySelector(sel);
+      el.scrollIntoView({block:'center',behavior:'instant'});
+      const {x,y,width,height} = el.getBoundingClientRect();
+      return JSON.stringify([x+width/2,y+height/2]);
+    },selector);
+    await p.mouse.click(...JSON.parse(pos));
   };
   try {
+    if (engine === 'firefox' && b.version().startsWith('144.')) {
+      await b.close();
+      const tmp = http.createServer();
+      await new Promise(ok => tmp.listen(0,'127.0.0.1',ok));
+      const port = tmp.address().port;
+      await new Promise(ok => tmp.close(ok));
+      b = await pw.firefox.launch({ args:['--remote-debugging-port=' + port] });
+      socket = new WebSocket('ws://127.0.0.1:' + port + '/session');
+      await new Promise((ok,fail) => { socket.onopen=ok; socket.onerror=fail; });
+    }
     // Tách thao tác cảm ứng khỏi kéo chuột. Firefox có thể gửi sự kiện chuột
     // tương thích sau tap. Xác minh trực tiếp loại con trỏ và trạng thái ô vẽ.
     const touch = await page(320, 'light');
@@ -49,15 +101,16 @@ const test = async (engine, url) => {
     await touch.tap('#pf-show'); await touch.waitForSelector('.pf-status');
     await touch.context().close();
     let p = await page(320, 'light', false);
+    if (socket) await command('session.new',{capabilities:{}});
     assert.equal(await p.locator('[data-act=pf-start]').count(), 20);
     await p.click('[data-act=pf-start][data-key="0"]');
     assert.equal(await p.innerText('.pf-gap b'), '□');
     assert.equal(await p.locator('#pf-compare:disabled').count(), 1);
-    await draw(p); await p.click('#pf-undo'); assert.ok(await p.isDisabled('#pf-compare'));
-    await draw(p); await p.click('#pf-compare'); await fit(p);
-    assert.equal(await p.locator('.pf-compare canvas').count(), 1);
-    assert.equal(await p.locator('.pf-compare svg').count(), 1);
-    await p.click('#pf-no'); await p.click('[data-act=pf-open]');
+    await draw(p); await clickInk(p,'#pf-undo'); assert.ok(await p.evaluate(()=>document.querySelector('#pf-compare').disabled));
+    await draw(p); await clickInk(p,'#pf-compare'); await fit(p);
+    assert.equal(await p.evaluate(()=>document.querySelectorAll('.pf-compare canvas').length), 1);
+    assert.equal(await p.evaluate(()=>document.querySelectorAll('.pf-compare svg').length), 1);
+    await clickInk(p,'#pf-no'); if (socket) await p.reload(); await p.click('[data-act=pf-open]');
     await p.click('#pf-type');
     for (const bad of ['abc', '你好', '1', '']) {
       await p.fill('#pf-input', bad); await p.click('#pf-check');
@@ -97,7 +150,7 @@ const test = async (engine, url) => {
     await p.click('[data-act=pf-open]'); await p.fill('#pf-input', '猫'); await p.click('#pf-check');
     assert.match(await p.innerText('#pf-body'), /Gõ sai/);
     await p.click('[data-act=pf-open]'); await p.click('#pf-show'); await p.click('[data-act=pf-open]');
-    await p.click('#pf-ink'); await draw(p); await p.click('#pf-compare');
+    await p.click('#pf-ink'); await draw(p); await clickInk(p,'#pf-compare');
     await p.reload(); await p.click('[data-act=pf-open]');
     assert.equal(await p.locator('#pf-type').count(), 0);
     await p.click('#pf-yes'); await p.click('[data-act=pf-review]');
@@ -139,7 +192,7 @@ const test = async (engine, url) => {
     await p.goto(url + '#luyen-viet'); assert.match(await p.innerText('.hw-top'), /0\/100/);
     assert.deepEqual(errors, []);
     console.log(engine, b.version(), '100 câu, gõ, tự viết, IME, ôn sai, lưu dở, sao lưu và gộp, 320/390/1280 px');
-  } finally { await b.close(); }
+  } finally { socket?.close(); await b.close(); }
 };
 (async () => {
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
