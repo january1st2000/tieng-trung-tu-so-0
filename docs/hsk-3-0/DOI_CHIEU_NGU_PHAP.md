@@ -214,7 +214,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 25 | 引出方向、路径：向2 | Đã giảng | hsk2-14: phần giảng “Đi về phía nào: 向” | hsk2-14: 到学校向右走。 | hsk2-14: 出门向左走。 |  |
 | 26 | 引出目的、原因：为了、为2 | Giảng chưa đủ | hsk3-12: thẻ 为了 “vì, để (mục đích)” | hsk3-12: 为了孩子，她每天努力工作。 | Câu hỏi về từ | Thiếu 为 nghĩa “vì” |
 | 27 | 引出施事、受事：把、被 | Đã giảng | hsk3-30: phần giảng “Xử lý một vật: 把”<br>hsk3-30: phần giảng “Bị, được: 被” | hsk3-30: 苹果被孩子吃完了。 | hsk3-30: 他把护照放在行李箱里了。<br>hsk3-30: 果汁被妹妹喝完了。 |  |
-| 28 | 引出凭借、依据：根据 | Đã giảng | hsk3-29: thẻ 根据 “dựa theo, căn cứ” | hsk3-29: 根据客户的意见，我们改了产品。 | Câu hỏi về từ |  |
+| 28 | 引出凭借、依据：根据 | Đã giảng | hsk3-29: thẻ 根据 “dựa theo, căn cứ”<br>hsk3-29: phần giảng “Dựa theo: 根据” | hsk3-29: 根据客户的意见，我们改了产品。 | hsk3-29: 根据客户的要求，我们改了颜色。 |  |
 | 29 | 连接词或者短语：或、或者 | Giảng chưa đủ | hsk3-27: phần giảng “Hai chữ “hay, hoặc”” | hsk3-27: 我想喝茶或者咖啡。 | hsk3-27: 周末我游泳或者跑步。 | Thiếu 或 đứng một mình |
 | 30 | 连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后 | Giảng chưa đủ | hsk3-9: thẻ 只有 “chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)”<br>hsk3-27: phần giảng “Không những … mà còn …: 不但…而且…”<br>hsk3-7: phần giảng “Nếu … thì …: 如果…就…”<br>hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-12: phần giảng “Trước … sau đó …: 先…然后…” | hsk3-7: 如果你忙，我们就明天去吧。 | hsk2-12: 我们先看电影，然后回家。<br>hsk3-7: 如果不忙，我就跟你一起去。<br>hsk3-27: 这个菜不但好吃，而且很便宜。 | Thiếu 只要 và 可 |
 | 31 | 其他助词：的话 | Chưa có |  |  |  | 说的话 ở hsk2-13, hsk2-24 là danh từ 话 “lời nói”, không phải 的话 “nếu” |
@@ -260,7 +260,7 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 | 71 | 被动句1：主语+被+动词+其他成分 | Giảng chưa đủ | hsk3-30: phần giảng “Bị, được: 被” | hsk3-30: 蛋糕被弟弟吃了。 | Chưa có bài tập riêng | Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ |
 | 72 | 连动句2：“着”表示动作的伴随：动词1+着+动词2 | Đã giảng | hsk2-16: phần giảng “Trạng thái kéo dài: 着” | hsk2-16: 她坐着看书。 | hsk2-16: 她坐着看书。 |  |
 | 73 | 比较句2：A比B+更/还+形容词 | Đã giảng | hsk3-3: thẻ 更 “càng, còn … hơn”<br>hsk3-37: phần giảng “Còn … hơn: 比 … 还 / 更” | hsk3-37: 弟弟比哥哥还高。 | hsk3-37: 网球比羽毛球还难。 |  |
-| 74 | 比较句2：A跟B一样 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样” | hsk3-3: 我的手机跟你的一样。 | Chưa có bài tập riêng |  |
+| 74 | 比较句2：A跟B一样 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样”<br>hsk3-3: phần giảng “Giống hay khác: 跟…一样, 跟…不一样” | hsk3-3: 我的手机跟你的一样。 | hsk3-3: 她的手机跟我的一样。 |  |
 | 75 | 比较句2：A跟B一样+形容词 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样” | hsk3-3: 弟弟跟我一样高。 | hsk3-3: 今天跟昨天一样热。 |  |
 | 76 | 比较句2：A不比B+形容词 | Đã giảng | hsk3-37: phần giảng “Không hơn đâu: 不比” | hsk3-37: 他不比我高。 | hsk3-37: 坐地铁不比开车慢。 |  |
 | 77 | 比较句2：A比B+多/少/早/晚+动词+数量短语 | Đã giảng | hsk3-37: phần giảng “Hơn mấy phút, sớm hơn bao lâu: 比 … 多, 少, 早, 晚” | hsk3-37: 他比我早到十分钟。 | hsk3-37: 我比你多跑五分钟。 |  |

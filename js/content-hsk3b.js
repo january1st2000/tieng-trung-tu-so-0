@@ -651,6 +651,11 @@ TT.addLevel('hsk3', [
         body: 'Khi nghĩa là “khiến cho” thì giống 让 nhưng trang trọng hơn, hay gặp trong văn viết. Bảo ai làm việc gì thì dùng 让, mời hoặc nhờ thì dùng 请, không dùng 使.',
         ex: [['音乐 使 人 快乐。', 'Âm nhạc khiến con người vui vẻ.'], ['这个 工作 使 我 进步 很 大。', 'Công việc này giúp tôi tiến bộ nhiều.']],
       },
+      {
+        title: 'Dựa theo: 根据', pattern: '根据 + căn cứ， + kết luận / việc làm',
+        body: 'Nêu căn cứ trước, rồi mới nói kết luận hoặc việc làm. Căn cứ là thứ có sẵn như ý kiến, yêu cầu, kế hoạch. Cụm 根据 đứng đầu câu, hoặc đứng sau người làm và trước động từ: 我们根据计划工作.',
+        ex: [['根据 大家 的 意见， 会议 改 到 星期三。', 'Dựa theo ý kiến của mọi người, cuộc họp đổi sang thứ Tư.'], ['我们 根据 计划 工作。', 'Chúng tôi làm việc theo kế hoạch.']],
+      },
     ],
   },
   {

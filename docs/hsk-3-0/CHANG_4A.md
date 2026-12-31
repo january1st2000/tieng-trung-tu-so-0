@@ -62,7 +62,7 @@ Chạy ngày 30/12/2026 ở 35d7ea5. Commit sau đó chỉ thêm tài liệu.
 | Giải mã toàn bộ file âm thanh | 4.932/4.932, không file nào câm |
 | QA Codex 98fa667, `--stage 3`, mốc 50f9bb9, Chromium | B 5/5, QUOTA 18/18, UNIT 274 đạt, **1 trượt** |
 
-- **Ca UNIT trượt** là `handwriting-cards`. Bộ QA ghi cứng danh sách 25 chữ viết tay chưa có thẻ đơn, trong đó có 可. Đợt này thêm thẻ 可 “nhưng” theo đề cương nên danh sách còn 24. Đây là mốc của bộ QA, không phải lỗi trang. Tôi không sửa bộ QA.
+- **Ca UNIT trượt** là `handwriting-cards`. Bộ QA ghi cứng mốc 78/22 của chặng 3: trong 100 chữ viết tay của HSK 2, 78 chữ có thẻ đơn và 22 chữ chưa có, trong đó có 可. Đợt này thêm thẻ 可 “nhưng” theo đề cương nên mốc đúng là **79/21**. 21 chữ chưa có thẻ đơn: 爸儿哥工汉姐今妈么什生同文午习现以语中子作. Bản đầu của báo cáo ghi 25 và 24 là đếm sai. Đây là mốc của bộ QA, không phải lỗi trang. Tôi không sửa bộ QA.
 - Bộ QA này chưa có mốc cho đợt 4A nên tôi chạy ở mốc chặng 3. Phần đếm độc lập của nó ra 300, 500, 901 mục và 888 mục có thẻ, khớp với công cụ của trang.
 - Bản đóng gói có một lượt trượt 32 ca khi tôi mở 36 trang cùng lúc: 31 ca quá giờ vì máy nghẽn, 1 ca là lỗi bấm từ ở trên. Chạy lại với 18 trang cùng lúc, sau khi sửa lỗi đó, thì đạt 97/97.
 - Chưa chạy: QUOTA trên Firefox và WebKit, điện thoại thật, Safari thật.

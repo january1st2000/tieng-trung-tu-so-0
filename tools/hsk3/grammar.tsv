@@ -174,7 +174,7 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 3	25	引出方向、路径：向2	da-giang	np:hsk2-14/1	hsk2-14: 到学校向右走。		hsk2-14/1	
 3	26	引出目的、原因：为了、为2	chua-du	the:hsk3-12/为了	hsk3-12: 为了孩子，她每天努力工作。			Thiếu 为 nghĩa “vì”
 3	27	引出施事、受事：把、被	da-giang	np:hsk3-30/1 np:hsk3-30/2	hsk3-30: 苹果被孩子吃完了。		hsk3-30/1 hsk3-30/2	
-3	28	引出凭借、依据：根据	da-giang	the:hsk3-29/根据	hsk3-29: 根据客户的意见，我们改了产品。			
+3	28	引出凭借、依据：根据	da-giang	the:hsk3-29/根据 np:hsk3-29/3	hsk3-29: 根据客户的意见，我们改了产品。		hsk3-29/3	
 3	29	连接词或者短语：或、或者	chua-du	np:hsk3-27/2	hsk3-27: 我想喝茶或者咖啡。		hsk3-27/2	Thiếu 或 đứng một mình
 3	30	连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后	chua-du	the:hsk3-9/只有 np:hsk3-27/3 np:hsk3-7/1 np:hsk2-15/2 np:hsk2-12/1	hsk3-7: 如果你忙，我们就明天去吧。		hsk2-12/1 hsk3-7/1 hsk3-27/3	Thiếu 只要 và 可
 3	31	其他助词：的话	chua-co			的话[，。就]		说的话 ở hsk2-13, hsk2-24 là danh từ 话 “lời nói”, không phải 的话 “nếu”
@@ -220,7 +220,7 @@ cấp	mục	nội dung	tình trạng	giảng ở	câu mẫu	đã tìm	bài tập
 3	71	被动句1：主语+被+动词+其他成分	chua-du	np:hsk3-30/2	hsk3-30: 蛋糕被弟弟吃了。			Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ
 3	72	连动句2：“着”表示动作的伴随：动词1+着+动词2	da-giang	np:hsk2-16/1	hsk2-16: 她坐着看书。		hsk2-16/1	
 3	73	比较句2：A比B+更/还+形容词	da-giang	the:hsk3-3/更 np:hsk3-37/2	hsk3-37: 弟弟比哥哥还高。		hsk3-37/2	
-3	74	比较句2：A跟B一样	da-giang	np:hsk3-3/1	hsk3-3: 我的手机跟你的一样。			
+3	74	比较句2：A跟B一样	da-giang	np:hsk3-3/1 np:hsk3-3/3	hsk3-3: 我的手机跟你的一样。		hsk3-3/3	
 3	75	比较句2：A跟B一样+形容词	da-giang	np:hsk3-3/1	hsk3-3: 弟弟跟我一样高。		hsk3-3/1	
 3	76	比较句2：A不比B+形容词	da-giang	np:hsk3-37/3	hsk3-37: 他不比我高。		hsk3-37/3	
 3	77	比较句2：A比B+多/少/早/晚+动词+数量短语	da-giang	np:hsk3-37/4	hsk3-37: 他比我早到十分钟。		hsk3-37/4	

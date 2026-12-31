@@ -544,6 +544,9 @@ TT.addGrammar({
     ['Tính từ sau 不如 thường là điều tốt, điều người ta muốn như 好, 方便, 安静. Không thêm 很 trước tính từ đó.',
       '旧 电脑 不如 新 电脑 很 快。', '旧 电脑 不如 新 电脑 快。', 'Máy tính cũ không nhanh bằng máy tính mới.', 'Đã so sánh thì tính từ đứng một mình, không thêm 很.',
       ['Câu nào có nghĩa “Khách sạn này không sạch bằng khách sạn kia”?', '这个 宾馆 不如 那个 干净。', 'Khách sạn này không sạch bằng khách sạn kia.', '那个 宾馆 不如 这个 干净。', '这个 宾馆 不如 干净 那个。', 'Bên kém đứng trước 不如, bên hơn đứng sau, tính từ đứng cuối.']],
+    ['Muốn nói giống ở điểm nào thì thêm tính từ sau 一样: 跟你的一样大 là “to bằng của bạn”.',
+      '这个 菜 一样 那个 菜。', '这个 菜 跟 那个 菜 一样。', 'Món này giống món kia.', '一样 không đứng giữa như chữ “giống” của tiếng Việt. Ở giữa là 跟, còn 一样 đứng cuối.',
+      ['Câu nào có nghĩa “Điện thoại của cô ấy giống của tôi”?', '她 的 手机 跟 我 的 一样。', 'Điện thoại của cô ấy giống của tôi.', '她 的 手机 一样 我 的 跟。', '她 的 手机 跟 我 的 不 一样。', '跟 đứng giữa hai bên, 一样 đứng cuối. Có 不 trước 一样 thì thành “khác của tôi”.']],
   ],
   'hsk3-4': [
     ['才 và 就 đứng sau giờ giấc, trước động từ. Khi nói về một khoảng thời gian ngắn, 才 lại có nghĩa là “mới chỉ”: 我才到十分钟.',
@@ -749,6 +752,9 @@ TT.addGrammar({
     ['Hay gặp khuôn 使人 + cảm xúc: 使人高兴 là “khiến người ta vui”.',
       '老师 使 我们 写 作业。', '老师 让 我们 写 作业。', 'Thầy cô bảo chúng tôi làm bài tập.', '使 chỉ nói cảm xúc hay thay đổi được gây ra, không dùng để giao việc.',
       ['Câu nào có nghĩa “Lá thư của anh ấy khiến cô ấy rất vui”?', '他 的 信 使 她 很 高兴。', 'Lá thư của anh ấy khiến cô ấy rất vui.', '他 的 信 她 使 很 高兴。', '她 的 信 使 他 很 高兴。', 'Thứ gây ra cảm xúc đứng trước 使, người có cảm xúc đứng ngay sau 使. Để ý chữ viết: 他 là anh ấy, 她 là cô ấy, đọc giống nhau.']],
+    ['Nói “theo tôi” thì không dùng 根据 mà dùng 我觉得 hoặc 我认为, vì đó là ý riêng của mình.',
+      '根据 我， 这个 办法 很 好。', '我 认为 这个 办法 很 好。', 'Theo tôi, cách này rất hay.', 'Sau 根据 phải là một căn cứ như ý kiến, yêu cầu, kế hoạch, không phải là một người.',
+      ['Câu nào có nghĩa “Dựa theo yêu cầu của khách hàng, chúng tôi đã đổi màu”?', '根据 客户 的 要求， 我们 改 了 颜色。', 'Dựa theo yêu cầu của khách hàng, chúng tôi đã đổi màu.', '客户 的 要求 根据， 我们 改 了 颜色。', '根据 我们 的 要求， 客户 改 了 颜色。', '根据 đứng trước căn cứ. Căn cứ là yêu cầu của khách hàng, người đổi màu là chúng tôi.']],
   ],
   'hsk3-30': [
     ['不, 没, 别 đứng trước 把: 别把门关上. Từ như 喜欢, 知道, 有 không làm đồ vật thay đổi nên không dùng với 把. Chữ thứ hai cho biết kết quả: 关上 là đóng lại, 打坏 là làm hỏng, làm vỡ.',
