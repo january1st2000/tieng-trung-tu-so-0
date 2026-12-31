@@ -86,11 +86,7 @@ Hai commit c0d1342 và 28845ec, làm trên 252de53. Không sửa `js/store.js`, 
    - Hai đáp án này khóa trong bảng viết tay `tests/fixtures/hsk3-golden.json`. Thêm 8 câu âm thanh, đều là giọng máy, chưa có người nghe.
    - Ba mục 48, 91, 93 vẫn chưa có câu luyện riêng ở đợt này. Đợt 4B bổ sung.
 2. **Mốc chữ viết tay** sửa thành 79/21, kèm danh sách 21 chữ.
-3. **Khóa ngân hàng đề chặng 3.** `RELEASED` hiện vẫn có 3 bản, `js/mock-bank.js` chưa đổi, vì PR 12 chưa gộp.
-   - `tools/build-mock-bank.js --them <SHA>` tự thêm bản thứ tư. Lệnh chỉ nhận commit gộp nằm trên `main`. Đã thử 78bb5a2, dd17711, 0a22df4 và một chuỗi không phải SHA: đều bị từ chối.
-   - `tests/preserve.test.js` có sẵn chỗ ghi 7 ký tự đầu của SHA đó (`REV4`). Thêm bản thứ tư mà chưa ghi `REV4` thì kiểm thử trượt.
-   - Thử trước với nội dung 78bb5a2: 3.000 đề (1.000 mỗi cấp) mở lại đúng câu, đúng điểm. Bỏ bản thứ tư đi thì cả 100 đề HSK 3 đem thử đều không mở lại được. Vậy bước này là bắt buộc.
-   - Việc làm sau khi PR 12 gộp: `git fetch origin main`, chạy `node tools/build-mock-bank.js --them <SHA gộp>`, ghi `REV4`, chạy `npm test`, rồi commit.
+3. **Khóa ngân hàng đề chặng 3.** Xong sau khi PR 12 gộp ngày 31/12/2026: `RELEASED` có bản thứ tư, mã phát hành `3bf6b5b`, `js/mock-bank.js` sinh lại bằng `node tools/build-mock-bank.js --them 3bf6b5b`, `REV4` trong `tests/preserve.test.js` ghi cùng mã. Đề HSK 3 đang làm dở trên bản chặng 3 mở lại đúng câu, đúng điểm.
 
 ### Kiểm thử sau phần bổ sung
 
@@ -109,8 +105,8 @@ Một lỗi ở nhóm UNIT: bộ QA còn mốc viết của chặng 3, trong khi
 
 ## Phải làm trước khi gộp
 
-1. Gộp PR 12 trước. Nhánh này chứa toàn bộ PR 12.
-2. Thêm commit phát hành của PR 12 vào `RELEASED` trong `tools/build-mock-bank.js` rồi chạy công cụ đó, trước khi đợt này lên trang. Nếu bỏ bước này, đề HSK 3 làm trên bản PR 12 có thể không mở lại đúng câu. Chưa làm được bây giờ vì chưa có commit phát hành. Mọi thứ khác đã chuẩn bị, cách làm ở mục “Khóa ngân hàng đề chặng 3” phía trên.
+1. ~~Gộp PR 12 trước.~~ Đã gộp 31/12/2026, `3bf6b5b`.
+2. ~~Thêm ngân hàng đề của bản phát hành đó.~~ Đã thêm, xem mục “Khóa ngân hàng đề chặng 3”.
 3. Đưa bản sửa hai lỗi P0 của Codex vào trước, rồi chạy lại toàn bộ kiểm thử trên bản đã ghép. Đợt này chưa thử chung với bản sửa đó.
 4. Mức `KEEP` trong `js/store.js` vẫn là 520 cho 80 bài. Giờ có 90 bài, cùng tỷ lệ là khoảng 585. Không sửa ở đây theo yêu cầu. Mức cũ không xóa phiên đang dở, chỉ bỏ sớm hơn các phiên chưa làm gì hoặc đã làm trọn.
 

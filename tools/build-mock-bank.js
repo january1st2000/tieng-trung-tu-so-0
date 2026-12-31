@@ -11,6 +11,7 @@ const RELEASED = [
   { id: 1, rev: 'd87b444', generator: 1 },
   { id: 2, rev: '69fdc19', generator: 1 },
   { id: 3, rev: 'dd17711', generator: 2 },
+  { id: 4, rev: '3bf6b5b', generator: 2 },
 ];
 // Danh sách chọn câu xếp của dd17711. Dùng bộ chấm của đúng commit để
 // đóng băng các trật tự khiến bộ sinh đề phải đảo ô, không dùng bộ chấm live.

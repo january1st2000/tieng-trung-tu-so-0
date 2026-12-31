@@ -45,7 +45,7 @@ test('sửa cách chấm bài xếp câu không làm đổi đề cũ: đề HSK
   }
 });
 // 7 ký tự đầu của commit gộp PR 12 trên main. Để null tới khi PR 12 được gộp thật, rồi điền đúng mã mà lệnh node tools/build-mock-bank.js --them <mã> đã ghi.
-const REV4 = null;
+const REV4 = '3bf6b5b';
 test('khóa mốc, phiên bản sinh đề và số bài của mọi ngân hàng', () => {
   same(live.BANKS.map(b => [b.id, b.rev, b.generator, b.lessons.length]), [
     [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69], ...(REV4 ? [[4, REV4, 2, 76]] : []),
