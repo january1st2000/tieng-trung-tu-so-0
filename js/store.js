@@ -789,7 +789,8 @@
     const letGo = key => { wipe(key, held.get(key)); held.delete(key); };
     const release = () => { for (const key of [...held.keys()]) letGo(key); };
     const unstash = () => { let any = false; for (const [key, h] of held) any = wipe(key, h) || any; return any; };
-    const stash = () => { for (const [key, h] of held) try { storage.setItem(at(key), h.mark + '\n' + h.raw); h.disk = true; } catch { /* hết chỗ: còn bản trong RAM */ } };
+    const stash = () => { for (const [key, h] of held) try { storage.setItem(at(key), h.mark + '\n' + h.raw); h.disk = true; } catch { /* hết chỗ: còn bản trong RAM */ }
+      try { while (keys().length + guards(storage).length > KEEP && dropOldest([...held.keys()])); } catch { /* bị chặn */ } };
     if (locks) { globalThis.addEventListener?.('pagehide', stash); globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) stash(); }); }
     const look = () => {
       if (storage.getItem(PENDING)) return; // còn tab đang nhập: chưa kết luận được gì
@@ -805,7 +806,9 @@
     const settle = () => { if (!watch) watch = setTimeout(() => { locks.request(PENDING, look).catch(() => {}).then(() => { watch = 0; if (held.size) settle(); }); }, SETTLE); };
     const now = () => { try { return mark(storage); } catch { return '?'; } };
     // m: dấu đọc trước khi ghi phiên, để không bỏ sót lần nhập chen vào giữa.
-    const hold = (key, raw, m) => { if (!locks) return; for (const old of [...held.keys()].slice(0, Math.max(0, held.size - GUARDS + 1))) if (old !== key) letGo(old); letGo(key); held.set(key, { raw, mark: m, at: parsed(raw)?.at, left: 2, disk: false }); settle(); };
+    // Phiên mới mở, chưa làm gì thì không có gì để mất nên không giữ.
+    const worth = r => !!r && (busy(r) || !!r.closed || r.key.startsWith('thi-thu/'));
+    const hold = (key, raw, m) => { if (!locks) return; if (!worth(parsed(raw))) return letGo(key); for (const old of [...held.keys()].slice(0, Math.max(0, held.size - GUARDS + 1))) if (old !== key) letGo(old); letGo(key); held.set(key, { raw, mark: m, at: parsed(raw)?.at, left: 2, disk: false }); settle(); };
     const runs = {
       release, dropOldest, keys, disk, low: false, // low: lần ghi gần nhất phải ghi gọn, ghi nhờ, hoặc không ghi được
       late: () => [...late], // các phiên chưa ghi được xuống máy
