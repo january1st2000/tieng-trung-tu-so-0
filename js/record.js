@@ -92,8 +92,25 @@
     const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
-  // Tự viết theo nét một chữ đơn, sai dưới ba nét thì tính là viết được.
-  TT.wrote = (state, zh, ok, day) => { if (!TT.lessonOf(zh)) return; const x = wordOf(state, zh, day); today(state, day); add(x, 'v', ok ? 0 : 1); };
+  // Mỗi lượt mang theo ngữ cảnh thực tế. Không lưu hình vẽ hoặc nội dung người dùng gõ.
+  TT.recordWriting = (state, zh, mode, { day = TT.today(), tries = 1, ok, cue, py, pos } = {}) => {
+    const item = TT.HANZI?.[zh];
+    if (!item || !['trace', 'free', 'ime'].includes(mode)) return;
+    const id = 'hw-' + newId();
+    (state.writing ||= {})[id] = { zh, day, at: Date.now(), mode, tries,
+      cue: cue ?? item.cue, py: py ?? item.sound, pos: pos ?? item.pos,
+      ...(mode !== 'free' && { ok }) };
+    today(state, day);
+    return id;
+  };
+  // Giữ thống kê cũ khi viết thẻ đơn. Tô một chữ trong từ ghép không phải luyện thẻ đơn đó.
+  TT.wrote = (state, zh, ok, day, details = {}) => {
+    const id = TT.recordWriting(state, zh, 'trace', { ...details, day, ok });
+    if (TT.lessonOf(zh)) {
+      const x = wordOf(state, zh, day); today(state, day); add(x, 'v', ok ? 0 : 1);
+    }
+    return id;
+  };
   // Kết quả một bài: giữ riêng lần tốt nhất, lần gần nhất và lịch sử. Cùng một lượt làm (id) mà làm nốt câu bỏ qua thì sửa dòng cũ, không thêm dòng mới.
   TT.result = (state, key, t, id, day, now) => {
     const r = { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(t.shown && { shown: t.shown }), ...(t.hint && { hint: t.hint }), day, passed: t.passed, at: +(now || new Date()) }, same = state.hist.findIndex(h => h.id === id && h.k === key), old = state.late[key], was = state.hist[same];

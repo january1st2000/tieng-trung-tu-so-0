@@ -244,6 +244,10 @@
     if (level) return { view: 'exam', id, level };
     if (id === 'xep-cap') return { view: 'placement', id };
     if (main === 'on-tap') return { view: 'review', id: main, ...(/^(the|trac-nghiem|rieng|bo-sung)$/.test(sub) && { mode: sub }) };
+    if (main === 'luyen-viet') {
+      let zh; try { zh = decodeURIComponent(sub || ''); } catch { /* mở danh sách */ }
+      return { view: 'handwriting', id: main, ...(Object.hasOwn(TT.HANZI || {}, zh) && { zh }) };
+    }
     if (main === 'tu-vung') { let zh = ''; try { zh = decodeURIComponent(sub || ''); } catch { /* đường dẫn gõ sai */ } return { view: 'dict', id: main, ...(TT.lessonOf(zh) && { zh }) }; }
     if (main === 'cum-tu') { const x = sub === 'nhom' ? { group: third || '' } : /^[a-z0-9-]+$/.test(sub || '') ? { phrase: sub } : {}; return { view: 'phrases', id: main, ...x }; }
     if (main === 'loi-sai') return { view: 'mistakes', id: main, ...(/^(luyen|chep)$/.test(sub) && { mode: sub }) };

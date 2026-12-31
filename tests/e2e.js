@@ -622,15 +622,15 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       const p = await open({ acceptDownloads: true }); await learnt(p); await p.goto(url + '#cai-dat'); const all = async () => { const { set, plan, ...m } = await more(p); return [await state(p), m]; }, was = await all();
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=save-file]')]), body = fs.readFileSync(await d.path(), 'utf8'), pack = JSON.parse(body); assert.match(d.suggestedFilename(), /^tieng-trung-\d{4}-\d\d-\d\d\.json$/); assert.ok(pack.version === 3 && !Number.isNaN(Date.parse(pack.savedAt)));
       await p.click('[data-act=ask-reset]'); await p.click('[data-act=reset]'); assert.deepEqual((await state(p)).done || {}, {}); await p.goto(url + '#trang-chu'); await p.goto(url + '#cai-dat');
-      await file(p, body); await p.waitForSelector('.peek'); assert.deepEqual((await state(p)).done || {}, {}, 'xem trước chưa được đổi dữ liệu'); assert.match(await text(p, '.peek'), /bài đã xong/); await p.click('[data-act=load-file]'); assert.deepEqual(await all(), was);
+      await file(p, body); await p.waitForSelector('.peek'); assert.deepEqual((await state(p)).done || {}, {}, 'xem trước chưa được đổi dữ liệu'); assert.match(await text(p, '.peek'), /bài đã xong/); await p.click('[data-act=load-file]'); await p.waitForSelector('.peek', { state: 'detached' }); assert.deepEqual(await all(), was);
       for (let i = 0; i < 2; i++) { await file(p, body); await p.click('[data-how=gop]'); await p.waitForSelector('.peek', { state: 'detached' }); assert.deepEqual(await all(), was, 'gộp lần ' + (i + 1)); }
-      const less = JSON.parse(body); await file(p, JSON.stringify(less)); await p.click('[data-how=thay]'); await p.click('[data-act=undo-file]'); assert.deepEqual(await all(), was); assert.deepEqual(real(p), []);
+      const less = JSON.parse(body); await file(p, JSON.stringify(less)); await p.click('[data-how=thay]'); await p.waitForSelector('.peek', { state: 'detached' }); await p.click('[data-act=undo-file]'); await p.waitForSelector('[data-act=undo-file]', { state: 'detached' }); assert.deepEqual(await all(), was); assert.deepEqual(real(p), []);
     },
     'khôi phục: file hỏng, file lạ, file cài mã đều không đụng tới dữ liệu và không chạy mã': async () => {
       const p = await open(); await learnt(p); await p.goto(url + '#cai-dat'); const was = await state(p);
       for (const bad of ['', '{', '[]', '{"a":1}', 'null', '<script>window.hack=1</script>', '{"cards":5,"done":[]}']) { await file(p, bad); await p.waitForSelector('#xem-truoc .bad'); assert.equal(await p.locator('[data-act=load-file]').count(), 0, bad); assert.deepEqual(await state(p), was); }
       const evil = await p.evaluate(() => { const y = JSON.parse(JSON.stringify(TT.createStore(localStorage).pack())), h = '<img src=x onerror="window.hack=1">', s = y.state; for (const k in s.wrong) { s.wrong[k].mine = h; s.wrong[k].right = h; s.wrong[k].q.vi = h; s.wrong[k].q.zh = h; } for (const k in s.notes) s.notes[k] = h; for (const k in s.tests) s.tests[k].day = h; s.place = h; s.last = h; s.fav = [h]; s.mine = [h]; s.begun[h] = '2026-01-01'; s.plan = { day: TT.today(), min: 15, items: [{ k: 'np', t: h, at: h, name: h, n: 1, min: 15 }] }; return JSON.stringify(y); });
-      await file(p, evil); await p.waitForSelector('#xem-truoc > *'); await p.click('[data-how=thay]'); assert.equal(await p.evaluate(() => TT.createStore(localStorage).state.notes['水']), '<img src=x onerror="window.hack=1">', 'ghi chú là chữ của người học, giữ nguyên');
+      await file(p, evil); await p.waitForSelector('#xem-truoc > *'); await p.click('[data-how=thay]'); await p.waitForSelector('.peek', { state: 'detached' }); assert.equal(await p.evaluate(() => TT.createStore(localStorage).state.notes['水']), '<img src=x onerror="window.hack=1">', 'ghi chú là chữ của người học, giữ nguyên');
       for (const h of ['loi-sai', 'loi-sai/luyen', 'tu-vung/' + encodeURIComponent('水'), 'thong-ke', 'trang-chu']) { await p.goto(url + '#' + h); await p.waitForTimeout(80); assert.equal(await p.locator('img').count(), 0, h); } assert.equal(await p.evaluate(() => window.hack), undefined); assert.deepEqual(real(p), []);
     },
     'bộ nhớ đầy: có báo, vẫn học tiếp, dữ liệu cũ còn nguyên': async () => {
@@ -756,6 +756,113 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     await p.keyboard.press('Home'); await p.reload(); await p.keyboard.press('Tab'); assert.match(await p.evaluate(() => document.activeElement.className), /skip/); await p.keyboard.press('Enter'); assert.equal(await p.evaluate(() => document.activeElement.id), 'man-hinh'); assert.match(p.url(), /#bai-2$/);
     assert.deepEqual(real(p), []);
   };
+  // Gửi nét theo các đường trung tuyến qua sự kiện chuột thật của Hanzi Writer,
+  // không thay quiz, không gọi trực tiếp onComplete hay hàm lưu của ứng dụng.
+  const drawHanzi = (p, zh, selector) => p.evaluate(async ({ zh, selector }) => {
+    const target = document.querySelector(selector), r = target.getBoundingClientRect();
+    const send = (type, [x, y]) => target.dispatchEvent(new MouseEvent(type, {
+      bubbles: true, cancelable: true, clientX: r.left + r.width * (.06 + .88 * x / 1024),
+      clientY: r.top + r.height * (.06 + .88 * (900 - y) / 1024),
+    }));
+    for (const line of TT.STROKES[zh].medians) {
+      send('mousedown', line[0]);
+      for (const point of line.slice(1)) send('mousemove', point);
+      send('mouseup', line.at(-1));
+    }
+  }, { zh, selector });
+  const penLog = p => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem(TT.WRITE))?.writing || {}));
+
+  tests['Luyện chữ HSK 2 mở và tô đủ 100 chữ, tải lại vẫn đủ 100'] = async () => {
+    const p = await open();
+    await p.click('main a[href="#luyen-viet"]');
+    const chars = await p.locator('.hw-tiles b').allTextContents();
+    assert.equal(new Set(chars).size, 100);
+    for (const zh of chars) {
+      await p.goto(url + '#luyen-viet/' + zh);
+      await p.waitForFunction(c => document.querySelector('.hw-cue mark')?.textContent === c && document.querySelector('#hw-trace:enabled'), zh, { timeout: 5000 });
+      await p.click('#hw-trace');
+      await drawHanzi(p, zh, '#hw-guide svg');
+      await p.waitForFunction(c => document.querySelector('#hw-note').textContent.includes('Đã tô xong ' + c), zh, { timeout: 3000 });
+    }
+    await p.reload();
+    await p.click('main a[href="#luyen-viet"]');
+    await p.waitForSelector('.hw-done');
+    assert.equal(await p.locator('.hw-done').count(), 100);
+    assert.deepEqual((await penLog(p)).map(e => e.zh), chars);
+    assert.deepEqual(await p.evaluate(() => Object.keys(TT.createStore(localStorage).state.words)), []);
+    await p.goto(url + '#cai-dat');
+    const [download] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=save-file]')]);
+    const backup = fs.readFileSync(await download.path(), 'utf8');
+    assert.equal(JSON.parse(backup).version, 4);
+    const next = await open({ viewport: DESK }, page => page.addInitScript(() => {
+      const now = Date.now() + 86400000, Original = Date;
+      window.Date = class extends Original {
+        constructor(...args) { super(...(args.length ? args : [now])); }
+        static now() { return now; }
+      };
+    }));
+    await next.goto(url + '#cai-dat');
+    for (const how of ['thay', 'gop']) {
+      await file(next, backup);
+      await next.click('[data-act=load-file][data-how=' + how + ']'); await next.waitForSelector('.peek', { state: 'detached' });
+      assert.equal((await penLog(next)).length, 100);
+    }
+    await next.goto(url + '#luyen-viet');
+    await next.click('[data-k=due]');
+    assert.equal(await next.locator('.hw-due').count(), 100);
+    assert.deepEqual(real(next), []);
+    await next.context().close();
+    assert.deepEqual(real(p), []);
+    await p.context().close();
+  };
+  tests['Luyện chữ HSK 2 tự viết, tự đánh giá và gõ qua IME trên màn hẹp'] = async () => {
+    const p = await open({ viewport: { width: 320, height: 700 } });
+    await p.goto(url + '#luyen-viet/地');
+    await p.click('[data-k=ime]');
+    assert.match(await text(p, '.hw-cue'), /慢慢□走/);
+    await p.fill('#hw-input', '地');
+    await p.dispatchEvent('#hw-input', 'compositionstart');
+    await p.press('#hw-input', 'Enter');
+    assert.equal((await penLog(p)).length, 0);
+    await p.dispatchEvent('#hw-input', 'compositionend');
+    await p.press('#hw-input', 'Enter');
+    await p.waitForSelector('#hw-input:disabled');
+    assert.deepEqual((await penLog(p)).map(x => [x.mode, x.ok]), [['ime', true]]);
+    await p.click('[data-k=free]');
+    assert.ok(await p.isDisabled('#hw-compare'));
+    const canvas = p.locator('.hw-pad');
+    const stroke = async () => {
+      await canvas.scrollIntoViewIfNeeded();
+      const { x, y } = await canvas.boundingBox();
+      await p.mouse.move(x + 30, y + 72); await p.mouse.down();
+      await p.mouse.move(x + 112, y + 64, { steps: 8 }); await p.mouse.up();
+    };
+    await stroke(); await p.click('#hw-undo'); assert.ok(await p.isDisabled('#hw-compare'));
+    await stroke(); await p.click('#hw-compare');
+    assert.equal(await p.getAttribute('#hw-model svg', 'aria-label'), '地');
+    await p.click('#hw-more');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.reload(); await p.waitForSelector('#hw-count');
+    assert.match(await text(p, '#hw-count'), /Tự viết 1 lượt · Tự đánh giá 1 lượt .*cần luyện thêm.* · Gõ đúng 1\/1/);
+    assert.deepEqual((await penLog(p)).map(e => [e.mode, e.self, e.pos]), [['ime', undefined, 2], ['free', false, 2]]);
+    assert.deepEqual(real(p), []);
+    await p.context().close();
+  };
+  tests['Luyện chữ HSK 2 từ ghép lưu đúng vị trí chữ thứ hai, không sinh thẻ đơn'] = async () => {
+    const p = await open();
+    await p.goto(url + '#tu-vung/学生');
+    await p.click('[data-act=strokes][data-w="学生"]');
+    await p.click('[data-act=char][data-i="1"]');
+    await p.waitForFunction(() => document.querySelector('[data-act=char][data-i="1"][aria-pressed=true]'));
+    await p.click('[data-act=write]');
+    await drawHanzi(p, '生', '#viet svg');
+    await p.waitForFunction(() => !!localStorage.getItem(TT.WRITE), null, { timeout: 3000 });
+    assert.deepEqual((await penLog(p)).map(x => [x.zh, x.cue, x.pos]), [['生', '学生', 1]]);
+    assert.deepEqual(await p.evaluate(() => Object.keys(TT.createStore(localStorage).state.words)), []);
+    assert.deepEqual(real(p), []);
+    await p.context().close();
+  };
+
   let bad = 0;
   // Lọc theo tên: CHI="nói|viết"; chia phần để chạy song song: PHAN=1/4
   const queue = Object.entries(tests).filter(([n], i) => new RegExp(process.env.CHI || '').test(n) && (!process.env.PHAN || i % process.env.PHAN.split('/')[1] === process.env.PHAN.split('/')[0] - 1));

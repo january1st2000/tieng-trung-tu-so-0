@@ -1,0 +1,36 @@
+.hw { padding-block: 28px }
+.hw h1 { font-size: clamp(26px, 4vw, 42px); margin: 10px 0 18px }
+.hw-top { font-size: 22px }
+.hw progress { width: min(100%, 300px); accent-color: var(--good) }
+.hw .pick { flex-wrap: wrap; margin: 16px 0 }
+.hw .pick button { font-size: 17px }
+.hw-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px), 1fr)); gap: 22px 32px }
+.hw-groups section { border-top: 2px solid var(--rule); padding-top: 16px }
+.hw-groups h2 { font-size: 21px; margin-bottom: 10px }
+.hw-tiles { display: flex; gap: 6px }
+.hw-tiles a { display: grid; flex: 0 1 72px; text-align: center; color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--rule); border-radius: 8px; padding: 8px 0; align-content: start }
+.hw-tiles a:hover { box-shadow: inset 0 0 0 2px var(--ink) }
+.hw-tiles b { font-size: 32px; line-height: 1.4 }
+.hw-tiles small { font-size: 12px; font-weight: bold }
+.hw-done { background: var(--goodbg) }
+.hw-due { background: var(--badbg) }
+.hw-sheet { display: grid; grid-template-columns: 2fr 3fr; gap: 26px; border-block: 1px solid var(--rule); padding-block: 24px; margin-block: 20px }
+.hw-sheet p { margin: 6px 0 }
+.hw-cue { font-size: clamp(30px,4vw,48px); line-height: 1.4 }
+.hw-cue mark { background: var(--wall2); color: var(--red); border-radius: 4px }
+#hw-count { color: var(--soft); font-size: 15px }
+.hw-pad { display: block; width: min(100%,268px); aspect-ratio: 1; height: auto; touch-action: none; margin-bottom: 16px; box-shadow: 0 0 0 2px var(--wall); background: linear-gradient(90deg,transparent 49.8%,var(--rule) 50%,transparent 50.2%),linear-gradient(transparent 49.8%,var(--rule) 50%,transparent 50.2%) }
+.hw-pad svg { display: block; max-width: 100%; height: auto }
+#hw-model { color: var(--good) }
+#hw-input { width: 84px; padding: 6px; font: inherit; font-size: 28px; border: 2px solid var(--soft); border-radius: 6px; text-align: center }
+.hw #hw-note { margin: 14px 0 0 }
+@media(max-width: 760px) {
+  .hw { padding-block: 14px }
+  .hw .pick { gap: 6px }
+  .hw .pick button, .hw .btn { font-size: 16px; padding-inline: 10px }
+  .hw-sheet { grid-template-columns: 1fr; gap: 12px; padding-block: 10px; margin-block: 10px }
+  .hw-pad { margin-inline: auto; max-width: 240px }
+  .hw-sheet p { margin: 2px 0 }
+  #hw-model { margin: auto }
+  #hw-model .hz { width: 112px }
+}
