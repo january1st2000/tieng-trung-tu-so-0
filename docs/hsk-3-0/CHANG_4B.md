@@ -66,6 +66,8 @@ Máy thử Linux, 31/12/2026. Kiểm thử trình duyệt chạy ở `36de69b`. 
 
 Một lỗi ở nhóm UNIT: bộ QA còn mốc viết của chặng 3, trong khi 4B có 81 chữ có thẻ riêng và 19 chữ chưa có. Đây là mốc cần Codex cập nhật, **chưa tính là đạt** tới khi bộ QA có mốc 4B.
 
+**Sau khi ghép 4A và ngân hàng đề chặng 3 (`4a95956`), 31/12/2026,** chạy lại toàn bộ: `npm test` 252/252, Chromium 97 ca ở trang thường và 97 ca ở bản đóng gói, hồi quy 30/30 ở mỗi trình duyệt Chromium, Firefox, WebKit Linux, 15 ca giọng nói, 11.406 nút nghe và 5.385 lượt file không hỏng. QA `98fa667`: B 5/5, QUOTA 18/18, UNIT 278/279, vẫn trượt đúng mốc viết cũ. 18 đề thi làm dở trên bản đang phát hành `3bf6b5b` mở lại trong Chromium giữ nguyên phiên và câu đang làm.
+
 Chưa thử trên Android, iPhone và Safari thật.
 
 ## Nội dung và âm thanh: ai đã soát
