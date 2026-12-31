@@ -878,7 +878,7 @@ TT.addGrammar({
       '我 看上去 他 很 高兴。', '他 看上去 很 高兴。', 'Trông anh ấy rất vui.', 'Người được nhìn đứng đầu câu, không nói 我.',
       ['Câu nào có nghĩa “Trông cô ấy chỉ hai mươi tuổi”?', '她 看上去 只有 二十 岁。', 'Trông cô ấy chỉ hai mươi tuổi.', '她 上去 看 只有 二十 岁。', '她 看上去 不 到 二十 岁。', '看上去 là một cụm liền. 不到二十岁 là chưa tới hai mươi.']],
     ['Dạng phủ định đặt 不 bên trong: 这样是不对的 là “như vậy là không đúng”.',
-      '天气 是 会 变。', '天气 是 会 变 的。', 'Thời tiết vốn hay thay đổi.', 'Đã mở bằng 是 để nhấn ý kiến thì phải khép lại bằng 的.',
+      '天气 是 会 变。', '天气 是 会 变 的。', 'Thời tiết vốn hay thay đổi.', 'Mẫu 是…的 này cần 的 ở cuối. Bỏ 的 thì câu nghe như còn vế sau: 天气是会变, 但是….',
       ['Câu nào nói chắc chắn “Điều bạn nói là đúng”?', '你 说 的 是 对 的。', 'Điều bạn nói là đúng.', '你 说 是 的 对 的。', '你 说 的 是 不 对 的。', 'Lời nhận xét 对 nằm giữa 是 và 的. 不对 là không đúng.']],
     ['了 chen vào giữa từ hai phần: 下课 thành 下了课, 起床 thành 起了床.',
       '我 就 吃 了 饭 去。', '我 吃 了 饭 就 去。', 'Tôi ăn cơm xong là đi.', '就 đứng trước việc sau, không đứng trước việc đầu.',
