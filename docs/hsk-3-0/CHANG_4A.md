@@ -76,10 +76,41 @@ Chạy ngày 30/12/2026 ở 35d7ea5. Commit sau đó chỉ thêm tài liệu.
 - Dò chỗ ngắt giữa từ trên 545 câu mới: ban đầu 6 câu ngắt, 14 câu nghi, đã đổi giọng cả 20. Đo lại: không câu nào ngắt, còn 2 câu nghi là 虽然他怕狗，可是他很喜爱猫。 (51d1a622) và 你看，前面走过来了一只大熊猫！ (1c350322). Bốn câu có 儿 không đo được.
 - **Chưa có người nghe, nên chưa thể coi là đã kiểm định phát âm.** Nên nghe trước: hai câu nghi ở trên, các câu có 地 “dì” và 得 “děi” ở bài 34 và 40, và ba từ 爱上, 开花, 个个 vì máy nghe ra chữ khác.
 
+## Bổ sung ngày 31/12/2026, sau khi Codex kiểm phần nội dung
+
+Hai commit c0d1342 và 28845ec, làm trên 252de53. Không sửa `js/store.js`, `js/mock.js`, phần luyện viết, `tools/qa-hsk3`.
+
+1. **Bài tập cho mục ngữ pháp 28 và 74.** Trước đó hai mục này có chỗ giảng nhưng câu luyện của phần giảng ấy luyện điểm khác.
+   - Mục 28 (引出凭借、依据：根据): thêm phần giảng “Dựa theo: 根据” ở hsk3-29, câu luyện 根据客户的要求，我们改了颜色。
+   - Mục 74 (A跟B一样): thêm phần giảng “Giống hay khác” ở hsk3-3, câu luyện 她的手机跟我的一样。
+   - Hai đáp án này khóa trong bảng viết tay `tests/fixtures/hsk3-golden.json`. Thêm 8 câu âm thanh, đều là giọng máy, chưa có người nghe.
+   - Ba mục 48, 91, 93 vẫn chưa có câu luyện riêng ở đợt này. Đợt 4B bổ sung.
+2. **Mốc chữ viết tay** sửa thành 79/21, kèm danh sách 21 chữ.
+3. **Khóa ngân hàng đề chặng 3.** `RELEASED` hiện vẫn có 3 bản, `js/mock-bank.js` chưa đổi, vì PR 12 chưa gộp.
+   - `tools/build-mock-bank.js --them <SHA>` tự thêm bản thứ tư. Lệnh chỉ nhận commit gộp nằm trên `main`. Đã thử 78bb5a2, dd17711, 0a22df4 và một chuỗi không phải SHA: đều bị từ chối.
+   - `tests/preserve.test.js` có sẵn chỗ ghi 7 ký tự đầu của SHA đó (`REV4`). Thêm bản thứ tư mà chưa ghi `REV4` thì kiểm thử trượt.
+   - Thử trước với nội dung 78bb5a2: 3.000 đề (1.000 mỗi cấp) mở lại đúng câu, đúng điểm. Bỏ bản thứ tư đi thì cả 100 đề HSK 3 đem thử đều không mở lại được. Vậy bước này là bắt buộc.
+   - Việc làm sau khi PR 12 gộp: `git fetch origin main`, chạy `node tools/build-mock-bank.js --them <SHA gộp>`, ghi `REV4`, chạy `npm test`, rồi commit.
+
+### Kiểm thử sau phần bổ sung
+
+Máy thử Linux, 31/12/2026. Kiểm thử trình duyệt chạy ở `28845ec`. Sau đó chỉ sửa một câu giảng ở bài 39 và chạy lại `npm test`, chưa chạy lại kiểm thử trình duyệt.
+
+| Kiểm thử | Kết quả |
+| --- | --- |
+| `npm test`, sau khi sửa câu giảng | 250/250 |
+| `tests/e2e.js`, Chromium, trang thường và bản đóng gói | 97 ca đạt ở mỗi bản |
+| `tests/regress-browser.js` | Chromium 30/30, Firefox 30/30, WebKit trên Linux 30/30 |
+| `tests/e2e-speech.js` | 15 ca đạt |
+| `tests/listen-buttons.js` | Bấm 10.370 nút, nghe hết 4.919 lượt file, 0 nút hỏng, 0 lỗi trang. Chỉ xác nhận phát được, chưa ai nghe kiểm phát âm |
+| Bộ QA của Codex `98fa667`, mốc chặng 3 | B 5/5, QUOTA 18/18, UNIT 276/277 |
+
+Một lỗi ở nhóm UNIT: bộ QA còn mốc viết của chặng 3, trong khi 4A là 79/21. Cần Codex cập nhật mốc, **chưa tính là đạt** tới lúc đó. Chưa thử trên Android, iPhone và Safari thật.
+
 ## Phải làm trước khi gộp
 
 1. Gộp PR 12 trước. Nhánh này chứa toàn bộ PR 12.
-2. Thêm commit phát hành của PR 12 vào `RELEASED` trong `tools/build-mock-bank.js` rồi chạy công cụ đó, trước khi đợt này lên trang. Nếu bỏ bước này, đề HSK 3 làm trên bản PR 12 có thể không mở lại đúng câu. Chưa làm được bây giờ vì chưa có commit phát hành.
+2. Thêm commit phát hành của PR 12 vào `RELEASED` trong `tools/build-mock-bank.js` rồi chạy công cụ đó, trước khi đợt này lên trang. Nếu bỏ bước này, đề HSK 3 làm trên bản PR 12 có thể không mở lại đúng câu. Chưa làm được bây giờ vì chưa có commit phát hành. Mọi thứ khác đã chuẩn bị, cách làm ở mục “Khóa ngân hàng đề chặng 3” phía trên.
 3. Đưa bản sửa hai lỗi P0 của Codex vào trước, rồi chạy lại toàn bộ kiểm thử trên bản đã ghép. Đợt này chưa thử chung với bản sửa đó.
 4. Mức `KEEP` trong `js/store.js` vẫn là 520 cho 80 bài. Giờ có 90 bài, cùng tỷ lệ là khoảng 585. Không sửa ở đây theo yêu cầu. Mức cũ không xóa phiên đang dở, chỉ bỏ sớm hơn các phiên chưa làm gì hoặc đã làm trọn.
 
