@@ -118,7 +118,7 @@ TT.addLevel('hsk3', [
       ['A', '真 可惜。 您 还 想 用 以前 的 号码 吗？', 'Tiếc quá. Anh chị vẫn muốn dùng số cũ chứ?'],
       ['B', '对， 还 有 我 的 邮箱。', 'Vâng, cả hộp thư của tôi nữa.'],
       ['A', '没问题。 开机 以后， 先 打开 这个 网站， 再 写 您 的 邮箱。', 'Không vấn đề gì. Bật máy xong, anh chị mở trang web này trước, rồi điền địa chỉ email.'],
-      ['B', '好。 啊， 收到 了 一 封 邮件！ 可以 用 银行卡 吗？', 'Được. A, nhận được một email rồi! Trả bằng thẻ ngân hàng được không?'],
+      ['B', '好。 我 收到 了 一 封 邮件！ 可以 用 银行卡 吗？', 'Được. Tôi nhận được một email rồi! Trả bằng thẻ ngân hàng được không?'],
       ['A', '可以。 这个 耳机 送 给 您。', 'Được ạ. Cái tai nghe này tặng anh chị.'],
     ],
     grammar: [
