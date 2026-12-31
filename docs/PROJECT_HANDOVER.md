@@ -1,18 +1,18 @@
 # Bàn giao dự án
 
-Cập nhật 31/12/2026, giờ UTC 07:46. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 31/12/2026, giờ UTC 10:46. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
-**Trang đang chạy:** `main` `50f9bb9`, 73 bài, 827 thẻ từ, đến hết chặng 2 của kế hoạch HSK 3.0. Chưa gộp hay phát hành thêm gì từ khi Claude nhận việc.
+**Trang đang chạy:** `main` `3bf6b5b`, 76 bài, 878 thẻ từ, đến hết chặng 3 của kế hoạch HSK 3.0. PR 12 được chủ dự án cho phép gộp và đã lên trang ngày 31/12/2026. Mã và 150 tệp âm thanh lấy ngẫu nhiên trên trang thật khớp với kho; 76 bài mở được, không lỗi.
 
 ## Nhánh và PR
 
 | Phần | Nhánh, PR | SHA | Trạng thái |
 | --- | --- | --- | --- |
-| Chặng 3 | `claude/hsk-3-0-chang-3`, PR 12 | `78bb5a2` | Đạt nghiệm thu kỹ thuật. Chờ chủ dự án cho gộp |
-| Chặng 4A | `claude/hsk-3-0-chang-4a` | `11dfc60` | Xong nội dung và kiểm thử của dự án, mốc viết 79/21. Bộ QA còn mốc cũ. Chưa mở PR |
-| Chặng 4B | `claude/hsk-3-0-chang-4b` | `f69f24a` | Xong nội dung và kiểm thử của dự án. Bộ QA còn mốc cũ. Chưa mở PR |
+| Chặng 3 | PR 12 | `3bf6b5b` trên `main` | **Đã gộp và phát hành** |
+| Chặng 4A | `claude/hsk-3-0-chang-4a` | `c66fd27` | Đã ghép `main` mới và khóa ngân hàng đề chặng 3. Mốc viết 79/21. Bộ QA còn mốc cũ. Chưa mở PR |
+| Chặng 4B | `claude/hsk-3-0-chang-4b` | `b156a00` | Đã ghép 4A và ngân hàng đề chặng 3, 244/244 mục ngữ pháp có chỗ dạy. Mốc viết 81/19. Bộ QA còn mốc cũ. Chưa mở PR |
 | P0-A mất phiên thi | `claude/p0-giu-phien-thi` | `0ca220c` | Hết mất phiên trong mọi ca đã thử. Còn 1 ca WebKit trượt (P2, xem dưới). Codex chưa soát |
-| Luyện viết | `feature/hsk3-handwriting-100`, PR 11 | `bbc96cd` | Đặt trên nhánh chặng 2 cũ, phải đổi nền sang `main` |
+| Luyện viết | `feature/hsk3-handwriting-100`, PR 11 | `bbc96cd` | Còn đặt trên nhánh chặng 2. Ghép thử với `main` mới không xung đột, Codex đổi nền sang `main` |
 | Giữ dữ liệu | `feature/hsk3-data-safety` | `77e58eb` | **Không đạt.** Xem P0-A |
 | SYNC-5 kế hoạch | PR 15 | `3db538e` | Chỉ tài liệu. Chờ chủ dự án |
 | SYNC-5 web | `feature/codex-sync5-web`, PR 16 nháp | `df4808c` | Bản thử của Codex, có 2 lỗi P1 |
@@ -26,7 +26,7 @@ Cập nhật 31/12/2026, giờ UTC 07:46. Claude đang tạm làm trưởng dự
 | **P0-A** | Phiên thi vừa lưu ở tab B mất khi tab A nhập hoặc hoàn tác bản sao lưu. Ở `77e58eb` vẫn mất 8/16 ca dừng và 14/60 lượt ngẫu nhiên trên Chromium | Claude sửa, Codex soát | Bản sửa `0ca220c`: 20/20 ca dừng giữ được, 0/150 lượt mất trên Chromium. Ca hai tab va nhau đạt trên cả Chromium, Firefox, WebKit. Chờ Codex soát |
 | P1 | Nhật ký giữa các tab (`tieng-trung-v1-cong/`) ở mọi nhánh có bản vá `77e58eb` không bao giờ được dọn: 600 lần lưu để lại 600 khóa | Claude | Đã sửa trong `0ca220c`, còn 65 khóa. Các nhánh luyện viết chưa có |
 | P2 | Gần đầy bộ nhớ trên WebKit: một câu trả lời cần 2.000 đến 2.500 ký tự trống, trước bản vá của Codex là 1.000 đến 1.500. Trang báo hết chỗ đúng, không mất dữ liệu, nhưng ca P0-03 trượt | Codex | Mở. Có sẵn trong bản vá `77e58eb` |
-| **P0-B** | Phát hành 4A mà chưa thêm ngân hàng đề của chặng 3 thì đề HSK 3 đang làm dở không mở lại được | Claude | Đã chuẩn bị lệnh, chờ SHA thật sau khi PR 12 được gộp |
+| **P0-B** | Phát hành 4A mà chưa thêm ngân hàng đề của chặng 3 thì đề HSK 3 đang làm dở không mở lại được | Claude | **Đã xử lý** ở 4A `c66fd27` và 4B: ngân hàng thứ tư, mã `3bf6b5b`. 18 đề làm dở mở lại đúng trong Chromium |
 | P1 | PR 16: đóng trang trước khi chọn nhập, học thêm ở chế độ khách thì tài khoản đó không mở được nữa | Codex | Đã báo, có cách tái hiện |
 | P1 | PR 16: ghi chú viết lại sau khi xóa bị bỏ | Codex | Đã báo, có cách tái hiện |
 | P1 | Mốc viết trong `tests/handwriting.test.js` phải theo từng chặng: 4A 79/21, 4B 81/19 | Codex | Codex báo đã sửa cho 4A. Claude **chưa kiểm** |
@@ -38,25 +38,25 @@ Cập nhật 31/12/2026, giờ UTC 07:46. Claude đang tạm làm trưởng dự
 
 | Ai | Việc tiếp theo |
 | --- | --- |
-| Claude | Soát lại PR 16 sau khi Codex sửa, chạy ma trận P0 của SYNC-5 khi web nối được máy chủ thử, thêm ngân hàng đề chặng 3 sau khi PR 12 được gộp |
-| Codex | Xác nhận đặc tả 1.1 và soát phân quyền ở PR 17; sửa 2 lỗi P1 rồi nối PR 16 vào máy chủ thử; soát P0-A rồi chuyển sang các nhánh luyện viết; đổi nền PR 11 sau khi PR 12 được gộp; thêm mốc 4B vào bộ QA |
-| Chủ dự án | Quyết định gộp PR 12; tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth |
+| Claude | Soát lại PR 16 sau khi Codex sửa, chạy ma trận P0 của SYNC-5 khi web nối được máy chủ thử, ghép P0-A với 4A và 4B sau khi Codex soát |
+| Codex | Xác nhận đặc tả 1.1 và soát phân quyền ở PR 17; sửa 2 lỗi P1 rồi nối PR 16 vào máy chủ thử; soát P0-A rồi chuyển sang các nhánh luyện viết; đổi nền PR 11 sang `main` ngay được; thêm mốc 4B vào bộ QA |
+| Chủ dự án | Tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth; chọn người nghe và đọc lại bài mới |
 
 ## Thứ tự gộp đề xuất
 
-1. PR 12, sau khi chủ dự án duyệt. Lấy SHA gộp làm ngân hàng đề mới.
+1. ~~PR 12.~~ Đã gộp, `3bf6b5b`.
 2. Bản sửa P0-A, sau khi Codex soát. **Không gộp thẳng `feature/hsk3-data-safety`** vì nhánh đó mang giáo trình cũ.
 3. PR 11 trên nền mới.
-4. 4A kèm ngân hàng đề của bước 1, rồi 4B.
+4. 4A (đã có ngân hàng đề), rồi 4B.
 5. SYNC-5: PR 15 và 17 không đổi trang nên gộp lúc nào cũng được. Phần web chỉ gộp sau khi đủ ma trận P0.
 
 ## Kết quả kiểm thử Claude tự chạy
 
 | Phần | Kết quả | Chưa kiểm |
 | --- | --- | --- |
-| `main` `50f9bb9` | `npm test` 237/237 | |
-| 4B | `npm test` 250/250, 97 ca Chromium ở trang thường và ở bản đóng gói, hồi quy 30/30 ở mỗi trình duyệt Chromium, Firefox, WebKit Linux | Điện thoại thật, Safari thật, người nghe |
-| 4A `11dfc60` | `npm test` 250/250. Ở `28845ec`: 97 ca Chromium ở mỗi bản, hồi quy 30/30 ở mỗi trình duyệt, 10.370 nút nghe không hỏng. QA UNIT 276/277, trượt vì mốc viết cũ | Trình duyệt sau khi sửa một câu giảng bài 39; điện thoại thật, người nghe |
+| `main` `3bf6b5b` | `npm test` 245/245, kiểm trên trang thật | |
+| 4B `4a95956` | `npm test` 252/252, 97 ca Chromium ở mỗi bản, hồi quy 30/30 ở mỗi trình duyệt Chromium, Firefox, WebKit Linux, 11.406 nút nghe không hỏng. QA UNIT 278/279, trượt vì mốc viết cũ | Điện thoại thật, Safari thật, người nghe |
+| 4A `c66fd27` | `npm test` 250/250. Ở `28845ec`: 97 ca Chromium ở mỗi bản, hồi quy 30/30 ở mỗi trình duyệt, 10.370 nút nghe không hỏng. QA UNIT 276/277, trượt vì mốc viết cũ | Chưa chạy lại trình duyệt sau khi thêm ngân hàng đề, trừ 18 đề mở lại. Các thay đổi đó đã chạy đủ ở 4B |
 | P0-A `0ca220c` | `npm test` 269/269, 95 ca Chromium ở mỗi bản, hồi quy Chromium 31/31, Firefox 31/31, **WebKit 30/31**, 15 ca giọng nói, 9.210 nút nghe không hỏng, QA `98fa667` B 5/5, QUOTA 18/18, UNIT 296/296 | Điện thoại thật, Safari thật. Trình duyệt bị tắt đột ngột (không kịp báo rời trang) trong khoảng nửa giây sau khi lưu, đúng lúc tab khác nhập |
 | SYNC-5 máy chủ `b4dd1f2` | `run.js`, `mo-phong.js`, `api.js` đều đạt trên PostgreSQL, PostgREST, Supabase Auth ở máy thử | Supabase thật, Google thật, SMTP thật |
 | PR 16 `df4808c` | 7/7 ca Node; kịch bản trình duyệt đạt khi chạy cả ba vai bằng Chromium | Firefox, WebKit |
