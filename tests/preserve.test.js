@@ -44,13 +44,30 @@ test('sửa cách chấm bài xếp câu không làm đổi đề cũ: đề HSK
     for (const [seed, cv] of golden.hsk3.slice(0, 10)) { const now = T.mock.restore('hsk3', copy(bare('hsk3', seed))); assert.ok(now, `hạt giống ${seed}`); assert.equal(T.version(now.questions), cv); }
   }
 });
-test('khóa mốc, phiên bản sinh đề và số bài của cả ba ngân hàng', () => {
+// 7 ký tự đầu của commit gộp PR 12 trên main. Để null tới khi PR 12 được gộp thật, rồi điền đúng mã mà lệnh node tools/build-mock-bank.js --them <mã> đã ghi.
+const REV4 = null;
+test('khóa mốc, phiên bản sinh đề và số bài của mọi ngân hàng', () => {
   same(live.BANKS.map(b => [b.id, b.rev, b.generator, b.lessons.length]), [
-    [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69],
+    [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69], ...(REV4 ? [[4, REV4, 2, 76]] : []),
   ]);
   const stage = live.BANKS.find(b => b.id === 3);
   assert.equal(Object.keys(stage.orders).length, 20);
   assert.ok(stage.orders.开会.includes('下午 两 点 我们 开会'));
+});
+// Ngân hàng của chặng 3. Khi chưa có mã phát hành thì dựng tạm trong bộ nhớ từ nội dung của PR 12 (78bb5a2) để biết trước nó mở được đề hay không. Bản tạm không nằm trong js/mock-bank.js.
+const stage3 = REV4 ? live.BANKS.find(b => b.id === 4) : (() => { try { return require('../tools/build-mock-bank.js').bank({ id: 4, rev: '78bb5a2', generator: 2 }); } catch { return null; } })();
+test('đề HSK 3 của chặng 3 mở lại được sau khi thêm bài 31 trở đi, đúng câu hỏi, và chỉ nhờ ngân hàng của chính bản đó', t => {
+  if (!stage3) return t.skip('bản sao này không có commit 78bb5a2 trong lịch sử git');
+  assert.equal(stage3.lessons.length, 76); assert.equal(Object.keys(stage3.orders).length, 20);
+  const runs = require('./fixtures/mock-bank-4.json').runs, T = load(), without = load(); T.BANKS = [stage3]; without.BANKS = without.BANKS.filter(b => b.id !== 4);
+  for (const level of LEVELS) for (const [seed, cv] of runs[level]) {
+    const now = T.mock.restore(level, bare(level, seed, { cv })); assert.ok(now, `${level} ${seed}`); assert.equal(T.version(now.questions), cv);
+    if (level === 'hsk3') assert.equal(without.mock.restore(level, bare(level, seed, { cv })), null, `${level} ${seed}: không có ngân hàng 4 thì không được dựng ra đề khác`);
+  }
+});
+test('lệnh khóa ngân hàng chỉ nhận commit gộp đã nằm trên main', () => {
+  const { released } = require('../tools/build-mock-bank.js');
+  for (const sha of [undefined, 'abc', 'khong-phai', '0000000']) assert.throws(() => released(sha));
 });
 test('hai ngân hàng cũ tự dựng lại được 100 lượt mỗi cấp', () => {
   for (const id of [1, 2]) { const T = load(); T.BANKS = T.BANKS.filter(b => b.id === id); for (const level of LEVELS) for (const [seed, cv] of golden[level]) { const now = T.mock.restore(level, bare(level, seed)); assert.ok(now, `ngân hàng ${id} ${level} ${seed}`); assert.equal(T.version(now.questions), cv); } }

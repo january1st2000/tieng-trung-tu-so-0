@@ -7,7 +7,7 @@ const {world} = require('../tests/lib/world');
 const [id, dir, selected, option] = process.argv.slice(2);
 const projected = option === '--projected';
 const levels = ['hsk1','hsk2','hsk3'];
-assert.ok((!option || projected) && dir && /^[123]$/.test(id) && (!selected || levels.includes(selected)), 'Cần mã ngân hàng, thư mục nguồn và cấp hợp lệ');
+assert.ok((!option || projected) && dir && /^[1-9]$/.test(id) && (!selected || levels.includes(selected)), 'Cần mã ngân hàng, thư mục nguồn và cấp hợp lệ');
 // --projected cần các công cụ của nhánh kế hoạch trong bản sao thử nghiệm.
 const source = world(null, path.resolve(dir));
 const target = projected ? require('./hsk3-stage3/project').project().T : world();
