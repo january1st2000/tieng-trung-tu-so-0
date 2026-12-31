@@ -1,0 +1,124 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đồng bộ · Bản thử</title>
+<style>
+body{background:#f3f6f4;color:#143d35;font:17px/1.55 system-ui;margin:6vh auto;padding:0 16px;max-width:620px}
+section{padding:18px;background:white;border:1px solid #ceded6;border-radius:16px;margin:1em 0}
+button,input,select{font:inherit;border:1px solid #97b5aa;border-radius:9px;padding:9px;margin:4px 0;max-width:100%}
+button{cursor:pointer;background:#155c50;color:white}button:disabled{opacity:.5}h1{line-height:1.2}
+#status{color:#894110}p{overflow-wrap:anywhere}small{font-weight:bold;letter-spacing:.05em}
+</style>
+<small>SYNC-5 · MÔ PHỎNG CỤC BỘ</small>
+<h1>Tiến độ học của bạn</h1>
+<p>Chỉ dùng dữ liệu thử. Google và email đều giả lập. Không gửi email.</p>
+<p id="status" role="status"></p>
+<section id="login">
+<label>Tài khoản thử <select id="user"><option>A</option><option>B</option></select></label>
+<button id="google">Google giả lập</button><br>
+<button id="send">Nhận OTP thử</button>
+<input id="code" aria-label="OTP" placeholder="Mã 6 số" size="8" inputmode="numeric">
+<button id="otp">Xác nhận</button>
+</section>
+<section id="preview" hidden>
+<h2>Chọn dữ liệu muốn giữ</h2><p id="counts"></p>
+<button id="import">Nhập bản khách</button> <button id="skip">Giữ riêng</button>
+</section>
+<section id="account" hidden>
+<h2 id="owner"></h2><p id="summary"></p><div id="choices"></div>
+<button id="learn">Hoàn thành bài 16</button>
+<button id="sync">Đồng bộ ngay</button>
+<label><input id="auto" type="checkbox" checked> Tự động</label>
+</section>
+<button hidden id="logout">Đăng xuất</button>
+<p><a href="#guest" id="guestLink">Chế độ khách</a> · Dữ liệu thử khách có bài 15 trên máy này.</p>
+<!--modules-->
+<script>
+const $=id=>document.getElementById(id), S=TT.syncDemo;
+const lock=(name,fn)=>navigator.locks.request(name,fn);
+const adapter=S.adapter(localStorage,lock);
+const auth=S.auth();
+const exchange=async(uid,ops,cursor,signal)=>{
+  if(!navigator.onLine)throw Error('Đang ngoại tuyến');
+  if(window.mockExchange)return window.mockExchange({uid,ops,cursor});
+  return lock('mock-server-'+uid,()=>{
+    signal.throwIfAborted();
+    const key='demo.server.'+uid;
+    const remote=JSON.parse(localStorage.getItem(key))||{uid,data:S.blank(),ack:[]};
+    for(const op of ops)if(!remote.ack.includes(op.id)){
+      S.apply(remote.data,op);remote.ack.push(op.id);
+    }
+    remote.cursor=remote.ack.length;
+    localStorage.setItem(key,JSON.stringify(remote));
+    return remote;
+  });
+};
+const client=S.client({adapter,disk:localStorage,exchange,uuid:()=>crypto.randomUUID()});
+let generation=0,guest;
+const report=msg=>$('status').textContent=msg;
+const describe=f=>Object.keys(f.state.done).length+' bài · '+f.state.log.length+' lượt · '+Object.keys(f.runs).length+' phiên dở';
+function render(){
+  const uid=client.uid,b=uid&&client.read();
+  $('login').hidden=!!uid;
+  $('logout').hidden=!uid;
+  $('preview').hidden=!uid||b.consent||!guest;
+  $('account').hidden=!uid||!b.consent;
+  $('counts').textContent=guest&&uid?'Đã sao lưu trên máy. Khách có '+describe(guest.file)+'. Tài khoản có '+describe(b.data):'';
+  $('owner').textContent=uid?'Tài khoản '+uid:'';
+  $('summary').textContent=b?.consent?describe(b.data)+' · '+b.queue.length+' đang chờ · Lần đồng bộ gần nhất '+(b.last?new Date(b.last).toLocaleString('vi-VN'):'chưa có'):'';
+  $('choices').replaceChildren();
+  if(!b?.consent)return;
+  const add=(label,op)=>{
+    const el=document.createElement(op?'button':'p');el.textContent=label;
+    if(op)el.onclick=()=>edit(op);
+    $('choices').append(el);
+  };
+  for(const [word,note] of Object.entries(b.data.state.notes))add(word+' · '+note);
+  for(const [word,notes] of Object.entries(b.data.notes))
+    for(const value of notes)add('Giữ '+value,{type:'chooseNote',word,value});
+  for(const [key,variants] of Object.entries(b.data.branches))
+    variants.forEach((run,i)=>add(key+' · Nhánh '+(i+1)+' · câu '+(run.i+1),{type:'chooseRun',key,run}));
+}
+function exit(){
+  generation++;client.logout();auth.clear();guest=null;$('code').value='';render();report('Đang học với tư cách khách');
+}
+async function work(fn){
+  const n=generation;
+  try{await fn();if(n===generation){render();report(navigator.onLine?'':'Đang ngoại tuyến');}}
+  catch(e){if(n===generation){render();report(e.name==='QuotaExceededError'?'Máy hết dung lượng. Chưa lưu.':e.message);}}
+}
+function sign(method){
+  if(client.uid)return;
+  work(async()=>{
+    const uid=auth.login($('user').value,method,$('code').value);
+    const n=++generation;
+    try{
+      const task=client.open(uid);render();
+      const result=await task;
+      if(n===generation){guest=result;render();report('');}
+    }catch(e){
+      if(n===generation){if(!client.read().consent)exit();else render();report(e.message);}
+    }
+  });
+}
+const sync=()=>work(()=>client.sync());
+const auto=()=>{if(client.uid&&client.read().consent&&$('auto').checked)sync();};
+const edit=op=>work(async()=>{const n=generation;await client.edit(op);if(n===generation&&$('auto').checked)await client.sync();});
+$('send').onclick=()=>{auth.request($('user').value);report('Mã giả lập 123456 có hiệu lực 60 giây');};
+$('otp').onclick=()=>sign('otp');
+$('google').onclick=()=>sign('google');
+for(const id of ['import','skip'])$(id).onclick=()=>work(async()=>{
+  const n=generation;
+  await client.consent(id==='import');
+  if(n===generation){guest=null;if($('auto').checked)await client.sync();}
+});
+$('learn').onclick=()=>edit({type:'done',lesson:'bai-16',day:TT.today()});
+$('sync').onclick=sync;
+$('logout').onclick=()=>{if(!client.read().queue.length||confirm('Còn thay đổi chưa gửi. Giữ trên máy và đăng xuất?'))exit();};
+$('guestLink').onclick=e=>{ e.preventDefault(); if(client.uid)$('logout').click(); else exit(); };
+addEventListener('storage',e=>{if(e.key==='sync5.demo.'+client.uid)render();});
+addEventListener('online',auto);
+addEventListener('offline',()=>report('Đang ngoại tuyến'));
+setInterval(auto,30000);
+if(!localStorage.getItem(TT.KEY))localStorage.setItem(TT.KEY,JSON.stringify({done:{'bai-15':TT.today()}}));
+render();
+</script></html>
