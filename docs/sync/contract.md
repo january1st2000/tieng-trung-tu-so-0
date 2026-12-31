@@ -1,9 +1,10 @@
 # SYNC-5 · Đặc tả đồng bộ
 
-**Bản đặc tả 1 (`schema: 1`), 31/12/2026.** Claude viết, chờ Codex soát và xác nhận ở Issue 14. Đổi nội dung thì tăng số bản hoặc ghi vào mục 11, không sửa lặng lẽ.
+**Bản đặc tả 1.1 (`schema: 1`), 31/12/2026.** Claude viết, chờ Codex soát và xác nhận ở Issue 14. Đổi nội dung thì tăng số bản hoặc ghi vào mục 11, không sửa lặng lẽ.
 
 - Mã máy chủ: `supabase/migrations/20261231000001_sync_v1.sql`. Mẫu JSON: `docs/sync/mau/*.json`, do bộ kiểm thử ghi ra từ phản hồi thật của PostgreSQL 16, không viết tay. `node supabase/tests/run.js` báo lỗi nếu mẫu lệch với máy chủ.
-- **Chưa chạy trên Supabase thật.** Phần đăng nhập ở mục 9 lấy từ tài liệu, chưa thử.
+- Quy tắc ở mục 3 đến 5 đã chạy thử bằng `node supabase/tests/mo-phong.js`: ba máy sửa ngẫu nhiên, mất mạng, mất phản hồi, đóng trang giữa chừng. Lớp `Device` trong tệp đó là máy học ngắn nhất làm đúng đặc tả, dùng để đối chiếu.
+- Đăng nhập và API đã chạy với PostgREST và Supabase Auth bản chính thức **ở máy thử**: `node supabase/tests/api.js`. **Chưa chạy trên Supabase thật.**
 
 ## 1. Nguyên tắc
 
@@ -57,7 +58,8 @@ Gọi `POST {URL}/rest/v1/rpc/{tên hàm}`, thân `{"request": {…}}`, đầu `
 - Lần đầu gửi `epoch: null`, `cursor: 0`. `limit` từ 1 đến 500, mặc định 200. Mỗi trang dừng ở khoảng 1 MB.
 - Lặp tới khi `more` là `false`. **Chỉ lưu `cursor` sau khi đã lưu xong các mục của trang đó.** Đóng trang giữa chừng thì tải lại trang đó, áp dụng hai lần không sao.
 - Mục có thay đổi đang chờ gửi: không ghi đè. Gộp theo mục 5, cập nhật `baseRev` của thay đổi đang chờ.
-- Lô đang gửi dở mà chưa biết kết quả thì **không được sửa**. Gửi lại nguyên văn trước, rồi mới tạo lô mới.
+- Lô đang gửi dở mà chưa biết kết quả thì **không được sửa**. Gửi lại nguyên văn cho tới khi có kết quả, **rồi mới được tải và mới được tạo lô mới**. Tải trước sẽ coi chính bản của máy này là bản của máy khác và làm mất thay đổi: 9/60 kịch bản thử bị mất ghi chú.
+- Mục tải về có `rev` không lớn hơn `rev` máy đang có thì bỏ qua. Đó là chính thứ máy này vừa gửi.
 
 ### `sync_wipe`
 
@@ -111,6 +113,8 @@ Giới hạn đã biết: hai máy khách học riêng trong cùng một ngày *
 
 ## 5. Gộp khi xung đột
 
+So hai bản bằng giá trị, **không** so bằng `JSON.stringify`: PostgreSQL đổi thứ tự khóa trong đối tượng.
+
 Quy tắc phải cho cùng kết quả dù máy nào gộp trước. Dùng lại hàm gộp trong `js/store.js` nếu bảng ghi “như `TT.merge`”.
 
 | Loại | Quy tắc |
@@ -123,15 +127,15 @@ Quy tắc phải cho cùng kết quả dù máy nào gộp trước. Dùng lại
 | `mock` | Theo mã lượt, như `mergeMock`, giữ các dấu `cu`, `la`, `truoc` |
 | `hist` | Cùng mã là cùng lượt, giữ bản của máy chủ |
 | `note` | **Giữ cả hai.** Gửi `{text: bản máy chủ, khac: [{text, may}]}` cho tới khi người học chọn. Chọn xong gửi `{text}` |
-| `run` | Cùng khóa phiên mà khác mã lượt: hai mục riêng, giữ cả hai. Cùng mã lượt mà hai máy cùng sửa: giữ bản máy chủ, gửi bản máy này thành `<khóa>#<mã lượt>~<máy>` với `baseRev: 0`. Người học chọn bản tiếp tục |
+| `run` | Cùng khóa phiên mà khác mã lượt: hai mục riêng, giữ cả hai. Cùng mã lượt mà hai máy cùng sửa: giữ bản máy chủ, gửi bản máy này thành `<khóa>#<mã lượt>~<8 ký tự đầu của máy>-<rev của bản máy chủ>` với `baseRev: 0`. Phải có `rev`, nếu không lần xung đột sau sẽ đè nhánh trước. Người học chọn bản tiếp tục |
 | `plan` | Cùng ngày: hợp theo `taskId`, giữ phần đã xong và đã tắt. Khác ngày là hai mục |
 | `pref` | Bản đang chờ của máy này thắng |
 
-**Đã xóa gặp đang sửa.** Mục có lệnh xóa chờ gửi: gửi xóa với `rev` mới. Mục ở máy chủ đã xóa mà máy này:
+**Một bên xóa, một bên sửa:**
 
-- không có thay đổi chờ gửi: xóa ở máy;
-- có `note` hoặc `run` đang sửa: giữ bản đang sửa, hỏi người học, không tự gửi lại;
-- có loại khác: theo máy chủ, tức là xóa.
+- Máy không có thay đổi chờ gửi ở mục đó: theo máy chủ. Máy cũ nối lại vì thế không làm mục đã xóa hiện lại.
+- `note`, `run`: **sửa thắng xóa**, dù máy nào lên mạng trước. Bên có lệnh xóa chờ gửi thì bỏ lệnh xóa, nhận bản đã sửa. Bên đang sửa thì gửi bản sửa với `baseRev` là `rev` của dấu xóa.
+- Loại khác: xóa thắng.
 
 **Đồng hồ sai.** `serverTime` có trong mọi phản hồi. Nếu giờ máy lệch quá 5 phút, dùng độ lệch để sửa giờ của sự kiện **mới tạo sau đó**. Không sửa ngày của sự kiện cũ. Khi gộp mà một ngày nằm quá hôm nay của máy chủ một ngày thì coi như không biết ngày, chọn theo quy tắc còn lại. Không dùng giờ máy để bỏ cả một bên.
 
@@ -170,12 +174,16 @@ Phục hồi cơ sở dữ liệu thì người vận hành phải tăng `epoch`
 | `epoch_changed` | Mục 6 |
 | `quota_exceeded` | Hạn mức mỗi tài khoản: 30.000 mục, 8 MB. Xóa và thu nhỏ vẫn được |
 
-## 9. Đăng nhập (chưa thử trên Supabase thật)
+## 9. Đăng nhập
+
+Đã thử với Supabase Auth v2.201.0 ở máy thử, trừ bước đăng nhập ở trang Google. Chưa thử trên Supabase thật.
 
 - Email OTP: `POST /auth/v1/otp` với `{email, create_user: true}`, rồi `POST /auth/v1/verify` với `{type: "email", email, token}`. Mẫu email phải dùng `{{ .Token }}` thì mới gửi mã số.
 - Google: dùng PKCE. Trang này dùng `#` để chuyển màn, nên cách trả token sau dấu `#` sẽ đụng nhau. Địa chỉ quay về là đúng `https://january1st2000.github.io/tieng-trung-tu-so-0/`, có dấu `/` cuối. Xong thì gỡ `?code=` khỏi thanh địa chỉ.
-- Thông báo “sai mã” và “hết hạn mã” phải khác lỗi mạng.
-- Đăng xuất: hủy yêu cầu đang chạy, xóa phiên, giữ hàng đợi theo `user.id`.
+- Auth trả **cùng một lỗi** cho mã sai và mã hết hạn: HTTP 403, `error_code: "otp_expired"`. Trang không phân biệt được, nên báo “Mã sai hoặc đã hết hạn”, khác với lỗi mạng. Mã dùng rồi cũng ra lỗi này.
+- Địa chỉ quay về nằm ngoài danh sách thì Auth đưa về Site URL.
+- Thẻ hết hạn: HTTP 401, mã `PGRST303`. PostgREST cho lệch giờ khoảng 30 giây.
+- Đăng xuất: `POST /auth/v1/logout?scope=local`, hủy yêu cầu đang chạy, xóa phiên ở máy, giữ hàng đợi theo `user.id`. Sau đó không làm mới phiên được nữa, nhưng thẻ đã cấp vẫn dùng được tới lúc hết hạn. Vì vậy trang phải xóa thẻ khỏi bộ nhớ.
 
 ## 10. Phân quyền
 
@@ -191,4 +199,5 @@ Ba hàm chạy với quyền chủ sở hữu (`security definer`) vì người 
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
-| 31/12/2026 | 1 | Bản đầu, chờ Codex xác nhận |
+| 31/12/2026 | 1 | Bản đầu, `611c0eb` |
+| 31/12/2026 | 1.1 | Không đổi hàm và mẫu JSON. Sau khi chạy thử ba máy: giải quyết lô dở trước khi tải, sửa thắng xóa với ghi chú và phiên, tên nhánh phiên có `rev`, so theo giá trị. Thêm hành vi thật của Auth và PostgREST. Chờ Codex xác nhận |

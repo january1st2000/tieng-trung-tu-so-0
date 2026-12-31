@@ -2,6 +2,24 @@
 
 Trạng thái ngày 31/12/2026: **chưa có dự án Supabase, chưa làm bước nào dưới đây.** Môi trường làm việc của Claude cũng đang bị chặn mạng tới Supabase.
 
+## Thử trên máy, không cần Supabase
+
+Linux x86-64, PostgreSQL 15 trở lên, Node 22. Không cần Docker.
+
+```bash
+python3 -I supabase/tests/tai-anh.py /tmp/supabase-thu
+```
+
+```bash
+AUTH_DIR=/tmp/supabase-thu/auth REST_DIR=/tmp/supabase-thu/rest node supabase/tests/api.js
+```
+
+Mở máy chủ thử để nối trang web, `SITE` là địa chỉ trang đang thử. Mã OTP xem ở `/thu?email=…`, thư không đi ra ngoài:
+
+```bash
+AUTH_DIR=/tmp/supabase-thu/auth REST_DIR=/tmp/supabase-thu/rest SITE=http://127.0.0.1:4179/ node supabase/tests/may-chu.js 54321
+```
+
 ## Chủ dự án cần làm
 
 | # | Việc | Ghi chú |
@@ -21,7 +39,7 @@ Mật khẩu cơ sở dữ liệu, Google client secret, mật khẩu SMTP, secr
 
 ## Cài cơ sở dữ liệu
 
-1. Chạy `node supabase/tests/run.js`, phải ra “Tất cả đạt”.
+1. Chạy `node supabase/tests/run.js`, `mo-phong.js` và `api.js` trong cùng thư mục, cả ba phải ra “Tất cả đạt”.
 2. Mở SQL Editor, chạy `supabase/migrations/20261231000001_sync_v1.sql`. Lệnh nằm trong một giao dịch, lỗi thì không để lại gì.
 3. Mở Advisors, mục Security, đọc hết cảnh báo. Cảnh báo về ba hàm `security definer` là có chủ ý, xem `contract.md` mục 10.
 4. Tạo hai tài khoản giả A và B, chạy lại các ca P0-09 qua API thật. Kết quả trên PostgreSQL ở máy thử không thay cho bước này.

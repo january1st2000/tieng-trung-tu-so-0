@@ -2,18 +2,8 @@
 // node supabase/tests/run.js            chạy hết
 // node supabase/tests/run.js --mau      chạy hết rồi ghi lại các mẫu JSON ở docs/sync/mau
 // Cần PostgreSQL 15 trở lên. PGBIN là thư mục chứa initdb, mặc định /usr/lib/postgresql/16/bin.
-const { execFileSync, spawn } = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), assert = require('node:assert/strict'), { randomUUID } = require('node:crypto');
-const ROOT = path.join(__dirname, '../..'), BIN = process.env.PGBIN || '/usr/lib/postgresql/16/bin', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync5-')), PORT = String(20000 + process.pid % 20000), root = process.getuid?.() === 0;
-const as = (cmd, args, o) => (root ? execFileSync('su', ['postgres', '-s', '/bin/sh', '-c', [cmd, ...args].map(x => `'${x.replaceAll("'", "'\\''")}'`).join(' ')], o) : execFileSync(cmd, args, o));
-if (root) execFileSync('chown', ['postgres', dir]);
-const quiet = { stdio: ['ignore', 'pipe', 'pipe'] };
-as(BIN + '/initdb', ['-D', dir + '/d', '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--locale=C.UTF-8'], quiet);
-as(BIN + '/pg_ctl', ['-D', dir + '/d', '-w', '-l', dir + '/log', '-o', `-p ${PORT} -k ${dir} -c listen_addresses= -c fsync=off`, 'start'], { stdio: 'ignore' });
-const stop = () => { try { as(BIN + '/pg_ctl', ['-D', dir + '/d', '-m', 'immediate', 'stop'], { stdio: 'ignore' }); } catch { /* đã dừng */ } fs.rmSync(dir, { recursive: true, force: true }); };
-const psql = (sql, db = 'thu') => new Promise(done => {
-  const p = spawn(BIN + '/psql', ['-h', dir, '-p', PORT, '-U', 'postgres', '-d', db, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose']); let out = '', err = ''; p.stdout.on('data', x => (out += x)); p.stderr.on('data', x => (err += x)); p.stdin.on('error', () => {}); p.stdin.end(sql); p.on('close', code => done({ code, out: out.trim(), err: err.trim() }));
-});
-const must = async (sql, db) => { const r = await psql(sql, db); assert.equal(r.code, 0, r.err); return r.out; };
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), { randomUUID } = require('node:crypto');
+const { ROOT, BIN, dir, PORT, as, quiet, stop, psql, must } = require('./pg')();
 const lit = x => { const s = JSON.stringify(x); let q = '$j$'; while (s.includes(q)) q = '$j' + q.length + '$'; return q + s + q; };
 // Đóng vai một người gọi API: vai trò và phiên đăng nhập đặt đúng như Supabase làm cho từng yêu cầu.
 const role = (who, sql) => `begin; set local role ${who ? 'authenticated' : 'anon'}; set local request.jwt.claims = '${who ? JSON.stringify({ sub: who, role: 'authenticated' }) : ''}'; ${sql} commit;`;
