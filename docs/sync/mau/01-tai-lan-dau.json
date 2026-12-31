@@ -1,0 +1,188 @@
+[
+  {
+    "ghi": "Máy trống tải lần đầu: chưa có gì, epoch 1",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": null,
+      "cursor": 0
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 1,
+      "items": [],
+      "cursor": 0,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Máy tính gửi bài 15",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000101",
+      "deviceId": "may-tinh-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "done",
+          "id": "bai-15",
+          "baseRev": 0,
+          "data": {
+            "day": "2026-12-31"
+          }
+        },
+        {
+          "kind": "card",
+          "id": "水",
+          "baseRev": 0,
+          "data": {
+            "level": 2,
+            "due": "2027-01-03"
+          }
+        },
+        {
+          "kind": "event",
+          "id": "luot-a1/1",
+          "baseRev": 0,
+          "data": {
+            "eventId": "luot-a1/1",
+            "sessionId": "luot-a1",
+            "lessonId": "bai-15",
+            "levelId": "hsk1",
+            "skill": "the",
+            "exerciseType": "the",
+            "questionId": "q1",
+            "wordId": "水",
+            "userAnswer": "nước",
+            "correctAnswer": "nước",
+            "firstResult": "CORRECT",
+            "finalResult": "CORRECT",
+            "hintCount": 0,
+            "attemptCount": 1,
+            "durationMs": 2100,
+            "timestamp": "2026-12-31T04:59:00.000Z",
+            "day": "2026-12-31"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000101",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "bai-15",
+          "rev": 1,
+          "kind": "done",
+          "status": "ok"
+        },
+        {
+          "id": "水",
+          "rev": 2,
+          "kind": "card",
+          "status": "ok"
+        },
+        {
+          "id": "luot-a1/1",
+          "rev": 3,
+          "kind": "event",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Điện thoại tải lần đầu, trang nhỏ: more là true",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": null,
+      "cursor": 0,
+      "limit": 2
+    },
+    "nhan": {
+      "ok": true,
+      "more": true,
+      "epoch": 1,
+      "items": [
+        {
+          "id": "bai-15",
+          "rev": 1,
+          "data": {
+            "day": "2026-12-31"
+          },
+          "kind": "done",
+          "deleted": false
+        },
+        {
+          "id": "水",
+          "rev": 2,
+          "data": {
+            "due": "2027-01-03",
+            "level": 2
+          },
+          "kind": "card",
+          "deleted": false
+        }
+      ],
+      "cursor": 2,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Tải trang tiếp theo cho tới khi more là false",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": 1,
+      "cursor": 2,
+      "limit": 2
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 1,
+      "items": [
+        {
+          "id": "luot-a1/1",
+          "rev": 3,
+          "data": {
+            "day": "2026-12-31",
+            "skill": "the",
+            "wordId": "水",
+            "eventId": "luot-a1/1",
+            "levelId": "hsk1",
+            "lessonId": "bai-15",
+            "hintCount": 0,
+            "sessionId": "luot-a1",
+            "timestamp": "2026-12-31T04:59:00.000Z",
+            "durationMs": 2100,
+            "questionId": "q1",
+            "userAnswer": "nước",
+            "finalResult": "CORRECT",
+            "firstResult": "CORRECT",
+            "attemptCount": 1,
+            "exerciseType": "the",
+            "correctAnswer": "nước"
+          },
+          "kind": "event",
+          "deleted": false
+        }
+      ],
+      "cursor": 3,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]

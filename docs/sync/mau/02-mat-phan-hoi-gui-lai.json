@@ -1,0 +1,129 @@
+[
+  {
+    "ghi": "Điện thoại gửi bài 16",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000102",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "done",
+          "id": "bai-16",
+          "baseRev": 0,
+          "data": {
+            "day": "2026-12-31"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000102",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "bai-16",
+          "rev": 4,
+          "kind": "done",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Mất phản hồi, gửi lại nguyên văn cùng opId: replayed, không ghi thêm",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000102",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "done",
+          "id": "bai-16",
+          "baseRev": 0,
+          "data": {
+            "day": "2026-12-31"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000102",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "bai-16",
+          "rev": 4,
+          "kind": "done",
+          "status": "ok"
+        }
+      ],
+      "replayed": true,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Cùng opId mà đổi nội dung: lỗi của máy khách",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000102",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "done",
+          "id": "bai-17",
+          "baseRev": 0,
+          "data": {
+            "day": "2026-12-31"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": false,
+      "error": "op_mismatch"
+    }
+  },
+  {
+    "ghi": "Máy tính tải phần mới sau con trỏ 3",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": 1,
+      "cursor": 3
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 1,
+      "items": [
+        {
+          "id": "bai-16",
+          "rev": 4,
+          "data": {
+            "day": "2026-12-31"
+          },
+          "kind": "done",
+          "deleted": false
+        }
+      ],
+      "cursor": 4,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]
