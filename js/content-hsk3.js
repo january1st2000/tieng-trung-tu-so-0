@@ -142,6 +142,11 @@ TT.addLevel('hsk3', [
         body: 'A kém B. Câu này ngược với 比: “A 不如 B 好” cũng là “B 比 A 好”.',
         ex: [['旧 手机 不如 新 的。', 'Điện thoại cũ không bằng cái mới.'], ['这个 房子 不如 那个 安静。', 'Căn nhà này không yên tĩnh bằng căn kia.']],
       },
+      {
+        title: 'Giống hay khác: 跟…一样, 跟…不一样', pattern: 'A + 跟 + B + 一样   /   A + 跟 + B + 不一样',
+        body: 'Câu dừng ở 一样 thì chỉ nói hai bên giống nhau, chưa nói giống ở điểm nào. Thêm 不 trước 一样 là “khác”. Nếu hai bên cùng là một loại đồ vật thì vế sau bỏ danh từ, giữ 的: 跟你的一样 là “giống của bạn”.',
+        ex: [['我 的 书 跟 你 的 一样。', 'Sách của tôi giống sách của bạn.'], ['这 件 衣服 跟 那 件 不 一样。', 'Cái áo này khác cái áo kia.']],
+      },
     ],
   },
   {
