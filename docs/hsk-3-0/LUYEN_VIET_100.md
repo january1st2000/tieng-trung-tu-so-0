@@ -44,3 +44,5 @@ Chưa kiểm tra trên thiết bị cảm ứng thật, bộ gõ hệ điều h�
 - Chromium 158 đạt 95/96 ca trong lượt chung. Ca đóng vai bài 3 quá thời gian khi chạy chung và đạt khi chạy riêng. Cả 3 ca luyện chữ đạt, gồm 100 chữ tô bằng chuột mô phỏng theo dữ liệu nét. Bản đóng gói cũng đạt 3/3 ca, có thử tải file thật và nhập sang phiên trình duyệt khác.
 - Kiểm tra bổ sung bằng axe trên danh sách và ba chế độ luyện không báo lỗi ở 320 px nền sáng và 1280 px nền tối.
 - Bộ phát âm đạt 7/15 ca khi chạy chung, có lỗi thiết bị âm thanh của Chromium. Chạy lại 8 ca còn lại theo nhóm nhỏ với đầu ra ALSA null và dịch vụ âm thanh cùng tiến trình, cả 8 đạt. Chưa xác nhận một lượt chạy chung ổn định.
+
+Ở đợt 4A (252de53), 可 có thẻ tại hsk3-38. Trong 100 chữ, 79 chữ gắn thẻ và 21 chữ lưu riêng. Giữ mốc 76/24 của chặng 2 và 78/22 của chặng 3.

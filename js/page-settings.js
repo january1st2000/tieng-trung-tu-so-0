@@ -21,6 +21,12 @@ globalThis.TT.PAGES.push(ui => {
     box.innerHTML = `<div class="peek"><h3>File này có gì</h3><p>${i.at ? `Tạo lúc ${new Date(i.at).toLocaleString('vi-VN')}. ` : ''}Gồm ${sumText(i)}.</p>${i.lost ? `<p>Có ${i.lost} mục sai định dạng nên sẽ bỏ qua.</p>` : ''}<p>Trên máy đang có: ${sumText(TT.sum(st()))}.</p><p>${empty ? '' : 'Gộp thì giữ cả hai bên, nhập lại nhiều lần cũng không bị nhân đôi. Thay thì bỏ dữ liệu đang có trên máy. '}Cách nào cũng hoàn tác được một lần.</p>
       <div class="row"><button class="btn" data-act="load-file" data-how="${empty ? 'thay' : 'gop'}">${empty ? 'Khôi phục' : 'Gộp vào dữ liệu đang có'}</button>${empty ? '' : '<button class="btn quiet" data-act="load-file" data-how="thay">Thay dữ liệu đang có</button>'}</div></div>`;
   };
+  // Kiểm tra lại bản xem trước và mã hoàn tác bên trong cùng khóa ghi.
+  const transaction = async fn => {
+    const current = ticket;
+    try { await store.exclusive(() => { if (current === ticket) fn(); }); }
+    catch { say('Không lấy được quyền ghi dữ liệu. Hãy thử lại.'); }
+  };
   const after = (r, text) => { if (r.error) return say(r.error); ui.badge(); settings(); say(text); $('h1', main).focus({ preventScroll: true }); scrollTo(0, 0); };
   return {
     settings,
@@ -43,15 +49,19 @@ globalThis.TT.PAGES.push(ui => {
         a.href = url; a.download = `tieng-trung-${today()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); say('Đã tạo bản sao lưu. Hãy giữ file ở chỗ dễ tìm.');
       },
       'load-file': b => {
-        if (!ready) return;
-        if (b.dataset.how === 'thay' && snapshot !== store.snapshot()) {
+        const how = b.dataset.how;
+        const valid = () => {
+          if (!ready) return false;
+          if (how !== 'thay' || snapshot === store.snapshot()) return true;
           ready = null; $('#chon-file').value = '';
           $('#xem-truoc').textContent = 'Tiến độ đã thay đổi sau khi xem trước. Hãy chọn lại file để kiểm tra trước khi thay thế.';
-          return;
-        }
-        after(store.restore(ready, b.dataset.how), b.dataset.how === 'gop' ? 'Đã gộp xong.' : 'Đã khôi phục xong.');
+          return false;
+        };
+        if (valid()) return transaction(() => {
+          if (valid()) after(store.restore(ready, how), how === 'gop' ? 'Đã gộp xong.' : 'Đã khôi phục xong.');
+        });
       },
-      'undo-file': () => after(store.undo(undoStamp), 'Đã trả lại dữ liệu trước lần khôi phục.'),
+      'undo-file': () => transaction(() => after(store.undo(undoStamp), 'Đã trả lại dữ liệu trước lần khôi phục.')),
     },
   };
 });

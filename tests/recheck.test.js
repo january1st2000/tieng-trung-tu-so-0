@@ -196,3 +196,32 @@ test('Hai tab cùng lưu điểm một cấp giữ cả hai mã lượt',()=>{
   });
   assert.equal(new Set(s.state.mock.hsk2.map(h=>h.id)).size,12);
 });
+
+test('Lưu 554 đúng giữa kiểm tra và xóa hoặc ghi đè, kể cả khi hoàn tác',()=>{
+  for (const undo of [false,true]) for (const replace of [false,true]) {
+    const d=storage(), a=T.createStore(d), b=T.createStore(d);
+    const {run}=T.mock.start('hsk2',Date.now(),554);
+    delete run.qs; run.i=1;run.ans[0]=0;
+    const target=data('bai-1'), key='tieng-trung-phien/'+run.key;
+    if(replace)target.runs[run.key]=copy(run);
+    if(undo){ if(replace)assert.ok(a.runs.save(run)); assert.ok(a.restore(data('bai-2'),'thay').ok); }
+    run.i=2;assert.ok(a.runs.save(run));
+    const stamp=a.undoStamp(), method=replace?'setItem':'removeItem', orig=d[method];
+    let ok,expected;
+    d[method]=(k,...args)=>{
+      if(k===key && ok===undefined){
+        d[method]=orig;
+        run.i=7;run.ans[6]=1;run.flags[6]=true;
+        ok=b.runs.save(run);expected=copy(run);
+      }
+      orig.call(d,k,...args);
+    };
+    const out=undo?a.undo(stamp):a.restore(target,'thay');
+    assert.equal(ok,true);
+    const fresh=T.createStore(d);
+    assert.deepEqual(copy(fresh.runs.load(run.key)),expected);
+    assert.deepEqual(copy(fresh.pack().runs[run.key]),expected);
+    assert.ok(out.error);
+    assert.equal(fresh.canUndo(),undo);
+  }
+});
