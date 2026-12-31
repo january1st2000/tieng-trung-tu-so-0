@@ -50,7 +50,9 @@ Chín bài có 60 câu thoại, 54 câu nghe, 36 câu đọc, 36 câu hỏi, 36 
 - 100 chữ viết tay của HSK 2: thêm thẻ đơn 中 và 子, nên mốc là **81/19**. 19 chữ chưa có thẻ đơn: 爸儿哥工汉姐今妈么什生同文午习现以语作.
 - 99 bài (4 làm quen, 95 giao tiếp), 1.095 thẻ, HSK 3 có 49 bài.
 
-@@KQ@@
+## Kiểm thử đã chạy
+
+**Chưa chốt.** Kiểm thử tự động của dự án đạt 250/250. Kiểm thử trên trình duyệt và bộ QA của Codex đang chạy, kết quả sẽ ghi ở commit sau. Chưa có kết quả thì chưa coi là đạt.
 
 ## Nội dung và âm thanh: ai đã soát
 
