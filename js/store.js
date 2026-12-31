@@ -791,7 +791,7 @@
     const unstash = () => { let any = false; for (const [key, h] of held) any = wipe(key, h) || any; return any; };
     const stash = () => { for (const [key, h] of held) try { storage.setItem(at(key), h.mark + '\n' + h.raw); h.disk = true; } catch { /* hết chỗ: còn bản trong RAM */ }
       try { while (keys().length + guards(storage).length > KEEP && dropOldest([...held.keys()])); } catch { /* bị chặn */ } };
-    if (locks) { globalThis.addEventListener?.('pagehide', stash); globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) stash(); }); }
+    if (locks) globalThis.addEventListener?.('pagehide', stash); // chuyển sang tab khác thì tab này vẫn sống, bản trong RAM là đủ
     const look = () => {
       if (storage.getItem(PENDING)) return; // còn tab đang nhập: chưa kết luận được gì
       for (const [key, h] of held) {
