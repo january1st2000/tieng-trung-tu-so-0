@@ -47,3 +47,13 @@ test('78/22 kiểm đúng từng chữ, hoán đổi thẻ dù giữ nguyên s�
   words.delete('时'); words.add('生');
   assert.equal(check().cards,78); assert.equal(issues[0][0],'handwriting-cards');
 });
+
+test('4A đòi đúng 79/21, không áp mốc đó lên chặng 3',()=>{
+  const {handwriting}=require('./stages');
+  const words=new Set('爱八百半比边不茶打大地的点对多二分个口国过还好和很后会几家间叫男九可来了两六吗没们名那你年七去人日三少上十时是书说四岁他她天为我五下小写学要也一有月在长这女字');
+  const fail=()=>{throw Error('sai danh sách');};
+  assert.equal(handwriting(words,fail,true).independent,21);
+  assert.throws(()=>handwriting(words,fail));
+  words.delete('可');words.add('生');
+  assert.throws(()=>handwriting(words,fail,true));
+});

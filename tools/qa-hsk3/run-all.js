@@ -6,13 +6,14 @@ const {values:o}=require('node:util').parseArgs({options:Object.fromEntries([
   ...['target','baseline','stage','sha','base-sha','group','out','browser'].map(k=>[k,{type:'string'}]),
   ...['simulate','report'].map(k=>[k,{type:'boolean'}])
 ])});
-const stage=Number(o.stage||1),groups=(o.group||'A,B,C').toUpperCase().split(',');
+const is4A=o.stage?.toUpperCase()==='4A',stage=is4A?3:Number(o.stage||1),groups=(o.group||'A,B,C').toUpperCase().split(',');
 const browsers=(o.browser||'chromium,firefox,webkit').split(',');
-if(!o.target||!o.baseline||!groups.every(g=>['A','B','C','UNIT','UI','AUDIO','E2E','QUOTA'].includes(g))||
+if(groups.includes('4A')&&(!is4A||!browsers.includes('chromium'))) throw Error('Nhóm 4A cần --stage 4A và Chromium');
+if(!o.target||!o.baseline||!groups.every(g=>['4A','A','B','C','UNIT','UI','AUDIO','E2E','QUOTA'].includes(g))||
    !browsers.every(x=>['chromium','firefox','webkit'].includes(x))||![1,2,3,4,5].includes(stage)||o.simulate&&stage!==1)
-  throw Error('Cần --target DIR --baseline DIR [--stage 1..5] [--group A,B,C] [--simulate chỉ ở chặng 1]');
+  throw Error('Cần --target DIR --baseline DIR [--stage 1..5|4A] [--group A,B,C] [--simulate chỉ ở chặng 1]');
 const target=path.resolve(o.target),base=path.resolve(o.baseline),qa=f=>path.join(__dirname,f);
-const env={...process.env,HSK_TARGET:target,HSK_BASELINE:base,HSK_STAGE:String(stage),HSK_SIMULATE:o.simulate?'1':'0',NO_COLOR:'1'};
+const env={...process.env,HSK_TARGET:target,HSK_BASELINE:base,HSK_STAGE:String(stage),HSK_PHASE:is4A?'4A':'',HSK_SIMULATE:o.simulate?'1':'0',NO_COLOR:'1'};
 for(const k of ['CHI','PHAN','FORCE_COLOR'])delete env[k];
 const rev=(cwd,sha)=>{
   const git=spawnSync('git',['rev-parse','HEAD'],{cwd,encoding:'utf8'});
@@ -21,7 +22,7 @@ const rev=(cwd,sha)=>{
   return head||sha||'chưa xác định';
 };
 const report={time:new Date().toISOString(),target:rev(target,o.sha),baseline:rev(base,o['base-sha']),
-  stage,groups,simulate:!!o.simulate,environment:[os.platform(),os.release(),os.arch(),process.version],
+  stage:is4A?'4A':stage,groups,simulate:!!o.simulate,environment:[os.platform(),os.release(),os.arch(),process.version],
   browsers:{},suites:[],issues:[],details:{},manual:[],acceptance:'Mọi nhóm bắt buộc đạt, không còn P0/P1, xác nhận riêng các mục thủ công và ca bị bỏ qua.'};
 const fixes={
   'order-rejected':['P1','js/core.js:127–132','Di chuyển cụm thời gian trước hoặc sau chủ ngữ, giữ nguyên các thẻ','Chấp nhận cả hai cách đúng','Nhận diện trọn cụm giờ, năm và ngày trong tuần. Giữ ca đảo sai.'],
@@ -53,7 +54,7 @@ function suite(name,args,opts={}){
     const v=lines.find(s=>s.startsWith(engine+' '))?.split(' ')[1];
     if(v)report.browsers[engine]=v;
   }
-  const fail=(code,msg,file)=>{row.fail++;note(code,msg,cmd,file,name.startsWith('A/')?'P0':'P1')};
+  const fail=(code,msg,file)=>{row.fail++;note(code,msg,cmd,file,(name.startsWith('A/')||name==='4A/late'||name==='4A/browser')?'P0':'P1')};
   if(custom){
     try{
       const obj=JSON.parse(p.stdout);report.details[name]=obj;
@@ -86,6 +87,14 @@ function suite(name,args,opts={}){
   return p.status===0&&!row.fail;
 }
 const wants=(...keys)=>keys.some(k=>groups.includes(k));
+if(wants('4A')){
+  suite('4A/stages',[qa('stages.js')],{custom:true});
+  suite('4A/academic',[qa('academic.js')],{custom:true});
+  suite('4A/checker',['--test',qa('stage3.test.js')]);
+  suite('4A/late',['--test','--test-name-pattern','Lưu 554','tests/recheck.test.js']);
+  suite('4A/writing',['--test','tests/handwriting.test.js']);
+  suite('4A/browser',[qa('late-browser.cjs'),target],{engine:'chromium'});
+}
 if(wants('A','UNIT')){
   if(stage===1)suite('A/qa',['--test',qa('audit.test.js'),qa('run-all.test.js')]);
   suite('A/data',['--test',qa('data.test.js')]);
@@ -142,12 +151,13 @@ if(wants('C','AUDIO')){
 const sum=k=>report.suites.reduce((n,r)=>n+r[k],0);
 const pass=sum('pass'),fail=sum('fail'),skip=sum('skip');
 report.totals={total:pass+fail+skip,pass,fail,skip};
-const result=report.details['C/stages'];
+const result=report.details['C/stages']||report.details['4A/stages'];
 const md=['# QA HSK 3.0', '',report.baseline+' → '+report.target,'',report.environment.join(' · '),JSON.stringify(report.browsers),
   '', 'Nhóm '+groups.join(', ')+' • '+(pass+fail+skip)+' ca, đạt '+pass+', lỗi '+fail+', bỏ qua '+skip+'.',
   'Mỗi lệnh đối chiếu JSON là một ca tổng hợp khi đạt. Khi trượt, đếm theo lỗi. Các nhóm có thể kiểm trùng.',
   '', '| Bộ kiểm thử | Đạt | Lỗi | Bỏ qua |','|---|---:|---:|---:|',...report.suites.map(r=>'| '+[r.name,r.pass,r.fail,r.skip].join(' | ')+' |'),
   '', '## Đối chiếu','',...(result?['Trước '+JSON.stringify(result.before),'','Sau '+JSON.stringify(result.after)]:['Chưa chạy nhóm C/stages.']),
+  ...(result?.writing?['Viết tay '+JSON.stringify(result.writing)]:[]),
   ...Object.entries(report.details).filter(([,r])=>r.stats?.mock instanceof Array||r.words).map(([k,r])=>'\n'+k+' '+JSON.stringify(r.words||{mock:r.stats.mock,plan:r.stats.plan,grammar:r.stats.grammarSource})),
   '', '## Phát hiện','',...report.issues.map(x=>['### '+x.severity+' · '+x.code,'',x.source,x.reproduce,'Thực tế — '+JSON.stringify(x.actual),'Mong đợi — '+x.expected,x.fix,'    '+x.command,''].join('\n\n')),
   '## Điều kiện nghiệm thu','',report.acceptance,...report.manual].join('\n');

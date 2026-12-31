@@ -101,3 +101,15 @@ node --test tools/qa-hsk3/stage3.test.js
 Dùng main tại 50f9bb9 hoặc mốc trước chặng 2 như d87b444. Phép kiểm vị trí đối chiếu moves-3.tsv riêng của QA với thẻ gốc, không lấy ngoại lệ từ bản đang thử. Hoa 花 có hai nghĩa cùng một thẻ. 站1 đối chiếu thẻ 站. Với bản gốc chưa có bai-13, cộng thêm 61 lần chuyển chặng 2. Không bật cờ thì vẫn kiểm vị trí nghiêm ngặt.
 
 C/stages kiểm danh tính 22 chữ chưa có thẻ trong 100 chữ. Đây là phép kiểm giáo trình. Trên bản tích hợp PR #11 cần chạy thêm tests/handwriting.test.js, tests/storage-sync.test.js và tests/storage-e2e.js của ứng dụng để xác minh ghi, xuất file và hoàn tác.
+
+## Kiểm tra riêng đợt 4A
+
+Dùng bản ghép tạm chặng 3 và 4A cùng chứa nhánh điền chữ đã sửa giao dịch. Cần Node 22 trở lên và Playwright Chromium. Lệnh sau không sửa kho đích.
+
+```sh
+node tools/qa-hsk3/run-all.js --baseline ../chang3-viet --target ../chang4a-viet --stage 4A --group 4A
+```
+
+Nhóm này kiểm tra 10 bài hsk3-31 đến hsk3-40, 119 thẻ, bốn nghĩa, 39 mục ngữ pháp, tổng 901/1.000 mục từ và 63/96 mục ngữ pháp HSK 3. Kiểm tra từng chữ trong danh sách viết 79/21, kể cả 可 ở hsk3-38. Mốc 3 vẫn yêu cầu 78/22. Mốc 4 vẫn đòi đủ cả 4B.
+
+Ca Chromium dùng hai trang cùng nguồn. Khi A vừa kiểm tra xong khóa phiên và chuẩn bị xóa hoặc thay, một yêu cầu đồng bộ tới máy chủ thử nghiệm cục bộ giữ A lại để B lưu seed 554. Sau khi đóng cả hai tab, tab thứ ba phải đọc đúng toàn bộ phiên và xuất đúng qua sao lưu. Chạy cho cả nhập thay thế và hoàn tác. Không dùng hồ sơ thật.

@@ -107,3 +107,11 @@ So với a513e26 chỉ khác báo cáo CHANG_2.md. Mở [STAGE2.md](STAGE2.md) �
 ## Kiểm tra lại ngày 30/12/2026
 
 Đã siết mẫu ngữ pháp 2#62, thêm phép đối chiếu bản sao lưu v3–v6 và 1.000 seed mỗi cấp. Xem [báo cáo trước và sau](RECHECK_2026-12-30.md) cho các mốc ứng dụng, kết quả chạy trên bản ghép eefbc7a, cách chạy lại và giới hạn.
+
+## 31/12/2026 · Phiên ghi muộn và mốc 4A
+
+- Trên 34f2531, phép thử Chromium tự dựng chặn thao tác xóa sau khi kiểm tra. B lưu seed 554 thành công nhưng tab mới không đọc được phiên.
+- Nhánh dữ liệu 77e58eb và bản ghép tạm 252de53 với phần thay đổi từ 9376a61 đến 6f3cd01 giữ nguyên phiên khi nhập hoặc hoàn tác, cả xóa và ghi đè. Cây Git bản ghép là 61b92f14fbd478bb50e7a2001b7c133070a191e1. Không gộp các nhánh viết chồng lên nhau.
+- Nhóm 4A đạt 17/17 trên Chromium 158 và Node 24. Bộ tự kiểm QA đạt 22/22. Mốc 4A là 79/21. Giữ nguyên 78/22 và 76/24.
+- Trong phép thử đồng bộ cùng tiến trình, giao dịch phát hiện xung đột và hoàn nguyên. Với hai trang Chromium, A có thể báo thành công trước khi thấy bản ghi riêng của B. Sau khi đóng cả hai, tab thứ ba và file sao lưu đều phải có đúng dữ liệu B.
+- Hai tệp late.test.cjs và chromium-late.cjs của nhóm nghiệm thu chưa có trong phiên làm việc. Các ca trong tests/recheck.test.js và late-browser.cjs do Codex tự dựng. Chưa dùng kết quả này để nghiệm thu thay hai tệp gốc.
