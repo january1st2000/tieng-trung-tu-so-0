@@ -44,6 +44,7 @@ const test = async (engine, url) => {
     await a.waitForSelector('[data-act=undo-file]');
     assert.equal(await note(), 'bai-1');
     await a.click('[data-act=undo-file]');
+    await a.waitForSelector('[data-act=undo-file]',{state:'detached'});
     assert.equal(await note(), 'bai-2');
     // File thứ nhất đọc chậm hơn file thứ hai, không cho phép nhập nhầm.
     await a.evaluate(() => {
@@ -64,6 +65,7 @@ const test = async (engine, url) => {
     assert.ok(await record(other, 'bai-3'));
     const oldBack = await a.evaluate(()=>localStorage.getItem('tieng-trung-truoc-khi-nhap'));
     await a.click('[data-act=undo-file]');
+    await a.waitForFunction(()=>document.querySelector('#loi').textContent.includes('đã thay đổi'));
     assert.equal(await note(),'bai-3');
     assert.equal(await a.evaluate(()=>localStorage.getItem('tieng-trung-truoc-khi-nhap')),oldBack);
     // Một tác vụ mỗi tab, không chờ storage giữa từng câu hoặc từng bài.
