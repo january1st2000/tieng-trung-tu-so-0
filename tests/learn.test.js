@@ -26,7 +26,7 @@ const exam = (st, l, want, day = D) => {
 test('tiến độ theo cấp: 1 bài HSK 1 xong, đang học HSK 3 bài 5', () => {
   const st = TT.blank(); st.done['bai-1'] = D; TT.begin(st, 'hsk3-5', 'hsk3-5/nghe', D);
   const p = TT.progress(st, D);
-  assert.deepEqual(p.total, { all: 73, done: 1 }); assert.deepEqual(p.levels.map(v => [v.name, v.done, v.all]), [['Làm quen', 0, 4], ['HSK 1', 1, 22], ['HSK 2', 0, 17], ['HSK 3', 0, 30]]);
+  assert.deepEqual(p.total, { all: 80, done: 1 }); assert.deepEqual(p.levels.map(v => [v.name, v.done, v.all]), [['Làm quen', 0, 4], ['HSK 1', 1, 22], ['HSK 2', 0, 24], ['HSK 3', 0, 30]]);
   assert.equal(p.now.title, 'Xin nghỉ ốm'); assert.equal(p.now.no, 5);
 });
 test('chỉ mở bài ra xem thì là Đã xem, không thành bài đang học', () => {
@@ -175,7 +175,7 @@ test('hai tab cùng ghi: không tab nào đè mất phần của tab kia', () =>
 test('tìm từ: chữ, pinyin có dấu, không dấu, số, nghĩa có dấu và không dấu, Hán Việt', () => {
   const top = q => TT.searchWords(q)[0]?.zh, has = (q, zh) => assert.ok(TT.searchWords(q).some(w => w.zh === zh), `${q} phải ra ${zh}, được ${TT.searchWords(q).slice(0, 8).map(w => w.zh)}`);
   for (const q of ['学生', 'xuéshēng', 'xuésheng', 'xuesheng', 'xue2sheng', 'xue2 sheng5', 'xue sheng', 'học sinh', 'hoc sinh']) has(q, '学生');
-  has('ni3', '你'); has('nǐ', '你'); has('ni', '你'); assert.ok(!TT.searchWords('ni4').some(w => w.zh === '你')); has('nv3 er2', '女儿'); has('nü3er2', '女儿'); has('nuer', '女儿'); has('nǚ’ér', '女儿'); has('shi2hou', '时候'); assert.equal(top('nước'), '水'); has('nuoc', '水'); has('越南', '越南'); has('viet nam', '越南'); has('Việt Nam', '越南'); assert.equal(TT.searchWords('zzzz').length, 0); assert.equal(TT.searchWords('').length, 827); assert.equal(TT.searchWords('<b>').length, 0);
+  has('ni3', '你'); has('nǐ', '你'); has('ni', '你'); assert.ok(!TT.searchWords('ni4').some(w => w.zh === '你')); has('nv3 er2', '女儿'); has('nü3er2', '女儿'); has('nuer', '女儿'); has('nǚ’ér', '女儿'); has('shi2hou', '时候'); assert.equal(top('nước'), '水'); has('nuoc', '水'); has('越南', '越南'); has('viet nam', '越南'); has('Việt Nam', '越南'); assert.equal(TT.searchWords('zzzz').length, 0); assert.equal(TT.searchWords('').length, 878); assert.equal(TT.searchWords('<b>').length, 0);
   for (const w of ALL) { assert.ok(TT.searchWords(w.py).some(x => x.zh === w.zh), `${w.py} ra ${w.zh}`); const ps = TT.readPinyin(w.py); assert.ok(ps, w.py); assert.ok(TT.searchWords(ps.map(p => p.s + (p.t || 5)).join('')).some(x => x.zh === w.zh), `số ${w.py}`); assert.ok(TT.searchWords(w.vi.split(/[,;(]/)[0]).some(x => x.zh === w.zh), w.vi); }
 });
 test('tách pinyin: số tiếng khớp số chữ ở mọi từ, trừ âm cuộn lưỡi', () => { for (const w of ALL) { const n = TT.readPinyin(w.py).length, c = [...w.zh].length; assert.ok(n === c || (/儿/.test(w.zh) && n === c - 1), `${w.zh} ${w.py} ${JSON.stringify(TT.readPinyin(w.py))}`); } });
@@ -193,7 +193,7 @@ test('chấm pinyin: dấu hoặc số đều được, tách sai âm và sai th
   for (const w of ALL) { assert.ok(g(w.py, w.py).ok, w.py); assert.ok(g(TT.readPinyin(w.py).map(x => x.s + (x.t || 5)).join(' '), w.py).ok, w.py); }
   assert.equal(TT.showPinyin({ s: 'nv', t: 3 }), 'nǚ'); assert.equal(TT.showPinyin({ s: 'liu', t: 4 }), 'liù'); assert.equal(TT.showPinyin({ s: 'shui', t: 3 }), 'shuǐ'); assert.equal(TT.showPinyin({ s: 'dou', t: 1 }), 'dōu');
 });
-test('nghe chép: cả 69 bài đủ năm dạng, câu nào cũng có đáp án và tự chấm đúng', () => {
+test('nghe chép: cả 76 bài đủ năm dạng, câu nào cũng có đáp án và tự chấm đúng', () => {
   for (const l of TT.LESSONS) for (const k of Object.keys(TT.DICT)) {
     const qs = TT.makeDictation(l, k, { rand }); assert.ok(qs.length >= 3, `${l.id} ${k} ${qs.length}`);
     for (const q of qs) { assert.ok(q.zh && q.py && q.vi); if (k === 'han') assert.ok(TT.gradeHan(q.zh, q.zh).ok); if (k === 'py' || k === 'thanh') assert.ok(TT.gradePinyin(q.py, q.py).ok, q.py); if (k === 'fill') { assert.equal(q.options.length, 4); assert.equal(q.options.filter(o => o.ok).length, 1); } if (k === 'xep') assert.ok(!TT.checkOrder(q.tiles, q.zh)); }

@@ -43,6 +43,6 @@ test('tình huống 20: tìm từ đơn bằng chữ, pinyin có dấu, không d
 
 test('phân loại từ đơn, từ ghép, cụm từ, câu; cụm từ không lẫn vào số từ HSK', () => {
   assert.equal(TT.typeOf({ zh: '水' }), 'don'); assert.equal(TT.typeOf({ zh: '水果' }), 'ghep'); assert.equal(TT.typeOf(PHRASES.find(p => p.kind === 'cum')), 'cum'); assert.equal(TT.typeOf(PHRASES.find(p => p.kind === 'cau')), 'cau');
-  assert.equal(LESSONS.flatMap(l => l.words).length, 827); // 723 thẻ cũ, 76 thẻ HSK 1 và 28 thẻ HSK 2 của chặng 2
+  assert.equal(LESSONS.flatMap(l => l.words).length, 878); // 723 thẻ cũ, 76 thẻ HSK 1 và 28 thẻ HSK 2 của chặng 2, 49 thẻ HSK 2 và 2 thẻ HSK 3 của chặng 3
   const words = new Set(LESSONS.flatMap(l => l.words.map(w => w.zh))); for (const g of TT.PHRASE_GLOSS) assert.ok(!words.has(g[0]), g[0] + ' đã có thẻ');
 });

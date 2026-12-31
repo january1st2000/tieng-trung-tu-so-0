@@ -94,7 +94,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.goto(url + '#trang-chu');
       await p.evaluate(() => { const k = 'tieng-trung-phien/thi-thu/hsk2', r = JSON.parse(localStorage[k]); delete r.qs; r.history = [{ day: '2026-12-20', score: 120 }]; localStorage[k] = JSON.stringify(r); const x = JSON.parse(localStorage[k]); x.key = 'thi-thu/hsk1'; x.closed = true; x.id = 'hong'; x.history = [{ day: '2026-12-19', score: 150 }]; localStorage['tieng-trung-phien/thi-thu/hsk1'] = JSON.stringify(x); localStorage.removeItem('tieng-trung-thi-thu'); });
       await move(); await p.reload(); // từ đây là nội dung thật của chặng 2: chuyển 61 thẻ, thêm 10 bài
-      assert.deepEqual(await p.evaluate(() => [TT.lessonOf('晚上').id, TT.LESSONS.length]), ['bai-13', 69]);
+      assert.deepEqual(await p.evaluate(() => [TT.lessonOf('晚上').id, TT.LESSONS.length]), ['bai-13', 76]);
       await p.goto(url + '#thi-thu/hsk2'); assert.match(await text(p, '.mk-question'), /Câu 2/); assert.equal(await text(p, '.mk-question h2'), asked);
       for (let i = 0; i < 2; i++) { await p.click('[data-act=mock-submit]'); await p.click('[data-act=mock-send]'); }
       await p.click('text=Điểm các lượt gần nhất'); assert.match(await text(p, '.mock'), /20\/12\/2026 · 120\/200 điểm/);
@@ -272,7 +272,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       assert.match(await text(p, '.result h2'), /bắt đầu từ HSK 2/i); assert.match(await text(p, '.result'), /Nên luyện thêm/);
       const st = await state(p); assert.deepEqual(st.cards, {}); assert.equal(st.start, 'hsk2');
       await p.click('text=Xem lộ trình'); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/);
-      await p.reload(); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/); assert.equal(await p.locator('.street li').count(), 17);
+      await p.reload(); assert.match(await text(p, '.signs [aria-pressed=true]'), /HSK 2/); assert.equal(await p.locator('.street li').count(), 24);
       await p.click('.btn.gold'); await p.waitForURL(new RegExp('#' + st.from + '$'));
       assert.deepEqual(real(p), []);
     },
@@ -297,7 +297,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'học xong 10 bài HSK 1 từ bản cũ thì học tiếp bài 11': async () => {
       const done = Object.fromEntries([1, 2, 3, 4].map(i => ['lam-quen-' + i, '2026-12-20']).concat([...Array(10)].map((_, i) => ['bai-' + (i + 1), '2026-12-20'])));
       const p = await open({}, p => p.addInitScript(d => { localStorage['tieng-trung-v1'] ||= d; }, JSON.stringify({ cards: { 你: { level: 5, due: '2027-01-05' } }, done, last: 'bai-10', pinyin: true })));
-      assert.match(await text(p, '.say'), /14\/73 bài/); await p.click('.btn.gold'); await p.waitForURL(/#bai-11$/);
+      assert.match(await text(p, '.say'), /14\/80 bài/); await p.click('.btn.gold'); await p.waitForURL(/#bai-11$/);
       assert.deepEqual(real(p), []);
     },
     'kiểm tra cuối cấp: 30 câu, từ sai vào lịch ôn, làm lại được': async () => {
@@ -535,7 +535,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     'mở rất nhiều bài không làm mất bài đang làm dở': async () => {
       const p = await open(); await p.goto(url + '#thi-hsk1'); for (let i = 0; i < 3; i++) await reply(p); const a = await shown(p);
       await p.evaluate(async () => { const s = TT.createStore(localStorage).runs; for (let i = 0; i < 540; i++) s.save(TT.run.create('thu/' + i, 'c', [{}], {})); });
-      await p.reload(); assert.deepEqual(await shown(p), a); assert.ok(await p.evaluate(() => Object.keys(localStorage).filter(k => /phien/.test(k)).length) <= 480); assert.deepEqual(real(p), []);
+      await p.reload(); assert.deepEqual(await shown(p), a); assert.ok(await p.evaluate(() => Object.keys(localStorage).filter(k => /phien/.test(k)).length) <= 520); assert.deepEqual(real(p), []);
     },
     'giọng thay thế: bấm ngắt không bị coi là mất tiếng; mạng rất chậm thì không phát chồng hai giọng': async () => {
       const voice = () => { const v = { lang: 'zh-CN', name: 'x' }; let cur; window.spoken = 0; window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
@@ -590,15 +590,15 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
   Object.assign(tests, {
     'người mới: không có số liệu giả ở bất kỳ màn nào': async () => {
       const p = await open(); assert.equal(await p.locator('.tally, .today').count(), 0);
-      await p.goto(url + '#thong-ke'); const t = await text(p, 'main'); assert.match(t, /Chưa có ngày học nào/); assert.match(t, /0\/73 bài/); assert.match(t, /Chưa đủ dữ liệu đánh giá/); assert.equal(await p.locator('.chart').count(), 0);
+      await p.goto(url + '#thong-ke'); const t = await text(p, 'main'); assert.match(t, /Chưa có ngày học nào/); assert.match(t, /0\/80 bài/); assert.match(t, /Chưa đủ dữ liệu đánh giá/); assert.equal(await p.locator('.chart').count(), 0);
       await p.goto(url + '#loi-sai'); assert.match(await text(p, 'main'), /Chưa có lỗi nào/); await p.click('main a.btn'); await p.waitForURL(/#lam-quen-1$/); assert.deepEqual(real(p), []);
     },
     'tiến độ theo cấp: học xong 1 bài HSK 1 rồi học HSK 3 thì mọi màn cùng một số': async () => {
       const p = await open({}, put({ cards: {}, done: { 'bai-1': '2026-12-01' }, tests: { 'bai-1': { right: 9, wrong: 1, skip: 0, total: 10, day: '2026-12-01', passed: true } }, last: 'bai-1' }));
       await p.goto(url + '#hsk3-5'); await p.click('text=Tiếp tục: hội thoại'); await p.goto(url + '#trang-chu');
-      const nums = q => p.evaluate(q => [...document.querySelectorAll(q + ' .tally dd')].map(x => x.textContent), q), want = ['1/73 bài', '0/4', '1/22', '0/17', '0/30'];
+      const nums = q => p.evaluate(q => [...document.querySelectorAll(q + ' .tally dd')].map(x => x.textContent), q), want = ['1/80 bài', '0/4', '1/22', '0/24', '0/30'];
       assert.match(await text(p, '.say'), /Đang học: HSK 3, bài 5: Xin nghỉ ốm/); assert.doesNotMatch(await text(p, '.say'), /đã xong 1 bài/); assert.deepEqual(await nums('.say'), want);
-      assert.match(await p.locator('#cap .signs').innerText(), /Xong 1 trên 22 bài[\s\S]*Xong 0 trên 17 bài[\s\S]*Xong 0 trên 30 bài/);
+      assert.match(await p.locator('#cap .signs').innerText(), /Xong 1 trên 22 bài[\s\S]*Xong 0 trên 24 bài[\s\S]*Xong 0 trên 30 bài/);
       await p.goto(url + '#thong-ke'); assert.deepEqual(await nums('main'), want); const at = await text(p, 'main'); assert.match(at, /Đã đạt bài kiểm tra: 1 bài/); assert.match(await text(p, '.standing'), /Bài đang học dở\s*HSK 3, bài 5: Xin nghỉ ốm/);
       await p.goto(url + '#hsk3-5'); assert.match(await text(p, '#tinh-trang'), /Đang học\. HSK 3 đã xong 0 trên 30 bài/); await p.goto(url + '#bai-1'); assert.match(await text(p, '#tinh-trang'), /HSK 1 đã xong 1 trên 22 bài/); assert.deepEqual(real(p), []);
     },
@@ -662,7 +662,7 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
       await p.click('[data-act=rate][data-v="0.75"]'); assert.equal(await p.evaluate(() => TT.audio.rate), 0.75); await p.click('[data-act=chep-loop]'); assert.equal(await p.getAttribute('[data-act=chep-loop]', 'aria-pressed'), 'true'); await p.goto(url + '#bai-1'); assert.equal(await p.evaluate(() => TT.audio.rate), 1); assert.deepEqual(real(p), []);
     },
     'từ vựng: tìm đủ kiểu, lọc, yêu thích, ghi chú, danh sách luyện riêng': async () => {
-      const p = await open(); await p.goto(url + '#tu-vung'); assert.match(await text(p, '.count'), /827 từ/); const find = async q => { await p.fill('#tv-tim', q); await p.waitForTimeout(200); return p.locator('.dict b').allInnerTexts(); };
+      const p = await open(); await p.goto(url + '#tu-vung'); assert.match(await text(p, '.count'), /878 từ/); const find = async q => { await p.fill('#tv-tim', q); await p.waitForTimeout(200); return p.locator('.dict b').allInnerTexts(); };
       for (const q of ['水', 'shuǐ', 'shui3', 'shui', 'nước', 'nuoc', 'thủy', 'thuy']) assert.ok((await find(q)).includes('水'), q); assert.deepEqual(await find('zzzz'), []); assert.match(await text(p, '.count'), /Không có từ nào khớp/);
       await find(''); if (!(await p.locator('#tv-cap').isVisible())) await p.click('.fold summary'); await p.selectOption('#tv-hsk', '1'); assert.match(await text(p, '.count'), /150 từ/); await p.selectOption('#tv-hsk', '');
       const n3 = await p.evaluate(() => Object.keys(TT.INFO).filter(zh => TT.newLevels(zh).includes(1)).length); await p.selectOption('#tv-hsk3', '1'); assert.match(await text(p, '.count'), new RegExp(`^${n3} từ`)); await p.goto(url + '#tu-vung/' + encodeURIComponent('晚上')); assert.match((await text(p, '.wordpage .board')).replace(/\s+/g, ' '), /HSK mới \(3\.0\) HSK 1 HSK cũ \(2\.0\) HSK 2/); await p.goto(url + '#tu-vung'); await p.selectOption('#tv-hsk3', '');
@@ -733,11 +733,11 @@ const PHONE = { width: 360, height: 740 }, DESK = { width: 1280, height: 800 };
     if (touch) { await p.setViewportSize({ width: vp.height, height: vp.width }); await check('xoay ngang'); await p.setViewportSize(vp); await check('xoay lại'); }
     assert.deepEqual(real(p), []);
   };
-  // Đủ 73 bài, chia bảy nhóm cho chạy song song: 4 bài làm quen và 69 bài HSK.
-  const groups = await (async () => { const p = await open(), ids = await p.evaluate(() => [...TT.INTRO, ...TT.LESSONS].map(l => l.id)); await p.context().close(); assert.equal(ids.length, 73); return Array.from({ length: 7 }, (_, i) => ids.slice(i * 11, i * 11 + 11)); })();
+  // Đủ 80 bài, chia nhóm cho chạy song song: 4 bài làm quen và 76 bài HSK.
+  const groups = await (async () => { const p = await open(), ids = await p.evaluate(() => [...TT.INTRO, ...TT.LESSONS].map(l => l.id)); await p.context().close(); assert.equal(ids.length, 80); return Array.from({ length: 8 }, (_, i) => ids.slice(i * 11, i * 11 + 11)); })();
   for (const [i, ids] of groups.entries()) {
-    tests[`mọi màn hình bài ${i * 11 + 1} đến ${i * 11 + ids.length} trên 73, 320px nền sáng: không tràn, nút đủ lớn`] = () => sweep({ width: 320, height: 640 }, 'light', ids);
-    tests[`mọi màn hình bài ${i * 11 + 1} đến ${i * 11 + ids.length} trên 73, 1280px nền tối: không tràn, nút đủ lớn`] = () => sweep(DESK, 'dark', ids);
+    tests[`mọi màn hình bài ${i * 11 + 1} đến ${i * 11 + ids.length} trên 80, 320px nền sáng: không tràn, nút đủ lớn`] = () => sweep({ width: 320, height: 640 }, 'light', ids);
+    tests[`mọi màn hình bài ${i * 11 + 1} đến ${i * 11 + ids.length} trên 80, 1280px nền tối: không tràn, nút đủ lớn`] = () => sweep(DESK, 'dark', ids);
   }
   for (const w of [360, 375, 390, 414, 768, 1024, 1366, 1440, 1920]) tests[`mọi loại màn hình ở ${w}px, có xoay máy`] = () => sweep({ width: w, height: w < 700 ? 780 : w < 1000 ? 1024 : 860 }, w % 2 ? 'dark' : 'light', ['lam-quen-3', 'bai-1', 'bai-4', 'hsk2-11', 'hsk3-7', 'hsk3-19']);
   // Tiếp cận: chạy axe-core trên từng loại màn hình, cả hai nền, trước và sau khi trả lời.

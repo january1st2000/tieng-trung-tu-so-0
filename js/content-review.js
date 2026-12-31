@@ -113,6 +113,10 @@ TT.addReview('hsk2-17', [
   ['小时', 'van-dung', ['我 每天 工作 八 个 小时。', 'wǒ měitiān gōngzuò bā gè xiǎoshí', 'Mỗi ngày tôi làm việc tám tiếng.']],
   ['生病', 'van-dung', ['他 生病 了， 不 能 去 打篮球。', 'tā shēngbìng le bù néng qù dǎlánqiú', 'Anh ấy ốm rồi, không đi chơi bóng rổ được.']],
 ]);
+TT.addReview('hsk2-23', [
+  ['过', 'mo-rong', ['明天 奶奶 过 生日。', 'míngtiān nǎinai guò shēngrì', 'Ngày mai bà mừng sinh nhật.'], { py: 'guò', vi: 'đón, trải qua (ngày lễ, sinh nhật); đi qua' }],
+  ['点', 'mo-rong', ['你 想 点 什么 菜？', 'nǐ xiǎng diǎn shénme cài', 'Bạn muốn gọi món gì?'], { vi: 'gọi (món); điểm (danh)' }],
+]);
 TT.addReview('hsk3-1', [
   ['桌子', 'van-dung', ['桌子 上面 有 一 杯 茶。', 'zhuōzi shàngmiàn yǒu yì bēi chá', 'Trên bàn có một cốc trà.']],
   ['椅子', 'on', ['椅子 在 桌子 旁边。', 'yǐzi zài zhuōzi pángbiān', 'Ghế ở cạnh bàn.']],
@@ -120,10 +124,13 @@ TT.addReview('hsk3-1', [
   ['旁边', 'van-dung', ['银行 旁边 有 一 个 超市。', 'yínháng pángbiān yǒu yí gè chāoshì', 'Cạnh ngân hàng có một siêu thị.']],
   ['新', 'on', ['我 买 了 一 件 新 衣服。', 'wǒ mǎi le yí jiàn xīn yīfu', 'Tôi mua một cái áo mới.']],
   ['长', 'on', ['这 条 裤子 太 长 了。', 'zhè tiáo kùzi tài cháng le', 'Cái quần này dài quá.']],
+  ['里面', 'on', ['办公室 里面 没有 人。', 'bàngōngshì lǐmiàn méiyǒu rén', 'Trong văn phòng không có ai.']],
+  ['上面', 'on', ['书 在 桌子 上面。', 'shū zài zhuōzi shàngmiàn', 'Sách ở trên bàn.']],
 ]);
 TT.addReview('hsk3-3', [
   ['最', 'van-dung', ['我 最 喜欢 吃 鱼。', 'wǒ zuì xǐhuan chī yú', 'Tôi thích ăn cá nhất.']],
   ['觉得', 'van-dung', ['你 觉得 怎么样？', 'nǐ juéde zěnmeyàng', 'Bạn thấy thế nào?']],
+  ['舒服', 'on', ['这个 椅子 很 舒服。', 'zhège yǐzi hěn shūfu', 'Cái ghế này rất thoải mái.']],
 ]);
 TT.addReview('hsk3-4', [
   ['起床', 'on', ['我 每天 六 点 起床。', 'wǒ měitiān liù diǎn qǐchuáng', 'Mỗi ngày tôi dậy lúc sáu giờ.']],
@@ -131,6 +138,7 @@ TT.addReview('hsk3-4', [
   ['就', 'mo-rong', ['他 七 点 就 上班 了。', 'tā qī diǎn jiù shàngbān le', 'Bảy giờ anh ấy đã vào làm rồi.'], { vi: 'đã (sớm hơn mình nghĩ)' }],
   ['因为', 'van-dung', ['因为 下雨， 我 没有 去。', 'yīnwèi xiàyǔ wǒ méiyǒu qù', 'Vì trời mưa, tôi không đi.']],
   ['所以', 'van-dung', ['我 很 忙， 所以 没有 来。', 'wǒ hěn máng suǒyǐ méiyǒu lái', 'Tôi rất bận nên không đến.']],
+  ['忘', 'on', ['我 忘 了 他 的 名字。', 'wǒ wàng le tā de míngzi', 'Tôi quên tên anh ấy rồi.']],
 ]);
 TT.addReview('hsk3-5', [
   ['生病', 'on', ['孩子 生病 了。', 'háizi shēngbìng le', 'Con bị ốm rồi.']],
@@ -140,12 +148,14 @@ TT.addReview('hsk3-5', [
   ['事情', 'van-dung', ['我 有 事情 跟 你 说。', 'wǒ yǒu shìqing gēn nǐ shuō', 'Tôi có chuyện muốn nói với bạn.']],
   ['药', 'on', ['你 吃 药 了 吗？', 'nǐ chī yào le ma', 'Bạn uống thuốc chưa?']],
   ['一点儿', 'van-dung', ['我 想 喝 一点儿 水。', 'wǒ xiǎng hē yìdiǎnr shuǐ', 'Tôi muốn uống một chút nước.']],
+  ['帮', 'on', ['你 能 帮 我 吗？', 'nǐ néng bāng wǒ ma', 'Bạn giúp tôi được không?']],
 ]);
 TT.addReview('hsk3-6', [
   ['对不起', 'van-dung', ['对不起， 我 迟到 了。', 'duìbuqǐ wǒ chídào le', 'Xin lỗi, tôi đến muộn.']],
   ['没关系', 'van-dung', ['没关系， 明天 再 去 吧。', 'méiguānxi míngtiān zài qù ba', 'Không sao, mai đi cũng được.']],
   ['错', 'van-dung', ['我 说 错 了 吗？', 'wǒ shuō cuò le ma', 'Tôi nói sai à?']],
   ['等', 'on', ['请 等 一下。', 'qǐng děng yíxià', 'Xin đợi một chút.']],
+  ['不好意思', 'on', ['不好意思， 我 能 问 一下 吗？', 'bùhǎoyìsi wǒ néng wèn yíxià ma', 'Xin lỗi, cho tôi hỏi một chút được không?']],
 ]);
 TT.addReview('hsk3-8', [
   ['生日', 'van-dung', ['今天 是 妈妈 的 生日。', 'jīntiān shì māma de shēngrì', 'Hôm nay là sinh nhật mẹ.']],
@@ -158,6 +168,7 @@ TT.addReview('hsk3-9', [
 TT.addReview('hsk3-10', [
   ['累', 'on', ['你 累 吗？', 'nǐ lèi ma', 'Bạn có mệt không?']],
   ['别', 'on', ['别 说 了！', 'bié shuō le', 'Đừng nói nữa!']],
+  ['坏', 'on', ['我 的 自行车 坏 了。', 'wǒ de zìxíngchē huài le', 'Xe đạp của tôi hỏng rồi.']],
 ]);
 TT.addReview('hsk3-11', [
   ['真', 'van-dung', ['今天 天气 真 好！', 'jīntiān tiānqì zhēn hǎo', 'Hôm nay thời tiết đẹp thật!']],
@@ -166,29 +177,70 @@ TT.addReview('hsk3-11', [
   ['哪里', 'van-dung', ['哪里， 哪里， 你 太 客气 了。', 'nǎlǐ nǎlǐ nǐ tài kèqi le', 'Đâu có, đâu có, bạn khách sáo quá.']],
   ['做饭', 'van-dung', ['我 丈夫 会 做饭。', 'wǒ zhàngfu huì zuòfàn', 'Chồng tôi biết nấu ăn.']],
   ['中文', 'van-dung', ['你 的 中文 真 棒！', 'nǐ de Zhōngwén zhēn bàng', 'Tiếng Trung của bạn giỏi thật!']],
+  ['教', 'on', ['王 老师 教 我们 汉语。', 'Wáng lǎoshī jiāo wǒmen Hànyǔ', 'Cô Vương dạy chúng tôi tiếng Trung.']],
 ]);
 TT.addReview('hsk3-12', [
   ['帮助', 'on', ['他 常常 帮助 同事。', 'tā chángcháng bāngzhù tóngshì', 'Anh ấy thường giúp đỡ đồng nghiệp.']],
   ['送', 'mo-rong', ['我 送 你 去 机场。', 'wǒ sòng nǐ qù jīchǎng', 'Tôi đưa bạn ra sân bay.'], { vi: 'tiễn, đưa (ai đến nơi nào)' }],
 ]);
+TT.addReview('hsk3-13', [
+  ['疼', 'on', ['我 头 疼。', 'wǒ tóu téng', 'Tôi đau đầu.']],
+]);
 TT.addReview('hsk3-14', [
   ['长', 'mo-rong', ['她 长 得 很 像 妈妈。', 'tā zhǎng de hěn xiàng māma', 'Cô ấy trông rất giống mẹ.'], { py: 'zhǎng', vi: 'trông (长得…); lớn lên, mọc' }],
+  ['奶奶', 'on', ['奶奶 做 的 菜 最 好吃。', 'nǎinai zuò de cài zuì hǎochī', 'Món bà nội nấu ngon nhất.']],
+  ['爷爷', 'on', ['爷爷 喜欢 喝 茶。', 'yéye xǐhuan hē chá', 'Ông nội thích uống trà.']],
+]);
+TT.addReview('hsk3-15', [
+  ['楼', 'on', ['这个 楼 很 高。', 'zhège lóu hěn gāo', 'Tòa nhà này rất cao.']],
+  ['洗手间', 'on', ['请 问， 洗手间 在 哪儿？', 'qǐng wèn xǐshǒujiān zài nǎr', 'Xin hỏi, nhà vệ sinh ở đâu?']],
 ]);
 TT.addReview('hsk3-16', [
   ['面包', 'van-dung', ['早上 我 吃 面包 和 鸡蛋。', 'zǎoshang wǒ chī miànbāo hé jīdàn', 'Buổi sáng tôi ăn bánh mì và trứng.']],
 ]);
+TT.addReview('hsk3-17', [
+  ['包', 'on', ['你 的 包 里 有 什么？', 'nǐ de bāo li yǒu shénme', 'Trong túi bạn có gì?']],
+  ['花', 'on', ['你 花 了 多少 钱？', 'nǐ huā le duōshao qián', 'Bạn tiêu hết bao nhiêu tiền?']],
+]);
 TT.addReview('hsk3-18', [
   ['铅笔', 'on', ['请 用 铅笔 写。', 'qǐng yòng qiānbǐ xiě', 'Xin viết bằng bút chì.']],
+  ['班', 'on', ['我们 班 有 二十 个 学生。', 'wǒmen bān yǒu èrshí gè xuésheng', 'Lớp chúng tôi có hai mươi học sinh.']],
+]);
+TT.addReview('hsk3-20', [
+  ['鸟', 'on', ['树 上 有 很 多 鸟。', 'shù shang yǒu hěn duō niǎo', 'Trên cây có nhiều chim.']],
+]);
+TT.addReview('hsk3-21', [
+  ['站', 'on', ['地铁 站 在 前面。', 'dìtiě zhàn zài qiánmiàn', 'Ga tàu điện ngầm ở phía trước.']],
+]);
+TT.addReview('hsk3-22', [
+  ['个子', 'on', ['他 个子 很 高， 一 米 八。', 'tā gèzi hěn gāo yì mǐ bā', 'Anh ấy dáng người cao, một mét tám.']],
+]);
+TT.addReview('hsk3-23', [
+  ['经常', 'on', ['我 经常 在 图书馆 学习。', 'wǒ jīngcháng zài túshūguǎn xuéxí', 'Tôi thường xuyên học ở thư viện.']],
+  ['上网', 'on', ['我 每天 上网 看 新闻。', 'wǒ měitiān shàngwǎng kàn xīnwén', 'Ngày nào tôi cũng lên mạng đọc tin.']],
 ]);
 TT.addReview('hsk3-24', [
   ['还', 'mo-rong', ['我 去 图书馆 还 书。', 'wǒ qù túshūguǎn huán shū', 'Tôi đến thư viện trả sách.'], { py: 'huán', vi: 'trả lại (đồ đã mượn)' }],
+  ['一会儿', 'on', ['请 等 一会儿。', 'qǐng děng yíhuìr', 'Xin đợi một lát.']],
+  ['自己', 'on', ['我 自己 做饭。', 'wǒ zìjǐ zuòfàn', 'Tôi tự nấu ăn.']],
 ]);
 TT.addReview('hsk3-25', [
   ['过', 'mo-rong', ['今年 我 在 北京 过 新年。', 'jīnnián wǒ zài Běijīng guò xīnnián', 'Năm nay tôi đón năm mới ở Bắc Kinh.'], { py: 'guò', vi: 'đón, trải qua (ngày lễ, sinh nhật); đi qua' }],
+  ['啊', 'on', ['是 啊！', 'shì a', 'Đúng vậy!']],
+  ['画', 'on', ['她 画 得 很 漂亮。', 'tā huà de hěn piàoliang', 'Cô ấy vẽ rất đẹp.']],
 ]);
 TT.addReview('hsk3-26', [
   ['为什么', 'on', ['你 为什么 学习 汉语？', 'nǐ wèishénme xuéxí Hànyǔ', 'Tại sao bạn học tiếng Trung?']],
+  ['地', 'on', ['她 高兴 地 笑 了。', 'tā gāoxìng de xiào le', 'Cô ấy cười vui vẻ.']],
+  ['起来', 'on', ['听 了 故事， 她 笑 起来 了。', 'tīng le gùshi tā xiào qǐlái le', 'Nghe chuyện xong, cô ấy bật cười.']],
 ]);
 TT.addReview('hsk3-27', [
   ['虽然', 'van-dung', ['虽然 很 累， 但是 很 高兴。', 'suīrán hěn lèi dànshì hěn gāoxìng', 'Tuy rất mệt nhưng rất vui.']],
+]);
+TT.addReview('hsk3-28', [
+  ['记得', 'on', ['你 还 记得 我 吗？', 'nǐ hái jìde wǒ ma', 'Bạn còn nhớ tôi không?']],
+]);
+TT.addReview('hsk3-30', [
+  ['帮忙', 'on', ['谢谢 你 来 帮忙。', 'xièxie nǐ lái bāngmáng', 'Cảm ơn bạn đến giúp.']],
+  ['拿', 'on', ['请 帮 我 拿 一下 包。', 'qǐng bāng wǒ ná yíxià bāo', 'Cầm giúp tôi cái túi một chút.']],
 ]);

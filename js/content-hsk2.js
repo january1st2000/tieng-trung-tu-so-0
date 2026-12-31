@@ -17,6 +17,13 @@ TT.addLevel('hsk2', [
   ['同学', 'tóngxué', 'đồng học', 'bạn cùng lớp'],
   ['可是', 'kěshì', 'khả thị', 'nhưng'],
   ['学', 'xué', 'học', 'học'],
+  ['一包', 'yì bāo', '', 'một gói (包 bāo để đếm gói)'],
+  ['两包', 'liǎng bāo', '', 'hai gói (包 bāo để đếm gói)'],
+  ['楼', 'lóu', 'lâu', 'tầng; tòa nhà'],
+  ['什么的', 'shénmede', '', 'vân vân, các thứ'],
+  ['好多', 'hǎoduō', '', 'rất nhiều'],
+  ['飞', 'fēi', 'phi', 'bay'],
+  ['走', 'zǒu', 'tẩu', 'đi, đi bộ'],
 ], [
   {
     title: 'Đi siêu thị', sign: '超市', goal: 'Hỏi giá theo cân, tính tiền và nhận tiền thối.',
@@ -54,6 +61,11 @@ TT.addLevel('hsk2', [
         body: 'Người nhận đứng ngay sau 给, rồi mới tới đồ vật, giống “cho tôi tiền”.',
         ex: [['给 我 一 个 杯子。', 'Cho tôi một cái cốc.'], ['老师 给 我们 三 本 书。', 'Thầy cô đưa cho chúng tôi ba quyển sách.']],
       },
+      {
+        title: 'Mua theo gói: 一包', pattern: 'Số + 包 + danh từ',
+        body: 'Đồ đựng trong gói, trong túi thì đếm bằng 包 (bāo): 一包茶 là một gói trà. Số lượng đứng trước món đồ, giống tiếng Việt. Hỏi giá thì đặt 多少钱 ở cuối.',
+        ex: [['我 买 了 一包 茶。', 'Tôi mua một gói trà.'], ['两包 牛奶 多少 钱？', 'Hai túi sữa bao nhiêu tiền?']],
+      },
     ],
   },
   {
@@ -79,12 +91,19 @@ TT.addLevel('hsk2', [
       ['A', '工作 忙 吗？', 'Công việc có bận không?'],
       ['B', '上午 很 忙， 下午 不 太 忙。', 'Buổi sáng rất bận, buổi chiều không bận lắm.'],
     ],
-    grammar: [{
-      title: 'Từ … đến …: 从…到…', pattern: '从 + điểm đầu + 到 + điểm cuối',
-      body: 'Dùng cho cả thời gian lẫn nơi chốn. Cả cụm đứng trước động từ.',
-      ex: [['我 从 八 点 到 五 点 上班。', 'Tôi làm từ tám giờ đến năm giờ.'], ['从 我 家 到 公司', 'từ nhà tôi đến công ty']],
-      note: '“Hai giờ” là 两点, không nói 二点. 不太 + tính từ nghĩa là “không … lắm”.',
-    }],
+    grammar: [
+      {
+        title: 'Từ … đến …: 从…到…', pattern: '从 + điểm đầu + 到 + điểm cuối',
+        body: 'Dùng cho cả thời gian lẫn nơi chốn. Cả cụm đứng trước động từ.',
+        ex: [['我 从 八 点 到 五 点 上班。', 'Tôi làm từ tám giờ đến năm giờ.'], ['从 我 家 到 公司', 'từ nhà tôi đến công ty']],
+        note: '“Hai giờ” là 两点, không nói 二点. 不太 + tính từ nghĩa là “không … lắm”.',
+      },
+      {
+        title: 'Tầng mấy, lớp mấy: số đứng thẳng trước 楼', pattern: 'Số + 楼 (tầng thứ mấy)',
+        body: '三楼 là “tầng ba”. Số đứng thẳng trước 楼 để chỉ thứ tự, không cần 第. Còn 三个房间 có 个 là đếm: “ba căn phòng”. Lớp học cũng nói như vậy: 二班 là “lớp hai”. Ở Trung Quốc, tầng sát mặt đất là 一楼 (yī lóu).',
+        ex: [['我 的 公司 在 三 楼。', 'Công ty tôi ở tầng ba.'], ['他 住 五 楼， 我 住 六 楼。', 'Anh ấy ở tầng năm, tôi ở tầng sáu.']],
+      },
+    ],
   },
   {
     title: 'Danh thiếp', sign: '名片', goal: 'Hỏi họ một cách lịch sự, giới thiệu mình và người khác.',
@@ -119,6 +138,11 @@ TT.addLevel('hsk2', [
         title: 'Làm nhẹ câu nói: 一下', pattern: 'Động từ + 一下',
         body: 'Thêm 一下 sau động từ để câu nghe nhẹ nhàng, giống “một chút” trong tiếng Việt.',
         ex: [['请 休息 一下。', 'Mời nghỉ một chút.'], ['我 找 一下。', 'Để tôi tìm một chút.']],
+      },
+      {
+        title: 'Vài: 几 trong câu kể', pattern: '几 + lượng từ + danh từ',
+        body: 'Trong câu hỏi, 几 là “mấy”. Trong câu kể, vẫn chữ đó mang nghĩa “vài”, chỉ một số nhỏ dưới mười. Nhìn cuối câu để phân biệt: có dấu hỏi là hỏi số lượng, không có là “vài”.',
+        ex: [['我 有 几 本 书。', 'Tôi có vài quyển sách.'], ['她 认识 几 个 医生。', 'Cô ấy quen vài bác sĩ.'], ['我们 等 了 几 分钟。', 'Chúng tôi đợi vài phút.']],
       },
     ],
   },
@@ -194,6 +218,16 @@ TT.addLevel('hsk2', [
         body: 'Khi ai cũng hiểu đang nói về thứ gì, bỏ luôn danh từ: 辣的 là “món cay”.',
         ex: [['我 要 辣 的。', 'Tôi lấy món cay.'], ['这 杯 水 是 你 的。', 'Cốc nước này là của bạn.']],
       },
+      {
+        title: 'Vân vân: … 什么的', pattern: 'A 、 B + 什么的',
+        body: 'Kể một hai món rồi kết bằng 什么的, giống “… này nọ”, “… các thứ” trong tiếng Việt. 什么的 đứng sau món cuối cùng. Giữa các món là dấu 、, dấu tiếng Trung dùng riêng khi liệt kê.',
+        ex: [['我 买 了 苹果、 鸡蛋 什么的。', 'Tôi mua táo, trứng gà các thứ.'], ['他 喜欢 吃 鱼、 羊肉 什么的。', 'Anh ấy thích ăn cá, thịt cừu này nọ.']],
+      },
+      {
+        title: 'Tặng ai, bán cho ai: động từ + 给', pattern: 'Động từ + 给 + người nhận + đồ vật',
+        body: '给 đi liền sau động từ chỉ việc trao đồ: 送给 là tặng cho, 卖给 là bán cho. Người nhận đứng ngay sau 给, đồ vật đứng sau cùng.',
+        ex: [['我 送 给 妈妈 一 本 书。', 'Tôi tặng mẹ một quyển sách.'], ['他 卖 给 我 一 个 手机。', 'Anh ấy bán cho tôi một cái điện thoại.']],
+      },
     ],
   },
   {
@@ -231,6 +265,16 @@ TT.addLevel('hsk2', [
         body: 'Mốc giờ đứng trước động từ, nhưng khoảng thời gian kéo dài thì đứng sau động từ.',
         ex: [['我 坐 公共汽车 要 四十 分钟。', 'Tôi đi xe buýt mất bốn mươi phút.'], ['他 每天 走路 三十 分钟。', 'Mỗi ngày anh ấy đi bộ ba mươi phút.']],
         note: 'Đi tàu, xe, máy bay dùng 坐 (ngồi). Đi xe đạp, xe máy dùng 骑.',
+      },
+      {
+        title: 'Hỏi lý do: 为什么', pattern: 'Người + 为什么 + động từ …？   /   为什么 + người + động từ …？',
+        body: '为什么 nghĩa là “tại sao”, đứng trước động từ. Đặt trước hay sau người đều được. Người trả lời nêu lý do, chữ 因为 (vì) bạn sẽ học ở bài sau.',
+        ex: [['你 为什么 每天 走路 上班？', 'Sao ngày nào bạn cũng đi bộ đi làm?'], ['为什么 他 没 来？', 'Tại sao anh ấy không đến?']],
+      },
+      {
+        title: 'Đi lối này: 从 chỉ chỗ đi qua', pattern: '从 + chỗ đi qua + 走 / 去 / 来',
+        body: 'Ở bài 2, 从 là “từ”, chỉ nơi bắt đầu. 从 còn chỉ lối đi, chỗ đi ngang qua: 从这边走 là “đi lối này”. Cụm 从 + chỗ đi qua đứng trước động từ.',
+        ex: [['我们 从 这边 去 学校。', 'Chúng ta đi lối này đến trường.'], ['从 银行 前面 走， 五 分钟 就 到。', 'Đi qua trước ngân hàng, năm phút là đến.']],
       },
     ],
   },
@@ -271,6 +315,16 @@ TT.addLevel('hsk2', [
         body: '会 ngoài nghĩa “biết làm” còn nghĩa là “sẽ”. Thêm 可能 khi bạn không chắc.',
         ex: [['明天 会 下雨。', 'Ngày mai sẽ mưa.'], ['他 可能 不 会 来。', 'Có lẽ anh ấy sẽ không đến.']],
       },
+      {
+        title: 'Vì … nên …: 因为 …， 所以 …', pattern: '因为 + lý do ， 所以 + kết quả',
+        body: '因为 mở vế nêu lý do, 所以 mở vế nêu kết quả. Hai chữ thường đi thành cặp, lý do nói trước. Khi nói chuyện có thể bỏ bớt một trong hai chữ.',
+        ex: [['因为 下雨， 所以 我 没 去。', 'Vì trời mưa nên tôi không đi.'], ['因为 天气 太 热， 所以 我们 在 家 休息。', 'Vì trời nóng quá nên chúng tôi nghỉ ở nhà.']],
+      },
+      {
+        title: 'Vì công việc: 因为 + danh từ', pattern: '因为 + danh từ ， kết quả',
+        body: 'Lý do không cần là cả câu. Chỉ một danh từ cũng đứng sau 因为 được: 因为工作 là “vì công việc”. Vế sau thường không cần 所以.',
+        ex: [['因为 工作， 他 没 来。', 'Vì công việc, anh ấy không đến.'], ['因为 天气， 飞机 没 飞。', 'Vì thời tiết, máy bay không bay.']],
+      },
     ],
   },
   {
@@ -298,12 +352,19 @@ TT.addLevel('hsk2', [
       ['B', '鞋 呢？', 'Còn giày?'],
       ['A', '我 穿 黑 的。', 'Tôi đi đôi màu đen.'],
     ],
-    grammar: [{
-      title: 'Màu đứng trước đồ vật', pattern: 'Màu + danh từ   /   Màu + 的',
-      body: 'Tiếng Việt nói “váy đỏ”, tiếng Trung nói “đỏ váy”. Nếu đã rõ là thứ gì, chỉ cần màu và 的.',
-      ex: [['那 条 红 裙子 很 漂亮。', 'Cái váy đỏ kia rất đẹp.'], ['我 喜欢 红 的。', 'Tôi thích cái màu đỏ.']],
-      note: 'Áo đếm bằng 件, quần và váy đếm bằng 条.',
-    }],
+    grammar: [
+      {
+        title: 'Màu đứng trước đồ vật', pattern: 'Màu + danh từ   /   Màu + 的',
+        body: 'Tiếng Việt nói “váy đỏ”, tiếng Trung nói “đỏ váy”. Nếu đã rõ là thứ gì, chỉ cần màu và 的.',
+        ex: [['那 条 红 裙子 很 漂亮。', 'Cái váy đỏ kia rất đẹp.'], ['我 喜欢 红 的。', 'Tôi thích cái màu đỏ.']],
+        note: 'Áo đếm bằng 件, quần và váy đếm bằng 条.',
+      },
+      {
+        title: 'Cái này màu đỏ: 是 + tính từ + 的', pattern: 'A + 是 + tính từ + 的',
+        body: 'Muốn nói món đồ thuộc loại nào, màu gì, mới hay cũ, đặt chữ đó giữa 是 và 的. Câu này để phân biệt món này với món khác. Còn 这件衣服很新 với 很 là nhận xét cái áo mới tới mức nào.',
+        ex: [['这 件 衣服 是 红 的。', 'Cái áo này màu đỏ.'], ['我 的 鞋 是 新 的。', 'Giày của tôi là giày mới.']],
+      },
+    ],
   },
   {
     title: 'Sở thích cuối tuần', sign: '运动', goal: 'Kể sở thích, hỏi chọn cái nào và rủ nhau đi chơi.',
@@ -415,6 +476,21 @@ TT.addLevel('hsk2', [
         ex: [['两 万 块', '20.000 tệ'], ['十 万 人', '100.000 người']],
         note: 'Trước 千 và 万, “hai” là 两: 两千, 两万.',
       },
+      {
+        title: 'Rất nhiều và hơn: 好多, 多', pattern: '好多 + danh từ   /   số tròn + 多 + lượng từ + danh từ',
+        body: '好多 là “rất nhiều”, đứng trước danh từ. 多 đứng ngay sau số tròn chục, tròn trăm, tròn vạn thì nghĩa là “hơn”: 三十多个人 là hơn ba mươi người. Lượng từ vẫn đứng sau 多.',
+        ex: [['商店 里 有 好多 人。', 'Trong cửa hàng có rất nhiều người.'], ['这里 有 三十 多 个 人。', 'Ở đây có hơn ba mươi người.'], ['这个 学校 有 一 万 多 个 学生。', 'Trường này có hơn một vạn học sinh.']],
+      },
+      {
+        title: 'Hơn hai tiếng: 多 đứng sau lượng từ', pattern: 'Số nhỏ + lượng từ + 多 + danh từ',
+        body: 'Với số từ một đến mười đi cùng thứ chia nhỏ được như tiếng, năm, cân, 多 đứng sau lượng từ: 两个多小时 là hơn hai tiếng nhưng chưa tới ba. Còn 二十多个小时 là hơn hai mươi tiếng, 多 đứng trước 个.',
+        ex: [['我 学 了 两 个 多 小时。', 'Tôi học hơn hai tiếng.'], ['他 在 北京 住 了 三 年 多。', 'Anh ấy sống ở Bắc Kinh hơn ba năm.']],
+      },
+      {
+        title: 'Chọn chữ đếm: 条, 位, 间, 名', pattern: 'Số + 条 / 位 / 间 / 名 + danh từ',
+        body: '条 đếm đồ dài: 裤子, 裙子, 鱼, 路. 位 đếm người, nghe lịch sự: 老师, 经理. 名 đếm người theo nghề hoặc theo danh sách: 职员, 学生. 间 đếm phòng.',
+        ex: [['那 位 老师 买 了 一 条 裤子。', 'Thầy giáo kia mua một cái quần.'], ['我们 要 两 间 房间。', 'Chúng tôi lấy hai phòng.'], ['这个 医院 有 一 百 多 名 医生。', 'Bệnh viện này có hơn một trăm bác sĩ.']],
+      },
     ],
   },
   {
@@ -453,6 +529,11 @@ TT.addLevel('hsk2', [
         title: 'Cùng với ai: 跟…一起', pattern: 'A + 跟 + B + 一起 + động từ',
         body: 'Người đi cùng luôn đứng trước động từ, không để cuối câu như tiếng Việt.',
         ex: [['我 跟 同学 一起 学习。', 'Tôi học cùng bạn học.'], ['你 跟 我 一起 去 吧！', 'Bạn đi cùng tôi nhé!']],
+      },
+      {
+        title: 'Và: 跟 nối hai danh từ', pattern: 'A + 跟 + B',
+        body: '跟 đứng giữa hai danh từ cũng nghĩa là “và”, giống 和, nghe đời thường hơn. 跟 nối hai danh từ, không nối hai câu.',
+        ex: [['我 喜欢 茶 跟 牛奶。', 'Tôi thích trà và sữa.'], ['爸爸 跟 妈妈 都 很 忙。', 'Bố và mẹ đều bận.']],
       },
     ],
   },

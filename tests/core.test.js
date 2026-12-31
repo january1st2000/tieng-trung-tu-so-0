@@ -146,8 +146,8 @@ test('xếp câu: chấp nhận đổi chỗ chủ ngữ và thời gian, không
   assert.ok(!TT.checkOrder(['我', '学校', '去'], '我 去 学校。'));
 });
 
-/* Bài xếp câu của HSK 1 bổ sung. Đáp án ở tests/fixtures/viet-hsk1.json viết tay, không lấy từ bộ chấm. */
-const ORD = require('./fixtures/viet-hsk1.json'), joined = ts => ts.join('');
+/* Bài xếp câu của các bài bổ sung. Đáp án HSK 1 (viet-hsk1.json) viết tay, không lấy từ bộ chấm. Đáp án HSK 2 (viet-hsk2.json) là danh sách in từ bộ chấm, đọc và sửa từng dòng rồi mới khóa lại; các câu sai viết tay. */
+const ORD = require('./fixtures/viet-hsk1.json'), ORD2 = require('./fixtures/viet-hsk2.json'), joined = ts => ts.join('');
 const arrange = l => { const all = [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].map(x => x[0]), seen = new Set();
   return all.filter(zh => { const n = zh.split(' ').length, k = TT.bare(zh); return n >= 3 && n <= 9 && !/[，。！？：、] /.test(zh) && !seen.has(k) && seen.add(k); }); };
 const each = function* (a, k = a.length) { if (k < 2) { yield a; return; } for (let i = 0; i < k; i++) { yield* each(a, k - 1); const j = k % 2 ? 0 : i; [a[j], a[k - 1]] = [a[k - 1], a[j]]; } };
@@ -156,15 +156,15 @@ test('xếp câu: năm câu đúng mà Codex báo bị chấm sai ở bài 22', 
     assert.ok(arrange(TT.LESSONS.find(l => l.id === 'bai-22')).some(x => TT.bare(x) === TT.bare(zh)), 'câu phải có thật trong bài: ' + zh); assert.ok(TT.checkOrder(t.split(' '), zh), t);
   }
 });
-test('xếp câu, bài 13 đến 22: thử mọi cách xếp, chỉ nhận đúng những trật tự ghi tay', () => {
-  for (const l of TT.LESSONS.filter(l => /^bai-(1[3-9]|2[0-2])$/.test(l.id))) {
-    const want = new Map(ORD.câu[l.id].map(x => [x[0], x])), pool = arrange(l); assert.deepEqual([...want.keys()].filter(k => !pool.some(zh => joined(zh.split(' ').map(TT.bare)) === k)), [], l.id + ': câu trong bảng phải có trong bài');
+for (const [name, ORDS, ids] of [['bài 13 đến 22', ORD, /^bai-(1[3-9]|2[0-2])$/], ['HSK 2 bài 18 đến 24', ORD2, /^hsk2-(1[89]|2[0-4])$/]]) test(`xếp câu, ${name}: thử mọi cách xếp, chỉ nhận đúng những trật tự đã soát`, () => {
+  for (const l of TT.LESSONS.filter(l => ids.test(l.id))) {
+    const want = new Map(ORDS.câu[l.id].map(x => [x[0], x])), pool = arrange(l); assert.deepEqual([...want.keys()].filter(k => !pool.some(zh => joined(zh.split(' ').map(TT.bare)) === k)), [], l.id + ': câu trong bảng phải có trong bài');
     for (const zh of pool) {
       const ts = zh.split(' ').map(TT.bare), key = joined(ts), ok = new Set(want.get(key) || [key]), got = new Set(); assert.deepEqual([...TT.orders(zh)].map(x => x.replace(/ /g, '')).sort(), [...ok].sort(), key);
       if (ts.length <= 7) { for (const p of each([...ts])) if (TT.checkOrder(p, zh)) got.add(joined(p)); assert.deepEqual([...got].sort(), [...ok].sort(), key); }
     }
   }
-  for (const [zh, ...bad] of ORD.sai) {
+  for (const [zh, ...bad] of ORDS.sai) {
     const s = TT.LESSONS.flatMap(arrange).find(x => joined(x.split(' ').map(TT.bare)) === zh); assert.ok(s, 'không có câu ' + zh); const all = new Set([...TT.orders(s)].map(x => x.replace(/ /g, '')));
     for (const t of bad) { assert.deepEqual([...t].sort(), [...zh].sort(), t + ' phải cùng chữ với câu mẫu'); assert.ok(!all.has(t), 'nhận nhầm ' + t); }
   }

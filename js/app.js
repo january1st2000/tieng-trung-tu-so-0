@@ -96,8 +96,8 @@
     }).join('')}</div><h3>${now === 'lam-quen' ? 'Làm quen' : `Giao tiếp ${levelOf(now).name}`}</h3><p>${levelOf(now).note}</p>${street(PATH.filter(l => l.level === now))}${now === 'lam-quen' ? '' : `<div class="row exam"><p>Học xong cả phố thì thử sức: 30 câu nghe, đọc và từ vựng.${examNote(now)}</p><a class="btn quiet" href="#thi-${now}">Kiểm tra cuối ${levelOf(now).name}</a><a class="btn" href="#thi-thu/${now}">Thi thử ${levelOf(now).name}</a></div>`}`;
   };
 
-  // HSK 1 đã theo HSK 3.0, HSK 2 và 3 đang chuyển dần. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
-  const newHsk = () => { const vn = n => n.toLocaleString('vi-VN'), ls = TT.LEVELS.filter(v => TT.HSK3?.[v.id]); return !ls.length ? '' : `<div id="hsk-moi"><p>Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). HSK 1 ở đây đã bổ sung theo bản mới. HSK 2, HSK 3 và đề thi thử còn xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. Số từ của bản mới mà bạn gặp khi học hết từng cấp:</p><dl class="board">${ls.map(v => { const [n, all] = TT.HSK3[v.id]; return `<div><dt>Hết ${v.name}</dt><dd>${vn(n)} trên ${vn(all)} từ (${Math.floor(100 * n / all)}%)</dd></div>`; }).join('')}</dl><p>Tỷ lệ này chỉ tính từ vựng, chưa phải toàn bộ năng lực mà HSK 3.0 yêu cầu.</p></div>`; };
+  // HSK 1 và 2 đã theo HSK 3.0, HSK 3 đang chuyển dần. Số liệu do tools/build-hsk3.js tính từ nội dung thật.
+  const newHsk = () => { const vn = n => n.toLocaleString('vi-VN'), ls = TT.LEVELS.filter(v => TT.HSK3?.[v.id]); return !ls.length ? '' : `<div id="hsk-moi"><p>Kỳ thi HSK đã đổi sang bản mới (HSK 3.0). HSK 1 và HSK 2 ở đây đã bổ sung theo bản mới. HSK 3 và đề thi thử còn xếp theo bản cũ (HSK 2.0), đang được bổ sung dần. Số từ của bản mới mà bạn gặp khi học hết từng cấp:</p><dl class="board">${ls.map(v => { const [n, all] = TT.HSK3[v.id]; return `<div><dt>Hết ${v.name}</dt><dd>${vn(n)} trên ${vn(all)} từ (${Math.floor(100 * n / all)}%)</dd></div>`; }).join('')}</dl><p>Tỷ lệ này chỉ tính từ vựng, chưa phải toàn bộ năng lực mà HSK 3.0 yêu cầu.</p></div>`; };
   const examNote = v => { const t = store.state.tests['thi-' + v]; return !t ? '' : ` ${t.passed ? 'Bạn đã đạt' : 'Lần gần nhất'}: đúng ${t.right} trên ${t.total} câu${t.skip ? `, bỏ qua ${t.skip} câu nghe` : ''}.`; };
   const skillLesson = () => TT.practice(store.state);
   const lessonName = l => `${levelOf(l.level).name}, ${l.no ? `bài ${l.no}: ` : ''}${l.title}`;
@@ -335,7 +335,7 @@
   /* ---------- Nghĩa của từ trong câu ---------- */
   const openTip = btn => {
     // Chữ có hai âm (还 hái, huán) thì theo đúng âm đang ghi trên đầu chữ.
-    const said = $('rt', btn)?.textContent, alt = TT.ALT[btn.dataset.w]?.find(x => x.py === said), w = { ...TT.GLOSS[btn.dataset.w], ...alt }, r = btn.getBoundingClientRect(), what = alt ? { syl: TT.sylOf(alt.py) } : { word: w.zh }; meet(w.zh);
+    const said = $('rt', btn)?.textContent, alt = TT.ALT[btn.dataset.w]?.find(x => x.py === said), g = TT.GLOSS[btn.dataset.w], wide = TT.WIDER?.[btn.dataset.w], w = { ...g, ...(wide && { vi: `${g.vi}; ${wide}` }), ...alt }, r = btn.getBoundingClientRect(), what = alt ? { syl: TT.sylOf(alt.py) } : { word: w.zh }; meet(w.zh);
     tip.innerHTML = `<div class="head"><b lang="zh-Hans">${w.zh}</b><span lang="zh-Latn">${TT.showPy(w.py)}</span>${listen(what, 'Nghe ' + w.zh)}</div><p>${w.vi}</p>${hv(w)}`;
     tip.hidden = false;
     const W = tip.offsetWidth, below = r.bottom + tip.offsetHeight + 16 < innerHeight;
