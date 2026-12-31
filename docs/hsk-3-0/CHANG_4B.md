@@ -52,7 +52,21 @@ Chín bài có 60 câu thoại, 54 câu nghe, 36 câu đọc, 36 câu hỏi, 36 
 
 ## Kiểm thử đã chạy
 
-**Chưa chốt.** Kiểm thử tự động của dự án đạt 250/250. Kiểm thử trên trình duyệt và bộ QA của Codex đang chạy, kết quả sẽ ghi ở commit sau. Chưa có kết quả thì chưa coi là đạt.
+Máy thử Linux, 31/12/2026. Kiểm thử trình duyệt chạy ở `36de69b`. Sau đó chỉ sửa một câu giảng ở bài 39 (`587509e`), chạy lại `npm test` và phần 6 của kiểm thử Chromium.
+
+| Việc | Kết quả |
+| --- | --- |
+| `npm test` | 250/250, chạy ở `587509e` |
+| `tests/e2e.js`, Chromium, trang thường | 97 ca đạt. Phần 6 lần đầu trượt một ca vì phép thử chờ “1000”, trang viết “1.000”. Đã sửa phép thử, chạy lại cả phần 6 đạt ở `587509e` |
+| `tests/e2e.js`, Chromium, bản đóng gói | 97 ca đạt |
+| `tests/regress-browser.js` | Chromium 30/30, Firefox 30/30, WebKit trên Linux 30/30 |
+| `tests/e2e-speech.js` | 15 ca đạt |
+| `tests/listen-buttons.js` | Bấm 11.379 nút, nghe hết 5.390 lượt file, 0 nút hỏng, 0 lỗi trang |
+| Bộ QA của Codex `98fa667`, mốc chặng 3 | B • 5 ca, đạt 5, lỗi 0, bỏ qua 0. QUOTA • 18 ca, đạt 18, lỗi 0, bỏ qua 0. UNIT • 277 ca, đạt 276, lỗi 1, bỏ qua 0. |
+
+Một lỗi ở nhóm UNIT: bộ QA còn mốc viết của chặng 3, trong khi 4B có 81 chữ có thẻ riêng và 19 chữ chưa có. Đây là mốc cần Codex cập nhật, **chưa tính là đạt** tới khi bộ QA có mốc 4B.
+
+Chưa thử trên Android, iPhone và Safari thật.
 
 ## Nội dung và âm thanh: ai đã soát
 
