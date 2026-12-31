@@ -1,0 +1,62 @@
+[
+  {
+    "ghi": "A xóa sạch dữ liệu trên máy chủ",
+    "tai_khoan": "A",
+    "ham": "sync_wipe",
+    "gui": {
+      "schema": 1,
+      "epoch": 1,
+      "confirm": "XOA HET"
+    },
+    "nhan": {
+      "ok": true,
+      "epoch": 2,
+      "schema": 1
+    }
+  },
+  {
+    "ghi": "Máy còn đợt cũ gửi lên: từ chối",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000109",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "done",
+          "id": "bai-18",
+          "baseRev": 0,
+          "data": {
+            "day": "2026-12-31"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": false,
+      "epoch": 2,
+      "error": "epoch_changed"
+    }
+  },
+  {
+    "ghi": "Tải lại từ đầu với epoch null",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": null,
+      "cursor": 0
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 2,
+      "items": [],
+      "cursor": 0,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]
