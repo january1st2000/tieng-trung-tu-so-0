@@ -270,6 +270,13 @@
       if (k === 'hist') return Object.fromEntries(v.map(h => [h.id,h]));
       return v;
     };
+    // WebKit tính dung lượng theo byte: một chữ Hán là cả chuỗi tính gấp đôi. Bản gọn viết chữ ngoài Latin-1 thành \uXXXX, rồi qua atob để chuỗi thật sự là một byte mỗi ký tự. JSON.parse đọc ra như nhau.
+    const slim = s => { try { return atob(btoa(s.replace(/[^\x00-\xff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')))); } catch { return s; } };
+    const jot = (k, text) => {
+      let kept = text;
+      try { storage.setItem(k, text); } catch (e) { kept = slim(text); if (kept === text) throw e; storage.setItem(k, kept); }
+      if (storage.getItem(k) !== kept) throw Error('Chưa ghi nhật ký tab');
+    };
     const delta = st => {
       const old = unpack(logical), ops = [];
       for (const k of Object.keys(st)) {
@@ -490,12 +497,12 @@
       let texts = write(store.state), less = false, held = null; const gone = [];
       try { held = BOXES.map(k => storage.getItem(k)); } catch { /* bị chặn */ }
       const take = k => { const v = storage.getItem(k); if (v !== null) { storage.removeItem(k); gone.push([k, v]); } };
-      // Hết dung lượng thì bỏ bớt phiên không còn dở dang, rồi tới bản cất của phiên bản đầu, rồi tới lịch sử cũ. Phiên đang làm dở và bản hoàn tác (BACK) không bao giờ bị bỏ: thiếu chỗ thì phần mới nằm trong RAM và trang báo.
+      // Hết dung lượng thì bỏ nhật ký cũ đã thừa, rồi tới phiên không còn dở dang, rồi tới bản cất của phiên bản đầu, rồi tới lịch sử cũ. Phiên đang làm dở và bản hoàn tác (BACK) không bao giờ bị bỏ: thiếu chỗ thì phần mới nằm trong RAM và trang báo.
       // Bỏ hết mà vẫn không ghi được thì trả lại nguyên các ngăn và những gì đã bỏ. RAM giữ bản mới nhất, lịch sử trong RAM cũng không bị cắt.
       const written = new Map();
       let conflict = false;
       let change = delta(store.state);
-      const known = receipts();
+      let known = receipts(), spare = !repair;
       const last = parseInt(known.at(-1)?.slice(PREFIX.length) || '',36) || 0;
       const key = PREFIX + Math.max(Date.now(),last+1).toString(36) + '-' + Math.random().toString(36).slice(2);
       if (!held || (was.length && held.some((v,i) => v !== was[i])) || known.join('|') !== observed) {
@@ -516,8 +523,7 @@
           was[i] = texts[i];
         });
         if (change) {
-          storage.setItem(key, change);
-          if (storage.getItem(key) !== change) throw Error('Chưa ghi nhật ký tab');
+          jot(key, change);
         }
         repair = false;
         if (known.length > 64 && known.join('|') === observed) {
@@ -530,6 +536,10 @@
         logical = base = texts; if (less) trim(store.state, LESS);
         store.persistent = true; store.full = step > 0; /* đã phải bỏ bản cất cũ hoặc cắt lịch sử thì báo sắp hết chỗ */ if (runs.late().length) runs.flush(); else runs.tell?.(); undoStamp = stamp(); return true;
       } catch {
+        if (!conflict && spare) { // mọi nhật ký đã nằm trong ngăn chính thì các bản cũ hơn một phút là thừa: bỏ trước, rồi mới tới phiên và lịch sử
+          spare = false; const old = known.filter(k => Date.now() - parseInt(k.slice(PREFIX.length), 36) > 60000);
+          if (old.length) try { old.forEach(take); known = known.filter(k => !old.includes(k)); continue; } catch { /* bị chặn */ }
+        }
         if (!conflict && runs.dropOldest([], gone)) continue;
         if (conflict || ++step > 2) {
           // Chỉ hoàn trả phần mình vừa ghi, không xóa ngăn tab khác vừa cập nhật.

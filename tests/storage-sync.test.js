@@ -152,3 +152,31 @@ test('Tab kia hoàn nguyên, đặt lại bản cũ của phiên và trả cả 
 test('Phiên người học đã bỏ thì bản giữ không làm nó hiện lại', async () => {
   const W = locked(), d = storage(), s = W.createStore(d), run = W.mock.start('hsk2', Date.now(), 554).run; run.i = 5; assert.ok(s.runs.save(run)); delete d.m[HSK2]; await later(900); assert.equal(d.m[HSK2], undefined);
 });
+
+/* ---------- Bộ nhớ gần đầy ---------- */
+// WebKit đếm theo byte: chuỗi có một chữ ngoài Latin-1 thì mọi ký tự tính hai byte. Chromium và Firefox đếm theo ký tự.
+const bytes = s => s.length * (/[^\x00-\xff]/.test(s) ? 2 : 1), chars = s => s.length;
+const tight = (d, unit, room) => { const size = m => Object.entries(m).reduce((n, [k, v]) => n + unit(k) + unit(v), 0), max = size(d.m) + room, set = d.setItem; d.setItem = (k, v) => { if (size({ ...d.m, [k]: String(v) }) > max) throw Error('quota'); set(k, v); }; return () => { d.setItem = set; }; };
+const JOT = 'tieng-trung-v1-cong/', jots = d => Object.keys(d.m).filter(k => k.startsWith(JOT)), reply = (W, s, id, n = 0) => s.update(st => W.answer(st, { id, sid: 'a', q: { kind: 'meaning', word: W.LESSONS[0].words[n], options: [{ label: 'bạn', ok: true }] }, ok: true, p: 1, lesson: 'bai-2', type: 'kiem-tra', srs: 'co', day, now: Date.now() }));
+test('Còn 2.000 byte kiểu WebKit thì vẫn lưu được một câu; thiếu chỗ thì không đổi chữ nào; nhật ký gọn vẫn đọc đúng', () => {
+  for (const unit of [bytes, chars]) { let least = null; for (let room = 0; room <= 2600; room += 100) {
+    const d = storage(), a = T.createStore(d); a.update(s => { s.done['bai-2'] = day; s.notes.你 = 'ghi chú'; }); for (const k of jots(d)) delete d.m[k]; const s = T.createStore(d), before = copy(d.m), free = tight(d, unit, room), ok = reply(T, s, 'x:0'); free();
+    if (!ok) { assert.deepEqual(d.m, before, 'còn ' + room); assert.equal(s.state.log.length, 1); assert.ok(s.full); assert.equal(least, null, 'nhiều chỗ hơn mà lại không lưu được'); continue; }
+    least ??= room; const n = T.createStore(d).state; assert.equal(n.log.length, 1); assert.equal(Object.keys(n.cards).length, 1);
+    // Một tab cũ ghi đè ngăn chính: nhật ký, kể cả dạng gọn, phải đủ để lấy lại.
+    for (const k of Object.keys(before)) d.m[k] = before[k]; const back = T.createStore(d).state; assert.deepEqual(copy([back.cards, back.words, back.log, back.notes]), copy([n.cards, n.words, n.log, n.notes]), 'còn ' + room);
+  } assert.ok(least !== null && least <= 2000, `${unit === bytes ? 'WebKit' : 'Chromium'} cần ${least}`); }
+});
+const aged = d => { jots(d).forEach((k, i) => { d.m[JOT + (Date.now() - 200000 + i).toString(36) + '-cu' + i] = d.m[k]; delete d.m[k]; }); };
+test('Hết chỗ thì bỏ nhật ký cũ đã thừa trước, không cắt lịch sử học, không bỏ phiên', () => {
+  const d = storage(), a = T.createStore(d); for (let i = 0; i < 400; i++) reply(T, a, 'e' + i, i % 9); aged(d); assert.ok(jots(d).length > 30); const run = { key: 'bai-1', id: 'r', cv: 'x', list: [1], ans: [{ ok: true, p: 1 }], todo: [0], i: 1, re: {}, closed: true }; d.m['tieng-trung-phien/bai-1'] = JSON.stringify(run);
+  const s = T.createStore(d), free = tight(d, bytes, 100); assert.ok(reply(T, s, 'moi')); free(); assert.equal(T.createStore(d).state.log.length, 401); assert.ok(d.m['tieng-trung-phien/bai-1']); assert.equal(s.full, false); assert.equal(jots(d).length, 1);
+});
+test('Hết chỗ: nhật ký cũ còn phần chưa vào ngăn chính, hoặc vừa ghi trong một phút, thì không bỏ', () => {
+  const d = storage(), a = T.createStore(d); a.update(s => { s.done['bai-1'] = day; }); const old = copy(d.m); a.update(s => { s.notes.好 = 'chỉ còn trong nhật ký'; }); for (const k of Object.keys(d.m)) if (!k.startsWith(JOT)) { if (k in old) d.m[k] = old[k]; else delete d.m[k]; } aged(d); assert.ok(!Object.entries(d.m).some(([k, v]) => !k.startsWith(JOT) && v.includes('chỉ còn')));
+  const s = T.createStore(d), del = d.removeItem; let free = tight(d, chars, 0), cut = 0; d.removeItem = k => { if (k.startsWith(JOT)) cut++; del(k); }; /* đóng trang ngay sau khi xóa là mất */ const n = jots(d).length, ok = reply(T, s, 'x'); free(); d.removeItem = del; assert.equal(ok, false); assert.equal(cut, 0, 'không được xóa dù chỉ tạm thời'); assert.equal(jots(d).length, n); assert.equal(T.createStore(d).state.notes.好, 'chỉ còn trong nhật ký');
+  const e = storage(), b = T.createStore(e); for (let i = 0; i < 5; i++) reply(T, b, 'n' + i); const c = T.createStore(e), was = copy(e.m); rm = e.removeItem; free = tight(e, chars, 50); cut = 0; e.removeItem = k => { if (k.startsWith(JOT)) cut++; rm(k); }; assert.equal(reply(T, c, 'x'), false); free(); assert.equal(cut, 0, 'nhật ký mới trong một phút: tab chậm còn cần'); assert.deepEqual(e.m, was);
+});
+test('Bỏ hết nhật ký cũ mà vẫn không đủ chỗ thì trả lại nguyên từng chữ', () => {
+  const d = storage(), a = T.createStore(d); reply(T, a, 'e'); aged(d); const s = T.createStore(d), was = copy(d.m), free = tight(d, chars, 0); assert.equal(s.update(st => { st.notes.你 = 'dài '.repeat(220); st.notes.好 = 'dài '.repeat(220); st.notes.大 = 'dài '.repeat(220); }), false); free(); assert.deepEqual(d.m, was);
+});

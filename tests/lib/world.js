@@ -4,7 +4,7 @@ const vm = require('node:vm'), fs = require('node:fs'), path = require('node:pat
 const ROOT = path.join(__dirname, '..', '..');
 const storage = (m = {}) => ({ m, get length() { return Object.keys(m).length; }, key: i => Object.keys(m)[i], getItem: k => m[k] ?? null, setItem(k, v) { m[k] = String(v); }, removeItem(k) { delete m[k]; } });
 const world = (change, dir = ROOT) => {
-  const c = vm.createContext({ console, structuredClone, URL, setTimeout, clearTimeout }), has = f => fs.existsSync(path.join(dir, 'js', f + '.js'));
+  const c = vm.createContext({ console, structuredClone, URL, atob, btoa, setTimeout, clearTimeout }), has = f => fs.existsSync(path.join(dir, 'js', f + '.js'));
   const load = f => vm.runInContext(fs.readFileSync(path.join(dir, 'js', f + '.js'), 'utf8'), c, { filename: f + '.js' });
   [...require(path.join(dir, 'tools/content-files.js')), 'word-info'].forEach(load);
   if (change) change(vm.runInContext('globalThis.TT', c));
