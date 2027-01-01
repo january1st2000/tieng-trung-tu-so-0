@@ -1,0 +1,199 @@
+[
+  {
+    "ghi": "Máy tính tạo ghi chú và yêu thích",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000103",
+      "deviceId": "may-tinh-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "note",
+          "id": "水",
+          "baseRev": 0,
+          "data": {
+            "text": "nước"
+          }
+        },
+        {
+          "kind": "fav",
+          "id": "水",
+          "baseRev": 0,
+          "data": {}
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000103",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "rev": 5,
+          "kind": "note",
+          "status": "ok"
+        },
+        {
+          "id": "水",
+          "rev": 6,
+          "kind": "fav",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Điện thoại sửa ghi chú từ rev 5",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000104",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "note",
+          "id": "水",
+          "baseRev": 5,
+          "data": {
+            "text": "nước, uống"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000104",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "rev": 7,
+          "kind": "note",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Máy tính cũng sửa từ rev 5: xung đột, kèm bản hiện tại",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000105",
+      "deviceId": "may-tinh-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "note",
+          "id": "水",
+          "baseRev": 5,
+          "data": {
+            "text": "nước lã"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000105",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "kind": "note",
+          "status": "conflict",
+          "current": {
+            "rev": 7,
+            "data": {
+              "text": "nước, uống"
+            },
+            "deleted": false
+          }
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Điện thoại bỏ yêu thích",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000106",
+      "deviceId": "dien-thoai-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "fav",
+          "id": "水",
+          "baseRev": 6,
+          "deleted": true
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000106",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "rev": 8,
+          "kind": "fav",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "Máy có bản cũ gửi lại yêu thích: nhận dấu xóa, không hiện lại",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000107",
+      "deviceId": "may-tinh-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "fav",
+          "id": "水",
+          "baseRev": 6,
+          "data": {}
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000107",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "kind": "fav",
+          "status": "conflict",
+          "current": {
+            "rev": 8,
+            "deleted": true
+          }
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]

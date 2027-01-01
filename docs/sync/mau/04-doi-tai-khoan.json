@@ -1,0 +1,107 @@
+[
+  {
+    "ghi": "B đăng nhập trên cùng máy: không thấy gì của A",
+    "tai_khoan": "B",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": null,
+      "cursor": 0
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 1,
+      "items": [],
+      "cursor": 0,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "B dùng con trỏ của A: bị từ chối, phải tải từ 0",
+    "tai_khoan": "B",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": 1,
+      "cursor": 8
+    },
+    "nhan": {
+      "ok": false,
+      "epoch": 1,
+      "error": "epoch_changed"
+    }
+  },
+  {
+    "ghi": "B gửi mục trùng tên với A: ghi vào tài khoản B",
+    "tai_khoan": "B",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000108",
+      "deviceId": "may-tinh-01",
+      "epoch": 1,
+      "changes": [
+        {
+          "kind": "note",
+          "id": "水",
+          "baseRev": 0,
+          "data": {
+            "text": "của B"
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000108",
+      "epoch": 1,
+      "schema": 1,
+      "results": [
+        {
+          "id": "水",
+          "rev": 1,
+          "kind": "note",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "A tải lại: dữ liệu A không đổi",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 1,
+      "epoch": 1,
+      "cursor": 6
+    },
+    "nhan": {
+      "ok": true,
+      "more": false,
+      "epoch": 1,
+      "items": [
+        {
+          "id": "水",
+          "rev": 7,
+          "data": {
+            "text": "nước, uống"
+          },
+          "kind": "note",
+          "deleted": false
+        },
+        {
+          "id": "水",
+          "rev": 8,
+          "kind": "fav",
+          "deleted": true
+        }
+      ],
+      "cursor": 8,
+      "schema": 1,
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]
