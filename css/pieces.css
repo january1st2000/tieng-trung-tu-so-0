@@ -1,0 +1,52 @@
+.pc-call { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: var(--wall2); padding: 16px; border-radius: 12px; margin-top: 20px }
+.pc { padding-block: 24px }
+.pc p { margin: 6px 0 }
+.pc h2 { font-size: 24px; margin: 18px 0 8px }
+.pc-stats, .pc-groups { display: grid; gap: 16px }
+.pc-stats { grid-template-columns: repeat(3, 1fr); padding: 18px; border-radius: 12px; background: var(--wall2); margin-bottom: 12px }
+.pc-stats b { display: block; font-size: clamp(18px, 3vw, 30px) }
+.pc-groups { grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr)); margin-top: 24px }
+.pc-groups section { border: 2px solid var(--rule); padding: 16px; border-radius: 12px }
+.pc-groups h2 { margin-top: 0 }
+.pc-groups .row { margin-top: 16px }
+.pc .pc-missed { margin-top: 12px; color: var(--red) }
+.pc-answer { padding: 14px 0; border-bottom: 1px solid var(--rule); display: flex; align-items: center; gap: 18px }
+.pc-answer a { font-size: 44px; color: var(--good) }
+.pc-practice { max-width: 680px; margin-inline: auto }
+.pc-practice h1 { font-size: clamp(24px,4vw,36px); margin: 16px 0 0 }
+.pc-practice progress { display: block; accent-color: var(--good); width: 100%; height: 12px; margin-block: 10px 18px }
+#pc-task { text-align: center }
+.pc-word { display: flex; justify-content: center; gap: 12px; margin-bottom: 16px }
+.pc-word > span { display: grid; gap: 6px; font-size: 22px }
+.pc-square { display: grid; place-items: center; width: min(32vw, 128px); aspect-ratio: 1; font-size: min(26vw, 100px); line-height: 1; border-radius: 8px; border: 2px solid var(--rule) }
+.pc-square.pc-target { border-color: var(--red); background: linear-gradient(90deg,transparent 49.5%,var(--rule) 50%,transparent 50.5%),linear-gradient(transparent 49.5%,var(--rule) 50%,transparent 50.5%) }
+.pc svg { display: block; width: 100%; aspect-ratio: 1; fill: currentColor }
+.pc-added { fill: var(--good) }
+.pc-options { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 16px 0 }
+.pc-options button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px; align-items: center; min-height: 76px; padding: 8px; border: 2px solid var(--rule); border-radius: 10px }
+.pc-options button:enabled:hover { border-color: var(--ink) }
+.pc-options button[aria-pressed=true] { background: var(--gold); color: #17343a; border-color: #95720a }
+.pc-options button.pc-right { color: var(--good); border-color: currentColor; background: var(--goodbg) }
+.pc-options button.pc-wrong { color: var(--red); border-color: currentColor; background: var(--badbg) }
+#pc-feedback:not(:empty) { padding: 10px; margin-bottom: 12px; background: var(--wall2); border-radius: 10px }
+#pc-feedback [lang=zh-Hans] { font-size: 1.25em }
+#pc-task > .btn { width: min(100%, 320px) }
+@media (max-width: 720px) {
+  .pc { padding-block: 16px }
+  .pc .btn { font-size: 16px; padding: 6px 14px; min-height: 46px }
+  .pc-stats { gap: 6px; padding: 10px; font-size: 14px }
+  .pc-stats b { font-size: 16px }
+  .pc-options { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-block: 10px }
+  .pc-options button { min-height: 64px; justify-content: center; grid-template-columns: auto minmax(0, 56px) }
+  .pc-practice h1 { margin-top: 8px }
+  .pc-practice progress { margin-block: 6px 10px }
+  .pc-word { margin-bottom: 10px }
+}
+.pc-groups summary { margin-top: 10px; cursor: pointer; padding-block: 8px; color: var(--soft) }
+#pc-task > .btn { scroll-margin-bottom: 80px }
+/* Sau khi chấm, trên điện thoại chỉ giữ mảnh đã chọn và đáp án để còn chỗ xem chữ. */
+@media (max-width: 720px) {
+  .pc-options.pc-checked { display: flex; justify-content: center }
+  .pc-checked button { width: 88px; min-height: 48px; padding: 4px; grid-template-columns: auto 38px }
+  .pc-checked button:not(.pc-right):not(.pc-wrong) { display: none }
+}
