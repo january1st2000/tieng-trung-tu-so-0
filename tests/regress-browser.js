@@ -1,7 +1,7 @@
 // Các tình huống lỗi của giai đoạn 2.5, chạy như nhau trên Chromium, Firefox và WebKit.
 //   node tests/regress-browser.js chromium | firefox | webkit     (PHAN=1/2 để chia việc)
 // Chromium dùng Playwright. Firefox cần geckodriver (biến GECKODRIVER, FIREFOX), WebKit cần WebKitWebDriver (WebKitGTK trên Linux, KHÔNG phải Safari trên máy Apple).
-const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), { spawn } = require('node:child_process');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const ROOT = path.join(__dirname, '..'), ENGINE = process.argv[2] || 'chromium', TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
@@ -10,31 +10,10 @@ const srv = http.createServer((q, r) => {
   let b = fs.readFileSync(f); if (f.endsWith('index.html')) b = Buffer.from(String(b).replace('<head>', '<head><script>window.__loi=[];addEventListener("error",e=>__loi.push(String(e.message||e.target?.src)),true);addEventListener("unhandledrejection",e=>__loi.push(String(e.reason)))</script>'));
   r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'text/plain', 'content-length': b.length }); r.end(b);
 });
-const wait = ms => new Promise(r => setTimeout(r, ms));
-
-/* ---------- Hai cách điều khiển, cùng một bộ lệnh ---------- */
-const viaPlaywright = async () => {
-  const b = await require('playwright').chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 800 } }); let p = await c.newPage();
-  return { open: u => p.goto(u), reload: () => p.reload(), js: (src, args) => p.evaluate(([s, a]) => new Function('a', s)(a), [src, args]), click: q => p.locator(q).first().click({ timeout: 8000 }), type: (q, v) => p.fill(q, v), tab: async () => { p = await c.newPage(); return c.pages().length - 1; }, use: async i => { p = c.pages()[i]; await p.bringToFront(); }, shut: async () => { await p.close(); p = c.pages()[0]; }, name: async () => 'Chromium ' + b.version(), end: () => b.close() };
-};
-const viaWebDriver = async kind => {
-  const port = 4500 + Math.floor(Math.random() * 400), base = `http://127.0.0.1:${port}`, ff = kind === 'firefox';
-  const drv = spawn(ff ? process.env.GECKODRIVER || 'geckodriver' : 'WebKitWebDriver', ff ? ['--port', port] : ['--port=' + port], { stdio: 'ignore' }); await wait(1200);
-  const call = async (method, url, body) => { const r = await fetch(base + url, { method, headers: { 'content-type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) }), v = (await r.json()).value; if (v?.error) throw Error(v.error + ': ' + v.message); return v; };
-  const caps = ff ? { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'], ...(process.env.FIREFOX && { binary: process.env.FIREFOX }), prefs: { 'media.autoplay.default': 0 } } } : { 'webkitgtk:browserOptions': { binary: process.env.MINIBROWSER || '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser', args: ['--automation'] } };
-  let made; try { made = await call('POST', '/session', { capabilities: { alwaysMatch: caps } }); } catch (e) { drv.kill(); throw e; }
-  const S = '/session/' + made.sessionId, js = (src, args) => call('POST', S + '/execute/sync', { script: `return (function(a){${src}})(arguments[0])`, args: [args ?? null] });
-  const find = async q => { for (let i = 0; ; i++) { try { return Object.values(await call('POST', S + '/element', { using: 'css selector', value: q }))[0]; } catch (e) { if (i > 40) throw e; await wait(50); } } };
-  const click = async q => { for (let i = 0; ; i++) { try { return await call('POST', `${S}/element/${await find(q)}/click`, {}); } catch (e) { if (i > 5) throw e; await js(`document.querySelector(a)?.scrollIntoView({block:'center'})`, q); await wait(80); } } };
-  const tabs = [await call('GET', S + '/window')]; // tự nhớ tên tab: danh sách của WebKit không theo thứ tự mở
-  return { open: u => call('POST', S + '/url', { url: u }), reload: () => call('POST', S + '/refresh', {}), js, click,
-    type: async (q, v) => { const el = await find(q); await js(`const e=document.querySelector(a);e.value='';e.focus()`, q); await call('POST', `${S}/element/${el}/value`, { text: v }); },
-    tab: async () => { const w = await call('POST', S + '/window/new', { type: 'tab' }); await call('POST', S + '/window', { handle: w.handle }); return tabs.push(w.handle) - 1; }, use: async i => call('POST', S + '/window', { handle: tabs[i] }),
-    shut: async () => { await call('DELETE', S + '/window'); tabs.length = 1; await call('POST', S + '/window', { handle: tabs[0] }); }, name: async () => `${made.capabilities.browserName} ${made.capabilities.browserVersion}`, end: async () => { await call('DELETE', S).catch(() => {}); drv.kill(); } };
-};
+const { wait, drive } = require('./lib/browser');
 
 (async () => {
-  await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`, d = ENGINE === 'chromium' ? await viaPlaywright() : await viaWebDriver(ENGINE);
+  await new Promise(r => srv.listen(0, r)); const url = `http://localhost:${srv.address().port}/`, d = await drive(ENGINE);
   /* ---------- Việc hay dùng ---------- */
   const js = (src, a) => d.js(src, a), text = q => js(`return document.querySelector(a)?.innerText ?? null`, q), has = q => js(`return !!document.querySelector(a)`, q);
   const until = async (src, a, why, tries = 100) => { for (let i = 0; i < tries; i++) { if (await js(src, a)) return; await wait(50); } throw Error('chờ mãi không thấy: ' + (why || src) + ' ' + JSON.stringify(a) + ' ở ' + await js('return location.hash')); };
@@ -218,7 +197,22 @@ const viaWebDriver = async kind => {
       await say('bai-1'); assert.ok(await js(`return !document.querySelector('#bao-day').hidden&&!document.querySelector('#bao-do').hidden`), 'phải báo ngay'); assert.deepEqual(boxes(await all()), before); assert.ok(await js(`return TT.createStore(localStorage).canUndo()`));
       await js(`window.__sl='';const f=URL.createObjectURL;URL.createObjectURL=b=>{b.text().then(t=>{window.__sl=t});return f.call(URL,b)}`); await go('cai-dat'); await d.click('[data-act=save-file]'); await until(`return !!window.__sl`); assert.equal(await js(`return JSON.parse(window.__sl).state.log.length`), 2);
       await js(`localStorage.removeItem('day-bo-nho')`); await kind('bai-1', 'py'); await next(); await say('bai-1'); assert.equal((await log()).length, 3); assert.ok(await js(`return document.querySelector('#bao-day').hidden`)); assert.equal((await st()).notes['你'], 'ghi chú');
-      await go('cai-dat'); await d.click('[data-act=undo-file]'); assert.deepEqual(Object.keys((await st()).done), ['bai-1'], 'bấm hoàn tác trên trang vẫn về đúng dữ liệu trước khi nhập');
+      await go('cai-dat'); await d.click('[data-act=undo-file]'); await until(`return !!JSON.parse(localStorage['tieng-trung-v1']).done['bai-1']`); /* hoàn tác chờ khóa giữa các tab */ assert.deepEqual(Object.keys((await st()).done), ['bai-1'], 'bấm hoàn tác trên trang vẫn về đúng dữ liệu trước khi nhập');
+    },
+    'P0-A hai tab: A nhập thay đúng lúc B lưu phiên thi, rồi B rời trang ngay: phiên của B còn, không để lại bản giữ thừa': async () => {
+      const KEY = 'thi-thu/hsk2', K = 'tieng-trung-phien/' + KEY;
+      let hits = 0; for (const [busy, leave] of [[false, false], [true, false], [true, true]]) for (let turn = 1, met = false; !met && turn <= 3; turn++) { // busy: B đang bận tính nên chưa hay biết A bắt đầu nhập
+        await fresh(); const i = await d.tab(); await d.open(url); await until(`return !!document.querySelector('main h1')`);
+        await js(`window.s=TT.createStore(localStorage);window.run=TT.mock.start('hsk2',Date.now(),554).run;run.i=2;if(!s.runs.save(run))throw Error('chuẩn bị')`); await wait(600);
+        // A kiểm xong thì dừng 700 ms ngay trước khi đụng ngăn của phiên, B lưu vào giữa lúc đó.
+        const go = Date.now() + 1500; await d.use(0);
+        await js(`window.kq=null;const P=Storage.prototype,own=P.removeItem;let hit=false;setTimeout(async()=>{const s=TT.createStore(localStorage);P.removeItem=function(k){if(k===a.K&&!hit){hit=true;window.tu=Date.now();while(Date.now()<tu+700);window.den=Date.now()}return own.call(this,k)};try{let x;await s.exclusive(()=>{x=s.restore({state:{...TT.blank(),done:{'bai-2':'2026-12-30'}},runs:{}},'thay')});window.kq={ok:!!x.ok,tu:window.tu,den:window.den}}catch(e){window.kq={loi:String(e)}}finally{P.removeItem=own}},a.go-Date.now())`, { K, go });
+        await d.use(i); await js(`window.luu=null;setTimeout(()=>{while(a.busy&&Date.now()<a.go+300);const gio=Date.now();run.i=5;run.flags[4]=true;const ok=s.runs.save(run);sessionStorage.gio=gio;sessionStorage.luu=ok;if(a.leave)location.reload()},a.go+(a.busy?-60:300)-Date.now())`, { go, leave, busy }); await wait(2600);
+        { const luu = await js(`return sessionStorage.luu??null`); assert.equal(luu, 'true', 'B phải báo đã lưu, nhưng là ' + luu); } const at = +(await js(`return sessionStorage.gio`)); await d.use(0); await until(`return !!window.kq`); const kq = await js(`return window.kq`); assert.ok(!kq.loi, kq.loi); met = kq.tu <= at && at < kq.den; if (met) hits++;
+        await until(`return JSON.parse(localStorage.getItem(a)||'{}').i===5`, K, 'phiên của B' + (busy ? ', B đang bận' : '') + (leave ? ', B đã rời trang' : '')); await wait(2600);
+        assert.deepEqual(await js(`return Object.keys(localStorage).filter(k=>/phien-giu|phien-cho|dang-nhap/.test(k))`), []); assert.equal((await st()).done['bai-2'], '2026-12-30'); await d.use(i); await d.shut();
+      }
+      console.log(`    B lưu đúng lúc A đang nhập: ${hits}/3 kiểu`); assert.equal(hits, 3, 'chưa va nhau đúng lúc');
     },
     'P0-04 hai tab cùng phiên nghe chép, bộ nhớ thật đầy: tab A gõ 你好吗 không lưu được, tab B lưu 明天; có chỗ lại thì bản của B còn, A được nhắc chữ của mình': async () => {
       const K = 'hsk2-2/chep/han', get = () => js(`return JSON.parse(localStorage['tieng-trung-phien/'+a])`, K), val = () => js(`return document.querySelector('#go-chep').value`), box = () => until(`return !!document.querySelector('#go-chep')`);
@@ -233,6 +227,13 @@ const viaWebDriver = async kind => {
         assert.equal(await val(), '明天', how); assert.match(await js(`return document.body.innerText`), /tab khác[\s\S]*“你好吗”/, 'nhắc lại chữ chưa lưu'); assert.deepEqual((await get()).pad, b.pad, 'bản của B còn nguyên');
         await d.use(i); await d.reload(); await box(); assert.equal(await val(), '明天'); await d.shut();
       }
+    },
+    'bấm nhập hoặc hoàn tác rồi sang màn khác ngay: màn đang mở còn nguyên và hiện đúng dữ liệu mới, không bị Cài đặt vẽ đè': async () => {
+      const see = q => until(`return !!document.querySelector(a)`, q), body = JSON.stringify({ app: 'tieng-trung-tu-so-0', version: 3, savedAt: '2026-12-01T00:00:00.000Z', day: '2026-12-01', state: { done: { 'bai-2': '2026-12-01' } }, runs: {} });
+      const leave = async (act, to) => { await js(`document.querySelector(a.act).click();location.hash=a.to`, { act, to }); await wait(500); assert.equal(await js(`return !!document.querySelector('#chon-file')`), false, act + ' rồi sang ' + to + ': màn Cài đặt vẽ đè'); };
+      await fresh({ 'tieng-trung-v1': { done: { 'bai-1': '2026-12-02' } } }); await go('cai-dat'); await js(`const i=document.querySelector('#chon-file'),d=new DataTransfer();d.items.add(new File([a],'x.json',{type:'application/json'}));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))`, body); await see('[data-act=load-file]');
+      await leave('[data-act=load-file][data-how=gop]', 'trang-chu'); assert.deepEqual(Object.keys((await st()).done).sort(), ['bai-1', 'bai-2']); assert.match(await js(`return document.querySelector('main').innerText`), /2\/\d+ bài/, 'trang chủ phải hiện đủ hai bài đã xong');
+      await go('cai-dat'); await see('[data-act=undo-file]'); await leave('[data-act=undo-file]', 'tu-vung'); assert.deepEqual(Object.keys((await st()).done), ['bai-1']);
     },
     'giao diện: 9 cỡ màn hình, 14 màn, không tràn ngang': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');

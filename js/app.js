@@ -5,7 +5,8 @@
   const main = $('#man-hinh'), tip = $('#nghia'), toast = $('#loi'), strokeBox = $('#net-chu'), ask = $('#hoi');
   let storage = null;
   try { storage = globalThis.localStorage; } catch { /* trình duyệt chặn */ }
-  const store = TT.createStore(storage);
+  const store = TT.createStore(storage && TT.openBox ? TT.openBox(storage) : storage); // đã đăng nhập thì mở ngăn của tài khoản đó, xem js/sync.js
+  const sync = storage && TT.createSync ? TT.createSync({ store, changed: () => { heed(); pages.syncDraw?.(); }, told: () => { syncNote(); pages.syncDraw?.(); } }) : null;
   for (const l of TT.INTRO) l.level = 'lam-quen';
   for (const l of TT.LESSONS) for (const w of l.words) w.level = l.level;
   let seconds = 0, active = 0; // giây học chưa ghi, và lần thao tác gần nhất
@@ -65,7 +66,7 @@
   // Người học tự chạm tới một từ (nghe, xem nét, mở nghĩa, lật thẻ) thì từ đó mới tính là đã tiếp xúc.
   const meet = zh => { if (byId[zh] && !store.state.met[zh]) store.update(st => TT.meet(st, zh, TT.today())); };
   const sessions = () => TT.sessions(store.runs.all(), store.state, TT.today());
-  const kit = { $, store, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, practiced, meet, sessions, setPath: p => setPath(p), ALL, PATH, levelOf, noSound: () => noSound };
+  const kit = { $, store, sync, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, practiced, meet, sessions, setPath: p => setPath(p), ALL, PATH, levelOf, noSound: () => noSound, heed: () => heed() };
   const quiz = TT.createQuiz(kit), dictation = TT.createDictation?.({ ...kit, quiz, rate: () => skills.rate() }) || { act: {}, ASK: {}, close() {}, typing() {}, start() {} }; // gỡ được từng màn mà phần còn lại vẫn chạy
   const skills = TT.createSkills({ ...kit, quiz, dictation, record: (...a) => record(...a) });
   const pages = TT.createPages({ ...kit, quiz, dictation, main, badge: () => badge(), redraw: () => go(true), startReview: m => review(m), wordCard, dayText: d => dayText(d) });
@@ -396,7 +397,7 @@
     watch: () => { writer.cancelQuiz(); writer.showCharacter(); writer.animateCharacter(); },
     write,
     close: b => b.closest('dialog').close(),
-    pinyin: () => { store.state.pinyin = !store.state.pinyin; store.save(); badge(); document.querySelectorAll('[data-act=pinyin]').forEach(b => b.setAttribute('aria-pressed', store.state.pinyin)); },
+    pinyin: () => { store.update(s => { s.pinyin = !s.pinyin; }); badge(); document.querySelectorAll('[data-act=pinyin]').forEach(b => b.setAttribute('aria-pressed', store.state.pinyin)); },
     vi: b => { showVi = !showVi; b.setAttribute('aria-pressed', showVi); $('.talk').classList.toggle('no-vi', !showVi); },
     step: b => { if (b.closest('.fwd')) touch(TT.route(location.hash).lesson); // bấm “Tiếp tục” là chủ động học
       step = +b.dataset.i; inCards = false; if (step !== 3) setPath(TT.PARTS[step]); go(true); toPart(); }, // phần 4 kỹ năng tự ghi đường dẫn
@@ -405,8 +406,8 @@
     review: b => review(b.dataset.mode),
     again: () => { go(); scrollTo(0, 0); },
     mix: b => { const { k, v } = b.dataset; mix[k] = k === 't' ? +v : v; mixer(); $(`.mixer [data-k="${k}"][data-v="${v}"]`).focus(); play({ syl: mix.i + mix.f + mix.t }, $('.out'), false).catch(() => {}); },
-    'ask-reset': () => ask.showModal(),
-    reset: () => { store.reset(); level = null; ask.close(); if (TT.route(location.hash).view === 'home') { go(); scrollTo(0, 0); } else location.hash = 'trang-chu'; },
+    'ask-reset': () => { if (sync?.uid) $('p', ask).textContent = 'Tiến độ của tài khoản này trên máy này sẽ bị xóa và bạn được đăng xuất. Phần đã gửi lên máy chủ vẫn còn, phần chưa gửi sẽ mất.'; ask.showModal(); },
+    reset: () => { if (sync?.uid) return sync.forget(); store.reset(); level = null; ask.close(); if (TT.route(location.hash).view === 'home') { go(); scrollTo(0, 0); } else location.hash = 'trang-chu'; },
     skip: () => main.focus(),
   };
   // Bấm đúp thật nhanh thì cú bấm thứ hai có thể rơi vào nút vừa hiện ra ở cùng chỗ, nên bỏ qua.
@@ -432,6 +433,7 @@
     if (e.key === 'Enter' && e.repeat && (ONCE.has(e.target.dataset?.act) || /^go/.test(e.target.id))) return e.preventDefault(); // giữ phím Enter thì không nhảy qua lời giải
     if (e.key === 'Enter' && e.target.id === 'go' && !e.isComposing) { e.preventDefault(); return skills.act['task-check'](); }
     if (e.key === 'Enter' && e.target.id === 'go-chep' && !e.isComposing) { e.preventDefault(); return dictation.act['chep-check'](); }
+    if (e.key === 'Enter' && /^db-(email|ma)$/.test(e.target.id) && !e.isComposing) { e.preventDefault(); return pages.enterKey(e.target); }
     if (e.ctrlKey || e.metaKey || e.altKey || strokeBox.open || ask.open) return;
     if (/^[1-4]$/.test(e.key) && !e.target.closest('input, textarea, select')) quiz.keys(+e.key - 1);
   });
@@ -459,8 +461,14 @@
   // Một lần ghi gồm nhiều ngăn, tin báo tới lần lượt, nên đợi tới đủ rồi mới đọc.
   let news;
   const heed = () => { store.reload(); badge(); const r = TT.route(location.hash); if (['home', 'stats'].includes(r.view) || (r.view === 'review' && !r.mode && !$('#phan .result'))) go(true); };
-  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN].includes(e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
+  addEventListener('storage', e => { if (e.key !== null && ![TT.KEY, TT.MORE, TT.LOG, TT.PLAN, TT.MOCK].includes(TT.plainKey ? TT.plainKey(e.key) : e.key)) return; clearTimeout(news); news = setTimeout(heed, 100); });
   addEventListener('pagehide', () => { flush(); playing++; TT.audio.stop(); skills.stop(); }); // rời trang thì tắt tiếng và trả micro
   addEventListener('online', () => { noSound = false; });
+  // Đồng bộ cần người học làm gì thì báo ở đầu trang, còn lại chỉ xem ở Cài đặt.
+  const syncNote = () => { const i = sync?.uid && sync.on ? sync.info() : null; $('#bao-dong-bo').hidden = !i || !(i.ask || i.notes.length || i.runs.length || sync.expired()); };
   go();
+  if (sync) {
+    if (sync.uid && sync.on) $('#luu-o-dau').textContent = 'Được lưu trên trình duyệt này và trong tài khoản của bạn.';
+    sync.returned().then(r => { if (!r) return; if (TT.route(location.hash).view !== 'settings') location.hash = 'cai-dat'; else go(); if (r.error) { say(r.error); setTimeout(() => pages.syncError?.(r.error)); } }).catch(() => {}).finally(() => { sync.start(); syncNote(); });
+  }
 }

@@ -33,11 +33,12 @@
 <p id="bao-luu" class="notice" hidden>Trình duyệt này đang chặn lưu dữ liệu. Bạn vẫn học bình thường, nhưng đóng trang là mất tiến độ.</p>
 <p id="bao-day" class="notice" hidden>Trình duyệt sắp hết chỗ lưu. <span id="bao-do" hidden>Phần bạn đang làm chưa lưu được, đừng đóng trang này. </span>Hãy vào <a href="#cai-dat">Cài đặt</a> tải bản sao lưu về trước.</p>
 <p id="bao-hong" class="notice" hidden>Tiến độ lưu trên máy này bị hỏng nên không đọc được. Trang đã cất bản cũ sang một chỗ riêng và bắt đầu lại.</p>
+<p id="bao-dong-bo" class="notice" hidden>Đồng bộ cần bạn chọn hoặc đăng nhập lại. Mở <a href="#cai-dat">Cài đặt</a>, mục Học trên nhiều máy.</p>
 <main id="man-hinh" tabindex="-1"><noscript><p class="band">Trang này cần JavaScript để chạy. Hãy bật JavaScript rồi tải lại.</p></noscript></main>
 <footer class="band foot">
   <div>
     <h2>Tiến độ của bạn</h2>
-    <p>Được lưu ngay trên trình duyệt này. Đổi máy hoặc xóa dữ liệu trình duyệt thì sẽ mất, nên thỉnh thoảng hãy tải bản sao lưu.</p>
+    <p id="luu-o-dau">Được lưu ngay trên trình duyệt này. Đổi máy hoặc xóa dữ liệu trình duyệt thì sẽ mất, nên thỉnh thoảng hãy tải bản sao lưu.</p>
     <a class="btn quiet" href="#cai-dat">Sao lưu, cài đặt</a>
   </div>
   <div>
@@ -72,6 +73,9 @@
 <script src="js/core.js"></script>
 <script src="js/store.js"></script>
 <script src="js/learn.js"></script>
+<script src="js/sync-config.js"></script>
+<script src="js/sync-core.js"></script>
+<script src="js/sync.js"></script>
 <script src="js/record.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/phrases.js"></script>
@@ -90,6 +94,7 @@
 <script src="js/mock-bank.js"></script>
 <script src="js/mock.js"></script>
 <script src="js/page-mock.js"></script>
+<script src="js/page-sync.js"></script>
 <script src="js/page-settings.js"></script>
 <script src="js/page-stats.js"></script>
 <script src="js/page-words.js"></script>

@@ -1,0 +1,122 @@
+[
+  {
+    "ghi": "Bản đặc tả lạ",
+    "tai_khoan": "A",
+    "ham": "sync_pull",
+    "gui": {
+      "schema": 99,
+      "cursor": 0
+    },
+    "nhan": {
+      "ok": false,
+      "error": "schema_unsupported",
+      "supported": [
+        1
+      ]
+    }
+  },
+  {
+    "ghi": "Mục sai khuôn: at là vị trí trong lô, không mục nào được ghi",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000110",
+      "deviceId": "may-tinh-01",
+      "epoch": 2,
+      "changes": [
+        {
+          "kind": "note",
+          "id": "a",
+          "baseRev": 0,
+          "data": {
+            "text": "1"
+          }
+        },
+        {
+          "kind": "la",
+          "id": "x",
+          "baseRev": 0,
+          "data": {}
+        }
+      ]
+    },
+    "nhan": {
+      "at": 1,
+      "ok": false,
+      "error": "bad_request",
+      "detail": "changes"
+    }
+  },
+  {
+    "ghi": "Xóa lẻ lịch sử",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000111",
+      "deviceId": "may-tinh-01",
+      "epoch": 2,
+      "changes": [
+        {
+          "kind": "mock",
+          "id": "hsk2/luot-1",
+          "baseRev": 0,
+          "data": {
+            "score": 160,
+            "max": 200
+          }
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000111",
+      "epoch": 2,
+      "schema": 1,
+      "results": [
+        {
+          "id": "hsk2/luot-1",
+          "rev": 9,
+          "kind": "mock",
+          "status": "ok"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  },
+  {
+    "ghi": "… thì bị từ chối riêng mục đó",
+    "tai_khoan": "A",
+    "ham": "sync_push",
+    "gui": {
+      "schema": 1,
+      "opId": "00000000-0000-4000-8000-000000000112",
+      "deviceId": "may-tinh-01",
+      "epoch": 2,
+      "changes": [
+        {
+          "kind": "mock",
+          "id": "hsk2/luot-1",
+          "baseRev": 9,
+          "deleted": true
+        }
+      ]
+    },
+    "nhan": {
+      "ok": true,
+      "opId": "00000000-0000-4000-8000-000000000112",
+      "epoch": 2,
+      "schema": 1,
+      "results": [
+        {
+          "id": "hsk2/luot-1",
+          "kind": "mock",
+          "error": "not_deletable",
+          "status": "rejected"
+        }
+      ],
+      "serverTime": "2026-12-31T05:00:00.000Z"
+    }
+  }
+]
