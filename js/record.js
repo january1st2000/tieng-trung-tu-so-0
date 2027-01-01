@@ -94,8 +94,61 @@
     const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: stampOf(now), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
-  // Tự viết theo nét một chữ đơn, sai dưới ba nét thì tính là viết được.
-  TT.wrote = (state, zh, ok, day) => { if (!TT.lessonOf(zh)) return; const x = wordOf(state, zh, day); today(state, day); add(x, 'v', ok ? 0 : 1); };
+  TT.startFill = (st, group, order, mode) => {
+    const id = 'pf-' + newId();
+    st.fills[id] = TT.pinyinFill.start(group, order, mode);
+    return id;
+  };
+  TT.answerFill = (st, id, index, action, value, expected) => {
+    const r = st.fills[id];
+    if (expected && (!r || r.order !== expected.order || r.group !== expected.group ||
+        r.mode !== expected.mode || r.shown !== expected.shown || r.draft !== expected.draft ||
+        r.results !== expected.results || r.at !== expected.at)) return false;
+    if (!TT.pinyinFill.act(r, index, action, value)) return false;
+    if (r.results.length > index) today(st, r.day);
+    return true;
+  };
+  TT.startPieces = (st, group, order) => {
+    const r = TT.pieces.start(group, order), id = 'pc-' + newId();
+    if (!TT.pieces.valid(r)) throw Error('Nhóm mảnh chữ không hợp lệ');
+    st.pieces[id] = r;
+    return id;
+  };
+  // Chỉ nhận một lựa chọn cho đúng câu đang mở, kể cả khi tab khác vừa ghi.
+  TT.pickPiece = (st, id, index, part, draft = false, expected) => {
+    const r = st.pieces[id];
+    if (!r || index !== r.picks.length || index >= r.order.length ||
+        typeof part !== 'string' || part.length !== 1 || !r.options.includes(part)) return false;
+    if (expected && (r.group !== expected.group || r.order !== expected.order || r.options !== expected.options ||
+        r.picks !== expected.picks || r.draft !== expected.draft || r.at !== expected.at)) return false;
+    if (!draft && !r.times) r.times = Array(index).fill(r.at);
+    r.day = TT.today(); r.at = Math.max(Date.now(), r.at + 1);
+    if (draft) { r.draft = part; return true; }
+    delete r.draft;
+    r.times.push(r.at);
+    r.picks += part;
+    today(st, r.day);
+    return true;
+  };
+  // Mỗi lượt mang theo ngữ cảnh thực tế. Không lưu hình vẽ hoặc nội dung người dùng gõ.
+  TT.recordWriting = (state, zh, mode, { day = TT.today(), tries = 1, ok, cue, py, pos } = {}) => {
+    const item = TT.HANZI?.[zh];
+    if (!item || !['trace', 'free', 'ime'].includes(mode)) return;
+    const id = 'hw-' + newId();
+    (state.writing ||= {})[id] = { zh, day, at: Date.now(), mode, tries,
+      cue: cue ?? item.cue, py: py ?? item.sound, pos: pos ?? item.pos,
+      ...(mode !== 'free' && { ok }) };
+    today(state, day);
+    return id;
+  };
+  // Giữ thống kê cũ khi viết thẻ đơn. Tô một chữ trong từ ghép không phải luyện thẻ đơn đó.
+  TT.wrote = (state, zh, ok, day, details = {}) => {
+    const id = TT.recordWriting(state, zh, 'trace', { ...details, day, ok });
+    if (TT.lessonOf(zh)) {
+      const x = wordOf(state, zh, day); today(state, day); add(x, 'v', ok ? 0 : 1);
+    }
+    return id;
+  };
   // Kết quả một bài: giữ riêng lần tốt nhất, lần gần nhất và lịch sử. Cùng một lượt làm (id) mà làm nốt câu bỏ qua thì sửa dòng cũ, không thêm dòng mới.
   TT.result = (state, key, t, id, day, now) => {
     const r = { right: t.right, wrong: t.wrong, skip: t.skip, total: t.total, ...(t.shown && { shown: t.shown }), ...(t.hint && { hint: t.hint }), day, passed: t.passed, at: +(now || new Date()) }, same = state.hist.findIndex(h => h.id === id && h.k === key), old = state.late[key], was = state.hist[same];
