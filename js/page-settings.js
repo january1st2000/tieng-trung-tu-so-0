@@ -27,7 +27,7 @@ globalThis.TT.PAGES.push(ui => {
     try { await store.exclusive(() => { if (current === ticket) fn(); }); }
     catch { say('Không lấy được quyền ghi dữ liệu. Hãy thử lại.'); }
   };
-  const after = (r, text) => { if (r.error) return say(r.error); ui.badge(); settings(); say(text); $('h1', main).focus({ preventScroll: true }); scrollTo(0, 0); };
+  const after = (r, text) => { if (r.error) return say(r.error); ui.badge(); if (TT.route(location.hash).view !== 'settings') { ui.heed(); return say(text); } /* đã sang màn khác trong lúc chờ khóa: không vẽ đè */ settings(); say(text); $('h1', main).focus({ preventScroll: true }); scrollTo(0, 0); };
   return {
     settings,
     change: el => {
