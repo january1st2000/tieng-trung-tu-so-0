@@ -249,6 +249,13 @@ const viaWebDriver = async kind => {
         await d.use(i); await d.reload(); await box(); assert.equal(await val(), '明天'); await d.shut();
       }
     },
+    'bấm nhập hoặc hoàn tác rồi sang màn khác ngay: màn đang mở còn nguyên và hiện đúng dữ liệu mới, không bị Cài đặt vẽ đè': async () => {
+      const see = q => until(`return !!document.querySelector(a)`, q), body = JSON.stringify({ app: 'tieng-trung-tu-so-0', version: 3, savedAt: '2026-12-01T00:00:00.000Z', day: '2026-12-01', state: { done: { 'bai-2': '2026-12-01' } }, runs: {} });
+      const leave = async (act, to) => { await js(`document.querySelector(a.act).click();location.hash=a.to`, { act, to }); await wait(500); assert.equal(await js(`return !!document.querySelector('#chon-file')`), false, act + ' rồi sang ' + to + ': màn Cài đặt vẽ đè'); };
+      await fresh({ 'tieng-trung-v1': { done: { 'bai-1': '2026-12-02' } } }); await go('cai-dat'); await js(`const i=document.querySelector('#chon-file'),d=new DataTransfer();d.items.add(new File([a],'x.json',{type:'application/json'}));i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))`, body); await see('[data-act=load-file]');
+      await leave('[data-act=load-file][data-how=gop]', 'trang-chu'); assert.deepEqual(Object.keys((await st()).done).sort(), ['bai-1', 'bai-2']); assert.match(await js(`return document.querySelector('main').innerText`), /2\/\d+ bài/, 'trang chủ phải hiện đủ hai bài đã xong');
+      await go('cai-dat'); await see('[data-act=undo-file]'); await leave('[data-act=undo-file]', 'tu-vung'); assert.deepEqual(Object.keys((await st()).done), ['bai-1']);
+    },
     'giao diện: 9 cỡ màn hình, 14 màn, không tràn ngang': async () => {
       await fresh(); await kind('bai-1', 'py'); await say('bai-1', false); await go('trang-chu');
       const over = []; for (const w of [320, 360, 375, 390, 414, 768, 1024, 1366, 1920]) {
