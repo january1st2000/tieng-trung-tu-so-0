@@ -144,7 +144,7 @@
   /* local: { state, runs, extra, alt, rows, dev, base, drops }, đã gọi C.fold. items: theo rev tăng dần. today: ngày của máy chủ.
    * Trả về bản mới của từng phần, và taken: các mục đã lấy nguyên từ máy chủ. Không sửa dữ liệu đưa vào, trừ rows đã chép trước. */
   C.apply = (local, items, { today, ok }) => {
-    const top = TT.addDays(today, 1), { dev } = local, state = copy(local.state), rows = copy(local.rows), alt = copy(local.alt), base = copy(local.base), runs = { ...local.runs }, extra = { ...local.extra }, drops = new Set(local.drops), view = C.view(local), taken = [], now = Date.now();
+    const top = TT.addDays(today, 1), { dev } = local, state = copy(local.state), rows = copy(local.rows), alt = copy(local.alt), base = copy(local.base), runs = { ...local.runs }, extra = { ...local.extra }, drops = new Set(local.drops), view = C.view(local), taken = [], now = Date.now(); let twin = '';
     const at = (kind, id) => base[kind]?.[id], set = (x, h) => { (base[x.kind] ||= {})[x.id] = [x.rev, h]; };
     const fresh = [...new Map(items.filter(x => x.rev > (at(x.kind, x.id)?.[0] || 0)).map(x => [key(x.kind, x.id), x])).values()].sort((x, y) => x.rev - y.rev);
     const dirty = new Set(fresh.filter(x => { const k = key(x.kind, x.id), b = at(x.kind, x.id); return view.has(k) && (!b || b[1] !== C.mark(x.kind, view.get(k))); }).map(x => key(x.kind, x.id)));
@@ -153,6 +153,8 @@
       const i = x.id.lastIndexOf('/'), id = x.id.slice(0, i), who = x.id.slice(i + 1); if (i < 1 || x.deleted) { set(x, 0); continue; }
       const r = rowsOf(x.kind, id, x.data); if (!r) { set(x, 0); continue; }
       const own = (rows[x.kind] ||= {})[id] ||= {};
+      // Dòng của máy này chỉ máy này ghi. Có bản mới hơn thì trình duyệt này đã bị chép sang máy khác cùng mã: từ nay dùng mã mới, phần hơn tính vào dòng mới.
+      if (who === dev && local.spare && at(x.kind, x.id)?.[0] && at(x.kind, x.id)[1] !== C.mark(x.kind, x.data)) { twin = local.spare; const more = own[who] ? each(cells(x.kind, own[who]), cells(x.kind, r), (p, q) => Math.max(p - q, 0)) : {}; if (Object.keys(more).length) own[twin] = build(x.kind, more, own[who]); own[who] = r; continue; }
       if (who === GOC || who === dev) { set(x, C.mark(x.kind, x.data)); own[who] = larger(x.kind, own[who], r); } else own[who] = r;
     }
     const merged = D.length || live.some(x => x.kind === 'mock') ? (() => { // các loại gộp như khi nhập bản sao lưu
@@ -205,7 +207,7 @@
       if (here) runs[slot] = x.data; else if (!isBranch(id) && !extra[id] && (!cur || !TT.runBusy(cur))) runs[slot] = x.data; else extra[id] = x.data;
     }
     C.show(state, rows);
-    return { state, rows, alt, base, runs, extra, drops, taken };
+    return { state, rows, alt, base, runs, extra, drops, taken, dev: twin || dev };
   };
   // Sau khi lưu xong: dấu của mục lấy nguyên từ máy chủ là dấu của bản đã qua bộ lọc, nếu không thì máy này sẽ gửi ngược bản đã lọc. Mục không còn trên máy (lịch sử bị cắt) thì bỏ khỏi base.
   C.seal = (base, taken, view) => {

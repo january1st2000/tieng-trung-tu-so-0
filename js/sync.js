@@ -25,7 +25,7 @@
 
   TT.createSync = ({ store, changed = () => {}, told = () => {}, reload = () => location.reload(), fetcher = (...x) => fetch(...x), config = TT.SYNC, wait = WAIT }) => {
     const on = !!(config?.url && config?.key && globalThis.navigator?.locks && disk), uid = home?.uid || null, TAB = random(6);
-    let status = { phase: 'nghi', text: '' }, waiting = null, stop = new AbortController(), timer = 0, tries = 0, halted = false, leader = false;
+    let status = { phase: 'nghi', text: '' }, waiting = null, remote, stop = new AbortController(), timer = 0, tries = 0, halted = false, leader = false;
     const say = (phase, text = '') => { status = { phase, text }; told(); };
     const session = () => parse(disk.getItem(SESSION)), put = (k, v) => { disk.setItem(k, v); if (disk.getItem(k) !== v) throw FULL(); };
 
@@ -74,7 +74,7 @@
     const save = (b, m) => { const t = JSON.stringify(m); try { b.setItem(META, t); } catch { throw FULL(); } if (b.getItem(META) !== t) throw FULL(); };
     // Gộp các mục tải về vào ngăn của tài khoản. Thứ tự ghi để đóng trang lúc nào cũng không mất, không đếm đôi: số đếm theo máy, tiến độ, phiên, rồi mới tới dấu đã nhận.
     const take = (b, s, m, items, time, rows = m.rows) => { // m.rows: các dòng khớp với tiến độ đang hiện. rows: các dòng để gộp vào
-      const L = { ...load(b, s, m), rows }, x = C.apply(L, items, { today: (time || new Date().toISOString()).slice(0, 10), ok: s.runOk });
+      const L = { ...load(b, s, m), rows, spare: random(12) }, x = C.apply(L, items, { today: (time || new Date().toISOString()).slice(0, 10), ok: s.runOk });
       save(b, { ...m, fresh: { rows: C.newRows(m.rows, x.rows), alt: C.newAlt(x.state, m.alt, x.alt) } }); // xem C.resume
       const old = s.state; s.state = TT.clean(x.state, x.state, TT.VERSION); if (!s.save()) { s.state = old; s.save(); save(b, m); throw FULL(); }
       try {
@@ -82,17 +82,19 @@
         for (const [k, r] of Object.entries(x.runs)) if (r !== L.runs[k]) s.runs.adopt(k, r);
       } catch { throw FULL(); }
       for (const id of Object.keys(L.extra)) if (!x.extra[id]) b.removeItem(EXTRA + id); for (const k of L.drops) if (!x.drops.has(k)) b.removeItem(DROP + k);
-      const next = { ...m, rows: x.rows, alt: x.alt, base: x.base, fresh: undefined }, N = load(b, s, next); next.base = C.seal(x.base, x.taken, C.view(N)); save(b, next); return next;
+      const next = { ...m, dev: x.dev, rows: x.rows, alt: x.alt, base: x.base, fresh: undefined }, N = load(b, s, next); next.base = C.seal(x.base, x.taken, C.view(N)); save(b, next); return next;
     };
     // Tính phần chưa gửi. again: phải tải lại từ đầu rồi gộp, vì máy vừa nhập, hoàn tác, hoặc mất một ngăn.
     const room = s => { if (s.runs.late().length) s.runs.flush(); if (s.runs.late().length) throw FULL(); }; // phiên còn kẹt trong RAM thì chưa gộp: bản tải về sẽ chiếm mất chỗ của nó
     const look = (b, s, m) => {
-      const L = load(b, s, m), moved = m.join || mark(b) !== m.mark, view = C.view(L);
+      const L = load(b, s, m), moved = m.join || mark(b) !== m.mark || m.app !== edition(), view = C.view(L);
       L.rows = C.fold(L.state, JSON.parse(JSON.stringify(m.rows)), m.dev, mark(b) !== m.mark);
       if (moved || C.missing(view, m.base, L.drops, m.rows, L.state)) return { again: true, L };
       return { L, back: new Set([...L.drops].filter(k => !C.dropped(k, view, L.runs))), changes: C.changes(C.view(L), m.base, L.drops, L.runs, m.stuck) }; // back: bỏ rồi lại thêm, nên dấu bỏ đã cũ. Mục máy chủ chưa từng có thì cũng không cần dấu
     };
-    const reset = (b, L, m) => ({ ...m, mark: mark(b), rows: L.rows, base: {}, cursor: 0, join: true, flight: null });
+    // Giáo trình của bản trang đang mở. Bản mới có thêm bài, thêm từ thì tải lại từ đầu, để nhận các mục mà bản cũ không hiểu nên đã bỏ qua.
+    let app = ''; const edition = () => (app ||= C.hash(C.text([TT.VERSION, TT.path().map(l => l.id), TT.LESSONS.map(l => l.words.length)])));
+    const reset = (b, L, m) => ({ ...m, app: edition(), mark: mark(b), rows: L.rows, base: {}, cursor: 0, join: true, flight: null });
     const mine = b => { if (disk.getItem(ACTIVE) !== b.uid || session()?.uid !== b.uid) throw fail('huy'); const m = readMeta(b); if (!m?.consent) throw fail('huy'); return whole(b, m); };
     const whole = (b, m) => { if (m.fresh) { store.reload(); m.rows = C.resume(store.state, m.rows, m.fresh.rows); m.alt = C.resumeAlt(store.state, m.alt, m.fresh.alt); delete m.fresh; save(b, m); } return m; };
     // Chọn một lô vừa phải để cất được trên máy trong lúc gửi.
@@ -158,7 +160,7 @@
     const join = (b, s, m, items, time) => {
       const rows = {}, part = []; for (const x of items) (['day', 'word', 'mix'].includes(x.kind) ? part : []).push(x);
       const A = C.apply({ state: TT.blank(), runs: {}, extra: {}, alt: {}, rows, dev: m.dev, base: {}, drops: new Set() }, part, { today: time.slice(0, 10), ok: () => false }); // số đếm của máy chủ
-      const L = load(b, s, m), all = C.rebase(L.state, A.rows, m.rows, m.dev), next = take(b, s, { ...m, base: {} }, items, time, all); return { ...next, join: false, mark: mark(b) };
+      const L = load(b, s, m), all = C.rebase(L.state, A.rows, m.rows, m.dev), next = take(b, s, { ...m, base: {} }, items, time, all); return { ...next, join: false, app: edition(), mark: mark(b) };
     };
     const HOLDUP = { mang: 'loi-mang', day: 'day', 'dang-nhap-lai': 'dang-nhap-lai', epoch_changed: 'hoi', schema_unsupported: 'ban-cu' };
     const run = async () => {
@@ -227,7 +229,7 @@
       waiting = null; reload(); return { ok: true };
     };
     const signOut = async forget => {
-      const s = session(); stop.abort(); clearTimeout(timer); if (forget && s?.uid) empty(box(disk, s.uid));
+      const s = session(); stop.abort(); clearTimeout(timer); if (forget && (uid || s?.uid)) empty(box(disk, uid || s.uid));
       disk.removeItem(SESSION); disk.removeItem(ACTIVE); waiting = null; if (s?.access && on) await Promise.race([http('/auth/v1/logout?scope=local', { token: s.access, signal: null }).catch(() => {}), sleep(3000)]); reload();
     };
     const google = async () => {
@@ -265,6 +267,8 @@
       // Nhập phần đã học khi chưa đăng nhập, sau lần nhập trước.
       addGuest: async () => { const g = packGuest(TT.createStore(disk)); if (!g) return { error: 'Không đọc được tiến độ lúc chưa đăng nhập.' }; if (g.blank) return act(m => { m.guest = digest(disk); }); const r = await crit(store, () => store.restore(g, 'gop')); return r.error ? r : act(m => { m.guest = digest(disk); }); },
       // Dữ liệu trên máy chủ đã bị xóa hoặc phục hồi ở nơi khác: gửi lại của máy này, hay theo máy chủ. Theo máy chủ thì hoàn tác được một lần.
+      get remote() { return remote; }, // số liệu trên máy chủ khi đang hỏi, để người học so hai bên
+      compare: async () => { try { remote = TT.sum(C.fromItems((await pull(uid, null, 0)).items)); } catch { remote = null; } told(); return {}; },
       answer: async how => {
         if (how === 'may-nay') { const r = await act(m => { Object.assign(m, { ask: false, epoch: null, cursor: 0, base: {}, rows: {}, stuck: {}, join: true, flight: null }); }); status = { phase: 'nghi', text: '' }; run(); return r; }
         try {

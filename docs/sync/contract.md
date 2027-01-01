@@ -108,6 +108,7 @@ Gộp bằng số lớn hơn, như khi nhập bản sao lưu, sẽ mất số kh
 - **`…/<máy>`** là số máy đó học thêm sau khi bật. Chỉ máy đó ghi dòng này.
 - Số hiện ra = `goc` + tổng các dòng máy. Riêng `s` tối đa 86.400. Với `word`: `a` lấy ngày sớm nhất, `l` muộn nhất, các số đếm cộng lại, `run` và `last` theo dòng có `l` muộn nhất.
 - Nhập thêm một bản sao lưu khi đã bật đồng bộ: `goc` mới = lớn nhất của (`goc` cũ) và (số trong bản sao lưu − tổng các dòng máy), không âm.
+- Ô của một dòng máy có thể **âm**: câu bỏ qua ở máy này, trả lời ở máy kia, thì số câu bỏ qua ở dòng máy kia là −1. Tổng của một ô nhỏ hơn 0 thì hiện 0.
 
 Giới hạn đã biết: hai máy khách học riêng trong cùng một ngày **trước khi** bật đồng bộ thì `goc` lấy số lớn hơn, không cộng. Đây là cách nhập bản sao lưu hiện nay. Chọn thiếu thay vì đếm đôi. Từng câu trong nhật ký vẫn còn đủ trong trần.
 
@@ -127,7 +128,7 @@ Quy tắc phải cho cùng kết quả dù máy nào gộp trước. Dùng lại
 | `mock` | Theo mã lượt, như `mergeMock`, giữ các dấu `cu`, `la`, `truoc` |
 | `hist` | Cùng mã là cùng lượt, giữ bản của máy chủ |
 | `note` | **Giữ cả hai.** Gửi `{text: bản máy chủ, khac: [{text, may}]}` cho tới khi người học chọn. Chọn xong gửi `{text}` |
-| `run` | Cùng khóa phiên mà khác mã lượt: hai mục riêng, giữ cả hai. Cùng mã lượt mà hai máy cùng sửa: giữ bản máy chủ, gửi bản máy này thành `<khóa>#<mã lượt>~<8 ký tự đầu của máy>-<rev của bản máy chủ>` với `baseRev: 0`. Phải có `rev`, nếu không lần xung đột sau sẽ đè nhánh trước. Người học chọn bản tiếp tục |
+| `run` | Cùng khóa phiên mà khác mã lượt: hai mục riêng, giữ cả hai. Cùng mã lượt mà hai máy cùng sửa: giữ bản máy chủ, gửi bản máy này thành `<khóa>#<mã lượt>~<8 ký tự đầu của máy>-<rev của bản máy chủ>` với `baseRev: 0`. Phải có `rev`, nếu không lần xung đột sau sẽ đè nhánh trước. Tên đó đã có bản khác thì thêm `-<dấu nội dung>`. Người học chọn bản tiếp tục |
 | `plan` | Cùng ngày: hợp theo `taskId`, giữ phần đã xong và đã tắt. Khác ngày là hai mục |
 | `pref` | Bản đang chờ của máy này thắng |
 
@@ -149,9 +150,9 @@ Có ba nguyên nhân: người học xóa sạch ở máy khác, cơ sở dữ l
 
 Phục hồi cơ sở dữ liệu thì người vận hành phải tăng `epoch`, xem `van-hanh.md`. Nếu quên, con trỏ lớn hơn `seq` vẫn bị bắt, nhưng máy có con trỏ nhỏ hơn thì không.
 
-## 7. Dữ liệu ở máy, phần Codex quyết định cách làm
+## 7. Dữ liệu ở máy
 
-Đặc tả chỉ đặt điều kiện:
+Cách làm hiện nay ở `js/sync.js`, mô tả trong [`web.md`](web.md). Hàng đợi là phần khác nhau giữa dữ liệu trên máy và lần gặp máy chủ gần nhất, không phải một danh sách riêng. Điều kiện phải giữ:
 
 - Dữ liệu khách và dữ liệu từng tài khoản nằm ở khóa khác nhau. Hàng đợi, con trỏ, `epoch`, `deviceId` gắn với `user.id`.
 - Trước **mỗi** lần gửi và trước khi **áp dụng** mỗi phản hồi, kiểm phiên hiện tại đúng là `user.id` của hàng đợi. Không khớp thì bỏ phản hồi, giữ hàng đợi.
@@ -201,3 +202,4 @@ Ba hàm chạy với quyền chủ sở hữu (`security definer`) vì người 
 | --- | --- | --- |
 | 31/12/2026 | 1 | Bản đầu, `611c0eb` |
 | 31/12/2026 | 1.1 | Không đổi hàm và mẫu JSON. Sau khi chạy thử ba máy: giải quyết lô dở trước khi tải, sửa thắng xóa với ghi chú và phiên, tên nhánh phiên có `rev`, so theo giá trị. Thêm hành vi thật của Auth và PostgREST. Chờ Codex xác nhận |
+| 01/01/2027 | 1.2 | Không đổi hàm và mẫu JSON. Làm phần trang web: ô âm trong dòng máy, tên nhánh phiên khi trùng, cách làm hàng đợi |

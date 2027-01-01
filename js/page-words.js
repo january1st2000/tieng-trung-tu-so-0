@@ -46,12 +46,12 @@ globalThis.TT.PAGES.push(ui => {
       ${senses(w)}<h2>Bạn nhớ từ này tới đâu</h2><dl class="board">${TT.ability(w.zh, st()).map(a => `<div><dt>${a.name}</dt><dd>${a.level ? `${LV[a.level]}, đúng ${a.r} trên ${a.n}` : a.n ? `Mới ${a.n} lần, chưa đủ để đánh giá` : 'Chưa kiểm tra'}</dd></div>`).join('')}</dl>${bad ? `<p><a href="#loi-sai">Bạn còn ${bad} lỗi chưa khắc phục với từ này</a></p>` : ''}
       <h2>Câu có từ này</h2><div class="exs">${own.map(sentence).join('')}</div>
       <h2>Bài có dùng từ này</h2><ul class="links">${ls.slice(0, 12).map(x => `<li><a href="#${x.id}">${short(x)}: ${x.title}</a></li>`).join('')}</ul>${ls.length > 12 ? `<p class="hint">Và ${ls.length - 12} bài khác.</p>` : ''}
-      <label class="note-in"><h2>Ghi chú của bạn</h2><textarea id="ghi-chu" data-w="${w.zh}" rows="3" maxlength="1000" placeholder="Mẹo nhớ, câu tự đặt…"></textarea></label><p class="hint" id="da-ghi" role="status">Ghi chú tự lưu trên máy này.</p></div>`;
+      <label class="note-in"><h2>Ghi chú của bạn</h2><textarea id="ghi-chu" data-w="${w.zh}" rows="3" maxlength="1000" placeholder="Mẹo nhớ, câu tự đặt…"></textarea></label><p class="hint" id="da-ghi" role="status">Ghi chú tự lưu${ui.sync?.on && ui.sync.uid ? '' : ' trên máy này'}.</p></div>`;
     $('#ghi-chu').value = $('#ghi-chu').dataset.was = st().notes[w.zh] || '';
   };
 
   let noteT, searchT;
-  const saveNote = el => { clearTimeout(noteT); const v = el.value.trim() ? el.value : ''; if (store.setNote(el.dataset.w, v, el.dataset.was)) el.dataset.was = v; const p = $('#da-ghi'); if (p) p.textContent = store.persistent ? 'Đã lưu ghi chú.' : 'Chưa lưu được, trình duyệt đang chặn hoặc hết chỗ.'; };
+  const saveNote = el => { clearTimeout(noteT); const v = el.value.trim() ? el.value : ''; if (store.setNote(el.dataset.w, v, el.dataset.was)) el.dataset.was = v; const p = $('#da-ghi'); if (p) p.textContent = store.persistent ? 'Đã lưu ghi chú.' + (ui.sync?.info()?.notes.some(x => x.word === el.dataset.w) || (st().notes[el.dataset.w] || '') !== v ? ' Máy khác có một bản khác của ghi chú này, xem và chọn ở Cài đặt.' : '') : 'Chưa lưu được, trình duyệt đang chặn hoặc hết chỗ.'; };
   const toggle = (k, zh) => store.update(s => { s[k] = s[k].includes(zh) ? s[k].filter(x => x !== zh) : [...s[k], zh]; });
   return {
     dict,
