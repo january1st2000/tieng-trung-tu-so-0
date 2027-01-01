@@ -173,7 +173,7 @@ test('Hết chỗ thì bỏ nhật ký cũ đã thừa trước, không cắt l�
   const s = T.createStore(d), free = tight(d, bytes, 100); assert.ok(reply(T, s, 'moi')); free(); assert.equal(T.createStore(d).state.log.length, 401); assert.ok(d.m['tieng-trung-phien/bai-1']); assert.equal(s.full, false); assert.equal(jots(d).length, 1);
 });
 test('Hết chỗ: nhật ký cũ còn phần chưa vào ngăn chính, hoặc vừa ghi trong một phút, thì không bỏ', () => {
-  const d = storage(), a = T.createStore(d); a.update(s => { s.done['bai-1'] = day; }); const old = copy(d.m); a.update(s => { s.notes.好 = 'chỉ còn trong nhật ký'; }); for (const k of Object.keys(old)) if (!k.startsWith(JOT)) d.m[k] = old[k]; aged(d);
+  const d = storage(), a = T.createStore(d); a.update(s => { s.done['bai-1'] = day; }); const old = copy(d.m); a.update(s => { s.notes.好 = 'chỉ còn trong nhật ký'; }); for (const k of Object.keys(d.m)) if (!k.startsWith(JOT)) { if (k in old) d.m[k] = old[k]; else delete d.m[k]; } aged(d); assert.ok(!Object.entries(d.m).some(([k, v]) => !k.startsWith(JOT) && v.includes('chỉ còn')));
   const s = T.createStore(d), del = d.removeItem; let free = tight(d, chars, 0), cut = 0; d.removeItem = k => { if (k.startsWith(JOT)) cut++; del(k); }; /* đóng trang ngay sau khi xóa là mất */ const n = jots(d).length, ok = reply(T, s, 'x'); free(); d.removeItem = del; assert.equal(ok, false); assert.equal(cut, 0, 'không được xóa dù chỉ tạm thời'); assert.equal(jots(d).length, n); assert.equal(T.createStore(d).state.notes.好, 'chỉ còn trong nhật ký');
   const e = storage(), b = T.createStore(e); for (let i = 0; i < 5; i++) reply(T, b, 'n' + i); const c = T.createStore(e), was = copy(e.m); free = tight(e, chars, 50); assert.equal(reply(T, c, 'x'), false); free(); assert.deepEqual(e.m, was);
 });
