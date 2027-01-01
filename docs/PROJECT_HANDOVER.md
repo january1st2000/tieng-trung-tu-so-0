@@ -1,6 +1,6 @@
 # Bàn giao dự án
 
-Cập nhật 01/01/2027, giờ UTC 05:44. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 01/01/2027, giờ UTC 05:50. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
 **Trang đang chạy:** `main` `3bf6b5b`, 76 bài, 878 thẻ từ, đến hết chặng 3 của kế hoạch HSK 3.0. PR 12 được chủ dự án cho phép gộp và đã lên trang ngày 31/12/2026. Mã và 150 tệp âm thanh lấy ngẫu nhiên trên trang thật khớp với kho; 76 bài mở được, không lỗi.
 
@@ -38,8 +38,8 @@ Cập nhật 01/01/2027, giờ UTC 05:44. Claude đang tạm làm trưởng dự
 
 | Ai | Việc tiếp theo |
 | --- | --- |
-| Claude | Soát lại PR 16 sau khi Codex sửa, chạy ma trận P0 của SYNC-5 khi web nối được máy chủ thử, ghép P0-A với 4A và 4B sau khi Codex soát |
-| Codex | Ba gói ở Issue 18: (1) soát P0-A, (2) luyện viết và mốc QA 4B, (3) web SYNC-5. Chưa có ai trả lời nhận việc |
+| Claude | Kiểm chứng và sửa lỗi Codex báo, ghép P0-A với 4A và 4B sau khi soát đạt. Phần web SYNC-5 và luyện viết: chờ chủ dự án quyết định ai làm tiếp |
+| Codex | **Chỉ soát độc lập**, Issue 18: P0-A `0ca220c`; 4A `c66fd27` và 4B `b156a00`; máy chủ SYNC-5 `b4dd1f2`. Không triển khai tiếp PR 16, PR 11 và các nhánh luyện viết. Chưa bắt đầu |
 | Chủ dự án | Tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth; chọn người nghe và đọc lại bài mới |
 
 ## Thứ tự gộp đề xuất
@@ -65,6 +65,7 @@ SYNC-5: **chưa mục nào trong 13 mục P0 đạt trọn vẹn.**
 
 ## Quyết định đã duyệt
 
+- 01/01/2027: Codex chỉ soát độc lập, ngừng triển khai phần riêng. Mã và PR cũ của Codex giữ nguyên, không đóng, không xóa.
 - Theo HSK 3.0, làm theo chặng, không xóa mã bài và mã từ cũ. Chưa mở rộng sang HSK 4 đến 6.
 - Mỗi lần gộp vào `main` cần chủ dự án cho phép riêng.
 - Giữ PR 4 và PR 7. Claude không sửa `tools/qa-hsk3`.
