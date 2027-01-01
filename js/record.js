@@ -36,6 +36,8 @@
   // Đáp án đúng theo đúng dạng câu hỏi đòi: hỏi pinyin thì trả về pinyin, hỏi chữ thì trả về chữ.
   TT.rightOf = q => q.options?.find(o => o.ok)?.label ?? (['py', 'thanh'].includes(q.kind) ? q.py : q.zh) ?? '';
 
+  // Đang đồng bộ mà đồng hồ máy lệch hẳn so với máy chủ thì TT.skew là độ lệch (mili giây), xem js/sync.js.
+  const stampOf = now => new Date((now || Date.now()) + (TT.skew || 0)).toISOString();
   let serial = 0;
   const newId = () => `${Date.now().toString(36)}-${(++serial).toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
   /* Một lần thử trả lời. e: { id, sid, q, ok, skip, shown, hints, tries, p, typed, ms, now, self, day, lesson, skill, type, srs }
@@ -49,7 +51,7 @@
     if (old && old.firstResult !== 'SKIPPED') return again(state, old, e, now);
     if (old && now === 'SKIPPED') return null;
     const l = TT.path().find(x => x.id === e.lesson) || (w && TT.lessonOf(w.zh)), mine = e.typed ?? q.options?.[e.p]?.label ?? '';
-    const ev = { eventId: id, sessionId: e.sid || '', lessonId: l?.id || '', levelId: l ? TT.levelIn(l) : '', skill, exerciseType: e.type || '', questionId: e.self ? `the/${w.zh}` : TT.wrongId(q), wordId: w ? w.zh : '', userAnswer: String(mine).slice(0, 120), correctAnswer: e.self ? '' : String(TT.rightOf(q)).slice(0, 120), firstResult: now, finalResult: now, hintCount: e.hints || 0, attemptCount: now === 'SKIPPED' || now === 'REVEALED' ? e.tries || 0 : e.tries || 1, durationMs: Math.max(0, Math.round(e.ms || 0)), timestamp: new Date(e.now || Date.now()).toISOString(), day };
+    const ev = { eventId: id, sessionId: e.sid || '', lessonId: l?.id || '', levelId: l ? TT.levelIn(l) : '', skill, exerciseType: e.type || '', questionId: e.self ? `the/${w.zh}` : TT.wrongId(q), wordId: w ? w.zh : '', userAnswer: String(mine).slice(0, 120), correctAnswer: e.self ? '' : String(TT.rightOf(q)).slice(0, 120), firstResult: now, finalResult: now, hintCount: e.hints || 0, attemptCount: now === 'SKIPPED' || now === 'REVEALED' ? e.tries || 0 : e.tries || 1, durationMs: Math.max(0, Math.round(e.ms || 0)), timestamp: stampOf(e.now), day };
     if (old) { const r = state.days[old.day]?.r; if (r?.SKIPPED && !--r.SKIPPED) delete r.SKIPPED; Object.assign(old, ev, { skipped: true }); } else state.log.push(ev); // câu từng bỏ qua, nay mới trả lời lần đầu
     const did = old || ev, right = TT.isRight(now); mark(state, day, codeOf(now, e.self));
     if (w) {
@@ -89,7 +91,7 @@
   // Việc luyện không có đúng sai: đọc to một câu. Mỗi câu của mỗi vai chỉ tính một lần trong ngày.
   TT.practiced = (state, { id, sid = '', lesson = '', skill, type, question, note = '', ms = 0, day, now }) => {
     const old = state.log.find(x => x.eventId === id); if (old) { if (note === TT.NEAR) old.userAnswer = note; return null; } // làm lại không tính thêm lượt, chỉ ghi nhận đã có lần gần mẫu
-    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: new Date(now || Date.now()).toISOString(), day };
+    const l = TT.path().find(x => x.id === lesson), ev = { eventId: id, sessionId: sid, lessonId: lesson, levelId: l ? TT.levelIn(l) : '', skill, exerciseType: type, questionId: question, wordId: '', userAnswer: note, correctAnswer: '', firstResult: 'PRACTICED', finalResult: 'PRACTICED', hintCount: 0, attemptCount: 1, durationMs: ms, timestamp: stampOf(now), day };
     state.log.push(ev); mark(state, day, 'PRACTICED'); add(today(state, day).k, skill, 0); return ev;
   };
   // Tự viết theo nét một chữ đơn, sai dưới ba nét thì tính là viết được.

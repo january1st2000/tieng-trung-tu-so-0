@@ -10,7 +10,7 @@
   const TT = (globalThis.TT = globalThis.TT || {});
   const KEY = 'tieng-trung-v1', MORE = 'tieng-trung-v2', LOG = 'tieng-trung-nhat-ky', PLAN = 'tieng-trung-ke-hoach', MOCK = 'tieng-trung-thi-thu', CLOCK = 'tieng-trung-dong-ho', BACK = 'tieng-trung-truoc-khi-nhap';
   const RUN = 'tieng-trung-phien/'; // mỗi phiên làm bài dở nằm ở một ngăn riêng, để hai tab không ghi đè lên nhau
-  TT.KEY = KEY; TT.MORE = MORE; TT.LOG = LOG; TT.PLAN = PLAN; TT.MOCK = MOCK;
+  TT.KEY = KEY; TT.MORE = MORE; TT.LOG = LOG; TT.PLAN = PLAN; TT.MOCK = MOCK; TT.RUN = RUN; TT.BACK = BACK;
   TT.VERSION = 3; // phiên bản dữ liệu
   const CAP = { log: 1500, hist: 1500, wrong: 800, note: 1000, words: 3000 };
 
@@ -140,6 +140,7 @@
   TT.esc = t => String(t).replace(/[&<>"'`]/g, c => `&#${c.charCodeAt(0)};`);
   TT.blank = () => ({ ...cleanMain(null), ...cleanMore(null) });
   const clean = (main, more, version) => ({ ...cleanMain(main), ...cleanMore(more, version) });
+  TT.clean = clean;
   const MAIN = Object.keys(cleanMain(null));
   const BOXES = [KEY, MORE, LOG, PLAN, MOCK];
   const split = st => [Object.fromEntries(MAIN.map(k => [k, st[k]])), { v: TT.VERSION, ...Object.fromEntries(Object.entries(st).filter(([k]) => !['log', 'plan', 'mock'].includes(k) && !MAIN.includes(k))) }, { v: TT.VERSION, log: st.log }, { v: TT.VERSION, plan: st.plan }, { v: TT.VERSION, mock: st.mock }], write = st => split(st).map(x => JSON.stringify(x));
@@ -508,7 +509,12 @@
     store.addScore = (level, h) => store.update(st => { st.mock = mergeMock(st.mock, { [level]: [h] }); });
     store.reload = () => { try { if (store.persistent) store.state = read(); else sync(); } catch { store.persistent = false; } };
     // Sửa tiến độ: đọc lại bản mới nhất trước khi ghi, vì tab khác có thể vừa ghi.
-    store.update = fn => { store.reload(); fn(store.state); return store.save(); };
+    // onDrop chỉ có khi đang đồng bộ (js/sync.js): người học tự bỏ mục nào thì báo mục đó. Mục mất vì cắt lịch sử hay ngăn bị hỏng không đi qua đây.
+    store.onDrop = null;
+    const held = st => new Set([...['cards', 'wrong', 'notes'].flatMap(k => Object.keys(st[k]).map(id => `${k} ${id}`)), ...['fav', 'mine'].flatMap(k => st[k].map(id => `${k} ${id}`))]);
+    store.update = fn => { store.reload(); const had = store.onDrop && held(store.state); fn(store.state); if (had) { const now = held(store.state); for (const k of had) if (!now.has(k)) store.onDrop(k); } return store.save(); };
+    // Lưu ghi chú. was: bản người học thấy lúc mở. Trong lúc họ gõ, đồng bộ có thể vừa đưa bản của máy khác về: bản đó được giữ lại để chọn, không bị đè.
+    store.setNote = (w, v, was = '') => store.update(s => { const now = s.notes[w] || ''; if (store.onUnseen && now && now !== was && now !== v) { if (!v) return; store.onUnseen(w, now); } if (v) s.notes[w] = v; else delete s.notes[w]; });
     store.reset = () => {
       try {
         if (storage.getItem(PENDING)) { store.persistent = false; return false; }
@@ -533,6 +539,7 @@
 
     // Chữ người học đang gõ dở là chữ tự do (chỉ vẽ ra qua TT.esc hoặc đặt vào ô nhập), nên không đem lọc như phần còn lại.
     const FREE = ['typed', 'first', 'mark'], quiet = r => (r.pad && typeof r.pad === 'object' && FREE.every(k => r.pad[k] === undefined || typeof r.pad[k] === 'string') ? { ...r, pad: { ...r.pad, typed: '', first: '', mark: '' } } : r);
+    store.runOk = (r, key) => KEYS.test(key) && fits(r, key) && safe(quiet(r));
     // Trả về { error } hoặc { data, info }. Chỉ đọc chữ, không chạy gì trong file.
     TT.BACKUP_LIMIT = 64 * 1024 * 1024;
     store.check = text => {
@@ -570,7 +577,7 @@
           if (v.length === state[k].length && different(v,state[k])) lost++;
         } else if (different(v,state[k])) lost++;
       }
-      for (const [k, r] of Object.entries(obj(x.runs))) if (KEYS.test(k) && fits(r, k) && safe(quiet(r))) kept[k] = r; else lost++;
+      for (const [k, r] of Object.entries(obj(x.runs))) if (store.runOk(r, k)) kept[k] = r; else lost++;
       state.mock = mergeMock(state.mock, mockIn(x.runs)); // bản sao lưu cũ chỉ có điểm trong phiên thi
       if (!size(state) && !Object.keys(kept).length && !['set', 'pinyin', 'start', 'last', 'from', 'place', 'plan'].some(k => JSON.stringify(state[k]) !== JSON.stringify(TT.blank()[k]))) return { error: lost ? 'Dữ liệu trong file sai cấu trúc, không khôi phục được mục nào.' : 'Bản sao lưu này chưa có tiến độ nào.' };
       return { data: { state, runs: kept }, info: { day: isDay(x.day) ? x.day : '', at: typeof x.savedAt === 'string' && !isNaN(Date.parse(x.savedAt)) ? x.savedAt : '', lost, ...TT.sum(state) } };
@@ -732,6 +739,7 @@
   const busy = r => { if (r.ended || (r.closed && Array.isArray(r.ans) && !r.ans.includes('s'))) return false; const p = r.pad || {}; return !Array.isArray(r.ans) || !!(r.i || r.pos || r.ans.some(Boolean) || Object.keys(r.tr || {}).length || p.tried || p.typed || p.hint || some(p.tray) || some(p.picks)); };
   // Phần việc của một phiên, bỏ những gì tự đổi mỗi lần ghi hoặc sinh lại được. Hai bản giống nhau ở đây thì người học chưa làm gì thêm.
   const AUTO = ['n', 'at', 'w', 'resumed', 'qs'], work = r => (r ? JSON.stringify(r, (k, v) => (AUTO.includes(k) ? undefined : v)) : '');
+  TT.runBusy = busy; TT.runWork = work;
   // Đề thi: mỗi câu một đáp án riêng, nên hai tab làm hai câu khác nhau thì giữ được cả hai. Cùng một câu thì theo bản đã nằm trên máy. Chỉ ghép khi hai tab còn ở cùng một phần thi.
   const SPOT = ['cv', 'seed', 'pos', 'section', 'review', 'deadline', 'closed'];
   const join = (from, mine, disk) => {
@@ -812,6 +820,7 @@
     const runs = {
       release, dropOldest, keys, disk, low: false, // low: lần ghi gần nhất phải ghi gọn, ghi nhờ, hoặc không ghi được
       late: () => [...late], // các phiên chưa ghi được xuống máy
+      onDrop: null, // như store.onDrop, cho phiên người học làm xong hoặc bỏ
       tell: null, // trang gắn hàm vào đây để báo ngay khi tình trạng lưu thay đổi
       // marks: kèm cả dấu của lượt đã làm xong.
       all(marks) {
@@ -841,7 +850,9 @@
       yielded(key) { const r = spare.get(key) || null; spare.delete(key); return r; },
       forget(key) { if (key === undefined) { mem.clear(); late.clear(); under.clear(); spare.clear(); } else { mem.delete(key); late.delete(key); } runs.tell?.(); },
       // Lượt ôn đã xong: để lại một dấu nhỏ, tab khác đang mở lượt này biết mà không chấm lại.
-      end(r) { runs.forget(r.key); letGo(r.key); try { storage.removeItem(LATE + r.key); storage.setItem(RUN + r.key, JSON.stringify({ key: r.key, id: r.id, ended: true, at: Date.now() })); } catch { this.drop(r.key); } },
+      end(r) { runs.onDrop?.(r); runs.forget(r.key); letGo(r.key); try { storage.removeItem(LATE + r.key); storage.setItem(RUN + r.key, JSON.stringify({ key: r.key, id: r.id, ended: true, at: Date.now() })); } catch { this.drop(r.key); } },
+      // Đồng bộ đưa bản đã gộp vào ngăn chính: từ đây không giữ hộ bản cũ nữa, nếu không nó đè lại bản đã gộp. Hết chỗ thì báo lỗi ra ngoài.
+      adopt(key, r) { storage.setItem(RUN + key, JSON.stringify(r)); letGo(key); },
       // Bản mới hơn do tab khác ghi, dấu {ended} nếu tab khác đã làm xong, hoặc null.
       ahead(r) {
         const raw = text(r.key), d = parse(raw), known = under.has(r.key); if (d?.ended) return d;
@@ -849,7 +860,7 @@
         const { mine, joined } = judge(r.key), now = runs.load(r.key); // tab khác chỉ mở ra xem thì bản của tab này vẫn là mới nhất
         return now && (known ? !mine || joined : now.id !== r.id || (now.n || 0) > (r.n || 0)) ? now : null;
       },
-      drop(key) { runs.forget(key); spare.delete(key); under.set(key, null); letGo(key); try { storage.removeItem(LATE + key); storage.removeItem(RUN + key); } catch { /* bị chặn */ } },
+      drop(key) { const r = runs.onDrop && disk(key); if (r) runs.onDrop(r); runs.forget(key); spare.delete(key); under.set(key, null); letGo(key); try { storage.removeItem(LATE + key); storage.removeItem(RUN + key); } catch { /* bị chặn */ } },
       clear(diskOnly) { if (!diskOnly) runs.forget(); release(); for (const k of keys()) try { storage.removeItem(k); } catch { /* bị chặn */ } },
     };
     return runs;
