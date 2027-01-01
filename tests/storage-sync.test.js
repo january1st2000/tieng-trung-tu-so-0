@@ -120,3 +120,35 @@ test('Mở trang chậm, kho đọc được còn cũ: bản giữ của tab đ�
   d.removeItem(K); d.setItem(BACK, '{"savedAt":"2026-12-31T00:00:00.000Z"}'); T.createStore(d);
   assert.equal(d.getItem(K), run, 'phiên về lại');
 });
+
+test('Được trả khóa mà còn thấy giao dịch của tab kia thêm một lúc (WebKit): bản chờ vẫn được dọn, không cần thao tác nào nữa', async () => {
+  const W = world(TT => { TT.constructor.constructor('return globalThis')().navigator = { locks: { request: async (name, fn) => fn() } }; }), d = storage(), real = d.getItem, P = 'tieng-trung-v1-dang-nhap', L = 'tieng-trung-v1-phien-cho/thi-thu/hsk2', R = 'tieng-trung-phien/thi-thu/hsk2';
+  const s = W.createStore(d), run = W.mock.start('hsk2', Date.now(), 554).run; run.i = 3;
+  const until = Date.now() + 400; d.getItem = k => (k === P && Date.now() < until ? 'giao dịch đã xong ở tab kia' : real(k));
+  assert.ok(s.runs.save(run)); assert.ok(d.m[L], 'phải đi qua bản chờ'); await new Promise(r => setTimeout(r, 1500));
+  assert.equal(d.m[L], undefined); assert.equal(JSON.parse(d.m[R]).i, 3);
+});
+
+const locked = () => world(TT => { TT.constructor.constructor('return globalThis')().navigator = { locks: { request: async (name, fn) => fn() } }; });
+const later = ms => new Promise(r => setTimeout(r, ms)), PEND = 'tieng-trung-v1-dang-nhap', HSK2 = 'tieng-trung-phien/thi-thu/hsk2';
+test('Mở lại trang lúc tab kia đang nhập, được trả khóa mà còn thấy giao dịch cũ (WebKit): không hoàn nguyên lần nhập đã xong', async () => {
+  const d = storage(), set = d.setItem, A = locked(), a = A.createStore(d); a.update(s => { s.done['bai-1'] = day; }); let raw;
+  d.setItem = (k, v) => { if (k === PEND) raw = v; set(k, v); }; assert.ok(a.restore(data('bai-2'), 'thay').ok); d.setItem = set; assert.ok(raw); assert.equal(d.m[PEND], undefined);
+  const until = Date.now() + 120, view = { ...d, get length() { return d.length; }, getItem: k => (k === PEND && Date.now() < until ? raw : d.getItem(k)) };
+  const b = locked().createStore(view); await later(1200);
+  assert.deepEqual(Object.keys(A.createStore(d).state.done), ['bai-2'], 'lần nhập đã xong phải còn'); assert.ok(d.m[BACK], 'bản hoàn tác phải còn'); assert.ok(b.update(s => { s.notes.你 = 'B'; }), 'trang mở lại vẫn lưu được');
+});
+test('Lần nhập bị bỏ dở thật thì trang mở sau vẫn hoàn nguyên', async () => {
+  const d = storage(), set = d.setItem, a = locked().createStore(d); a.update(s => { s.done['bai-1'] = day; }); const was = copy(d.m); let raw;
+  d.setItem = (k, v) => { if (k === PEND) raw = v; set(k, v); }; assert.ok(a.restore(data('bai-2'), 'thay').ok); d.setItem = set; d.m[PEND] = raw; // tab bị tắt ngay trước khi bỏ dấu
+  const W = locked(); W.createStore(d); await later(1200); assert.equal(d.m[PEND], undefined); assert.equal(d.m['tieng-trung-v1'], was['tieng-trung-v1']);
+});
+test('Tab kia hoàn nguyên, đặt lại bản cũ của phiên và trả cả dấu mốc về như trước: phiên vừa lưu vẫn trở lại', async () => {
+  const W = locked(), d = storage(), s = W.createStore(d), run = W.mock.start('hsk2', Date.now() - 9000, 554).run; run.i = 2; assert.ok(s.runs.save(run)); await later(700); const old = d.m[HSK2];
+  run.i = 5; assert.ok(s.runs.save(run)); d.m[HSK2] = old; await later(900); assert.equal(JSON.parse(d.m[HSK2]).i, 5);
+  // Rời trang ngay sau khi lưu: bản giữ nằm trên máy, trang mở sau nhận.
+  const good = d.m[HSK2], g = { ...JSON.parse(good), i: 7, at: Date.now() }; d.m['tieng-trung-v1-phien-giu/ab/thi-thu/hsk2'] = '\n' + JSON.stringify(g); W.createStore(d); assert.equal(JSON.parse(d.m[HSK2]).i, 7);
+});
+test('Phiên người học đã bỏ thì bản giữ không làm nó hiện lại', async () => {
+  const W = locked(), d = storage(), s = W.createStore(d), run = W.mock.start('hsk2', Date.now(), 554).run; run.i = 5; assert.ok(s.runs.save(run)); delete d.m[HSK2]; await later(900); assert.equal(d.m[HSK2], undefined);
+});
