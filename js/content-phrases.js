@@ -32,15 +32,11 @@
 
   // Từ có trong kho cụm từ mà các bài chưa chú thích: chữ, pinyin, âm Hán Việt, nghĩa
   TT.PHRASE_GLOSS = [
-    ['好久', 'hǎojiǔ', 'hảo cửu', 'rất lâu, đã lâu'],
-    ['遍', 'biàn', 'biến', 'lần, lượt (từ đầu đến cuối)'],
     ['一点', 'yìdiǎn', '', 'một chút (cũng như 一点儿)'],
     ['拜拜', 'báibái', '', 'tạm biệt, bai bai'],
     ['晚安', 'wǎn’ān', 'vãn an', 'chúc ngủ ngon'],
     ['辛苦', 'xīnkǔ', 'tân khổ', 'vất vả'],
-    ['收到', 'shōudào', 'thu đáo', 'đã nhận được'],
     ['打包', 'dǎbāo', 'đả bao', 'gói đồ mang về'],
-    ['拍照', 'pāizhào', '', 'chụp ảnh'],
     ['预订', 'yùdìng', 'dự đính', 'đặt trước'],
     ['退房', 'tuìfáng', 'thoái phòng', 'trả phòng'],
     ['过敏', 'guòmǐn', 'quá mẫn', 'dị ứng'],

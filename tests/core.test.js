@@ -146,8 +146,8 @@ test('xếp câu: chấp nhận đổi chỗ chủ ngữ và thời gian, không
   assert.ok(!TT.checkOrder(['我', '学校', '去'], '我 去 学校。'));
 });
 
-/* Bài xếp câu của các bài bổ sung. Đáp án HSK 1 (viet-hsk1.json) viết tay, không lấy từ bộ chấm. Đáp án HSK 2 (viet-hsk2.json) là danh sách in từ bộ chấm, đọc và sửa từng dòng rồi mới khóa lại; các câu sai viết tay. */
-const ORD = require('./fixtures/viet-hsk1.json'), ORD2 = require('./fixtures/viet-hsk2.json'), joined = ts => ts.join('');
+/* Bài xếp câu của các bài bổ sung. Đáp án HSK 1 (viet-hsk1.json) viết tay, không lấy từ bộ chấm. Đáp án HSK 2 và HSK 3 (viet-hsk2.json, viet-hsk3.json) là danh sách in từ bộ chấm, đọc và sửa từng dòng rồi mới khóa lại; các câu sai viết tay. */
+const ORD = require('./fixtures/viet-hsk1.json'), ORD2 = require('./fixtures/viet-hsk2.json'), ORD3 = require('./fixtures/viet-hsk3.json'), joined = ts => ts.join('');
 const arrange = l => { const all = [...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].map(x => x[0]), seen = new Set();
   return all.filter(zh => { const n = zh.split(' ').length, k = TT.bare(zh); return n >= 3 && n <= 9 && !/[，。！？：、] /.test(zh) && !seen.has(k) && seen.add(k); }); };
 const each = function* (a, k = a.length) { if (k < 2) { yield a; return; } for (let i = 0; i < k; i++) { yield* each(a, k - 1); const j = k % 2 ? 0 : i; [a[j], a[k - 1]] = [a[k - 1], a[j]]; } };
@@ -156,7 +156,7 @@ test('xếp câu: năm câu đúng mà Codex báo bị chấm sai ở bài 22', 
     assert.ok(arrange(TT.LESSONS.find(l => l.id === 'bai-22')).some(x => TT.bare(x) === TT.bare(zh)), 'câu phải có thật trong bài: ' + zh); assert.ok(TT.checkOrder(t.split(' '), zh), t);
   }
 });
-for (const [name, ORDS, ids] of [['bài 13 đến 22', ORD, /^bai-(1[3-9]|2[0-2])$/], ['HSK 2 bài 18 đến 24', ORD2, /^hsk2-(1[89]|2[0-4])$/]]) test(`xếp câu, ${name}: thử mọi cách xếp, chỉ nhận đúng những trật tự đã soát`, () => {
+for (const [name, ORDS, ids] of [['bài 13 đến 22', ORD, /^bai-(1[3-9]|2[0-2])$/], ['HSK 2 bài 18 đến 24', ORD2, /^hsk2-(1[89]|2[0-4])$/], ['HSK 3 bài 31 đến 49', ORD3, /^hsk3-(3[1-9]|4[0-9])$/]]) test(`xếp câu, ${name}: thử mọi cách xếp, chỉ nhận đúng những trật tự đã soát`, () => {
   for (const l of TT.LESSONS.filter(l => ids.test(l.id))) {
     const want = new Map(ORDS.câu[l.id].map(x => [x[0], x])), pool = arrange(l); assert.deepEqual([...want.keys()].filter(k => !pool.some(zh => joined(zh.split(' ').map(TT.bare)) === k)), [], l.id + ': câu trong bảng phải có trong bài');
     for (const zh of pool) {
@@ -198,6 +198,8 @@ test('bài viết của mọi bài học: đủ 4 câu xếp, 3 câu chép, khô
     }
     for (const t of of('type')) { assert.ok(TT.checkTyped(t.zh, t.zh, t.py)); assert.ok(TT.checkTyped(t.py, t.zh, t.py)); }
   }
+  // Câu xếp lấy trước, có thể lấy cả bốn câu ngắn. Phần còn lại vẫn phải đủ ba câu chép dù máy xáo thế nào, nên đếm thẳng, không chỉ thử vài lần.
+  for (const l of TT.LESSONS) { const short = [...new Map([...l.words.map(w => w.ex), ...l.grammar.flatMap(g => g.ex), ...l.dialog.lines.map(x => x.slice(1)), ...l.skills.read, ...l.skills.hear.map(x => x.slice(1))].map(x => [TT.bare(x[0]), x[0]])).values()].filter(zh => !/[，。！？：、] /.test(zh)).map(zh => zh.split(' ').length).filter(n => n >= 2 && n <= 5); assert.ok(short.length - Math.min(4, short.filter(n => n >= 4).length) >= 3, `${l.id}: thiếu câu ngắn để nghe rồi chép`); }
   assert.ok(TT.makeWriting(TT.LESSONS[0], { audio: false }).every(t => t.kind === 'order'), 'mất tiếng thì không ra câu nghe');
 });
 

@@ -644,7 +644,7 @@
     { id: 'lam-quen', name: 'Làm quen', note: 'Bốn bài để biết chữ Hán là gì và đọc được pinyin. Chưa biết gì thì bắt đầu ở đây.' },
     { id: 'hsk1', name: 'HSK 1', note: 'Chào hỏi, giới thiệu, ăn uống, mua sắm, hỏi đường. Đủ dùng cho những câu chuyện đầu tiên. Bài 13 đến 22 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 12 bài đầu hoặc đang ở cấp trên thì tiến độ vẫn giữ nguyên, muốn học thêm lúc nào cũng được.' },
     { id: 'hsk2', name: 'HSK 2', note: 'Đời sống của người đi làm: giờ giấc, danh thiếp, gọi món, đi lại, sở thích, rồi lớp học, hỏi đường, tả người. Bài 18 đến 24 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 17 bài đầu hoặc đang ở HSK 3 thì tiến độ vẫn giữ nguyên, muốn học thêm lúc nào cũng được.' },
-    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc.' },
+    { id: 'hsk3', name: 'HSK 3', note: 'Nói chuyện trong công việc: so sánh, xin nghỉ, góp ý, mời khách. Sau đó là khám bệnh, nhà cửa, học hành, du lịch, cảm xúc. Bài 31 đến 49 là bài bổ sung theo chuẩn mới HSK 3.0. Bạn đã học xong 30 bài đầu thì tiến độ vẫn giữ nguyên, cứ học tiếp từ bài 31.' },
   ];
 
   /* ---------- Thêm bài cho cấp trên ----------
@@ -659,13 +659,16 @@
     return ts.map((t, i) => {
       const x = TT.bare(t), g = TT.GLOSS[x], next = t === x && ts[i + 1] && TT.GLOSS[TT.bare(ts[i + 1])];
       if (!g) throw new Error(`Thiếu chú thích cho “${x}” trong câu: ${zh}`);
-      if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂
+      if (next && x === '不' && i && (TT.bare(ts[i + 1]) === ts[i - 1] || /^(听|看|分|离|完)$/.test(ts[i - 1]))) return 'bu'; // 去不去, 听不懂, 分不开
       if (next && x === '不') return toneOf(next.py) === 4 ? 'bú' : 'bù';
-      if (next && x === '一' && i && TT.bare(ts[i + 1]) === ts[i - 1]) return 'yi'; // 想一想
-      if (next && x === '过' && /^(生日|新年)$/.test(TT.bare(ts[i + 1]))) return 'guò'; // 过生日: động từ, không phải 过 đọc nhẹ sau động từ
+      if (next && x === '一' && i && TT.bare(ts[i + 1]) === ts[i - 1] && ts[i - 2] !== '一') return 'yi'; // 想一想; 一句一句 thì vẫn đọc rõ
+      if (next && x === '过' && /^(生日|新年|马路)$/.test(TT.bare(ts[i + 1]))) return 'guò'; // 过生日, 过马路: động từ, không phải 过 đọc nhẹ sau động từ
+      if (x === '得' && ((next && /^第[一二]$/.test(TT.bare(ts[i + 1]))) || ts[i + 1] === '了')) return 'dé'; // 得第一, 得了十分: được, đạt được
+      if (next && x === '得' && /^(我|你|您|他|她|我们|你们|他们|咱们|大家|马路)$/.test(ts[i - 1])) return 'děi'; // 我得走了: phải
+      if (x === '地' && (!i || ts[i - 1] !== TT.bare(ts[i - 1]) || /^(扫|把|在)$/.test(ts[i - 1]))) return 'dì'; // 地上, 扫地: mặt đất
       if (next && x === '一') return toneOf(next.py) === 4 ? 'yí' : 'yì';
       // 里, 上 đứng sau danh từ (家里, 桌子上) hoặc sau động từ (关上) thì đọc nhẹ; 上 đứng trước danh từ (上个月, 上大学) thì giữ thanh 4.
-      if (i && ts[i - 1] === TT.bare(ts[i - 1]) && (x === '里' || (x === '上' && (!next || /^(有|写|的)$/.test(TT.bare(ts[i + 1])) || (ts[i + 1] === '坐' && ts[i + 2] === '着'))))) return x === '里' ? 'li' : 'shang';
+      if (i && ts[i - 1] === TT.bare(ts[i - 1]) && (x === '里' || (x === '上' && (!next || /^(沙发|草地|树|街|山|地)$/.test(ts[i - 1]) || /^(有|写|的)$/.test(TT.bare(ts[i + 1])) || (ts[i + 1] === '坐' && ts[i + 2] === '着'))))) return x === '里' ? 'li' : 'shang';
       if (i && x === '边' && /^[东西南北]$/.test(ts[i - 1])) return 'bian'; // 东边 đọc nhẹ, 这边 và 边 đứng riêng đọc rõ thanh 1
       return g.py.replace(/ /g, '');
     }).join(' ');

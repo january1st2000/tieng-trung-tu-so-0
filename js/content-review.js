@@ -244,3 +244,23 @@ TT.addReview('hsk3-30', [
   ['帮忙', 'on', ['谢谢 你 来 帮忙。', 'xièxie nǐ lái bāngmáng', 'Cảm ơn bạn đến giúp.']],
   ['拿', 'on', ['请 帮 我 拿 一下 包。', 'qǐng bāng wǒ ná yíxià bāo', 'Cầm giúp tôi cái túi một chút.']],
 ]);
+TT.addReview('hsk3-34', [
+  ['地', 'mo-rong', ['地 上 有 很 多 水。', 'dì shang yǒu hěn duō shuǐ', 'Trên sàn có nhiều nước.'], { py: 'dì', vi: 'đất, mặt đất, sàn nhà' }],
+]);
+TT.addReview('hsk3-35', [
+  ['把', 'mo-rong', ['请 给 我 一 把 勺子。', 'qǐng gěi wǒ yì bǎ sháozi', 'Cho tôi xin một cái thìa.'], { vi: 'cái, chiếc (đếm đồ có chỗ để cầm)' }],
+  ['头', 'mo-rong', ['他 家 有 两 头 牛。', 'tā jiā yǒu liǎng tóu niú', 'Nhà anh ấy có hai con bò.'], { vi: 'con (đếm bò)' }],
+  ['班', 'mo-rong', ['下 一 班 车 几 点 开？', 'xià yì bān chē jǐ diǎn kāi', 'Chuyến xe sau mấy giờ chạy?'], { vi: 'chuyến (xe, máy bay)' }],
+  ['回', 'mo-rong', ['我 来 过 这儿 三 回。', 'wǒ lái guo zhèr sān huí', 'Tôi đến đây ba lần rồi.'], { vi: 'lần (đếm số lần làm)' }],
+  ['口', 'mo-rong', ['你 吃 一 口， 很 甜。', 'nǐ chī yì kǒu hěn tián', 'Bạn ăn một miếng đi, ngọt lắm.'], { vi: 'miếng, ngụm' }],
+]);
+TT.addReview('hsk3-37', [
+  ['得', 'mo-rong', ['我 得 了 第二。', 'wǒ dé le dì’èr', 'Tôi được giải nhì.'], { py: 'dé', vi: 'được, đạt được (điểm, giải)' }],
+]);
+TT.addReview('hsk3-40', [
+  ['得', 'mo-rong', ['你 得 小心 一点儿。', 'nǐ děi xiǎoxīn yìdiǎnr', 'Bạn phải cẩn thận một chút.'], { py: 'děi', vi: 'phải, cần phải' }],
+  ['站', 'mo-rong', ['请 站 在 这儿 等。', 'qǐng zhàn zài zhèr děng', 'Xin đứng đây đợi.'], { vi: 'đứng' }],
+]);
+TT.addReview('hsk3-48', [
+  ['会', 'mo-rong', ['下午 有 一 个 会。', 'xiàwǔ yǒu yí gè huì', 'Buổi chiều có một cuộc họp.'], { vi: 'cuộc họp' }],
+]);

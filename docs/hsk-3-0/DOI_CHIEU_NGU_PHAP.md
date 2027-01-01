@@ -14,14 +14,14 @@ Tình trạng do AI đọc từng phần giảng và từng câu rồi ghi. Chư
 - **Mới gặp**: có câu mẫu, chưa có lời giảng.
 - **Chưa có**: không có lời giảng lẫn câu mẫu.
 
-Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng, từng từ của mục danh sách từ có thẻ hoặc phần giảng được dẫn. Mục ghi thành công thức (có dấu +) mà có bài tập thì cả câu mẫu lẫn đáp án phải đủ từng thành phần của công thức. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 76 bài giao tiếp và phải không thấy.
+Lời giảng là phần giảng ngữ pháp, bảng phân biệt, hoặc thẻ từ khi mục chỉ là danh sách từ. Công cụ kiểm từng dòng: chỗ giảng và câu mẫu có thật, cấp của chỗ giảng khớp với tình trạng, từng từ của mục danh sách từ có thẻ hoặc phần giảng được dẫn. Mục ghi thành công thức (có dấu +) mà có bài tập thì cả câu mẫu lẫn đáp án phải đủ từng thành phần của công thức. Với mục “Chưa có”, công cụ tìm lại mẫu câu trong mọi câu của 95 bài giao tiếp và phải không thấy.
 
 | Cấp | Số mục | Đã giảng | Giảng muộn | Mới gặp | Giảng chưa đủ | Chưa có |
 | --- | --- | --- | --- | --- | --- | --- |
 | HSK 1 | 70 | 70 | 0 | 0 | 0 | 0 |
 | HSK 2 | 78 | 78 | 0 | 0 | 0 | 0 |
-| HSK 3 | 96 | 24 | 0 | 9 | 30 | 33 |
-| Cộng | 244 | 172 | 0 | 9 | 30 | 33 |
+| HSK 3 | 96 | 96 | 0 | 0 | 0 | 0 |
+| Cộng | 244 | 244 | 0 | 0 | 0 | 0 |
 
 Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mục đó, do người ghi bảng chọn cho từng mục. Phần giảng có câu luyện nhưng câu ấy luyện điểm khác thì ghi “Chưa có bài tập riêng”. Mục gồm nhiều từ có thể mới luyện một vài từ. Bài tập không được nằm ở cấp cao hơn mục, trừ mục có chỗ giảng ở cấp cao hơn. “Câu hỏi về từ” nghĩa là chỉ có câu hỏi nghĩa và mặt chữ của thẻ.
 
@@ -187,99 +187,99 @@ Cột Bài tập ghi đáp án đúng của câu luyện có luyện chính mụ
 
 | Mục | Nội dung | Tình trạng | Giảng ở | Câu mẫu | Bài tập | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 老— | Chưa có |  |  |  |  |
-| 2 | —家、—子、—员 | Mới gặp |  | hsk2-4: 他是公司职员。 |  | Có 服务员, 职员, 房子, 国家. Chưa giảng 家, 子, 员 là đuôi ghép |
-| 3 | 方位名词：东、南、西、北、北方、东方、南方、西方、中间 | Giảng chưa đủ | hsk3-21: phần giảng “Ở phía nào: phương hướng + 边”<br>hsk3-21: phần giảng “Ở giữa hai nơi”<br>hsk3-21: thẻ 北方 “miền bắc, phía bắc (北 là “bắc”)” | hsk3-21: 北方的冬天很冷。 | hsk3-21: 饭馆在公园西边。<br>hsk3-21: 我坐在爸爸和妈妈中间。 | Thiếu 东方, 南方, 西方 |
-| 4 | 能愿动词：需要、该、应该、愿意、得 | Giảng chưa đủ | hsk3-5: thẻ 应该 “nên”<br>hsk3-25: thẻ 愿意 “sẵn lòng, bằng lòng”<br>hsk3-27: bảng “想, 要, 需要, 必须” | hsk3-27: 我需要一个新电脑。 | Chưa có bài tập riêng | Thiếu 该 và 得 đọc děi |
-| 5 | 动宾式离合词：放假、见面、结婚、洗澡 | Mới gặp |  | hsk2-4: 你结婚了吗？ |  | Chưa có 放假. Cách tách đôi giảng ở bai-22 với các từ của HSK 1, chưa có câu nào tách các từ này |
-| 6 | 动补式离合词：离开、完成、分开 | Mới gặp |  | hsk3-24: 工作都完成了。 |  | Chưa có 分开. Chưa giảng cách tách đôi |
-| 7 | 疑问代词：怎样 | Chưa có |  |  |  |  |
-| 8 | 疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词 | Chưa có |  |  |  |  |
-| 9 | 疑问代词的非疑问用法：不定指用法 | Chưa có |  |  |  |  |
-| 10 | 人称代词：别人、咱们 | Giảng chưa đủ | hsk3-25: thẻ 别人 “người khác” | hsk3-25: 别告诉别人。 | Câu hỏi về từ | Thiếu 咱们 |
-| 11 | 指示代词：别的、其他 | Giảng chưa đủ | hsk3-25: thẻ 其他 “khác, còn lại” | hsk3-25: 其他人都来了。 | Câu hỏi về từ | Thiếu 别的 |
-| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Giảng chưa đủ | hsk3-17: thẻ 双 “đôi (để đếm)”<br>hsk2-15: thẻ 张 “tờ, tấm (để đếm)”<br>hsk3-2: thẻ 种 “loại”<br>hsk3-15: thẻ 层 “tầng”<br>hsk3-22: thẻ 辆 “chiếc (đếm xe)”<br>hsk3-29: thẻ 段 “đoạn, quãng”<br>hsk2-1: thẻ 斤 “nửa ký (cân Trung Quốc)”<br>hsk2-15: thẻ 公斤 “ki-lô-gam”<br>hsk3-17: phần giảng “Đọc giá: 元 và 角”<br>hsk3-24: thẻ 刻 “khắc (15 phút)”<br>hsk3-22: phần giảng “Nói chiều cao, chiều dài” | hsk3-22: 这条路长三百米。 | hsk3-17: 葡萄八元五角一斤。<br>hsk3-22: 我妹妹一米六。 | Thiếu 把, 封, 页, 节, 所, 头, 句 và 班 làm lượng từ |
-| 13 | 借用名量词：碗、盘 | Giảng chưa đủ | hsk3-30: thẻ 碗 “cái bát, chén” | hsk3-30: 我吃了两碗米饭。 | Câu hỏi về từ | Thiếu 盘 |
-| 14 | 动量词：口、回、遍、声 | Chưa có |  |  |  |  |
-| 15 | 量词重叠：个个、张张 | Chưa có |  |  |  |  |
-| 16 | 程度副词：比较、还3、更、特别、挺、有些、越、极 | Giảng chưa đủ | hsk3-3: thẻ 比较 “khá, tương đối; so sánh”<br>hsk3-3: thẻ 更 “càng, còn … hơn”<br>hsk3-13: thẻ 特别 “đặc biệt”<br>hsk3-28: phần giảng “Càng … càng …: 越…越…”<br>hsk3-13: phần giảng “Cực kỳ: 极了” | hsk3-3: 今天比较冷。 | hsk3-28: 他越走越慢。 | Thiếu 挺, 有些 và 还 so sánh |
-| 17 | 范围副词：就3、一块儿、一共、只、到处、只是 | Giảng chưa đủ | hsk2-1: thẻ 一共 “tổng cộng”<br>hsk3-27: thẻ 只 “chỉ” | hsk3-27: 我只有十元。 | Câu hỏi về từ | Thiếu 就 (chỉ), 一块儿, 到处, 只是 |
-| 18 | 时间副词：才1、马上、先、一会儿、刚、刚刚、一直 | Giảng chưa đủ | hsk3-4: phần giảng “Muộn hay sớm: 才 và 就”<br>hsk3-13: thẻ 马上 “ngay, lập tức”<br>hsk2-12: thẻ 先 “trước tiên”<br>hsk3-24: phần giảng “Một lát: 一会儿”<br>hsk3-28: phần giảng “Suốt, vẫn luôn: 一直” | hsk3-28: 他一直在睡觉。 | hsk3-24: 我一会儿给你打电话。<br>hsk3-28: 他一直没给我打电话。 | Thiếu 刚, 刚刚 |
-| 19 | 频率副词：总、总是、又、常常 | Giảng chưa đủ | hsk3-10: thẻ 总是 “lúc nào cũng”<br>hsk2-14: bảng “再 và 又”<br>hsk2-9: thẻ 常常 “thường, hay” | hsk2-14: 他昨天又来了。 | Chưa có bài tập riêng | Thiếu 总 đứng một mình |
+| 1 | 老— | Đã giảng | hsk3-31: phần giảng “Gọi thân mật người quen: 老 + họ” | hsk3-31: 老李，你也在这儿啊！ | hsk3-31: 老王来了吗？ |  |
+| 2 | —家、—子、—员 | Đã giảng | hsk3-48: phần giảng “Đuôi ghép: 家, 员, 子”<br>hsk3-48: thẻ 员 “người làm một việc (đuôi ghép)”<br>hsk3-48: thẻ 子 “đuôi ghép của danh từ, đọc nhẹ” | hsk3-48: 她的爱人是画家。 | hsk3-48: 她丈夫是银行职员。 |  |
+| 3 | 方位名词：东、南、西、北、北方、东方、南方、西方、中间 | Đã giảng | hsk3-21: phần giảng “Ở phía nào: phương hướng + 边”<br>hsk3-21: phần giảng “Ở giữa hai nơi”<br>hsk3-21: thẻ 北方 “miền bắc, phía bắc (北 là “bắc”)”<br>hsk3-42: phần giảng “Bốn phương tám hướng”<br>hsk3-42: thẻ 东方 “phía đông; phương Đông”<br>hsk3-42: thẻ 南方 “miền Nam, phía nam”<br>hsk3-42: thẻ 西方 “phía tây; phương Tây” | hsk3-42: 她喜欢东方音乐，也喜欢西方音乐。 | hsk3-21: 饭馆在公园西边。<br>hsk3-21: 我坐在爸爸和妈妈中间。<br>hsk3-42: 她是南方人。 |  |
+| 4 | 能愿动词：需要、该、应该、愿意、得 | Đã giảng | hsk3-5: thẻ 应该 “nên”<br>hsk3-25: thẻ 愿意 “sẵn lòng, bằng lòng”<br>hsk3-27: bảng “想, 要, 需要, 必须”<br>hsk3-40: phần giảng “Phải, nên: 得 (děi) và 该” | hsk3-40: 我得先回家。 | hsk3-40: 明天我得六点起床。 |  |
+| 5 | 动宾式离合词：放假、见面、结婚、洗澡 | Đã giảng | hsk3-36: phần giảng “Nghỉ ba ngày, gặp một lần: tách đôi 放假, 见面, 结婚, 洗澡” | hsk3-36: 我们放了三天假。 | hsk3-36: 这个星期我们放两天假。 |  |
+| 6 | 动补式离合词：离开、完成、分开 | Đã giảng | hsk3-47: phần giảng “Động từ tách đôi: 分开, 离开, 完成” | hsk3-47: 她们姐妹分不开。 | hsk3-47: 孩子离不开妈妈。 |  |
+| 7 | 疑问代词：怎样 | Đã giảng | hsk3-44: phần giảng “Hỏi cách làm: 怎样 + động từ”<br>hsk3-44: thẻ 怎样 “thế nào, bằng cách nào” | hsk3-44: 你是怎样学汉语的？ | hsk3-44: 这个词怎样查？ |  |
+| 8 | 疑问代词的非疑问用法：任指用法：①疑问代词+都…… ②疑问代词+疑问代词 | Đã giảng | hsk3-44: phần giảng “Ai cũng, gì cũng, đâu cũng: 谁都, 什么都”<br>hsk3-44: phần giảng “Ai … thì người ấy …: 谁…谁…” | hsk3-44: 这件事谁都知道。 | hsk3-44: 我什么都不想吃。<br>hsk3-44: 哪个便宜，我就买哪个。 |  |
+| 9 | 疑问代词的非疑问用法：不定指用法 | Đã giảng | hsk3-44: phần giảng “Gì đó, đâu đó, lúc nào đó”<br>hsk3-44: bảng “Bốn cách dùng 什么” | hsk3-44: 你想喝什么吗？ | hsk3-44: 咱们什么时候一起吃饭吧。 |  |
+| 10 | 人称代词：别人、咱们 | Đã giảng | hsk3-25: thẻ 别人 “người khác”<br>hsk3-31: phần giảng “Chúng ta, có cả bạn: 咱们” | hsk3-31: 咱们一块儿去吧。 | hsk3-31: 咱们明天一块儿去吧。 |  |
+| 11 | 指示代词：别的、其他 | Đã giảng | hsk3-25: thẻ 其他 “khác, còn lại”<br>hsk3-33: phần giảng “Cái khác: 别的”<br>hsk3-33: bảng “别的, 其他 và 别人” | hsk3-33: 我想看看别的颜色。 | hsk3-33: 还有别的颜色吗？ |  |
+| 12 | 专用名量词：把、双、张、种、层、封、页、辆、节、所、班、段、头、句、公斤、斤、角、毛、刻、米 | Đã giảng | hsk3-17: thẻ 双 “đôi (để đếm)”<br>hsk2-15: thẻ 张 “tờ, tấm (để đếm)”<br>hsk3-2: thẻ 种 “loại”<br>hsk3-15: thẻ 层 “tầng”<br>hsk3-22: thẻ 辆 “chiếc (đếm xe)”<br>hsk3-29: thẻ 段 “đoạn, quãng”<br>hsk2-1: thẻ 斤 “nửa ký (cân Trung Quốc)”<br>hsk2-15: thẻ 公斤 “ki-lô-gam”<br>hsk3-17: phần giảng “Đọc giá: 元 và 角”<br>hsk3-24: thẻ 刻 “khắc (15 phút)”<br>hsk3-22: phần giảng “Nói chiều cao, chiều dài”<br>hsk3-35: phần giảng “Đếm trang, tiết, câu và đồ vật: 页, 节, 句, 把, 所, 头, 班”<br>hsk3-35: thẻ 节 “tiết (học)”<br>hsk3-35: thẻ 句 “câu (để đếm)”<br>hsk3-35: thẻ 页 “trang (sách)”<br>hsk3-43: phần giảng “Đếm thư: 封”<br>hsk3-43: thẻ 封 “lá, bức (đếm thư)” | hsk3-22: 这条路长三百米。 | hsk3-17: 葡萄八元五角一斤。<br>hsk3-22: 我妹妹一米六。<br>hsk3-35: 屋子里只有一把椅子。<br>hsk3-43: 她给我发了一封邮件。 |  |
+| 13 | 借用名量词：碗、盘 | Đã giảng | hsk3-30: thẻ 碗 “cái bát, chén”<br>hsk3-32: phần giảng “Đếm bằng đồ đựng: 碗, 盘” | hsk3-32: 我们点了三盘菜。 | hsk3-32: 他想吃一盘饺子。 |  |
+| 14 | 动量词：口、回、遍、声 | Đã giảng | hsk3-35: phần giảng “Làm mấy lượt: 遍, 回, 口, 声” | hsk3-35: 这课课文我读了三遍。 | hsk3-35: 老师，请您再说一遍。 |  |
+| 15 | 量词重叠：个个、张张 | Đã giảng | hsk3-35: phần giảng “Ai cũng, ngày nào cũng: 个个, 张张, 天天” | hsk3-35: 我们班的学生个个都很认真。 | hsk3-35: 他的孩子个个都很聪明。 |  |
+| 16 | 程度副词：比较、还3、更、特别、挺、有些、越、极 | Đã giảng | hsk3-3: thẻ 比较 “khá, tương đối; so sánh”<br>hsk3-3: thẻ 更 “càng, còn … hơn”<br>hsk3-13: thẻ 特别 “đặc biệt”<br>hsk3-28: phần giảng “Càng … càng …: 越…越…”<br>hsk3-13: phần giảng “Cực kỳ: 极了”<br>hsk3-33: phần giảng “Khá, hơi, còn hơn: 挺, 有些, 还” | hsk3-33: 这件上衣挺舒服的。 | hsk3-28: 他越走越慢。<br>hsk3-33: 这双鞋挺好看的。 |  |
+| 17 | 范围副词：就3、一块儿、一共、只、到处、只是 | Đã giảng | hsk2-1: thẻ 一共 “tổng cộng”<br>hsk3-27: thẻ 只 “chỉ”<br>hsk3-34: phần giảng “Chỉ, khắp nơi, cùng nhau: 就, 只是, 到处, 一块儿” | hsk3-34: 小区里到处都是花。 | hsk3-34: 地上到处都是水。 |  |
+| 18 | 时间副词：才1、马上、先、一会儿、刚、刚刚、一直 | Đã giảng | hsk3-4: phần giảng “Muộn hay sớm: 才 và 就”<br>hsk3-13: thẻ 马上 “ngay, lập tức”<br>hsk2-12: thẻ 先 “trước tiên”<br>hsk3-24: phần giảng “Một lát: 一会儿”<br>hsk3-28: phần giảng “Suốt, vẫn luôn: 一直”<br>hsk3-31: phần giảng “Vừa mới: 刚 và 刚刚” | hsk3-31: 我刚下班。 | hsk3-24: 我一会儿给你打电话。<br>hsk3-28: 他一直没给我打电话。<br>hsk3-31: 我刚到办公室。 |  |
+| 19 | 频率副词：总、总是、又、常常 | Đã giảng | hsk3-10: thẻ 总是 “lúc nào cũng”<br>hsk2-14: bảng “再 và 又”<br>hsk2-9: thẻ 常常 “thường, hay”<br>hsk3-47: phần giảng “Lúc nào cũng, cứ: 总”<br>hsk3-47: thẻ 总 “lúc nào cũng, cứ” | hsk3-47: 他总说自己很忙。 | hsk3-47: 她总说没关系。 |  |
 | 20 | 关联副词：一边 | Đã giảng | hsk3-23: phần giảng “Vừa … vừa …: 一边…一边…” | hsk3-23: 我们一边喝茶一边说话。 | hsk3-23: 他一边开车一边唱歌。 |  |
-| 21 | 情态副词：大概、必须、差不多、一定、好像、几乎 | Giảng chưa đủ | hsk3-27: bảng “想, 要, 需要, 必须”<br>hsk2-11: thẻ 差不多 “gần như, xấp xỉ”<br>hsk3-6: thẻ 一定 “nhất định”<br>hsk3-28: thẻ 几乎 “hầu như, gần như” | hsk3-27: 我们必须今天决定。 | Chưa có bài tập riêng | Thiếu 大概, 好像 |
-| 22 | 语气副词：当然、其实、终于、才2、才3、就4 | Giảng chưa đủ | hsk3-27: thẻ 当然 “đương nhiên”<br>hsk3-26: phần giảng “Tưởng nhầm: 以为”<br>hsk3-28: thẻ 终于 “cuối cùng cũng”<br>hsk3-4: phần giảng “Muộn hay sớm: 才 và 就” | hsk3-28: 太阳终于出现了。 | hsk3-26: 我以为他是医生，其实他是老师。 | Thiếu 才 và 就 để nhấn mạnh. 才 “mới chỉ” mới nhắc ở hsk3-4 |
-| 23 | 否定副词：不必、不用 | Giảng chưa đủ | hsk3-27: bảng “想, 要, 需要, 必须” | hsk3-8: 不用带东西，人来就好！ | Chưa có bài tập riêng | Thiếu 不必 |
-| 24 | 引出对象：为1、向1、关于 | Giảng chưa đủ | hsk2-17: thẻ 为 “cho, vì (ai)”<br>hsk3-23: thẻ 关于 “về (chủ đề gì)” | hsk2-17: 妈妈为我们准备水果。 | Câu hỏi về từ | Thiếu 向 + người (向他学习) |
+| 21 | 情态副词：大概、必须、差不多、一定、好像、几乎 | Đã giảng | hsk3-27: bảng “想, 要, 需要, 必须”<br>hsk2-11: thẻ 差不多 “gần như, xấp xỉ”<br>hsk3-6: thẻ 一定 “nhất định”<br>hsk3-28: thẻ 几乎 “hầu như, gần như”<br>hsk3-41: phần giảng “Đoán, chưa chắc: 好像, 大概”<br>hsk3-41: thẻ 大概 “khoảng; chắc là”<br>hsk3-41: thẻ 好像 “hình như; giống như” | hsk3-41: 他好像感冒了。 | hsk3-41: 她好像不喜欢咖啡。 |  |
+| 22 | 语气副词：当然、其实、终于、才2、才3、就4 | Đã giảng | hsk3-27: thẻ 当然 “đương nhiên”<br>hsk3-26: phần giảng “Tưởng nhầm: 以为”<br>hsk3-28: thẻ 终于 “cuối cùng cũng”<br>hsk3-4: phần giảng “Muộn hay sớm: 才 và 就”<br>hsk3-47: phần giảng “Nhấn mạnh: 才 và 就” | hsk3-47: 这才是我想要的生活。 | hsk3-26: 我以为他是医生，其实他是老师。<br>hsk3-47: 她就是我姐姐。 |  |
+| 23 | 否定副词：不必、不用 | Đã giảng | hsk3-27: bảng “想, 要, 需要, 必须”<br>hsk3-40: phần giảng “Không cần phải: 不必” | hsk3-40: 不必着急，时间还早。 | hsk3-40: 路很近，不必坐车。 |  |
+| 24 | 引出对象：为1、向1、关于 | Đã giảng | hsk2-17: thẻ 为 “cho, vì (ai)”<br>hsk3-23: thẻ 关于 “về (chủ đề gì)”<br>hsk3-40: phần giảng “Hướng về ai: 向” | hsk3-40: 我们要向他学习。 | hsk3-40: 他向老师问了一个问题。 |  |
 | 25 | 引出方向、路径：向2 | Đã giảng | hsk2-14: phần giảng “Đi về phía nào: 向” | hsk2-14: 到学校向右走。 | hsk2-14: 出门向左走。 |  |
-| 26 | 引出目的、原因：为了、为2 | Giảng chưa đủ | hsk3-12: thẻ 为了 “vì, để (mục đích)” | hsk3-12: 为了孩子，她每天努力工作。 | Câu hỏi về từ | Thiếu 为 nghĩa “vì” |
+| 26 | 引出目的、原因：为了、为2 | Đã giảng | hsk3-12: thẻ 为了 “vì, để (mục đích)”<br>hsk3-46: phần giảng “Lo cho ai, vui vì chuyện gì: 为”<br>hsk3-46: phần giảng “Để …: 为了…，…” | hsk3-46: 妈妈为我担心。 | hsk3-46: 爸爸妈妈为孩子担心。<br>hsk3-46: 为了不迟到，她六点起床。 |  |
 | 27 | 引出施事、受事：把、被 | Đã giảng | hsk3-30: phần giảng “Xử lý một vật: 把”<br>hsk3-30: phần giảng “Bị, được: 被” | hsk3-30: 苹果被孩子吃完了。 | hsk3-30: 他把护照放在行李箱里了。<br>hsk3-30: 果汁被妹妹喝完了。 |  |
-| 28 | 引出凭借、依据：根据 | Đã giảng | hsk3-29: thẻ 根据 “dựa theo, căn cứ” | hsk3-29: 根据客户的意见，我们改了产品。 | Câu hỏi về từ |  |
-| 29 | 连接词或者短语：或、或者 | Giảng chưa đủ | hsk3-27: phần giảng “Hai chữ “hay, hoặc”” | hsk3-27: 我想喝茶或者咖啡。 | hsk3-27: 周末我游泳或者跑步。 | Thiếu 或 đứng một mình |
-| 30 | 连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后 | Giảng chưa đủ | hsk3-9: thẻ 只有 “chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)”<br>hsk3-27: phần giảng “Không những … mà còn …: 不但…而且…”<br>hsk3-7: phần giảng “Nếu … thì …: 如果…就…”<br>hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-12: phần giảng “Trước … sau đó …: 先…然后…” | hsk3-7: 如果你忙，我们就明天去吧。 | hsk2-12: 我们先看电影，然后回家。<br>hsk3-7: 如果不忙，我就跟你一起去。<br>hsk3-27: 这个菜不但好吃，而且很便宜。 | Thiếu 只要 và 可 |
-| 31 | 其他助词：的话 | Chưa có |  |  |  | 说的话 ở hsk2-13, hsk2-24 là danh từ 话 “lời nói”, không phải 的话 “nếu” |
-| 32 | 其他结构类型：同位短语 | Mới gặp |  | hsk3-11: 王老师教我们汉语。 |  | Chưa giảng |
+| 28 | 引出凭借、依据：根据 | Đã giảng | hsk3-29: thẻ 根据 “dựa theo, căn cứ”<br>hsk3-29: phần giảng “Dựa theo: 根据” | hsk3-29: 根据客户的意见，我们改了产品。 | hsk3-29: 根据客户的要求，我们改了颜色。 |  |
+| 29 | 连接词或者短语：或、或者 | Đã giảng | hsk3-27: phần giảng “Hai chữ “hay, hoặc””<br>hsk3-45: phần giảng “Hoặc: 或, 或者…或者…”<br>hsk3-45: thẻ 或 “hoặc” | hsk3-45: 可以用银行卡或手机买单。 | hsk3-27: 周末我游泳或者跑步。<br>hsk3-45: 晚上我或者做饭，或者点外卖。 |  |
+| 30 | 连接分句或句子：只有、只要、不但、而且、如果、可1、可是、然后 | Đã giảng | hsk3-9: thẻ 只有 “chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)”<br>hsk3-27: phần giảng “Không những … mà còn …: 不但…而且…”<br>hsk3-7: phần giảng “Nếu … thì …: 如果…就…”<br>hsk2-15: phần giảng “Nhưng: 但是”<br>hsk2-12: phần giảng “Trước … sau đó …: 先…然后…”<br>hsk3-45: phần giảng “Chỉ cần … là …: 只要…，就…”<br>hsk3-45: phần giảng “Phải … thì mới …: 只有…，才…”<br>hsk3-45: thẻ 只要 “chỉ cần”<br>hsk3-38: thẻ 可 “nhưng” | hsk3-7: 如果你忙，我们就明天去吧。 | hsk2-12: 我们先看电影，然后回家。<br>hsk3-7: 如果不忙，我就跟你一起去。<br>hsk3-27: 这个菜不但好吃，而且很便宜。<br>hsk3-45: 只要多练习，就会进步。<br>hsk3-45: 只有买票，才能进去。 |  |
+| 31 | 其他助词：的话 | Đã giảng | hsk3-45: phần giảng “Nếu … thì …: …的话，就…”<br>hsk3-45: thẻ 的话 “nếu (đứng cuối vế điều kiện)” | hsk3-45: 不喜欢的话，可以换。 | hsk3-45: 太贵的话，我就不买了。 |  |
+| 32 | 其他结构类型：同位短语 | Đã giảng | hsk3-36: phần giảng “Nói rõ đó là ai: 我的同学阮明” | hsk3-36: 我的同学阮明是越南人。 | hsk3-36: 我的老师王先生会说三种外语。 |  |
 | 33 | 其他结构类型：动补短语2 | Đã giảng | hsk3-6: phần giảng “Kết quả của việc làm: 错, 到”<br>hsk3-16: phần giảng “Ăn no, làm xong: 饱, 好” | hsk3-6: 我找到钥匙了。 | hsk3-19: 这本书我看不懂。 |  |
-| 34 | 其他结构类型：数量重叠：数词+量词+数词+量词 | Chưa có |  |  |  |  |
-| 35 | 四字格：不A 不 B | Giảng chưa đủ | hsk3-20: phần giảng “Không … cũng không …” | hsk3-20: 这个房间不大也不小。 | Chưa có bài tập riêng | Giảng dạng 不…也不…, thiếu dạng bốn chữ 不大不小 |
-| 36 | 其他：不一会儿 | Chưa có |  |  |  |  |
-| 37 | 其他：看来 | Chưa có |  |  |  |  |
-| 38 | 其他：在……看来 | Chưa có |  |  |  |  |
+| 34 | 其他结构类型：数量重叠：数词+量词+数词+量词 | Đã giảng | hsk3-35: phần giảng “Từng cái một: 一句一句” | hsk3-35: 这本书我一页一页地看。 | hsk3-35: 字要一个一个地写。 |  |
+| 35 | 四字格：不A 不 B | Đã giảng | hsk3-20: phần giảng “Không … cũng không …”<br>hsk3-33: phần giảng “Vừa phải: 不大不小” | hsk3-33: 这条裤子不长不短。 | hsk3-33: 这双鞋不大不小，很合适。 |  |
+| 36 | 其他：不一会儿 | Đã giảng | hsk3-41: phần giảng “Chẳng mấy chốc: 不一会儿” | hsk3-41: 孩子太累了，不一会儿就睡了。 | hsk3-41: 不一会儿就下雨了。 |  |
+| 37 | 其他：看来 | Đã giảng | hsk3-48: phần giảng “Xem ra: 看来”<br>hsk3-48: thẻ 看来 “xem ra” | hsk3-48: 看来今天要下雨。 | hsk3-48: 看来他忘了。 |  |
+| 38 | 其他：在……看来 | Đã giảng | hsk3-48: phần giảng “Theo ai thấy: 在…看来” | hsk3-48: 在我看来，这个办法最好。 | hsk3-48: 在妈妈看来，身体最重要。 |  |
 | 39 | 其他：越来越 | Đã giảng | hsk2-7: phần giảng “Càng ngày càng: 越来越” | hsk2-7: 天气越来越热了。 | hsk2-7: 我姐姐越来越忙了。 |  |
-| 40 | 其他：看起来 | Chưa có |  |  |  |  |
-| 41 | 其他：看上去 | Chưa có |  |  |  |  |
-| 42 | 其他：一般来说 | Chưa có |  |  |  |  |
-| 43 | 其他：不怎么样 | Chưa có |  |  |  |  |
+| 40 | 其他：看起来 | Đã giảng | hsk3-39: phần giảng “Trông có vẻ, xem ra: 看起来” | hsk3-39: 你看起来很累。 | hsk3-39: 这张照片看起来很旧。 |  |
+| 41 | 其他：看上去 | Đã giảng | hsk3-39: phần giảng “Nhìn bề ngoài: 看上去” | hsk3-39: 爷爷看上去很年轻。 | hsk3-39: 她看上去只有二十岁。 |  |
+| 42 | 其他：一般来说 | Đã giảng | hsk3-42: phần giảng “Nói chung: 一般来说” | hsk3-42: 一般来说，夏天的水果更便宜。 | hsk3-42: 一般来说，南方的夏天更热。 |  |
+| 43 | 其他：不怎么样 | Đã giảng | hsk3-33: phần giảng “Chẳng ra sao: 不怎么样” | hsk3-33: 这家饭店的菜不怎么样。 | hsk3-33: 这个箱子的质量不怎么样。 |  |
 | 44 | 除了 ……（以外），……还/也/都…… | Đã giảng | hsk3-29: phần giảng “Ngoài … ra: 除了” | hsk3-29: 除了茶，我也喜欢咖啡。 | hsk3-29: 除了阮明，大家都同意。 |  |
-| 45 | 从……起 | Chưa có |  |  |  |  |
-| 46 | 对……来说 | Chưa có |  |  |  |  |
-| 47 | 一……也/都+不/没…… | Giảng chưa đủ | hsk3-5: bảng “有点儿 và 一点儿” | hsk3-5: 今天一点儿都不冷。 | Chưa có bài tập riêng | Mới có 一点儿也不. Thiếu 一 + lượng từ + 也 / 都 + 不 / 没 |
-| 48 | 一点儿也不 | Đã giảng | hsk3-5: bảng “有点儿 và 一点儿” | hsk3-5: 这个药一点儿也不贵。 | Chưa có bài tập riêng | Có bảng phân biệt, chưa có bài tập riêng |
+| 45 | 从……起 | Đã giảng | hsk3-47: phần giảng “Từ … trở đi: 从…起” | hsk3-47: 从明天起，我每天跑步。 | hsk3-47: 从今天起，我要努力学习。 |  |
+| 46 | 对……来说 | Đã giảng | hsk3-49: phần giảng “Đối với ai: 对…来说” | hsk3-49: 对我来说，汉语不难。 | hsk3-49: 对她来说，家人最重要。 |  |
+| 47 | 一……也/都+不/没…… | Đã giảng | hsk3-5: bảng “有点儿 và 一点儿”<br>hsk3-32: phần giảng “Không … nào cả: 一 … 也 / 都 + 不 / 没” | hsk3-32: 冰箱里一个鸡蛋也没有。 | hsk3-32: 他今天一杯水也没喝。 |  |
+| 48 | 一点儿也不 | Đã giảng | hsk3-5: bảng “有点儿 và 一点儿”<br>hsk3-46: phần giảng “Không … chút nào: 一点儿也不” | hsk3-46: 我的牙一点儿也不疼了。 | hsk3-46: 这个房间一点儿也不吵。 |  |
 | 49 | 越……越…… | Đã giảng | hsk3-28: phần giảng “Càng … càng …: 越…越…” | hsk3-28: 他越跑越快。 | hsk3-28: 他越走越慢。 |  |
 | 50 | （在）……以前/以后/前/后 | Đã giảng | hsk2-13: phần giảng “Trước khi, sau khi”<br>bai-14: phần giảng “Trên bàn, dưới ghế: 上, 下, 里, 外, 前, 后” | hsk2-13: 考试以前我很忙。 | hsk2-13: 睡觉以前我喝牛奶。 | Dạng rút gọn 前, 后 (三天前, 两天后) ở bai-14 |
-| 51 | X什么(啊) | Chưa có |  |  |  |  |
-| 52 | 该……了 | Chưa có |  |  |  |  |
-| 53 | 在……上/下/中 | Giảng chưa đủ | hsk3-15: phần giảng “Đặt ở đâu: động từ + 在” | hsk3-15: 书放在桌子上。 | Chưa có bài tập riêng | Mới dùng cho nơi chốn. Thiếu 在…下, 在…中 và nghĩa trừu tượng |
-| 54 | 动词或动词性短语、形容词或形容词性短语作主语 | Mới gặp |  | hsk3-19: 说话比较容易，写字很难。 |  | Chưa giảng |
-| 55 | 主谓短语作主语 | Mới gặp |  | hsk3-8: 不用带东西，人来就好！ |  | Chưa giảng |
-| 56 | 多项定语 | Giảng chưa đủ | hsk2-8: phần giảng “Màu đứng trước đồ vật”<br>hsk2-16: bảng “Tả rõ là người nào: … + 的 + người” | hsk2-16: 前面那个很高的男人是她丈夫。 | hsk2-8: 这条黑裤子很贵。 | Có nói số lượng đứng trước màu. Thiếu thứ tự khi có nhiều lời tả |
-| 57 | 结果补语2：动词+到/住/走/上 | Giảng chưa đủ | hsk3-6: phần giảng “Kết quả của việc làm: 错, 到”<br>hsk3-30: phần giảng “Xử lý một vật: 把” | hsk3-30: 请把门关上。 | Chưa có bài tập riêng | Thiếu 住 (记住). 走 mới gặp trong 借走 |
-| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Mới gặp |  | hsk3-12: 这是我送您的小礼物，请收下。 |  | Mới gặp 收下. Chưa có 出, 起 |
-| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Giảng chưa đủ | hsk3-26: bảng “Động từ + 来, 去, 起来” | hsk3-26: 孩子突然哭起来了。 | Chưa có bài tập riêng | Đã giảng 起来 chỉ sự bắt đầu. Thiếu 上 (爱上) |
-| 60 | 趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来 | Chưa có |  |  |  | 下来, 下去 ở hsk2-21 chỉ hướng, không phải nghĩa kéo dài |
+| 51 | X什么(啊) | Đã giảng | hsk3-32: phần giảng “… gì mà …: X什么啊” | hsk3-32: 贵什么啊，才十块钱。 | hsk3-32: 好什么啊，我还差得很。 |  |
+| 52 | 该……了 | Đã giảng | hsk3-40: phần giảng “Đến lúc … rồi: 该 … 了” | hsk3-40: 九点了，该上班了。 | hsk3-40: 太晚了，孩子该睡觉了。 |  |
+| 53 | 在……上/下/中 | Đã giảng | hsk3-15: phần giảng “Đặt ở đâu: động từ + 在”<br>hsk3-42: phần giảng “Nhờ có …, trong khi …: 在 … 下, 在 … 中”<br>hsk3-42: bảng “上, 下, 中 sau 在: nơi chốn và nghĩa rộng” | hsk3-42: 在老师的帮助下，我进步很大。 | hsk3-42: 在大家的努力下，表演非常成功。 |  |
+| 54 | 动词或动词性短语、形容词或形容词性短语作主语 | Đã giảng | hsk3-36: phần giảng “Làm việc gì thì thế nào: việc làm đứng đầu câu” | hsk3-36: 学语言要多听多说。 | hsk3-36: 看书是一个好习惯。 |  |
+| 55 | 主谓短语作主语 | Đã giảng | hsk3-36: phần giảng “Ai làm gì thì thế nào: cả một câu đứng đầu” | hsk3-36: 他不来没关系。 | hsk3-36: 你学外语是好事。 |  |
+| 56 | 多项定语 | Đã giảng | hsk2-8: phần giảng “Màu đứng trước đồ vật”<br>hsk2-16: bảng “Tả rõ là người nào: … + 的 + người”<br>hsk3-49: phần giảng “Nhiều lời tả trước một danh từ” | hsk3-49: 她买了一件很漂亮的红色大衣。 | hsk2-8: 这条黑裤子很贵。<br>hsk3-49: 这是一本朋友送我的好书。 |  |
+| 57 | 结果补语2：动词+到/住/走/上 | Đã giảng | hsk3-6: phần giảng “Kết quả của việc làm: 错, 到”<br>hsk3-30: phần giảng “Xử lý một vật: 把”<br>hsk3-35: phần giảng “Nhớ kỹ, lấy đi, tìm thấy: 住, 走, 到, 上” | hsk3-35: 这些词我都记住了。 | hsk3-35: 这个字我记住了。 |  |
+| 58 | 趋向补语2：趋向补语的引申用法：表示结果意义：动词+出/起/下 | Đã giảng | hsk3-47: phần giảng “Nhắc đến, nghĩ ra, giữ lại: động từ + 起, 出, 下” | hsk3-47: 说起小时候的事，妈妈就笑了。 | hsk3-47: 我突然想起了他的名字。 |  |
+| 59 | 趋向补语2：趋向补语的引申用法：表示动作行为的开始：动词+上/起来 | Đã giảng | hsk3-26: bảng “Động từ + 来, 去, 起来”<br>hsk3-38: phần giảng “Bắt đầu từ lúc này: 爱上, 笑起来” | hsk3-38: 他爱上了这个城市。 | hsk3-38: 他爱上了运动。 |  |
+| 60 | 趋向补语2：趋向补语的引申用法：表示动作行为的持续：动词+下去/下来 | Đã giảng | hsk3-37: phần giảng “Cứ thế làm tiếp: 下去, 下来” | hsk3-37: 汉语很难，可是我想学下去。 | hsk3-37: 你说下去吧。 | 下来, 下去 ở hsk2-21 chỉ hướng, không phải nghĩa kéo dài |
 | 61 | 可能补语1：动词+得/不+动词/形容词 | Đã giảng | hsk3-19: phần giảng “Được hay không được: 听得懂, 听不懂”<br>hsk3-19: bảng “Ba kiểu bổ ngữ” | hsk3-19: 你听得懂吗？ | hsk3-19: 这本书我看不懂。 |  |
-| 62 | 程度补语1：形容词+得很 | Chưa có |  |  |  |  |
-| 63 | 程度补语1：形容词/动词+极了/坏了 | Giảng chưa đủ | hsk3-13: phần giảng “Cực kỳ: 极了” | hsk3-13: 孩子高兴极了。 | hsk3-13: 我累极了。 | Thiếu 坏了 (累坏了) |
-| 64 | 数量补语3：表示动作结束到某个时间点的间隔时间 | Mới gặp |  | hsk3-12: 真快！你已经来一年了。 |  | Chưa giảng |
-| 65 | 疑问句：“怎样+动词”的特指问句 | Chưa có |  |  |  |  |
-| 66 | 反问句1：用反问句表示强调：不是……吗？ | Chưa có |  |  |  |  |
+| 62 | 程度补语1：形容词+得很 | Đã giảng | hsk3-32: phần giảng “Lắm: tính từ + 得很” | hsk3-32: 今天热得很。 | hsk3-32: 这个菜辣得很。 |  |
+| 63 | 程度补语1：形容词/动词+极了/坏了 | Đã giảng | hsk3-13: phần giảng “Cực kỳ: 极了”<br>hsk3-46: phần giảng “Mệt lử, đói lả: …坏了, …极了” | hsk3-46: 我今天累坏了。 | hsk3-13: 我累极了。<br>hsk3-46: 孩子们饿坏了。 |  |
+| 64 | 数量补语3：表示动作结束到某个时间点的间隔时间 | Đã giảng | hsk3-31: phần giảng “Đã bao lâu kể từ đó: 毕业三年了” | hsk3-31: 我们毕业三年了。 | hsk3-31: 他们结婚五年了。 |  |
+| 65 | 疑问句：“怎样+动词”的特指问句 | Đã giảng | hsk3-44: phần giảng “Hỏi cách làm: 怎样 + động từ” | hsk3-44: 这个问题怎样解决？ | hsk3-44: 这个词怎样查？ |  |
+| 66 | 反问句1：用反问句表示强调：不是……吗？ | Đã giảng | hsk3-48: phần giảng “Chẳng phải … sao?: 不是…吗？” | hsk3-48: 你不是去过北京吗？ | hsk3-48: 他不是回国了吗？ |  |
 | 67 | “把”字句1：主语+把+宾语+动词+在/到+处所 | Đã giảng | hsk3-30: phần giảng “Xử lý một vật: 把” | hsk3-30: 请把书放在桌子上。 | hsk3-30: 他把护照放在行李箱里了。 | Chưa có câu với 到 |
-| 68 | “把”字句1：主语+把+宾语1+动词（+给）+宾语2 | Chưa có |  |  |  |  |
-| 69 | “把”字句1：主语+把+宾语+动词+结果补语/趋向补语/状态补语 | Giảng chưa đủ | hsk3-30: phần giảng “Xử lý một vật: 把” | hsk3-30: 我把作业做完了。 | Chưa có bài tập riêng | Thiếu 把 với từ chỉ hướng (拿出来) và với 得 |
+| 68 | “把”字句1：主语+把+宾语1+动词（+给）+宾语2 | Đã giảng | hsk3-34: phần giảng “Đưa đồ cho ai: 把 … 给 …” | hsk3-34: 他把旧沙发送给邻居了。 | hsk3-34: 姐姐把旧手机送给我了。 |  |
+| 69 | “把”字句1：主语+把+宾语+动词+结果补语/趋向补语/状态补语 | Đã giảng | hsk3-30: phần giảng “Xử lý một vật: 把”<br>hsk3-34: phần giảng “Quét cho sạch, khiêng vào đây: phần đứng sau động từ” | hsk3-34: 你把地扫干净吧。 | hsk3-34: 他把沙发搬进来了。 |  |
 | 70 | 被动句1：主语+被+宾语+动词+其他成分 | Đã giảng | hsk3-30: phần giảng “Bị, được: 被” | hsk3-30: 我的自行车被他借走了。 | hsk3-30: 果汁被妹妹喝完了。 |  |
-| 71 | 被动句1：主语+被+动词+其他成分 | Giảng chưa đủ | hsk3-30: phần giảng “Bị, được: 被” | hsk3-30: 蛋糕被弟弟吃了。 | Chưa có bài tập riêng | Có nói bỏ được người làm, chưa có câu mẫu 被 + động từ |
+| 71 | 被动句1：主语+被+动词+其他成分 | Đã giảng | hsk3-30: phần giảng “Bị, được: 被”<br>hsk3-43: phần giảng “Bị …, không nói ai làm: 被 + động từ” | hsk3-43: 蛋糕被吃完了。 | hsk3-43: 果汁被喝完了。 |  |
 | 72 | 连动句2：“着”表示动作的伴随：动词1+着+动词2 | Đã giảng | hsk2-16: phần giảng “Trạng thái kéo dài: 着” | hsk2-16: 她坐着看书。 | hsk2-16: 她坐着看书。 |  |
-| 73 | 比较句2：A比B+更/还+形容词 | Giảng chưa đủ | hsk3-3: thẻ 更 “càng, còn … hơn” | hsk3-3: 今天比昨天更热。 | Câu hỏi về từ | Thiếu 比…还 |
-| 74 | 比较句2：A跟B一样 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样” | hsk3-3: 我的手机跟你的一样。 | Chưa có bài tập riêng |  |
+| 73 | 比较句2：A比B+更/还+形容词 | Đã giảng | hsk3-3: thẻ 更 “càng, còn … hơn”<br>hsk3-37: phần giảng “Còn … hơn: 比 … 还 / 更” | hsk3-37: 弟弟比哥哥还高。 | hsk3-37: 网球比羽毛球还难。 |  |
+| 74 | 比较句2：A跟B一样 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样”<br>hsk3-3: phần giảng “Giống hay khác: 跟…一样, 跟…不一样” | hsk3-3: 我的手机跟你的一样。 | hsk3-3: 她的手机跟我的一样。 |  |
 | 75 | 比较句2：A跟B一样+形容词 | Đã giảng | hsk3-3: phần giảng “Bằng nhau: 跟…一样” | hsk3-3: 弟弟跟我一样高。 | hsk3-3: 今天跟昨天一样热。 |  |
-| 76 | 比较句2：A不比B+形容词 | Chưa có |  |  |  |  |
-| 77 | 比较句2：A比B+多/少/早/晚+动词+数量短语 | Chưa có |  |  |  |  |
-| 78 | 存现句3：表示出现：处所词+动词+趋向补语/结果补语+动态助词（了）+数量短语+人/物 | Mới gặp |  | hsk3-1: 我们办公室来了一位新同事。 |  | Chưa giảng |
-| 79 | 存现句3：表示消失：处所词+动词+结果补语+动态助词（了）+数量短语+人/物 | Chưa có |  |  |  |  |
-| 80 | “是……的”句2：强调说话人的看法或态度 | Chưa có |  |  |  | Chưa có câu và lời giảng nào về 是…的 nêu ý kiến. hsk2-10 giảng kiểu nhấn thời điểm |
+| 76 | 比较句2：A不比B+形容词 | Đã giảng | hsk3-37: phần giảng “Không hơn đâu: 不比” | hsk3-37: 他不比我高。 | hsk3-37: 坐地铁不比开车慢。 |  |
+| 77 | 比较句2：A比B+多/少/早/晚+动词+数量短语 | Đã giảng | hsk3-37: phần giảng “Hơn mấy phút, sớm hơn bao lâu: 比 … 多, 少, 早, 晚” | hsk3-37: 他比我早到十分钟。 | hsk3-37: 我比你多跑五分钟。 |  |
+| 78 | 存现句3：表示出现：处所词+动词+趋向补语/结果补语+动态助词（了）+数量短语+人/物 | Đã giảng | hsk3-38: phần giảng “Có ai, có gì vừa xuất hiện” | hsk3-38: 树后面跑出来了一只小狗。 | hsk3-38: 山上跑下来了一只羊。 |  |
+| 79 | 存现句3：表示消失：处所词+动词+结果补语+动态助词（了）+数量短语+人/物 | Đã giảng | hsk3-38: phần giảng “Có ai, có gì vừa mất đi” | hsk3-38: 树上飞走了一只鸟。 | hsk3-38: 树上飞走了两只鸟。 |  |
+| 80 | “是……的”句2：强调说话人的看法或态度 | Đã giảng | hsk3-39: phần giảng “Nêu ý kiến chắc chắn: 是 … 的” | hsk3-39: 学外语是很有意思的。 | hsk3-39: 你说的是对的。 | hsk2-10 giảng kiểu nhấn thời điểm, không phải kiểu này |
 | 81 | 重动句：主语+动词+宾语+动词+补语 | Đã giảng | hsk2-17: phần giảng “Làm hay, làm dở: 得”<br>hsk3-11: phần giảng “Nhận xét cách làm: 得” | hsk3-11: 他做饭做得很好吃。 | hsk2-17: 哥哥唱歌唱得不好听。 |  |
 | 82 | 承接复句：先……，再/然后…… | Đã giảng | hsk2-12: phần giảng “Trước … sau đó …: 先…然后…”<br>hsk3-19: phần giảng “Trước … rồi …: 先…再…” | hsk3-19: 先复习，再做作业。 | hsk2-12: 我们先看电影，然后回家。<br>hsk3-19: 先问经理，再改文件。 |  |
-| 83 | 选择复句：或者……，或者…… | Giảng chưa đủ | hsk3-27: phần giảng “Hai chữ “hay, hoặc”” | hsk3-27: 周末我游泳或者跑步。 | Chưa có bài tập riêng | Thiếu cặp 或者…，或者… |
-| 84 | 并列复句：一会儿……，一会儿…… | Chưa có |  |  |  |  |
+| 83 | 选择复句：或者……，或者…… | Đã giảng | hsk3-27: phần giảng “Hai chữ “hay, hoặc””<br>hsk3-45: phần giảng “Hoặc: 或, 或者…或者…” | hsk3-45: 周末我或者看书，或者听音乐。 | hsk3-45: 晚上我或者做饭，或者点外卖。 |  |
+| 84 | 并列复句：一会儿……，一会儿…… | Đã giảng | hsk3-46: phần giảng “Lúc thì … lúc thì …: 一会儿…一会儿…” | hsk3-46: 孩子一会儿哭，一会儿笑。 | hsk3-46: 她一会儿想去，一会儿不想去。 |  |
 | 85 | 并列复句：又……，又…… | Đã giảng | hsk3-1: phần giảng “Vừa … vừa …: 又…又…” | hsk3-1: 苹果又便宜又好吃。 | hsk3-1: 公共汽车又慢又热。 |  |
 | 86 | 并列复句：一边……，一边…… | Đã giảng | hsk3-23: phần giảng “Vừa … vừa …: 一边…一边…” | hsk3-23: 他一边开车一边唱歌。 | hsk3-23: 他一边开车一边唱歌。 |  |
 | 87 | 递进复句：不但……，而且…… | Đã giảng | hsk3-27: phần giảng “Không những … mà còn …: 不但…而且…” | hsk3-27: 这个房子不但大，而且很便宜。 | hsk3-27: 这个菜不但好吃，而且很便宜。 |  |
-| 88 | 转折复句：虽然……，可是…… | Giảng chưa đủ | hsk3-27: phần giảng “Tuy … nhưng …: 虽然…但是…” | hsk3-27: 虽然房间很小，但是很干净。 | Chưa có bài tập riêng | Có nói dùng 可是 được, chưa có câu 虽然…可是 |
+| 88 | 转折复句：虽然……，可是…… | Đã giảng | hsk3-27: phần giảng “Tuy … nhưng …: 虽然…但是…”<br>hsk3-38: phần giảng “Tuy … nhưng …: 虽然…，可是…” | hsk3-38: 虽然山很高，可是大家都爬上去了。 | hsk3-38: 虽然很累，可是孩子们很开心。 |  |
 | 89 | 假设复句：如果……，就…… | Đã giảng | hsk3-7: phần giảng “Nếu … thì …: 如果…就…” | hsk3-7: 如果太贵，我就不买。 | hsk3-7: 如果不忙，我就跟你一起去。 |  |
-| 90 | 假设复句：……的话，就…… | Chưa có |  |  |  |  |
-| 91 | 条件复句：只有……，才…… | Đã giảng | hsk3-9: thẻ 只有 “chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)” | hsk3-9: 只有努力，才能成功。 | Câu hỏi về từ | Giảng trên thẻ từ, chưa có bài tập riêng cho mẫu câu |
-| 92 | 条件复句：只要……，就…… | Chưa có |  |  |  |  |
-| 93 | 目的复句：为了……，…… | Đã giảng | hsk3-12: thẻ 为了 “vì, để (mục đích)” | hsk3-12: 为了感谢大家，今天晚上我请客。 | Câu hỏi về từ | Giảng trên thẻ từ, chưa có bài tập riêng cho mẫu câu |
-| 94 | 紧缩复句：……了……（就）…… | Giảng chưa đủ | hsk2-20: phần giảng “Xong việc này tới việc kia: 再 và 就” | hsk2-20: 我们买了门票就进去。 | hsk2-20: 我吃了饭就回去。 | Mới giảng 就 nối hai việc. Chưa nói riêng về 了 sau động từ đầu và dạng không có 就 |
-| 95 | 概数表达法2：用“大概”表示概数 | Chưa có |  |  |  |  |
-| 96 | 概数表达法2：相邻数词连用表示概数 | Chưa có |  |  |  |  |
+| 90 | 假设复句：……的话，就…… | Đã giảng | hsk3-45: phần giảng “Nếu … thì …: …的话，就…” | hsk3-45: 下雨的话，我们就不去了。 | hsk3-45: 太贵的话，我就不买了。 |  |
+| 91 | 条件复句：只有……，才…… | Đã giảng | hsk3-9: thẻ 只有 “chỉ có, chỉ khi (hay đi với 才: chỉ có … mới …)”<br>hsk3-45: phần giảng “Phải … thì mới …: 只有…，才…” | hsk3-45: 只有多听，才能听懂。 | hsk3-45: 只有买票，才能进去。 |  |
+| 92 | 条件复句：只要……，就…… | Đã giảng | hsk3-45: phần giảng “Chỉ cần … là …: 只要…，就…” | hsk3-45: 只要有时间，我就去运动。 | hsk3-45: 只要多练习，就会进步。 |  |
+| 93 | 目的复句：为了……，…… | Đã giảng | hsk3-12: thẻ 为了 “vì, để (mục đích)”<br>hsk3-46: phần giảng “Để …: 为了…，…” | hsk3-46: 为了健康，他每天跑步。 | hsk3-46: 为了不迟到，她六点起床。 |  |
+| 94 | 紧缩复句：……了……（就）…… | Đã giảng | hsk2-20: phần giảng “Xong việc này tới việc kia: 再 và 就”<br>hsk3-39: phần giảng “Xong là …: động từ + 了 … (就) …” | hsk3-39: 到了春天就开花。 | hsk2-20: 我吃了饭就回去。<br>hsk3-39: 天气变冷了就要多穿衣服。 |  |
+| 95 | 概数表达法2：用“大概”表示概数 | Đã giảng | hsk3-41: phần giảng “Khoảng bao nhiêu: 大概 + con số” | hsk3-41: 我们大概十点到。 | hsk3-41: 高铁票大概五百块。 |  |
+| 96 | 概数表达法2：相邻数词连用表示概数 | Đã giảng | hsk3-41: phần giảng “Ba bốn, năm sáu: hai số liền nhau” | hsk3-41: 我去过三四次上海。 | hsk3-41: 他每天工作七八个小时。 |  |

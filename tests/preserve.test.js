@@ -44,13 +44,30 @@ test('sửa cách chấm bài xếp câu không làm đổi đề cũ: đề HSK
     for (const [seed, cv] of golden.hsk3.slice(0, 10)) { const now = T.mock.restore('hsk3', copy(bare('hsk3', seed))); assert.ok(now, `hạt giống ${seed}`); assert.equal(T.version(now.questions), cv); }
   }
 });
-test('khóa mốc, phiên bản sinh đề và số bài của cả ba ngân hàng', () => {
+// 7 ký tự đầu của commit gộp PR 12 trên main. Để null tới khi PR 12 được gộp thật, rồi điền đúng mã mà lệnh node tools/build-mock-bank.js --them <mã> đã ghi.
+const REV4 = '3bf6b5b';
+test('khóa mốc, phiên bản sinh đề và số bài của mọi ngân hàng', () => {
   same(live.BANKS.map(b => [b.id, b.rev, b.generator, b.lessons.length]), [
-    [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69],
+    [1, 'd87b444', 1, 59], [2, '69fdc19', 1, 59], [3, 'dd17711', 2, 69], ...(REV4 ? [[4, REV4, 2, 76]] : []),
   ]);
   const stage = live.BANKS.find(b => b.id === 3);
   assert.equal(Object.keys(stage.orders).length, 20);
   assert.ok(stage.orders.开会.includes('下午 两 点 我们 开会'));
+});
+// Ngân hàng của chặng 3. Khi chưa có mã phát hành thì dựng tạm trong bộ nhớ từ nội dung của PR 12 (78bb5a2) để biết trước nó mở được đề hay không. Bản tạm không nằm trong js/mock-bank.js.
+const stage3 = REV4 ? live.BANKS.find(b => b.id === 4) : (() => { try { return require('../tools/build-mock-bank.js').bank({ id: 4, rev: '78bb5a2', generator: 2 }); } catch { return null; } })();
+test('đề HSK 3 của chặng 3 mở lại được sau khi thêm bài 31 trở đi, đúng câu hỏi, và chỉ nhờ ngân hàng của chính bản đó', t => {
+  if (!stage3) return t.skip('bản sao này không có commit 78bb5a2 trong lịch sử git');
+  assert.equal(stage3.lessons.length, 76); assert.equal(Object.keys(stage3.orders).length, 20);
+  const runs = require('./fixtures/mock-bank-4.json').runs, T = load(), without = load(); T.BANKS = [stage3]; without.BANKS = without.BANKS.filter(b => b.id !== 4);
+  for (const level of LEVELS) for (const [seed, cv] of runs[level]) {
+    const now = T.mock.restore(level, bare(level, seed, { cv })); assert.ok(now, `${level} ${seed}`); assert.equal(T.version(now.questions), cv);
+    if (level === 'hsk3') assert.equal(without.mock.restore(level, bare(level, seed, { cv })), null, `${level} ${seed}: không có ngân hàng 4 thì không được dựng ra đề khác`);
+  }
+});
+test('lệnh khóa ngân hàng chỉ nhận commit gộp đã nằm trên main', () => {
+  const { released } = require('../tools/build-mock-bank.js');
+  for (const sha of [undefined, 'abc', 'khong-phai', '0000000']) assert.throws(() => released(sha));
 });
 test('hai ngân hàng cũ tự dựng lại được 100 lượt mỗi cấp', () => {
   for (const id of [1, 2]) { const T = load(); T.BANKS = T.BANKS.filter(b => b.id === id); for (const level of LEVELS) for (const [seed, cv] of golden[level]) { const now = T.mock.restore(level, bare(level, seed)); assert.ok(now, `ngân hàng ${id} ${level} ${seed}`); assert.equal(T.version(now.questions), cv); } }
@@ -386,10 +403,10 @@ test('mô phỏng chặng 2: 63 bài cũ còn nguyên mã, bài đã xong, đi�
   const v = stage2.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [12, 22]); // bài cũ vẫn tính là xong, bài mới hiện là chưa học
   T.update(s => { s.last = 'bai-12'; }); assert.equal(stage2.nextLesson(path(stage2), T.state).id, 'bai-13');
 });
-test('nội dung thật của chặng 2 và 3: đúng danh sách đã duyệt, 63 bài cũ nguyên mã, thêm đúng bai-13 đến bai-22 và hsk2-18 đến hsk2-24', () => {
-  assert.deepEqual(PLAN.done(live.LESSONS, old.LESSONS), []); const ids = T => copy(T.LESSONS.map(l => l.id)), want = [...Array.from({ length: 10 }, (_, i) => `bai-${13 + i}`), ...Array.from({ length: 7 }, (_, i) => `hsk2-${18 + i}`)];
-  assert.deepEqual(ids(live).filter(id => !ids(old).includes(id)), want); assert.deepEqual(ids(live).filter(id => ids(old).includes(id)), ids(old)); assert.deepEqual(ids(live).slice(12, 23), [...want.slice(0, 10), 'hsk2-1']); assert.deepEqual(ids(live).slice(38, 47), ['hsk2-17', ...want.slice(10), 'hsk3-1']);
-  const cards = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, [w.py, w.hv, w.vi]]))), a = cards(old), b = cards(live); assert.deepEqual([Object.keys(a).length, Object.keys(b).length], [723, 878]); for (const zh in a) assert.deepEqual(copy(b[zh]), copy(a[zh]), zh); // mã từ, cách đọc, nghĩa của 723 thẻ cũ không đổi
+test('nội dung thật của chặng 2, 3 và 4: đúng danh sách đã duyệt, 63 bài cũ nguyên mã, thêm đúng bai-13 đến bai-22, hsk2-18 đến hsk2-24 và hsk3-31 đến hsk3-49', () => {
+  assert.deepEqual(PLAN.done(live.LESSONS, old.LESSONS), []); const ids = T => copy(T.LESSONS.map(l => l.id)), want = [...Array.from({ length: 10 }, (_, i) => `bai-${13 + i}`), ...Array.from({ length: 7 }, (_, i) => `hsk2-${18 + i}`), ...Array.from({ length: 19 }, (_, i) => `hsk3-${31 + i}`)];
+  assert.deepEqual(ids(live).filter(id => !ids(old).includes(id)), want); assert.deepEqual(ids(live).filter(id => ids(old).includes(id)), ids(old)); assert.deepEqual(ids(live).slice(12, 23), [...want.slice(0, 10), 'hsk2-1']); assert.deepEqual(ids(live).slice(38, 47), ['hsk2-17', ...want.slice(10, 17), 'hsk3-1']); assert.deepEqual(ids(live).slice(-20), ['hsk3-30', ...want.slice(17)]);
+  const cards = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, [w.py, w.hv, w.vi]]))), a = cards(old), b = cards(live); assert.deepEqual([Object.keys(a).length, Object.keys(b).length], [723, 1095]); for (const zh in a) assert.deepEqual(copy(b[zh]), copy(a[zh]), zh); // mã từ, cách đọc, nghĩa của 723 thẻ cũ không đổi
   // Cấp và từ loại in trên trang của từ cũng không đổi. 只 đang có thẻ là 只 zhǐ (phó từ), không phải lượng từ 只 zhī.
   const info = require('./fixtures/info-69fdc19.json'); assert.equal(Object.keys(info).length, 723); for (const zh in info) assert.deepEqual(copy(live.INFO[zh].slice(0, 2)), info[zh], zh); assert.equal(live.INFO['只'][1], 'phó từ');
   // Công cụ phải bắt được khi một thẻ nằm sai bài, bị nhân đôi hoặc bị đổi nghĩa.
@@ -400,16 +417,16 @@ test('mở nội dung thật của chặng 2 bằng dữ liệu cũ: học xong 
   for (const n of [5, 12, 13, 15, 29, 59]) {
     const st = learned(n), before = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(before)) assert.equal(T.m[k], before[k], `${n} bài: ${k}`);
     same(live.dueIds(T.state, '2027-01-02').sort(), old.dueIds(st.state, '2027-01-02').sort()); const v = live.progress(T.state, day).levels.find(x => x.id === 'hsk1'); assert.deepEqual([v.done, v.all], [Math.min(n, 12), 22]);
-    const next = live.nextLesson(path(live), T.state); if (n < 59) assert.equal(next.id, { 5: 'bai-6', 12: 'bai-13', 13: 'hsk2-2', 15: 'hsk2-4', 29: 'hsk2-18' }[n]); else assert.equal(next.id, 'lam-quen-1'); // đã hết bài phía trước thì mới gợi ý bài chưa học đầu tiên
+    const next = live.nextLesson(path(live), T.state); if (n < 59) assert.equal(next.id, { 5: 'bai-6', 12: 'bai-13', 13: 'hsk2-2', 15: 'hsk2-4', 29: 'hsk2-18' }[n]); else assert.equal(next.id, 'hsk3-31'); // xong hsk3-30 thì học tiếp các bài bổ sung ở sau, không quay về đầu
   }
 });
 // Chặng 3: xuất phát từ bố cục của ngân hàng 3 (dd17711), đúng bản đang chạy trên mạng trước chặng này.
 const before3 = load(frozen(3)), MOVES3 = require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/moves-3.tsv'), 'utf8').trim().split('\n').slice(1).map(l => { const [kind, word, py, level, vi, from, to] = l.split('\t'); return { kind, word, zh: word.replace(/\d$/, ''), py, level: +level, vi, from, to }; });
 test('nội dung thật của chặng 3: đúng 30 thẻ chuyển ứng với 31 mục, 49 thẻ mới, 3 nghĩa giảng thêm, 2 từ bù; không thẻ cũ nào đổi mã, cách đọc hay nghĩa', () => {
-  const kind = k => MOVES3.filter(m => m.kind === k), at = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, { id: l.id, py: w.py, hv: w.hv, vi: w.vi, ex: w.ex[0] }]))), a = at(before3), b = at(live); assert.deepEqual(['chuyen', 'them', 'giang', 'bu'].map(k => kind(k).length), [31, 49, 3, 2]);
+  const kind = k => MOVES3.filter(m => m.kind === k), at = T => Object.fromEntries(T.LESSONS.flatMap(l => l.words.map(w => [w.zh, { id: l.id, py: w.py, hv: w.hv, vi: w.vi, ex: w.ex[0] }]))), a = at(before3), b = at(live), late = zh => /^hsk3-(3[1-9]|4[0-9])$/.test(b[zh].id); assert.deepEqual(['chuyen', 'them', 'giang', 'bu'].map(k => kind(k).length), [31, 49, 3, 2]);
   const moved = Object.keys(a).filter(zh => a[zh].id !== b[zh]?.id), up = [...new Set(kind('chuyen').map(m => m.zh))]; assert.equal(Object.keys(a).length, 827); assert.deepEqual(moved.sort(), up.sort()); assert.equal(moved.length, 30); for (const m of kind('chuyen')) assert.deepEqual([a[m.zh].id, b[m.zh].id], [m.from, m.to], m.word);
   for (const zh in a) for (const k of ['py', 'hv', 'vi']) assert.equal(b[zh][k], a[zh][k], `${zh} ${k}`); for (const zh in before3.INFO) if (a[zh]) assert.deepEqual(copy(live.INFO[zh].slice(0, 2)), copy(before3.INFO[zh].slice(0, 2)), zh);
-  assert.deepEqual(Object.keys(b).filter(zh => !a[zh]).sort(), [...kind('them'), ...kind('bu')].map(m => m.zh).sort()); for (const m of [...kind('them'), ...kind('bu')]) assert.equal(b[m.zh].id, m.to, m.word);
+  assert.deepEqual(Object.keys(b).filter(zh => !a[zh] && !late(zh)).sort(), [...kind('them'), ...kind('bu')].map(m => m.zh).sort()); for (const m of [...kind('them'), ...kind('bu')]) assert.equal(b[m.zh].id, m.to, m.word);
   // Nghĩa thêm của 点, 过, 过去: không có thẻ thứ hai, thẻ cũ ở nguyên chỗ.
   for (const m of kind('giang')) { assert.equal(b[m.zh].id, a[m.zh].id, m.word); assert.notEqual(b[m.zh].id, m.to); }
   // Bài cũ vẫn cho gặp lại từ đã chuyển, với đúng câu mẫu cũ của nó.
@@ -417,11 +434,42 @@ test('nội dung thật của chặng 3: đúng 30 thẻ chuyển ứng với 31
 });
 test('đang học dở bản trước chặng 3 rồi mở bản mới: không mất dữ liệu, không bị kéo về bài bổ sung khi đang ở HSK 3', () => {
   const day = '2026-12-26', path = T => [...T.INTRO, ...T.LESSONS], learned = n => { const st = store(before3); st.update(s => { for (const l of before3.LESSONS.slice(0, n)) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; for (const w of l.words) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; s.last = l.id; } s.notes['花'] = 'ghi chú'; s.fav = ['站', '点']; }); return st; };
-  for (const [n, want] of [[22, 'hsk2-1'], [30, 'hsk2-9'], [39, 'hsk2-18'], [40, 'hsk3-2'], [60, 'hsk3-22'], [69, 'lam-quen-1']]) {
+  for (const [n, want] of [[22, 'hsk2-1'], [30, 'hsk2-9'], [39, 'hsk2-18'], [40, 'hsk3-2'], [60, 'hsk3-22'], [69, 'hsk3-31']]) {
     const st = learned(n), was = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(was)) assert.equal(T.m[k], was[k], `${n} bài: ${k}`);
     same(live.dueIds(T.state, '2027-01-02').sort(), before3.dueIds(st.state, '2027-01-02').sort()); assert.equal(live.nextLesson(path(live), T.state).id, want, `${n} bài`);
     const v = live.progress(T.state, day).levels.find(x => x.id === 'hsk2'); assert.deepEqual([v.done, v.all], [Math.min(Math.max(n - 22, 0), 17), 24]);
   }
+});
+// Đợt 4A: thẻ của bản 78bb5a2 (chặng 3 đã nghiệm thu) chụp từ đúng commit đó. Đợt này chỉ thêm bài ở cuối, không chuyển thẻ nào.
+test('nội dung thật của đợt 4A: 878 thẻ của bản 78bb5a2 nguyên bài, cách đọc, nghĩa, cấp cũ và từ loại; thêm đúng 119 thẻ của kế hoạch, mỗi thẻ đúng bài', () => {
+  const was = require('./fixtures/the-78bb5a2.json'), now = Object.fromEntries(live.LESSONS.flatMap(l => l.words.map(w => [w.zh, [l.id, w.py, w.hv, w.vi, ...live.INFO[w.zh].slice(0, 2)]]))); assert.equal(Object.keys(was).length, 878);
+  for (const zh in was) assert.deepEqual(copy(now[zh]), was[zh], zh);
+  const rows = require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/plan-4-words.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t')).filter(r => r[6] === 'A'), dot4b = zh => /^hsk3-4[1-9]$/.test(now[zh][0]), plain = x => x.toLowerCase().replace(/[\s’]/g, ''); assert.equal(rows.length, 123);
+  const cards = rows.filter(r => r[4] === 'the'), told = rows.filter(r => r[4] === 'giang'); assert.deepEqual(Object.keys(now).filter(zh => !was[zh] && !dot4b(zh)).sort(), cards.map(r => r[1].replace(/\d$/, '')).sort()); assert.equal(cards.length, 119);
+  for (const r of cards) assert.equal(now[r[1].replace(/\d$/, '')][0], r[5], r[1]);
+  // Bốn nghĩa giảng trên thẻ cũ: thẻ ở nguyên bài cũ, còn bài mới cho gặp lại với câu mẫu riêng.
+  assert.deepEqual(told.map(r => [r[1], plain(r[2]), r[5]]), [['得', 'dé', 'hsk3-37'], ['得', 'děi', 'hsk3-40'], ['地', 'dì', 'hsk3-34'], ['站2', 'zhàn', 'hsk3-40']]); for (const r of told) assert.ok(live.LESSONS.find(l => l.id === r[5]).review.some(x => x.zh === r[1].replace(/\d$/, '')), r[1]);
+});
+// Đợt 4B: thẻ của bản 252de53 (đợt 4A) chụp từ đúng commit đó. Đợt này cũng chỉ thêm bài ở cuối.
+test('nội dung thật của đợt 4B: 997 thẻ của bản 252de53 nguyên bài, cách đọc, nghĩa, cấp cũ và từ loại; thêm đúng 98 thẻ của kế hoạch, mỗi thẻ đúng bài', () => {
+  const was = require('./fixtures/the-252de53.json'), now = Object.fromEntries(live.LESSONS.flatMap(l => l.words.map(w => [w.zh, [l.id, w.py, w.hv, w.vi, ...live.INFO[w.zh].slice(0, 2)]]))); assert.equal(Object.keys(was).length, 997); for (const zh in was) assert.deepEqual(copy(now[zh]), was[zh], zh);
+  const rows = require('node:fs').readFileSync(require('node:path').join(__dirname, '../tools/hsk3/plan-4-words.tsv'), 'utf8').trim().split('\n').slice(1).map(l => l.split('\t')).filter(r => r[6] === 'B'), cards = rows.filter(r => r[4] === 'the'), told = rows.filter(r => r[4] === 'giang'); assert.deepEqual([rows.length, cards.length], [99, 98]);
+  assert.deepEqual(Object.keys(now).filter(zh => !was[zh]).sort(), cards.map(r => r[1].replace(/\d$/, '')).sort()); for (const r of cards) assert.equal(now[r[1].replace(/\d$/, '')][0], r[5], r[1]);
+  assert.deepEqual(told.map(r => [r[1], r[5]]), [['会2', 'hsk3-48']]); assert.equal(now['会'][0], 'bai-3'); assert.ok(live.LESSONS.find(l => l.id === 'hsk3-48').review.some(x => x.zh === '会'));
+});
+test('học hết 86 bài của bản 252de53 rồi mở bản có đợt 4B: tiến độ, lịch ôn, phiên dở ở bài cũ và bài 4A còn nguyên, bài gợi ý là hsk3-41', () => {
+  const day = '2026-12-31', before = live.LESSONS.filter(l => !/^hsk3-4[1-9]$/.test(l.id)), st = store(live); assert.equal(before.length, 86);
+  st.update(s => { for (const l of [...live.INTRO, ...before]) { s.done[l.id] = day; for (const w of l.words || []) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; s.last = l.id; } s.notes['会'] = 'ghi chú'; s.fav = ['会', '只']; });
+  for (const id of ['bai-3', 'hsk3-38']) { const r = live.run.create(id + '/the', live.runCv(id + '/the'), live.LESSONS.find(x => x.id === id).words.map(w => w.zh)); r.i = 2; assert.ok(st.runs.save(r)); } st.runs.flush?.();
+  const was = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(was)) assert.equal(T.m[k], was[k], k); for (const id of ['bai-3', 'hsk3-38']) assert.equal(T.runs.load(id + '/the').i, 2, id);
+  assert.equal(live.nextLesson([...live.INTRO, ...live.LESSONS], T.state).id, 'hsk3-41'); const p = live.progress(T.state, day); assert.deepEqual([p.total.done, p.total.all], [90, 99]); assert.equal(live.dueIds(T.state, '2027-01-02').length, 997, 'từ chưa học thì chưa vào lịch ôn');
+});
+test('học hết 76 bài của bản trước đợt 4A rồi mở bản mới: tiến độ, lịch ôn, ghi chú, phiên dở còn nguyên, bài gợi ý là hsk3-31', () => {
+  const day = '2026-12-30', before = live.LESSONS.filter(l => !/^hsk3-(3[1-9]|4[0-9])$/.test(l.id)), st = store(live); assert.equal(before.length, 76);
+  st.update(s => { for (const l of [...live.INTRO, ...before]) { s.done[l.id] = day; s.tests[l.id] = { right: 9, wrong: 1, skip: 0, total: 10, day, passed: true }; for (const w of l.words || []) s.cards[w.zh] = { level: 3, due: '2027-01-01' }; s.last = l.id; } s.notes['得'] = 'ghi chú'; s.fav = ['站', '地']; });
+  const l = live.LESSONS.find(x => x.id === 'hsk2-17'), run = live.run.create('hsk2-17/the', live.runCv('hsk2-17/the'), l.words.map(w => w.zh)); run.i = 2; assert.ok(st.runs.save(run)); st.runs.flush?.();
+  const was = copy(st.m), T = store(live, copy(st.m)); same(T.state, st.state); T.update(() => {}); for (const k of Object.keys(was)) assert.equal(T.m[k], was[k], k); assert.equal(T.runs.load('hsk2-17/the').i, 2);
+  assert.equal(live.nextLesson([...live.INTRO, ...live.LESSONS], T.state).id, 'hsk3-31'); const p = live.progress(T.state, day); assert.deepEqual([p.total.done, p.total.all], [80, 99]); assert.ok(!live.dueIds(T.state, '2027-01-02').some(zh => live.LESSONS.some(l => /^hsk3-(3[1-9]|4[0-9])$/.test(l.id) && l.words.some(w => w.zh === zh))), 'từ chưa học thì chưa vào lịch ôn');
 });
 test('21 bài có từ chuyển đi: phiên dở, lịch ôn, ghi chú của bản cũ qua sao lưu, nhập thay, nhập gộp hai lần và hoàn tác đều còn nguyên', () => {
   const day = '2026-12-26', homes = [...new Set(MOVES3.filter(m => m.kind === 'chuyen').map(m => m.from))], up = [...new Set(MOVES3.filter(m => m.kind === 'chuyen').map(m => m.zh))]; assert.equal(homes.length, 21);

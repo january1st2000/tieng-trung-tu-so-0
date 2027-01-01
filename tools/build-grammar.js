@@ -9,7 +9,7 @@ const sentences = l => [...l.words.map(w => w.ex), ...(l.review || []).map(r => 
 // Chữ mà đáp án đúng của câu luyện phải có: một trong các từ nếu mục là danh sách từ, đủ mọi vế nếu mục là khung câu có dấu ……. Mục chỉ gọi tên loại câu thì không có gì để so.
 const needs = t => {
   const [, a, b] = t.match(/^(?:(.*?)：)?(.*)$/), han = x => x.match(/[\u4e00-\u9fff]+/g) || [];
-  if (/……/.test(b) && !/[/+]/.test(b)) return { every: han(b.replace(/（.*?）/g, '')) };
+  if (/……/.test(b) && !/[/+]/.test(b)) return { every: han(b.split('：').pop().replace(/（.*?）/g, '')) }; // chỉ lấy khung câu, bỏ lời gọi tên đứng trước dấu hai chấm
   return /(名词|动词|代词|量词|副词|助词)$|^引出|^连接/.test(a || '') || (!a && /、/.test(b) && !/作.语/.test(b)) ? { some: [...han(b.replace(/（.*?）/g, '')), ...han(b.replace(/[（）]/g, ''))] } : {};
 };
 // Các từ mà một mục danh sách kể ra, để kiểm từng từ có nơi dạy. Mục gọi tên loại câu, loại cụm hay cách diễn đạt thì không phải danh sách từ.
@@ -22,15 +22,20 @@ const NUM = '[一两三四五六七八九十]+[个本张条杯件位只家块]',
   '2.49': /[进出上下回过拿][来去]/, '2.50': /[走跑](上|下|进|出|过|回)[^来去]/, '2.51': /[走拿跑](上|下|进|出|过|回|起)[来去]/, '2.54': /(大|小)[一两三四五六七八九十]+岁$/, '2.60': /(口|上|里|面|边)(坐|站|写|放)着../, '2.63': /有.+(这么|那么)(高|大|冷|热|远)(吗|了)?$/,
   '2.64': /比[^比]+(走|唱|吃)得(快|好)$|(走|唱|吃)得比.+(快|好)$/, '2.67': new RegExp(`(送|卖)给(我|你|他|妈妈)${NUM}.`), '2.73': /(下|听|唱)着./, '2.75': /在[一二三四五六七八九十]+楼$/, '2.77': /[十百千万]多[个名]./, '2.78': /[一两三四五六七八九十](个|年)多/,
   '2.66': /^.+(请|让|叫)(我们|我|你|他|同事|朋友|客户)(喝|吃|看|写)(茶|咖啡|药|晚饭|书|电影|作业|汉字|名字)/, '2.72': /(开|坐|站|穿|拿)着/, '3.61': /(听|看|买|吃|做)(得|不)(懂|见|到|完)/, '3.63': /.(极了|坏了)/, '3.67': /把.+(放|挂|写|送)(在|到)./,
-  '3.70': /^.+被[^了]+(走|完|吃|坏)了/, '3.72': /(坐|站|笑|听)着(看|说|吃|做)/, '3.75': /(跟|和).+一样(高|大|热|冷|贵)/, '3.81': /(唱|做|写|说|打|开).{1,3}\1得./,
+  '3.70': /^.+被[^了]+(走|完|吃|坏)了/, '3.72': /(坐|站|笑|听)着(看|说|吃|做)/, '3.74': /^[^跟]+跟[^跟]+[^不]一样$/, '3.75': /(跟|和).+一样(高|大|热|冷|贵)/, '3.81': /(唱|做|写|说|打|开).{1,3}\1得./,
+  '3.59': /[哭笑唱]起来了?$|爱上(了|它)./, '3.60': /(坚持|说|学|练)下[去来](吧|了)?$/, '3.34': /(一[个句页])\1地./, '3.47': /一[个杯次].*[也都](不|没)/, '3.57': /(记住|拿走|找到|关上)/, '3.62': /(热|冷|远|辣|贵)得很$/, '3.68': /^.+把[^给]+(送|借)?给(我|同学|邻居|妈妈)了?$/, '3.69': /把.+(扫|洗|搬|打扫)(干净|进来|出去|得.+)/,
+  '3.73': /^[^比]+比[^比]+[还更](高|难|贵|有意思)$/, '3.76': /^[^比]+不比[^比]+(高|冷|慢)$/, '3.77': /^[^比]+比.+[多少早晚](跑|到|来|喝)了?[一两三四五六七八九十]+(分钟|百米|杯.+)$/,
+  '3.8': /(谁|什么|哪儿|哪个)[都也].|(谁|什么|哪儿|哪个).*就.*\2/, '3.58': /(想|说)[起出]了?.|(写|收)下./, '3.65': /怎样(查|解决|学习|去)/, '3.71': /^[^被]+被(拿|吃|喝|骑|打)(走|错|完|坏|开)了$/,
+  '3.78': /(上|面|边|里|班)(来|跑出来|跑下来|走过来)了[一两三][只个辆]./, '3.79': /(上|面|边|里|公司)(飞走|走|少)了[一两三][只个本]./,
 };
 // Cùng một chữ 来, 去, 起来 mà ba nhóm mục dùng ba nghĩa khác nhau: chỉ hướng, bắt đầu, kéo dài. Câu mẫu phải đúng nghĩa của mục, nên động từ được ghi tay. Mục loại này có câu mẫu mà chưa ghi mẫu thì báo lỗi.
 const TO = '(出来|出去|过来|过去|回来|回去|进来|进去|起来|上来|上去|下来|下去)', MOVE = '[站走跑拿带搬跳飞坐爬送寄]', SENSE = {
-  '2.49': /[进出上下回过]([来去])/, '2.50': new RegExp(MOVE + '[上下进出过回](?![来去])'), '2.51': new RegExp(MOVE + TO), '3.58': /收下/, '3.59': /[哭笑唱说下吃跑聊]起来|爱上/,
+  '2.49': /[进出上下回过]([来去])/, '2.50': new RegExp(MOVE + '[上下进出过回](?![来去])'), '2.51': new RegExp(MOVE + TO), '3.58': /[收写]下|[说想]起|想出/, '3.59': /[哭笑唱说下吃跑聊]起来|爱上/, '3.60': /(坚持|说|学|练)下[去来]/,
 };
-const audit = lessons => {
+// list: bảng thay cho grammar.tsv, để kiểm thử thử dòng ghi sai.
+const audit = (lessons, list = rows) => {
   const by = Object.fromEntries(lessons.map(l => [l.id, l])), all = lessons.flatMap(l => sentences(l).map(t => [l.id, t])), level = l => +by[l].level.slice(3), bad = [];
-  const out = rows.map(r => {
+  const out = list.map(r => {
     const err = m => { bad.push(`${id(r)}: ${m}`); }, st = r['tình trạng'], refs = r['giảng ở'].split(' ').filter(Boolean).map(x => {
       const [, kind, lesson, what] = x.match(/^(np|pb|the):([a-z0-9-]+)\/(.+)$/) || [], l = by[lesson]; if (!l) return err(`không hiểu ${x}`);
       const hit = kind === 'np' ? l.grammar[what - 1] : kind === 'pb' ? (l.compare || [])[what - 1] : l.words.find(w => w.zh === what); if (!hit) return err(`không có ${x}`);
@@ -40,7 +45,7 @@ const audit = lessons => {
     for (const d of drills) if ((some && !some.some(w => d.zh.includes(w))) || (every && !every.every(w => d.zh.includes(w)))) err(`bài tập “${d.zh}” của ${d.lesson} không có chữ nào của mục`);
     // Học tới cấp nào phải luyện được ở cấp đó. Chỉ mục có chỗ giảng nằm ở cấp cao hơn mới được dẫn sang bài luyện của cấp ấy.
     const top = Math.max(+r['cấp'], ...refs.map(x => x.level)); for (const d of drills) if (d.level > top) err(`bài tập ở ${d.lesson} thuộc HSK ${d.level}, muộn hơn cấp của mục`);
-    if (drills.length && /[+]/.test(r['nội dung'])) {
+    if (drills.length && (/[+]/.test(r['nội dung']) || FORM[`${r['cấp']}.${r['mục']}`])) {
       const form = FORM[`${r['cấp']}.${r['mục']}`]; if (!form) err('mục công thức có bài tập mà chưa ghi mẫu để kiểm');
       else for (const t of [...drills.map(d => d.zh), flat(r['câu mẫu'].split(': ')[1] || '')]) if (!form.test(t.replace(/[，。？！]/g, ''))) err(`“${t}” thiếu thành phần của công thức`);
     }
@@ -59,7 +64,7 @@ const audit = lessons => {
   });
   return { rows: out, bad };
 };
-module.exports = { audit, ST, FORM, SENSE, listed };
+module.exports = { audit, table: rows, ST, FORM, SENSE, listed };
 if (require.main === module) {
   for (const f of require('./content-files.js')) require(`../js/${f}.js`);
   const { rows: got, bad } = audit(globalThis.TT.LESSONS); if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
