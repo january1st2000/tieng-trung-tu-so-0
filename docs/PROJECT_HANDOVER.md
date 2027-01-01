@@ -1,6 +1,6 @@
 # Bàn giao dự án
 
-Cập nhật 01/01/2027, giờ UTC 11:09. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 01/01/2027, giờ UTC 15:50. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
 **Trang đang chạy:** `main` `3bf6b5b`, 76 bài, 878 thẻ từ, đến hết chặng 3 của kế hoạch HSK 3.0. PR 12 được chủ dự án cho phép gộp và đã lên trang ngày 31/12/2026. Mã và 150 tệp âm thanh lấy ngẫu nhiên trên trang thật khớp với kho; 76 bài mở được, không lỗi.
 
@@ -19,6 +19,7 @@ Cập nhật 01/01/2027, giờ UTC 11:09. Claude đang tạm làm trưởng dự
 | SYNC-5 kế hoạch | PR 15 | `3db538e` | Chỉ tài liệu. Chờ chủ dự án |
 | SYNC-5 web | `claude/sync-5-web`, PR 19 nháp | `3d53f6e` | Mặc định tắt. Gồm P0-A và phần máy chủ. Codex chưa soát |
 | SYNC-5 web kèm luyện viết | `claude/sync-5-luyen-viet` | `cdf0e1e` | Ghép PR 19 với `claude/luyen-viet`, gửi được cả ba ngăn luyện viết, có bản sửa P2 bộ nhớ gần đầy. Mặc định tắt. Chưa mở PR, Codex chưa soát |
+| Ghép thử toàn bộ | `claude/thu-ghep-4b` | `fa811f6` | **Chỉ để thử, không gộp.** Gồm mọi phần dưới đây trong thứ tự gộp. Không xung đột |
 | SYNC-5 web, bản thử của Codex | PR 16 nháp | `df4808c` | Giữ nguyên, không dùng. Có 2 lỗi P1 |
 | SYNC-5 máy chủ | `claude/sync-5-backend`, PR 17 | `b4dd1f2` | Đặc tả 1.1, đạt ở máy thử. Chờ Codex xác nhận |
 | Giữ lại | PR 4 `0687c97`, PR 7 `9abba08` | | Không đụng tới, theo yêu cầu chủ dự án. Đang xung đột với `main` |
@@ -38,14 +39,15 @@ Cập nhật 01/01/2027, giờ UTC 11:09. Claude đang tạm làm trưởng dự
 | P2 | Bấm nhập hoặc hoàn tác rồi sang màn khác ngay thì màn Cài đặt vẽ đè | Claude | Đã sửa trong `ef0f607` |
 | P3 | Bấm đúng mép trên của nút thì nút lún xuống 1 điểm ảnh, cú bấm có thể hụt. Có từ trước, ở mọi nút | Claude | Mở |
 | P2 | Phiên đã bỏ có thể hiện lại từ ngăn chờ | Claude | Đã sửa trong `0ca220c` |
-| P2 | Bộ QA chưa có mốc 4B 81/19. Mốc 4A có ở `b325a70`: Claude chạy trên 4A `c66fd27`, UNIT 278/278, B 5/5. Nhóm riêng `4A` còn 3 ca trượt vì cần phần luyện viết và bản vá dữ liệu, chỉ chạy được sau khi ghép | Codex | Mở |
+| P2 | Bộ QA chưa có mốc 4B 81/19. Mốc 4A có ở `b325a70`: Claude chạy trên 4A `c66fd27`, UNIT 278/278, B 5/5. Nhóm riêng `4A` đạt 17/17 ở bản ghép thử. Ở bản ghép 4B `fa811f6`, ca `handwriting-cards` trượt vì bộ QA chưa có mốc mới, danh sách 19 chữ khớp `CHANG_4B.md` | Codex | Mở |
 | P2 | Chưa có người đọc và nghe lại bài mới. Âm thanh 4A, 4B phần lớn là giọng máy | Chủ dự án chọn người | Mở |
+| P3 | Ca thử "giọng thay thế… mạng rất chậm" trượt khi máy bận ở bản đóng gói: gói âm thanh tải từ lúc mở trang, cú bấm trễ hơn 1,5 giây thì âm thanh thật về trước. Trang đúng, ca thử sai. Cách sửa đã thử đạt: giữ file mp3 tới khi giọng thay thế đã đọc, thay vì chờ 16,5 giây | Claude | Mở, sửa ở lần đổi SHA kế tiếp |
 
 ## Phân công
 
 | Ai | Việc tiếp theo |
 | --- | --- |
-| Claude | Kiểm chứng và sửa lỗi Codex báo. Ghép P0-A với 4A và 4B sau khi soát đạt. |
+| Claude | Kiểm chứng và sửa lỗi Codex báo. Đã ghép thử P0-A, luyện viết, 4A, 4B và đồng bộ, không xung đột. |
 | Codex | **Chỉ soát độc lập**, Issue 18: P0-A `ef0f607`; 4A `c66fd27` và 4B `b156a00`; máy chủ SYNC-5 `b4dd1f2`. Sau đó tới PR 19, `claude/luyen-viet`, `claude/p2-bo-nho-webkit` và `claude/sync-5-luyen-viet`. Chưa bắt đầu |
 | Chủ dự án | Tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth; chọn người nghe và đọc lại bài mới |
 
@@ -56,6 +58,8 @@ Cập nhật 01/01/2027, giờ UTC 11:09. Claude đang tạm làm trưởng dự
 3. Luyện viết `claude/luyen-viet`, thay cho PR 11.
 4. 4A (đã có ngân hàng đề), rồi 4B.
 5. SYNC-5: PR 15 và 17 không đổi trang nên gộp lúc nào cũng được. PR 19 chỉ gộp sau P0-A và sau khi Codex soát. Bật đồng bộ là bước riêng, cần thử với Supabase thật. Khi luyện viết đã vào `main` thì dùng `claude/sync-5-luyen-viet` thay PR 19.
+
+Ngày 01/01/2027 đã gộp thử lần lượt theo thứ tự trên vào `main` `3bf6b5b`, ở máy thử: P0-A, P2, luyện viết, 4A, 4B, `claude/sync-5-luyen-viet`. Không bước nào xung đột, cây cuối giống hệt `fa811f6`.
 
 ## Kết quả kiểm thử Claude tự chạy
 
@@ -69,6 +73,10 @@ Cập nhật 01/01/2027, giờ UTC 11:09. Claude đang tạm làm trưởng dự
 | SYNC-5 web `3d53f6e` | `npm test` 306/306, ma trận P0 16/16 ở mỗi trình duyệt Chromium, Firefox, WebKit, 20 kịch bản ngẫu nhiên với PostgreSQL thật, 95 ca Chromium ở mỗi bản, hồi quy 32/32, 32/32, WebKit 31/32, 6/6 phần nút nghe, QA đạt | Supabase thật, Google thật, điện thoại thật, Safari thật |
 | P2 bộ nhớ gần đầy `1db280b` | `npm test` 278/278, 95 ca Chromium ở mỗi bản, hồi quy 32/32 ở mỗi trình duyệt Chromium, Firefox, WebKit, 15 ca giọng nói, 6/6 phần nút nghe, QA `98fa667` UNIT, B, QUOTA | Safari thật: cách đếm byte mới đo trên WebKit Linux. Điện thoại thật |
 | SYNC-5 web kèm luyện viết `cdf0e1e` | `npm test` 338/338, ma trận đồng bộ 17/17 ở mỗi trình duyệt Chromium, Firefox, WebKit, 300 kịch bản ngẫu nhiên với máy chủ giả ở `9c40b7f` và 20 với PostgreSQL thật, bộ SQL đạt gồm nâng cấp và gỡ riêng phần luyện viết, 98 ca Chromium ở mỗi bản, hồi quy 33/33 ở mỗi trình duyệt Chromium, Firefox, WebKit, 15 ca giọng nói, 6/6 phần nút nghe, QA `98fa667` UNIT, B, QUOTA | Supabase thật, Google thật, điện thoại thật, Safari thật, bộ gõ và cảm ứng thật. Chưa ghép thử với 4A, 4B |
+| Ghép thử toàn bộ `fa811f6` | `npm test` 345/345, 100 ca Chromium ở mỗi bản, hồi quy 33/33 và ma trận đồng bộ 17/17 ở mỗi trình duyệt Chromium, Firefox, WebKit, bộ SQL đạt, 11.382 nút nghe không hỏng, QA `98fa667` B 5/5, QUOTA 18/18. **QA UNIT 371/372**, trượt vì bộ QA chưa có mốc viết 81/19 | Điện thoại thật, Safari thật, Supabase thật, người nghe |
+| Ghép thử tới 4A (không đẩy lên) | `npm test` 343/343, 100 ca Chromium ở mỗi bản, hồi quy 33/33 ở mỗi trình duyệt, 10.379 nút nghe không hỏng, QA `b325a70` nhóm 4A 17/17, UNIT 371/371, B 5/5 | Ma trận đồng bộ chạy ở bản có 4B |
+| Ghép thử trừ đồng bộ (không đẩy lên) | `npm test` 307/307, 100 ca Chromium ở bản thường, hồi quy 33/33 ở mỗi trình duyệt. Bản đóng gói 99/100, ca trượt là lỗi P3 của ca thử, chạy lại cả phần thì đạt | Nút nghe và QA chưa chạy riêng, đã chạy ở bản gồm cả đồng bộ |
+| Máy cũ và máy mới dùng chung tài khoản, máy chủ giả | Một máy chưa có 4A, 4B, một máy đã có: bài mới, thẻ, ghi chú, phiên thi không mất, máy cũ lên bản mới thì hai máy giống nhau | Supabase thật |
 | SYNC-5 máy chủ `b4dd1f2` | `run.js`, `mo-phong.js`, `api.js` đều đạt trên PostgreSQL, PostgREST, Supabase Auth ở máy thử | Supabase thật, Google thật, SMTP thật |
 | PR 16 `df4808c` | 7/7 ca Node; kịch bản trình duyệt đạt khi chạy cả ba vai bằng Chromium | Firefox, WebKit |
 
