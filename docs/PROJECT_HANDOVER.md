@@ -1,6 +1,6 @@
 # Bàn giao dự án
 
-Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 01/01/2027, giờ UTC 10:00. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
 **Trang đang chạy:** `main` `3bf6b5b`, 76 bài, 878 thẻ từ, đến hết chặng 3 của kế hoạch HSK 3.0. PR 12 được chủ dự án cho phép gộp và đã lên trang ngày 31/12/2026. Mã và 150 tệp âm thanh lấy ngẫu nhiên trên trang thật khớp với kho; 76 bài mở được, không lỗi.
 
@@ -17,6 +17,7 @@ Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự
 | Giữ dữ liệu | `feature/hsk3-data-safety` | `77e58eb` | **Không đạt.** Xem P0-A |
 | SYNC-5 kế hoạch | PR 15 | `3db538e` | Chỉ tài liệu. Chờ chủ dự án |
 | SYNC-5 web | `claude/sync-5-web`, PR 19 nháp | `3d53f6e` | Mặc định tắt. Gồm P0-A và phần máy chủ. Codex chưa soát |
+| SYNC-5 web kèm luyện viết | `claude/sync-5-luyen-viet` | `9c40b7f` | Ghép PR 19 với `claude/luyen-viet`, gửi được cả ba ngăn luyện viết. Mặc định tắt. Chưa mở PR, Codex chưa soát |
 | SYNC-5 web, bản thử của Codex | PR 16 nháp | `df4808c` | Giữ nguyên, không dùng. Có 2 lỗi P1 |
 | SYNC-5 máy chủ | `claude/sync-5-backend`, PR 17 | `b4dd1f2` | Đặc tả 1.1, đạt ở máy thử. Chờ Codex xác nhận |
 | Giữ lại | PR 4 `0687c97`, PR 7 `9abba08` | | Không đụng tới, theo yêu cầu chủ dự án. Đang xung đột với `main` |
@@ -32,7 +33,7 @@ Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự
 | P1 | PR 16: đóng trang trước khi chọn nhập, học thêm ở chế độ khách thì tài khoản đó không mở được nữa | | Không sửa ở PR 16. PR 19 viết lại phần này |
 | P1 | PR 16: ghi chú viết lại sau khi xóa bị bỏ | | Không sửa ở PR 16. PR 19 viết lại phần này |
 | P1 | Mốc viết trong `tests/handwriting.test.js` phải theo từng chặng: 4A 79/21, 4B 81/19 | Claude | Đã xong ở `claude/luyen-viet`. Ghép thử với 4A: 296/296, với 4B: 298/298 |
-| P1 | Bản đồng bộ chưa gửi ba ngăn luyện viết (`viet-chu`, `manh-chu`, `dien-chu`) | Claude | Mở. Phải xong trước khi bật đồng bộ trên bản có luyện viết |
+| P1 | Bản đồng bộ chưa gửi ba ngăn luyện viết (`viet-chu`, `manh-chu`, `dien-chu`) | Claude | Đã xong ở `claude/sync-5-luyen-viet`. Máy chủ cần thêm tệp `20270101000001_luyen_viet.sql`. PR 17 và 19 giữ nguyên để Codex soát |
 | P2 | Bấm nhập hoặc hoàn tác rồi sang màn khác ngay thì màn Cài đặt vẽ đè | Claude | Đã sửa trong `ef0f607` |
 | P3 | Bấm đúng mép trên của nút thì nút lún xuống 1 điểm ảnh, cú bấm có thể hụt. Có từ trước, ở mọi nút | Claude | Mở |
 | P2 | Phiên đã bỏ có thể hiện lại từ ngăn chờ | Claude | Đã sửa trong `0ca220c` |
@@ -43,8 +44,8 @@ Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự
 
 | Ai | Việc tiếp theo |
 | --- | --- |
-| Claude | Nối luyện viết vào đồng bộ. Kiểm chứng và sửa lỗi Codex báo. Ghép P0-A với 4A và 4B sau khi soát đạt. Lỗi P2 bộ nhớ gần đầy |
-| Codex | **Chỉ soát độc lập**, Issue 18: P0-A `ef0f607`; 4A `c66fd27` và 4B `b156a00`; máy chủ SYNC-5 `b4dd1f2`. Sau đó tới PR 19 và `claude/luyen-viet`. Chưa bắt đầu |
+| Claude | Kiểm chứng và sửa lỗi Codex báo. Ghép P0-A với 4A và 4B sau khi soát đạt. Lỗi P2 bộ nhớ gần đầy |
+| Codex | **Chỉ soát độc lập**, Issue 18: P0-A `ef0f607`; 4A `c66fd27` và 4B `b156a00`; máy chủ SYNC-5 `b4dd1f2`. Sau đó tới PR 19, `claude/luyen-viet` và `claude/sync-5-luyen-viet`. Chưa bắt đầu |
 | Chủ dự án | Tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth; chọn người nghe và đọc lại bài mới |
 
 ## Thứ tự gộp đề xuất
@@ -53,7 +54,7 @@ Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự
 2. Bản sửa P0-A, sau khi Codex soát. **Không gộp thẳng `feature/hsk3-data-safety`** vì nhánh đó mang giáo trình cũ.
 3. Luyện viết `claude/luyen-viet`, thay cho PR 11.
 4. 4A (đã có ngân hàng đề), rồi 4B.
-5. SYNC-5: PR 15 và 17 không đổi trang nên gộp lúc nào cũng được. PR 19 chỉ gộp sau P0-A và sau khi Codex soát. Bật đồng bộ là bước riêng, cần thử với Supabase thật.
+5. SYNC-5: PR 15 và 17 không đổi trang nên gộp lúc nào cũng được. PR 19 chỉ gộp sau P0-A và sau khi Codex soát. Bật đồng bộ là bước riêng, cần thử với Supabase thật. Khi luyện viết đã vào `main` thì dùng `claude/sync-5-luyen-viet` thay PR 19.
 
 ## Kết quả kiểm thử Claude tự chạy
 
@@ -65,6 +66,7 @@ Cập nhật 01/01/2027, giờ UTC 08:20. Claude đang tạm làm trưởng dự
 | P0-A `ef0f607` | `npm test` 274/274, 95 ca Chromium ở mỗi bản, hồi quy Chromium 32/32, Firefox 32/32, **WebKit 31/32**, 15 ca giọng nói | Nút nghe và QA Codex chưa chạy riêng ở SHA này, đã chạy ở hai nhánh chứa nó. Điện thoại thật, Safari thật |
 | Luyện viết `6f3d17c` | `npm test` 296/296, 98 ca Chromium ở bản thường, 98 ở bản đóng gói (một ca trượt vì máy bận, chạy lại cả phần thì đạt), hồi quy Chromium 33/33, Firefox 33/33, WebKit 32/33 sau khi sửa hai ca thử ở `f310347`, bốn bộ riêng của luyện viết trên Chromium, 6/6 phần nút nghe, QA `98fa667` UNIT, B, QUOTA | Cảm ứng thật, bộ gõ thật, giáo viên duyệt mẫu. Bộ riêng của luyện viết chưa chạy trên Firefox, WebKit, chỉ có một ca tổng hợp |
 | SYNC-5 web `3d53f6e` | `npm test` 306/306, ma trận P0 16/16 ở mỗi trình duyệt Chromium, Firefox, WebKit, 20 kịch bản ngẫu nhiên với PostgreSQL thật, 95 ca Chromium ở mỗi bản, hồi quy 32/32, 32/32, WebKit 31/32, 6/6 phần nút nghe, QA đạt | Supabase thật, Google thật, điện thoại thật, Safari thật |
+| SYNC-5 web kèm luyện viết `9c40b7f` | `npm test` 334/334, ma trận đồng bộ 17/17 ở mỗi trình duyệt Chromium, Firefox, WebKit, 300 kịch bản ngẫu nhiên với máy chủ giả ở cùng mã và 20 với PostgreSQL thật, bộ SQL đạt gồm nâng cấp và gỡ riêng phần luyện viết, 98 ca Chromium ở mỗi bản, hồi quy 33/33, 33/33, **WebKit 32/33** (P0-03, P2), 15 ca giọng nói, 6/6 phần nút nghe, QA `98fa667` UNIT, B, QUOTA | Supabase thật, Google thật, điện thoại thật, Safari thật, bộ gõ và cảm ứng thật. Chưa ghép thử với 4A, 4B |
 | SYNC-5 máy chủ `b4dd1f2` | `run.js`, `mo-phong.js`, `api.js` đều đạt trên PostgreSQL, PostgREST, Supabase Auth ở máy thử | Supabase thật, Google thật, SMTP thật |
 | PR 16 `df4808c` | 7/7 ca Node; kịch bản trình duyệt đạt khi chạy cả ba vai bằng Chromium | Firefox, WebKit |
 
