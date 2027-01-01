@@ -8,7 +8,8 @@ const chars = '爱八爸百半比边不茶打大地的点对多儿二分哥个�
 // Nhận diện nền theo bài bổ sung, không suy mốc từ kết quả đếm thẻ.
 const stage3 = T.LESSONS.some(l => l.id === 'hsk2-24');
 const stage4a = T.LESSONS.some(l => l.id === 'hsk3-38');
-const missing = stage4a ? '爸儿哥工汉姐今妈么什生同文午习现以语中子作' : stage3 ? '爸儿哥工汉姐今可妈么什生同文午习现以语中子作' : '爸打儿哥工汉姐今可妈么什生时同文午习现以语中子作';
+const stage4b = T.LESSONS.some(l => l.id === 'hsk3-47');
+const missing = stage4b ? '爸儿哥工汉姐今妈么什生同文午习现以语作' : stage4a ? '爸儿哥工汉姐今妈么什生同文午习现以语中子作' : stage3 ? '爸儿哥工汉姐今可妈么什生同文午习现以语中子作' : '爸打儿哥工汉姐今可妈么什生时同文午习现以语中子作';
 
 test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và mở được qua đường dẫn', () => {
   const c = { TT: { addStrokes: data => Object.assign(c.TT.STROKES, data) } };
@@ -36,14 +37,15 @@ test('100 chữ đúng thứ tự, mỗi chữ có âm đúng ô, đủ nét và
   for (const c of '名后') assert.equal(T.HANZI[c].sound.replaceAll(' ', ''), T.GLOSS[T.HANZI[c].cue].py);
 });
 
-test('TT.wrote lưu đủ 100 chữ, chia 79/21 ở 4A, 78/22 ở chặng 3 và 76/24 ở chặng 2', () => {
+test('TT.wrote lưu đủ 100 chữ, chia 81/19 ở 4B, 79/21 ở 4A, 78/22 ở chặng 3 và 76/24 ở chặng 2', () => {
   const disk = storage(), store = T.createStore(disk);
   assert.equal([...chars].filter(c => !T.lessonOf(c)).join(''), missing);
   assert.ok(T.GLOSS.打 && T.GLOSS.生 && !T.GLOSS.爸);
   assert.ok(store.update(s => { for (const c of chars) assert.ok(T.wrote(s, c, c !== '你', day)); }));
   const s = T.createStore(disk).state;
   assert.equal(Object.values(s.writing).map(x => x.zh).join(''), chars);
-  assert.equal(Object.keys(s.words).length, stage4a ? 79 : stage3 ? 78 : 76);
+  assert.equal(Object.keys(s.words).length, stage4b ? 81 : stage4a ? 79 : stage3 ? 78 : 76);
+  if (stage4b) for (const c of '中子') { assert.ok(T.lessonOf(c)); same(s.words[c].v, [1, 0]); }
   if (stage4a) { assert.equal(T.lessonOf('可').id,'hsk3-38'); same(s.words.可.v,[1,0]); }
   if (stage3) {
     assert.equal(T.lessonOf('打').id, 'hsk2-22'); assert.equal(T.lessonOf('时').id, 'hsk2-23');

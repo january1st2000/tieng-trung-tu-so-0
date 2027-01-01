@@ -46,3 +46,9 @@ Chưa kiểm tra trên thiết bị cảm ứng thật, bộ gõ hệ điều h�
 - Bộ phát âm đạt 7/15 ca khi chạy chung, có lỗi thiết bị âm thanh của Chromium. Chạy lại 8 ca còn lại theo nhóm nhỏ với đầu ra ALSA null và dịch vụ âm thanh cùng tiến trình, cả 8 đạt. Chưa xác nhận một lượt chạy chung ổn định.
 
 Ở đợt 4A (252de53), 可 có thẻ tại hsk3-38. Trong 100 chữ, 79 chữ gắn thẻ và 21 chữ lưu riêng. Giữ mốc 76/24 của chặng 2 và 78/22 của chặng 3.
+
+Ở đợt 4B (b156a00), 中 và 子 có thêm thẻ riêng. Trong 100 chữ, 81 chữ gắn thẻ và 19 chữ lưu riêng.
+
+## Ghép vào main ngày 01/01/2027
+
+Nhánh `claude/luyen-viet` gộp cả ba phần: luyện viết, [chọn mảnh chữ](CHON_MANH_CHU.md), [điền chữ theo pinyin](DIEN_CHU_PINYIN.md), lên `main` 3bf6b5b cùng bản sửa mất phiên thi 0ca220c. Các nhánh `feature/hsk3-*` giữ nguyên. Ba nhánh đó dựng trên giáo trình cũ, nên khi ghép giữ của `main`: 520 phiên, câu giới thiệu HSK ở trang chủ, nghĩa mở rộng ở bảng tra từ.
