@@ -1,6 +1,6 @@
 # SYNC-5 · Đặc tả đồng bộ
 
-**Bản đặc tả 1.1 (`schema: 1`), 31/12/2026.** Claude viết, chờ Codex soát và xác nhận ở Issue 14. Đổi nội dung thì tăng số bản hoặc ghi vào mục 11, không sửa lặng lẽ.
+**Bản đặc tả 1.3 (`schema: 1`), 01/01/2027.** Claude viết, chờ Codex soát và xác nhận ở Issue 14. Đổi nội dung thì tăng số bản hoặc ghi vào mục 11, không sửa lặng lẽ.
 
 - Mã máy chủ: `supabase/migrations/20261231000001_sync_v1.sql`, rồi `20270101000001_luyen_viet.sql`. Mẫu JSON: `docs/sync/mau/*.json`, do bộ kiểm thử ghi ra từ phản hồi thật của PostgreSQL 16, không viết tay. `node supabase/tests/run.js` báo lỗi nếu mẫu lệch với máy chủ.
 - Quy tắc ở mục 3 đến 5 đã chạy thử bằng `node supabase/tests/mo-phong.js`: ba máy sửa ngẫu nhiên, mất mạng, mất phản hồi, đóng trang giữa chừng. Lớp `Device` trong tệp đó là máy học ngắn nhất làm đúng đặc tả, dùng để đối chiếu.
