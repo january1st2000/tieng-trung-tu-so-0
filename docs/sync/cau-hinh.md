@@ -40,7 +40,7 @@ Mật khẩu cơ sở dữ liệu, Google client secret, mật khẩu SMTP, secr
 ## Cài cơ sở dữ liệu
 
 1. Chạy `node supabase/tests/run.js`, `mo-phong.js` và `api.js` trong cùng thư mục, cả ba phải ra “Tất cả đạt”.
-2. Mở SQL Editor, chạy `supabase/migrations/20261231000001_sync_v1.sql`. Lệnh nằm trong một giao dịch, lỗi thì không để lại gì.
+2. Mở SQL Editor, chạy `supabase/migrations/20261231000001_sync_v1.sql`, rồi `20270101000001_luyen_viet.sql`, đúng thứ tự đó. Mỗi tệp là một giao dịch, lỗi thì không để lại gì. Thiếu tệp thứ hai thì người đã luyện viết không gửi được mục nào.
 3. Mở Advisors, mục Security, đọc hết cảnh báo. Cảnh báo về ba hàm `security definer` là có chủ ý, xem `contract.md` mục 10.
 4. Tạo hai tài khoản giả A và B, chạy lại các ca P0-09 qua API thật. Kết quả trên PostgreSQL ở máy thử không thay cho bước này.
 

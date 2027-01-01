@@ -75,8 +75,37 @@ test('máy chủ trả dữ liệu rác: bỏ qua, không hỏng tiến độ', 
   await both(a); assert.equal(count(a), 1); assert.equal({}.v, undefined); const c = a.store.check(JSON.stringify(a.store.pack())); assert.ok(!c.error); assert.equal(c.info.lost ? Object.keys(c.info.lost).length : 0, 0);
 });
 test('mọi loại mục đều tải về đúng như đã gửi', async () => {
-  const sv = fakeServer(), a = device(sv), T = a.TT, w = T.LESSONS[0].words[0]; learn(a, 'e1'); a.store.update(s => { s.done['bai-1'] = '2026-12-30'; s.fav.push(w.zh); s.mine.push(w.zh); s.notes[w.zh] = 'ghi'; s.set.min = 30; s.pinyin = false; T.addTime(s, '2026-12-30', 50); T.answer(s, { id: 'sai', q: ask(T, w), ok: false, p: 1, day: '2026-12-30', srs: 'co', now: Date.parse('2026-12-30') }); }); await a.login('u', 'nhap'); await a.sync.run(); const b = device(sv); await b.login('u', 'khong'); await b.sync.run();
+  const sv = fakeServer(), a = device(sv), T = a.TT, w = T.LESSONS[0].words[0]; learn(a, 'e1'); a.store.update(s => { s.done['bai-1'] = '2026-12-30'; s.fav.push(w.zh); s.mine.push(w.zh); s.notes[w.zh] = 'ghi'; s.set.min = 30; s.pinyin = false; T.addTime(s, '2026-12-30', 50); T.answer(s, { id: 'sai', q: ask(T, w), ok: false, p: 1, day: '2026-12-30', srs: 'co', now: Date.parse('2026-12-30') }); }); pen(a); begin(a, 'pieces'); fill(a, begin(a, 'fills'), '+'); await a.login('u', 'nhap'); await a.sync.run(); const b = device(sv); await b.login('u', 'khong'); await b.sync.run();
   const A = J(a.store.pack().state), B = J(b.store.pack().state); for (const k of Object.keys(A)) assert.equal(text(B[k]), text(A[k]), k); assert.equal(b.sync.info().pending, 0);
+});
+/* ---------- Luyện viết ---------- */
+const pen = (d, zh = '爱', o = {}) => { let id; assert.ok(d.store.update(s => { id = d.TT.recordWriting(s, zh, 'free', { day: '2026-12-30', ...o }); })); return id; };
+const fill = (d, id, text) => { for (const ok of text) { const r = d.store.state.fills[id], i = r.results.length; assert.ok(d.store.update(s => d.TT.answerFill(s, id, i, 'type', ok === '+' ? r.order[i] : '口'))); } };
+const begin = (d, f) => { let id; d.store.update(s => { id = f === 'pieces' ? d.TT.startPieces(s, 0) : d.TT.startFill(s, 0, undefined, 'type'); }); return id; };
+test('luyện viết: viết chữ, chọn mảnh, điền chữ ở máy này thì máy kia có đủ; hai máy cùng luyện một chữ thì giữ đủ cả hai', async () => {
+  const { sv, a, b } = await pair(), x = pen(a), y = pen(b), p = begin(a, 'pieces'), f = begin(b, 'fills'); a.store.update(s => a.TT.pickPiece(s, p, 0, s.pieces[p].options[0], true)); fill(b, f, '+-'); await both(a, b);
+  for (const d of [a, b]) { assert.deepEqual(Object.keys(d.store.state.writing).sort(), [x, y].sort()); assert.equal(d.store.state.pieces[p].draft, d.store.state.pieces[p].options[0]); assert.equal(d.store.state.fills[f].results, '+-'); assert.equal(d.sync.info().pending, 0); }
+  b.store.update(s => { s.writing[x].self = true; }); fill(a, f, '+'); await both(b, a); assert.equal(a.store.state.writing[x].self, true); assert.equal(b.store.state.fills[f].results, '+-+');
+  assert.deepEqual([...sv.acc('u').items.values()].filter(i => ['write', 'piece', 'fill'].includes(i.kind)).map(i => i.kind + ' ' + i.id).sort(), ['fill 0', 'piece 0', 'write 爱']); assert.equal(Object.keys(a.disk.m).some(k => /tieng-trung-bo/.test(k)), false);
+});
+test('luyện viết: hai máy làm tiếp một lượt theo hai hướng thì giữ cả hai phần, câu làm chung không đếm đôi', async () => {
+  const { a, b } = await pair(), f = begin(a, 'fills'), p = begin(a, 'pieces'); fill(a, f, '+'); await both(a, b); const o = a.store.state.pieces[p].options, pick = (d, t) => { for (const k of t) assert.ok(d.store.update(s => d.TT.pickPiece(s, p, s.pieces[p].picks.length, o[k]))); };
+  fill(a, f, '-+'); pick(a, [0, 1, 2]); fill(b, f, '+--'); pick(b, [0, 3]); await both(a, b);
+  for (const d of [a, b]) { assert.equal(d.store.state.fills[f].results, '+-+'); /* máy A gửi trước */ assert.deepEqual(Object.values(d.store.state.fills).map(r => r.results).sort(), ['+-+', '+--']); assert.equal(d.store.state.pieces[p].picks.length, 3); assert.deepEqual(Object.values(d.store.state.pieces).reduce((n, r) => n + r.picks.length, 0), 4); for (const r of Object.values(d.store.state.pieces)) assert.ok(d.TT.pieces.valid(r)); }
+  const split = Object.keys(a.store.state.fills).find(k => k !== f); fill(a, split, '+'); await both(a, b); assert.equal(text(a.store.state.fills), text(b.store.state.fills)); assert.equal(Object.keys(b.store.state.fills).length, 2);
+});
+test('luyện viết: một máy làm xa hơn thì theo máy đó, không sinh lượt thừa', async () => { const { a, b } = await pair(), f = begin(a, 'fills'); await both(a, b); fill(b, f, '+'); await b.sync.run(); fill(a, f, '+-+'); await both(a, b); for (const d of [a, b]) assert.deepEqual(J(Object.values(d.store.state.fills).map(r => r.results)), ['+-+']); });
+test('luyện viết: ngăn ở máy bị hỏng, nhật ký lưu cũng mất, thì lấy lại từ tài khoản, không gửi bản thiếu đè lên', async () => {
+  const { sv, a, b } = await pair(), ids = [pen(a), pen(a), pen(a)]; await both(a, b); for (const k of [...a.disk.m.keys()]) if (/-cong/.test(k)) a.disk.removeItem(k); a.disk.setItem('tieng-trung-tk/u/tieng-trung-viet-chu', '{hỏng'); a.open(); ids.push(pen(a)); await both(a); assert.equal(Object.keys(sv.acc('u').items.get('write 爱').data.luot).length, 4, 'chưa nhờ máy kia bù lại'); await both(a, b);
+  for (const d of [a, b]) assert.deepEqual(Object.keys(d.store.state.writing).sort(), [...ids].sort());
+});
+test('luyện viết: khách nhập vào tài khoản đã có thì gộp; luyện tiếp khi chưa đăng nhập thì trang nhận ra', async () => {
+  const sv = fakeServer(), a = device(sv), b = device(sv), x = pen(a), y = pen(b); await a.login('u', 'nhap'); await a.sync.run(); await b.login('u', 'nhap'); await both(a, b); for (const d of [a, b]) assert.deepEqual(Object.keys(d.store.state.writing).sort(), [x, y].sort()); assert.equal(b.sync.info().guest, false);
+  const g = b.TT.createStore(b.disk); g.update(s => { b.TT.recordWriting(s, '八', 'free', {}); }); assert.equal(b.sync.info().guest, true); assert.ok(!(await b.sync.addGuest()).error); await both(b, a); assert.equal(Object.keys(a.store.state.writing).length, 3);
+});
+test('luyện viết: máy chủ trả gói rác thì bỏ qua, lượt đúng vẫn nhận', async () => {
+  const { sv, a } = await pair(), x = pen(a); await both(a); const good = J(a.store.state.writing[x]), put = (kind, id, data) => sv.rpc('u', 'sync_push', { schema: 1, opId: crypto.randomUUID(), deviceId: 'x', epoch: 1, changes: [{ kind, id, baseRev: 0, data }] });
+  put('write', '八', { luot: { 'hw-1': { ...good }, 'hw-2': null, __proto__: 1 } }); put('write', 'zzz', {}); put('piece', '0', { luot: [1] }); put('fill', '99', { luot: { 'pf-1': { group: 99 } } }); put('fill', '1', { luot: 'x' }); await both(a); assert.deepEqual(Object.keys(a.store.state.writing), [x]); assert.deepEqual(J([a.store.state.pieces, a.store.state.fills]), [{}, {}]); assert.ok(!a.store.check(JSON.stringify(a.store.pack())).error);
 });
 test('hai tab cùng một tài khoản: chỉ một tab gửi, học ở cả hai tab đều đủ', async () => { const sv = fakeServer(), a = device(sv); await a.login('u', 'khong'); await a.sync.run(); const one = { store: a.store, sync: a.sync }; a.open(); const two = { store: a.store, sync: a.sync }; for (let i = 0; i < 6; i++) { learn({ TT: a.TT, store: (i % 2 ? one : two).store }, 't' + i); await Promise.all([one.sync.run(), two.sync.run()]); } await two.sync.run(); await one.sync.run(); const c = device(sv); await c.login('u', 'khong'); await c.sync.run(); assert.equal(count(c), 6); assert.equal(c.store.state.log.length, 6); });
 test('trang lên bản có thêm bài: tải lại từ đầu để nhận mục bản cũ đã bỏ qua, không mất gì', async () => {

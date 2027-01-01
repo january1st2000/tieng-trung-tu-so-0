@@ -93,7 +93,7 @@
       return { L, back: new Set([...L.drops].filter(k => !C.dropped(k, view, L.runs))), changes: C.changes(C.view(L), m.base, L.drops, L.runs, m.stuck) }; // back: bỏ rồi lại thêm, nên dấu bỏ đã cũ. Mục máy chủ chưa từng có thì cũng không cần dấu
     };
     // Giáo trình của bản trang đang mở. Bản mới có thêm bài, thêm từ thì tải lại từ đầu, để nhận các mục mà bản cũ không hiểu nên đã bỏ qua.
-    let app = ''; const edition = () => (app ||= C.hash(C.text([TT.VERSION, TT.path().map(l => l.id), TT.LESSONS.map(l => l.words.length)])));
+    let app = ''; const edition = () => (app ||= C.hash(C.text([TT.VERSION, TT.path().map(l => l.id), TT.LESSONS.map(l => l.words.length), Object.keys(TT.HANZI || {}).join(''), TT.pieces?.groups, TT.pinyinFill?.sets])));
     const reset = (b, L, m) => ({ ...m, app: edition(), mark: mark(b), rows: L.rows, base: {}, cursor: 0, join: true, flight: null });
     const mine = b => { if (disk.getItem(ACTIVE) !== b.uid || session()?.uid !== b.uid) throw fail('huy'); const m = readMeta(b); if (!m?.consent) throw fail('huy'); return whole(b, m); };
     const whole = (b, m) => { if (m.fresh) { store.reload(); m.rows = C.resume(store.state, m.rows, m.fresh.rows); m.alt = C.resumeAlt(store.state, m.alt, m.fresh.alt); delete m.fresh; save(b, m); } return m; };
@@ -213,7 +213,7 @@
       try { const r = await pull(s.uid, null, 0); waiting = { ...r, uid: s.uid }; say('chon'); return { ok: true }; } catch (e) { say(HOLDUP[e.code] || 'loi-trang', e.detail || ''); return { error: e.code }; }
     };
     // Dấu của việc học lúc chưa đăng nhập. Chỉ xem trang, đổi cài đặt thì dấu không đổi.
-    const digest = d => { const read = (k, ...skip) => { const x = parse(d.getItem(k)); if (x) for (const f of skip) delete x[f]; return C.text(x); }; return C.hash([read(TT.KEY, 'last', 'start', 'from', 'place', 'pinyin'), read(TT.MORE, 'set', 'met'), read(TT.LOG), read(TT.MOCK), ...keysOf(d).filter(k => k?.startsWith(TT.RUN)).sort().map(k => parse(d.getItem(k))).filter(r => r && !r.ended && TT.runBusy(r)).map(r => TT.runWork(r))].join('\n')); };
+    const digest = d => { const read = (k, ...skip) => { const x = parse(d.getItem(k)); if (x) for (const f of skip) delete x[f]; return C.text(x); }; return C.hash([read(TT.KEY, 'last', 'start', 'from', 'place', 'pinyin'), read(TT.MORE, 'set', 'met'), read(TT.LOG), read(TT.MOCK), ...[[TT.WRITE, 'writing'], [TT.PIECES, 'pieces'], [TT.FILL, 'fills']].map(([k, f]) => C.text(parse(d.getItem(k))?.[f] || {})), ...keysOf(d).filter(k => k?.startsWith(TT.RUN)).sort().map(k => parse(d.getItem(k))).filter(r => r && !r.ended && TT.runBusy(r)).map(r => TT.runWork(r))].join('\n')); };
     const packGuest = s => { const file = s.pack(), blank = JSON.stringify(file.state) === JSON.stringify(TT.blank()) && !Object.keys(file.runs).length; if (blank) return { blank }; const r = s.check(JSON.stringify(file)); if (r.error) return null; return r.data; };
     // Người học chọn: nhập tiến độ trên máy vào tài khoản, hay chỉ dùng tiến độ của tài khoản. Dữ liệu khách không đổi trong mọi trường hợp, nên chính nó là bản sao lưu.
     const choose = async include => {

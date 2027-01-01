@@ -4,10 +4,10 @@ globalThis.TT.PAGES.push(ui => {
   if (!sync || !(sync.on || sync.uid)) return {};
   let sent = '', email = '', code = '', error = '', busy = false, leaving = false, wiping = false, asking = false;
   const ago = t => { if (!t) return 'chưa lần nào'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút trước` : new Date(t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' }); };
-  const count = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.notes} ghi chú`].join(', ');
+  const count = x => [`${x.done} bài đã xong`, `${x.words} từ trong lịch ôn`, `${x.days} ngày học`, `${x.tests} lượt kiểm tra`, `${x.writing + x.pieces + x.fills} lượt luyện viết`, `${x.notes} ghi chú`].join(', ');
   const btn = (act, text, quiet, more = '') => `<button class="btn${quiet ? ' quiet' : ''}" data-act="${act}"${more}${busy ? ' disabled' : ''}>${text}</button>`;
   const wrong = () => (error ? `<p class="verdict bad" role="alert"><b>!</b> ${esc(error)}</p>` : '');
-  const line = 'Trang gửi lên: bài đã học, lịch ôn, kết quả, lỗi sai, ghi chú và bài đang làm dở. Bản ghi âm giọng nói không bao giờ được gửi.';
+  const line = 'Trang gửi lên: bài đã học, lịch ôn, kết quả, lỗi sai, kết quả luyện viết, ghi chú và bài đang làm dở. Nét viết tay và bản ghi âm giọng nói không bao giờ được gửi.';
 
   const login = () => `<p>Đăng nhập thì học trên máy tính rồi học tiếp trên điện thoại được. Không đăng nhập thì trang vẫn dùng như cũ.</p><p>${line}</p>${wrong()}
     ${sent ? `<label class="search"><span>Mã trong email gửi tới ${esc(sent)}</span><input id="db-ma" inputmode="numeric" autocomplete="one-time-code" maxlength="10" value="${esc(code)}"></label><div class="row">${btn('db-vao', 'Đăng nhập')}${btn('db-lai', 'Đổi email hoặc xin mã mới', 1)}</div>`

@@ -38,4 +38,6 @@ Gói Free không có sao lưu tự động. Trước khi mở cho người học
 
 ## Gỡ hẳn
 
+Chỉ gỡ phần luyện viết: chạy `supabase/rollback/20270101000001_luyen_viet.sql`, mất các gói luyện viết trên máy chủ, các loại khác giữ nguyên. Gỡ hết thì chạy tệp đó trước, rồi tới tệp dưới đây.
+
 `supabase/rollback/20261231000001_sync_v1.sql` xóa ba bảng và ba hàm, **mất toàn bộ dữ liệu đồng bộ**. Dữ liệu trong trình duyệt không đổi. Chỉ chạy khi đã có bản chép và được duyệt.

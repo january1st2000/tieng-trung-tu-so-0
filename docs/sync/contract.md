@@ -2,7 +2,7 @@
 
 **Bản đặc tả 1.1 (`schema: 1`), 31/12/2026.** Claude viết, chờ Codex soát và xác nhận ở Issue 14. Đổi nội dung thì tăng số bản hoặc ghi vào mục 11, không sửa lặng lẽ.
 
-- Mã máy chủ: `supabase/migrations/20261231000001_sync_v1.sql`. Mẫu JSON: `docs/sync/mau/*.json`, do bộ kiểm thử ghi ra từ phản hồi thật của PostgreSQL 16, không viết tay. `node supabase/tests/run.js` báo lỗi nếu mẫu lệch với máy chủ.
+- Mã máy chủ: `supabase/migrations/20261231000001_sync_v1.sql`, rồi `20270101000001_luyen_viet.sql`. Mẫu JSON: `docs/sync/mau/*.json`, do bộ kiểm thử ghi ra từ phản hồi thật của PostgreSQL 16, không viết tay. `node supabase/tests/run.js` báo lỗi nếu mẫu lệch với máy chủ.
 - Quy tắc ở mục 3 đến 5 đã chạy thử bằng `node supabase/tests/mo-phong.js`: ba máy sửa ngẫu nhiên, mất mạng, mất phản hồi, đóng trang giữa chừng. Lớp `Device` trong tệp đó là máy học ngắn nhất làm đúng đặc tả, dùng để đối chiếu.
 - Đăng nhập và API đã chạy với PostgREST và Supabase Auth bản chính thức **ở máy thử**: `node supabase/tests/api.js`. **Chưa chạy trên Supabase thật.**
 
@@ -89,6 +89,10 @@ Trạng thái là phần đã qua bộ lọc của `js/store.js`. `<máy>` là `
 | `event` | `eventId` | nguyên sự kiện | nhật ký | Máy chủ từ chối |
 | `mock` | `<cấp>/<mã lượt>` | nguyên kết quả | thi thử | Máy chủ từ chối |
 | `run` | `<khóa phiên>#<mã lượt>` | nguyên phiên | `phien/` | Có, khi làm xong hoặc bỏ |
+| `write` | chữ | `{luot: {<mã lượt>: nguyên giá trị}}` | `viet-chu` | Máy chủ từ chối |
+| `piece`, `fill` | số nhóm chữ, từ 0 | `{luot: {<mã lượt>: nguyên giá trị}}` | `manh-chu`, `dien-chu` | Máy chủ từ chối |
+
+Ba loại cuối có từ bản 1.3. Một gói chứa mọi lượt của một chữ hoặc một nhóm, nên phần luyện viết không quá 140 mục cho mỗi tài khoản. Gói ở máy có ít lượt hơn gói đã gửi nghĩa là máy bị mất dữ liệu: **không gửi**, phải tải lại từ đầu rồi gộp. Nét viết tay không được lưu nên không có trong gói.
 
 Đo trên `main`: một phiên thi mới tạo dài 12.851 ký tự ở HSK 1, 23.503 ở HSK 2 và 31.098 ở HSK 3, dưới trần 256 KB.
 
@@ -129,6 +133,8 @@ Quy tắc phải cho cùng kết quả dù máy nào gộp trước. Dùng lại
 | `hist` | Cùng mã là cùng lượt, giữ bản của máy chủ |
 | `note` | **Giữ cả hai.** Gửi `{text: bản máy chủ, khac: [{text, may}]}` cho tới khi người học chọn. Chọn xong gửi `{text}` |
 | `run` | Cùng khóa phiên mà khác mã lượt: hai mục riêng, giữ cả hai. Cùng mã lượt mà hai máy cùng sửa: giữ bản máy chủ, gửi bản máy này thành `<khóa>#<mã lượt>~<8 ký tự đầu của máy>-<rev của bản máy chủ>` với `baseRev: 0`. Phải có `rev`, nếu không lần xung đột sau sẽ đè nhánh trước. Tên đó đã có bản khác thì thêm `-<dấu nội dung>`. Người học chọn bản tiếp tục |
+| `write` | Hợp các lượt. Cùng lượt thì như `TT.merge` |
+| `piece`, `fill` | Hợp các lượt. Cùng lượt mà một bên chỉ làm xa hơn thì như `TT.merge`. Hai bên trả lời khác nhau từ câu thứ `n`: giữ bản máy chủ, phần của máy này từ câu đó thành một lượt riêng, chỉ gồm các chữ còn lại. Mã của lượt riêng tính từ mã lượt cũ, `n` và câu trả lời đầu tiên bị khác, nên gộp lại không sinh thêm. Hai bản nháp khác nhau của cùng một câu chưa chấm thì chỉ giữ một |
 | `plan` | Cùng ngày: hợp theo `taskId`, giữ phần đã xong và đã tắt. Khác ngày là hai mục |
 | `pref` | Bản đang chờ của máy này thắng |
 
@@ -203,3 +209,4 @@ Ba hàm chạy với quyền chủ sở hữu (`security definer`) vì người 
 | 31/12/2026 | 1 | Bản đầu, `611c0eb` |
 | 31/12/2026 | 1.1 | Không đổi hàm và mẫu JSON. Sau khi chạy thử ba máy: giải quyết lô dở trước khi tải, sửa thắng xóa với ghi chú và phiên, tên nhánh phiên có `rev`, so theo giá trị. Thêm hành vi thật của Auth và PostgREST. Chờ Codex xác nhận |
 | 01/01/2027 | 1.2 | Không đổi hàm và mẫu JSON. Làm phần trang web: ô âm trong dòng máy, tên nhánh phiên khi trùng, cách làm hàng đợi |
+| 01/01/2027 | 1.3 | Thêm ba loại `write`, `piece`, `fill` cho luyện viết. Không đổi khuôn của ba hàm và mẫu JSON, chỉ thêm loại mục được nhận. Cần chạy tệp nâng cấp thứ hai |

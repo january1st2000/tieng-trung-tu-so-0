@@ -2,6 +2,7 @@
 const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), { randomUUID, webcrypto, createHash } = require('node:crypto');
 const ROOT = path.join(__dirname, '..', '..'), sorted = x => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x), text = x => JSON.stringify(sorted(x));
 
+const KINDS = 'card done begun skill seen speak test late word day hist wrong mix met event mock fav mine note pref plan run write piece fill'.split(' ');
 const fakeServer = () => {
   const users = new Map(), acc = id => { if (!users.has(id)) users.set(id, { epoch: 1, seq: 0, items: new Map(), ops: new Map() }); return users.get(id); }, time = () => new Date(Date.now()).toISOString();
   const rpc = (uid, fn, q) => {
@@ -15,7 +16,7 @@ const fakeServer = () => {
     const results = q.changes.map(c => {
       const k = c.kind + ' ' + c.id, cur = a.items.get(k), del = !!c.deleted, res = { kind: c.kind, id: c.id };
       if (cur && cur.deleted === del && text(cur.data) === text(c.data)) return { ...res, status: 'ok', rev: cur.rev }; if (cur && cur.rev !== c.baseRev) return { ...res, status: 'conflict', current: { rev: cur.rev, deleted: cur.deleted, ...(!cur.deleted && { data: JSON.parse(text(cur.data)) }) } };
-      if (!cur && c.baseRev) return { ...res, status: 'conflict', current: null }; if (del && ['event', 'mock', 'hist'].includes(c.kind)) return { ...res, status: 'rejected', error: 'not_deletable' }; if (a.cap && !del && !cur && a.items.size >= a.cap) return { ...res, status: 'rejected', error: 'quota_exceeded' };
+      if (!cur && c.baseRev) return { ...res, status: 'conflict', current: null }; if (del && ['event', 'mock', 'hist', 'write', 'piece', 'fill'].includes(c.kind)) return { ...res, status: 'rejected', error: 'not_deletable' }; if (a.cap && !del && !cur && a.items.size >= a.cap) return { ...res, status: 'rejected', error: 'quota_exceeded' };
       a.items.set(k, { kind: c.kind, id: c.id, rev: ++a.seq, deleted: del, ...(!del && { data: c.data }) }); return { ...res, status: 'ok', rev: a.seq };
     });
     const r = { ok: true, opId: q.opId, epoch: a.epoch, results, serverTime: time() }; a.ops.set(q.opId, { h, r }); return JSON.parse(JSON.stringify(r));
@@ -25,7 +26,7 @@ const fakeServer = () => {
     const body = o.body && JSON.parse(o.body), fn = new URL(url).pathname.split('/').pop(), reply = (status, j) => ({ status, text: async () => (j === undefined ? '' : JSON.stringify(j)) }); net.log?.push([fn, body, o]); await null;
     const f = net.fault?.(fn, body); if (f === 'khong-toi') throw Error('mất mạng'); if (typeof f === 'number') return reply(f, {});
     if (url.includes('/auth/')) return net.auth ? net.auth(fn, body, reply, o) : reply(200, {}); const who = (o.headers.Authorization || '').replace('Bearer the-', '').split('.')[0]; if (!who) return reply(401, {});
-    const r = rpc(who, fn, body.request); await net.slow?.(fn); if (f === 'mat-phan-hoi') throw Error('mất phản hồi'); return r.http ? reply(r.http, { message: 'x' }) : reply(200, r);
+    const r = fn === 'sync_push' && body.request.changes.some(c => !KINDS.includes(c.kind)) ? { ok: false, error: 'bad_request', detail: 'changes' } : rpc(who, fn, body.request); await net.slow?.(fn); if (f === 'mat-phan-hoi') throw Error('mất phản hồi'); return r.http ? reply(r.http, { message: 'x' }) : reply(200, r);
   };
   return { rpc, acc, fetcher, url: 'http://may-chu.gia', key: 'khoa-cong-khai-gia' };
 };
@@ -35,7 +36,7 @@ const disk = (limit = Infinity) => { const m = new Map(); const d = { m, limit, 
 
 let code;
 const device = (server, { limit, net = {}, storage = disk(limit), clock = 0 } = {}) => {
-  code ||= [...require('../../tools/content-files.js'), 'word-info', 'core', 'store', 'learn', 'record', 'plan', 'mock-bank', 'mock', 'sync-core', 'sync'].map(f => new vm.Script(fs.readFileSync(path.join(ROOT, 'js', f + '.js'), 'utf8'), { filename: f + '.js' }));
+  code ||= [...require('../../tools/content-files.js'), 'word-info', 'core', 'handwriting', 'pieces', 'pinyin-fill', 'store', 'learn', 'record', 'plan', 'mock-bank', 'mock', 'sync-core', 'sync'].map(f => new vm.Script(fs.readFileSync(path.join(ROOT, 'js', f + '.js'), 'utf8'), { filename: f + '.js' }));
   const D = { gen: 0 };
   class Clock extends Date { constructor(...x) { super(...(x.length ? x : [Date.now() + clock])); } static now() { return Date.now() + clock; } }
   const c = vm.createContext({ console: { ...console, warn() {} }, structuredClone, URL, URLSearchParams, TextEncoder, AbortController, crypto: webcrypto, navigator: { locks: locks() }, btoa, setTimeout: (f, ms) => { const mine = D.gen, t = setTimeout(ms === 150 ? () => { if (D.gen === mine) f(); } : f, ms); return ms > 200 ? t.unref() : t; }, clearTimeout, setInterval: () => 0, ...(clock && { Date: Clock }) }); for (const s of code) s.runInContext(c);

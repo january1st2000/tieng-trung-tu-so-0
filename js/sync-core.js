@@ -12,8 +12,12 @@
   C.text = x => JSON.stringify(sorted(x)).replace(/\\\\|\\u(0000|d[89a-f][0-9a-f]{2})/g, (m, bad) => (!bad ? m : bad === '0000' ? '' : '\ufffd'));
   C.hash = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
   // Phiên chỉ mở ra xem thì số lần ghi và giờ đổi, còn việc đã làm thì không.
-  C.mark = (kind, data) => C.hash(C.text(kind === 'run' ? JSON.parse(TT.runWork(data)) : data));
+  // Dấu của một gói luyện viết kèm số lượt trong gói, để biết ngăn ở máy có bị mất bớt không.
+  C.mark = (kind, data) => C.hash(C.text(kind === 'run' ? JSON.parse(TT.runWork(data)) : data)) + (PACK[kind] ? '.' + Object.keys(obj(data.luot)).length : '');
   C.same = (kind, a, b) => C.mark(kind, a) === C.mark(kind, b);
+  // Luyện viết: các lượt của một chữ, hoặc một nhóm chữ, đi chung một gói. Gửi từng lượt thì người học chăm sẽ chạm trần số mục của máy chủ.
+  const PACK = { write: ['writing', x => x.zh], piece: ['pieces', x => String(x.group)], fill: ['fills', x => String(x.group)] };
+  const packs = (kind, box) => { const o = {}; for (const [i, x] of Object.entries(box)) ((o[PACK[kind][1](x)] ||= { luot: {} }).luot[i] = x); return o; };
   const key = (kind, id) => kind + ' ' + id, cut = k => { const i = k.indexOf(' '); return [k.slice(0, i), k.slice(i + 1)]; };
   C.cut = cut;
 
@@ -96,14 +100,16 @@
     for (const r of Object.values(runs)) if (worth(r)) put('run', C.runId(r), r);
     for (const [id, r] of Object.entries(extra)) put('run', id, r);
     for (const e of state.log) put('event', e.eventId, e);
+    for (const [k, [f]] of Object.entries(PACK)) for (const [id, x] of Object.entries(packs(k, obj(state[f])))) put(k, id, x);
     return v;
   };
   // Ngược lại: các mục tải về thành dữ liệu thô, rồi qua đúng bộ lọc của js/store.js. Nội dung từ máy chủ chưa ai lọc.
   const raw = items => {
-    const o = { cards: {}, done: {}, begun: {}, met: {}, skills: {}, seen: {}, speak: {}, tests: {}, late: {}, wrong: {}, notes: {}, fav: [], mine: [], hist: [], mock: {}, log: [], set: {}, words: {}, days: {}, mix: {}, v: TT.VERSION };
+    const o = { cards: {}, done: {}, begun: {}, met: {}, skills: {}, seen: {}, speak: {}, tests: {}, late: {}, wrong: {}, notes: {}, fav: [], mine: [], hist: [], mock: {}, log: [], set: {}, words: {}, days: {}, mix: {}, writing: {}, pieces: {}, fills: {}, v: TT.VERSION };
     for (const { kind, id, data } of items) {
       const d = obj(data);
       if (DAYS[kind]) o[DAYS[kind]][id] = d.day; else if (PARTS[kind]) o[PARTS[kind]][id] = d.parts; else if (MAPS[kind]) o[MAPS[kind]][id] = d;
+      else if (PACK[kind]) { const [f, of] = PACK[kind]; for (const [i, x] of Object.entries(obj(d.luot))) if (of(obj(x)) === id) o[f][i] = x; }
       else if (kind === 'fav' || kind === 'mine') o[kind].push(id); else if (kind === 'note') o.notes[id] = d.text;
       else if (kind === 'hist') { if (d.id === id) o.hist.push(d); } else if (kind === 'event') { if (d.eventId === id) o.log.push(d); }
       else if (kind === 'mock') { const [lv, ...x] = id.split('/'); if (d.id === x.join('/')) (o.mock[lv] ||= []).push(d); }
@@ -124,7 +130,8 @@
   /* ---------- Còn gì chưa gửi ---------- */
   // Mục có ở máy chủ mà máy này không còn, người học cũng không bỏ: ngăn bị hỏng, hoặc vừa nhập, hoàn tác. Khi đó phải tải lại từ đầu chứ không được xóa ở máy chủ.
   const KEPT = ['done', 'begun', 'met', 'card', 'skill', 'seen', 'speak', 'test', 'late', 'fav', 'mine', 'note'];
-  C.missing = (view, base, drops, rows, state) => KEPT.some(kind => Object.entries(obj(base[kind])).some(([id, [, h]]) => h && !view.has(key(kind, id)) && !drops.has(key(kind, id)))) || Object.entries(FIELD).some(([kind, f]) => Object.entries(obj(rows[kind])).some(([id, r]) => Object.keys(r).length && state[f][id] === undefined));
+  const fewer = (kind, view, [id, [, h]]) => !!h && Object.keys(obj(view.get(key(kind, id))?.luot)).length < +String(h).split('.')[1]; // gói còn đó mà thiếu lượt thì cũng là mất, gửi lên sẽ đè bản đủ ở máy chủ
+  C.missing = (view, base, drops, rows, state) => Object.keys(PACK).some(kind => Object.entries(obj(base[kind])).some(x => fewer(kind, view, x))) || KEPT.some(kind => Object.entries(obj(base[kind])).some(([id, [, h]]) => h && !view.has(key(kind, id)) && !drops.has(key(kind, id)))) || Object.entries(FIELD).some(([kind, f]) => Object.entries(obj(rows[kind])).some(([id, r]) => Object.keys(r).length && state[f][id] === undefined));
   // Trả về các mục cần gửi. Số đếm đi trước nhật ký: máy khác đếm lại từ nhật ký, nên không được thấy câu mà chưa thấy số đếm của câu đó.
   const FIRST = { day: 0, word: 0, mix: 0, event: 2 }, order = k => FIRST[k] ?? 1;
   // Mục người học đã bỏ và máy này đúng là không còn. Phiên thì có thể còn một bản khác đang chờ chọn: bản đó không phải bản đã bỏ.
@@ -138,6 +145,15 @@
   };
 
   /* ---------- Gộp mục tải về ---------- */
+  // Hai bản của một lượt luyện viết. Một bên chỉ đi xa hơn thì theo quy tắc gộp của js/store.js. Hai máy làm tiếp theo hai hướng thì giữ bản máy chủ, phần khác của máy này, tính từ câu bắt đầu khác, thành một lượt riêng.
+  const STEP = { pieces: 'picks', fills: 'results' };
+  const lay = (f, box, i, mine) => {
+    const srv = box[i]; if (!srv) { box[i] = mine; return; } if (C.text(srv) === C.text(mine)) return;
+    const s = STEP[f], a = s && mine[s], b = s && srv[s]; let n = 0; if (s && mine.order === srv.order) while (n < a.length && n < b.length && a[n] === b[n]) n++; else n = Infinity;
+    if (!s || n >= Math.min(a.length, b.length)) { box[i] = TT.merge({ ...TT.blank(), [f]: { [i]: mine } }, { ...TT.blank(), [f]: { [i]: srv } })[f][i]; return; }
+    // Mã tính từ chỗ tách, không từ độ dài, nên gộp lại lần nữa hay làm tiếp phần tách ra vẫn là một lượt đó.
+    lay(f, box, `${i.slice(0, 3)}n-${C.hash([i, n, a[n]].join(' '))}`, { ...mine, order: mine.order.slice(n), [s]: a.slice(n), ...(mine.times && { times: mine.times.slice(n) }) });
+  };
   const noteOf = d => ({ text: d.text, khac: (Array.isArray(d.khac) ? d.khac : []).filter(x => typeof x?.text === 'string' && x.text.trim()).slice(0, 20).map(x => ({ text: x.text.slice(0, 1000), may: String(x.may || '').slice(0, 64) })) });
   // Ngày nằm quá hôm nay của máy chủ một ngày là do đồng hồ sai: khi so ai mới hơn thì coi như không biết ngày.
   const sane = (st, top) => { const o = { ...st, words: {}, log: st.log.filter(e => e.timestamp.slice(0, 10) <= top) }; for (const [id, w] of Object.entries(st.words)) o.words[id] = w.l > top ? { ...w, l: '' } : w; return o; };
@@ -164,6 +180,11 @@
     for (const x of fresh) {
       const { kind, id } = x, k = key(kind, id), d = dirty.has(k); if (FIELD[kind]) continue;
       if (kind === 'run') continue;
+      if (PACK[kind]) { // chỉ thêm, không bao giờ bỏ lượt nào
+        const f = PACK[kind][0], got = x.deleted ? null : packs(kind, R[f])[id]; if (!got) { set(x, 0); continue; }
+        const box = { ...got.luot }; for (const [i, r] of Object.entries(obj(view.get(k)?.luot))) lay(f, box, i, r);
+        Object.assign(state[f], box); if (C.text(box) === C.text(got.luot)) taken.push(x); else set(x, C.mark(kind, x.data)); continue;
+      }
       if (x.deleted) {
         if (kind === 'note' && d) { set(x, 0); continue; } // sửa thắng xóa
         drops.delete(k); set(x, 0);
