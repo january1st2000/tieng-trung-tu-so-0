@@ -209,6 +209,8 @@
     }
     return true;
   };
+  // WebKit có thể trả khóa cho tab này trước khi tab này thấy giao dịch kia đã xong. Khi đó drain chưa dọn gì, nên phải thử lại.
+  const drainSoon = (storage, tries = 20) => navigator.locks.request(PENDING, () => drain(storage)).then(ok => { if (!ok && tries) setTimeout(() => drainSoon(storage, tries - 1), SETTLE); }).catch(() => {});
 
   // Trình duyệt cho mỗi tab một bản sao của kho và vài mili giây sau mới báo thay đổi của tab khác, nên tab đang lưu có thể chưa biết
   // tab kia đang nhập, và ngược lại. Vì vậy tab vừa lưu phiên nhớ lại chữ đã lưu trong RAM, xem lại hai lần, ngoài mọi lần nhập, rồi mới quên.
@@ -221,6 +223,8 @@
   const parsed = raw => { try { return JSON.parse(raw); } catch { return null; } };
   // d còn đúng khi nó được lưu sau hoặc cùng lúc với bản giữ g. Giờ ở tương lai là của máy khác lệch giờ, không tin.
   const holds = (d, g) => !!d && (d.at || 0) >= (g.at || 0) && d.at <= Date.now();
+  // Tab kia hoàn nguyên thì đặt lại bản cũ của phiên và trả cả bản hoàn tác về như lúc lưu, nên dấu không đổi. Bỏ phiên thì không bao giờ để lại một bản cũ hơn của chính nó.
+  const older = (d, g) => !!d && !d.ended && d.id === g.id && (d.at || 0) < (g.at || 0);
   // Tab đã đóng trước khi kịp xem lại thì tab khác nhận hộ. Bản giữ quá ORPHAN không còn chủ nên bỏ sau khi nhận.
   // fresh: trang vừa mở, kho đọc được có thể còn cũ, nên chỉ nhận chứ chưa bỏ. Lần xem sau mới bỏ.
   const adopt = (storage, fresh) => {
@@ -228,7 +232,7 @@
     for (const k of guards(storage)) {
       const all = storage.getItem(k), cut = all?.indexOf('\n'), raw = all?.slice(cut + 1), g = parsed(raw), key = k.slice(k.indexOf('/', GUARD.length) + 1);
       if (all === null) continue;
-      if (g?.key === key) { if (moved(storage, all.slice(0, Math.max(cut, 0))) && !holds(parsed(storage.getItem(RUN + key)), g)) { storage.setItem(RUN + key, raw); if (storage.getItem(RUN + key) !== raw) continue; } if (fresh || Math.abs(Date.now() - g.at) < ORPHAN) continue; }
+      if (g?.key === key) { const d = parsed(storage.getItem(RUN + key)); if ((moved(storage, all.slice(0, Math.max(cut, 0))) || older(d, g)) && !holds(d, g)) { storage.setItem(RUN + key, raw); if (storage.getItem(RUN + key) !== raw) continue; } if (fresh || Math.abs(Date.now() - g.at) < ORPHAN) continue; }
       if (storage.getItem(k) === all) storage.removeItem(k);
     }
   };
@@ -406,7 +410,9 @@
     try {
       if (storage.getItem(PENDING) && globalThis.navigator?.locks) {
         blocked = true;
-        exclusive(() => {
+        exclusive(async () => {
+          // WebKit có thể trả khóa trước khi tab này thấy giao dịch kia đã xong. Hoàn nguyên lúc đó là xóa mất một lần nhập thành công.
+          await new Promise(ok => setTimeout(ok, SETTLE * 4));
           if (recover()) {
             blocked = false; was = []; store.persistent = true;
             try { adopt(storage, true); } catch { /* hết chỗ: bản giữ còn nguyên */ }
@@ -831,7 +837,7 @@
           try { storage.setItem(RUN + key,text); } catch { /* đã có bản bền vững */ }
           // Hai tiến trình có thể thấy nhật ký ở thời điểm khác nhau.
           // Đọc lại sau khi tab nhập nhả khóa, kể cả khi không mở tab mới.
-          if (globalThis.navigator?.locks) navigator.locks.request(PENDING, () => drain(storage)).catch(() => {});
+          if (globalThis.navigator?.locks) drainSoon(storage);
           else if (!storage.getItem(PENDING)) drain(storage);
           return true;
         }
@@ -852,7 +858,7 @@
       for (const [key, h] of held) {
         if (h.disk && storage.getItem(at(key)) === null) { held.delete(key); continue; } // tab ngủ lâu, tab khác đã nhận hộ
         const now = storage.getItem(RUN + key);
-        if (now === h.raw || holds(parsed(now), h) || !moved(storage, h.mark)) { if (--h.left <= 0) letGo(key); continue; }
+        const d = parsed(now); if (now === h.raw || holds(d, h) || !(moved(storage, h.mark) || older(d, h))) { if (--h.left <= 0) letGo(key); continue; }
         try { storage.setItem(RUN + key, h.raw); under.set(key, h.raw); } catch { /* hết chỗ: giữ tiếp, lần sau thử lại */ }
         h.left = 2; runs.tell?.();
       }
@@ -863,7 +869,7 @@
     // m: dấu đọc trước khi ghi phiên, để không bỏ sót lần nhập chen vào giữa.
     // Phiên mới mở, chưa làm gì thì không có gì để mất nên không giữ.
     const worth = r => !!r && (busy(r) || !!r.closed || r.key.startsWith('thi-thu/'));
-    const hold = (key, raw, m) => { if (!locks) return; if (!worth(parsed(raw))) return letGo(key); for (const old of [...held.keys()].slice(0, Math.max(0, held.size - GUARDS + 1))) if (old !== key) letGo(old); letGo(key); held.set(key, { raw, mark: m, at: parsed(raw)?.at, left: 2, disk: false }); settle(); };
+    const hold = (key, raw, m) => { if (!locks) return; if (!worth(parsed(raw))) return letGo(key); for (const old of [...held.keys()].slice(0, Math.max(0, held.size - GUARDS + 1))) if (old !== key) letGo(old); letGo(key); held.set(key, { raw, mark: m, at: parsed(raw)?.at, id: parsed(raw)?.id, left: 2, disk: false }); settle(); };
     const runs = {
       release, dropOldest, keys, disk, low: false, // low: lần ghi gần nhất phải ghi gọn, ghi nhờ, hoặc không ghi được
       late: () => [...late], // các phiên chưa ghi được xuống máy
