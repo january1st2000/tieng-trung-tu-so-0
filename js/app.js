@@ -66,7 +66,7 @@
   // Người học tự chạm tới một từ (nghe, xem nét, mở nghĩa, lật thẻ) thì từ đó mới tính là đã tiếp xúc.
   const meet = zh => { if (byId[zh] && !store.state.met[zh]) store.update(st => TT.meet(st, zh, TT.today())); };
   const sessions = () => TT.sessions(store.runs.all(), store.state, TT.today());
-  const kit = { $, store, sync, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, practiced, meet, sessions, setPath: p => setPath(p), ALL, PATH, levelOf, noSound: () => noSound };
+  const kit = { $, store, sync, play, line, sentence, hv, attr, byId, SPEAKER, PEN, say, listen, answered, touch, practiced, meet, sessions, setPath: p => setPath(p), ALL, PATH, levelOf, noSound: () => noSound, heed: () => heed() };
   const quiz = TT.createQuiz(kit), dictation = TT.createDictation?.({ ...kit, quiz, rate: () => skills.rate() }) || { act: {}, ASK: {}, close() {}, typing() {}, start() {} }; // gỡ được từng màn mà phần còn lại vẫn chạy
   const skills = TT.createSkills({ ...kit, quiz, dictation, record: (...a) => record(...a) });
   const pages = TT.createPages({ ...kit, quiz, dictation, main, badge: () => badge(), redraw: () => go(true), startReview: m => review(m), wordCard, dayText: d => dayText(d) });
