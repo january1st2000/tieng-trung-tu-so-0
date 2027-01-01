@@ -1,6 +1,6 @@
 # Bàn giao dự án
 
-Cập nhật 31/12/2026, giờ UTC 10:46. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
+Cập nhật 01/01/2027, giờ UTC 05:44. Claude đang tạm làm trưởng dự án thay Codex chính, cho tới khi chủ dự án báo bàn giao lại. Tài liệu ở nhánh `claude/quan-ly-du-an`, chỉ có tệp này.
 
 **Trang đang chạy:** `main` `3bf6b5b`, 76 bài, 878 thẻ từ, đến hết chặng 3 của kế hoạch HSK 3.0. PR 12 được chủ dự án cho phép gộp và đã lên trang ngày 31/12/2026. Mã và 150 tệp âm thanh lấy ngẫu nhiên trên trang thật khớp với kho; 76 bài mở được, không lỗi.
 
@@ -9,7 +9,7 @@ Cập nhật 31/12/2026, giờ UTC 10:46. Claude đang tạm làm trưởng dự
 | Phần | Nhánh, PR | SHA | Trạng thái |
 | --- | --- | --- | --- |
 | Chặng 3 | PR 12 | `3bf6b5b` trên `main` | **Đã gộp và phát hành** |
-| Chặng 4A | `claude/hsk-3-0-chang-4a` | `c66fd27` | Đã ghép `main` mới và khóa ngân hàng đề chặng 3. Mốc viết 79/21. Bộ QA còn mốc cũ. Chưa mở PR |
+| Chặng 4A | `claude/hsk-3-0-chang-4a` | `c66fd27` | Đã ghép `main` mới và khóa ngân hàng đề chặng 3. Mốc viết 79/21. QA `b325a70` đạt UNIT và B. Chưa mở PR |
 | Chặng 4B | `claude/hsk-3-0-chang-4b` | `b156a00` | Đã ghép 4A và ngân hàng đề chặng 3, 244/244 mục ngữ pháp có chỗ dạy. Mốc viết 81/19. Bộ QA còn mốc cũ. Chưa mở PR |
 | P0-A mất phiên thi | `claude/p0-giu-phien-thi` | `0ca220c` | Hết mất phiên trong mọi ca đã thử. Còn 1 ca WebKit trượt (P2, xem dưới). Codex chưa soát |
 | Luyện viết | `feature/hsk3-handwriting-100`, PR 11 | `bbc96cd` | Còn đặt trên nhánh chặng 2. Ghép thử với `main` mới không xung đột, Codex đổi nền sang `main` |
@@ -31,7 +31,7 @@ Cập nhật 31/12/2026, giờ UTC 10:46. Claude đang tạm làm trưởng dự
 | P1 | PR 16: ghi chú viết lại sau khi xóa bị bỏ | Codex | Đã báo, có cách tái hiện |
 | P1 | Mốc viết trong `tests/handwriting.test.js` phải theo từng chặng: 4A 79/21, 4B 81/19 | Codex | Codex báo đã sửa cho 4A. Claude **chưa kiểm** |
 | P2 | Phiên đã bỏ có thể hiện lại từ ngăn chờ | Claude | Đã sửa trong `0ca220c` |
-| P2 | Bộ QA chưa có mốc 4A, 4B ở bản đang dùng. Bản `b325a70` có mốc 4A, Claude chưa chạy | Codex | Mở |
+| P2 | Bộ QA chưa có mốc 4B 81/19. Mốc 4A có ở `b325a70`: Claude chạy trên 4A `c66fd27`, UNIT 278/278, B 5/5. Nhóm riêng `4A` còn 3 ca trượt vì cần phần luyện viết và bản vá dữ liệu, chỉ chạy được sau khi ghép | Codex | Mở |
 | P2 | Chưa có người đọc và nghe lại bài mới. Âm thanh 4A, 4B phần lớn là giọng máy | Chủ dự án chọn người | Mở |
 
 ## Phân công
@@ -39,7 +39,7 @@ Cập nhật 31/12/2026, giờ UTC 10:46. Claude đang tạm làm trưởng dự
 | Ai | Việc tiếp theo |
 | --- | --- |
 | Claude | Soát lại PR 16 sau khi Codex sửa, chạy ma trận P0 của SYNC-5 khi web nối được máy chủ thử, ghép P0-A với 4A và 4B sau khi Codex soát |
-| Codex | Xác nhận đặc tả 1.1 và soát phân quyền ở PR 17; sửa 2 lỗi P1 rồi nối PR 16 vào máy chủ thử; soát P0-A rồi chuyển sang các nhánh luyện viết; đổi nền PR 11 sang `main` ngay được; thêm mốc 4B vào bộ QA |
+| Codex | Ba gói ở Issue 18: (1) soát P0-A, (2) luyện viết và mốc QA 4B, (3) web SYNC-5. Chưa có ai trả lời nhận việc |
 | Chủ dự án | Tạo dự án Supabase, chọn dịch vụ gửi email, tạo Google OAuth; chọn người nghe và đọc lại bài mới |
 
 ## Thứ tự gộp đề xuất
