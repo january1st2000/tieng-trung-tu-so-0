@@ -10,15 +10,16 @@ function metrics(T){
     questions:T.LESSONS.flatMap(l=>[...l.skills.hq,...l.skills.rq]).length,coverage:T.HSK3};
 }
 // 100 chữ theo thứ tự bảng viết tay HSK 2, trang in 374. Không dùng GLOSS thay cho thẻ đơn.
-function handwriting(words,fail,is4A=false){
+function handwriting(words,fail,phase=false){
   const chars='爱八爸百半比边不茶打大地的点对多儿二分哥个工口国过还汉好和很后会几家间叫姐今男九可来了两六妈吗么没们名那你年七去人日三少上什生十时是书说四岁他她天同为文我五午习下小现写学要也一以有语月在长这中子女字作';
   const missing=[...chars].filter(c=>!words.has(c)).join('');
-  if(new Set(chars).size!==100||missing!==(is4A?'爸儿哥工汉姐今妈么什生同文午习现以语中子作':'爸儿哥工汉姐今可妈么什生同文午习现以语中子作'))
+  if(new Set(chars).size!==100||missing!==(phase==='4B'?'爸儿哥工汉姐今妈么什生同文午习现以语作':phase?'爸儿哥工汉姐今妈么什生同文午习现以语中子作':'爸儿哥工汉姐今可妈么什生同文午习现以语中子作'))
     fail('handwriting-cards',missing);
   return {cards:chars.length-missing.length,independent:missing.length,missing};
 }
 function stages(base,target,stage){
-  const is4A=stage==='4A';
+  const is4A=stage==='4A',is4B=stage===4||stage==='4B';
+  if(is4B)stage=4;
   if(is4A)stage=3; // giữ nguyên các điều kiện chặng 3, chưa đòi đủ 4B
 
   const before=load(base),T=load(target),issues=[],manual=[];
@@ -65,7 +66,16 @@ function stages(base,target,stage){
     }
     manual.push('So đề mẫu, ngưỡng đạt 120/180/180, nhãn điểm cũ, thi nói HSK 3 và xếp cấp.');
   }
-  const writing=stage===3?handwriting(words,fail,is4A):undefined;
+  const writing=is4B?handwriting(words,fail,'4B'):stage===3?handwriting(words,fail,is4A):undefined;
+  if(is4B){
+    const fresh=T.LESSONS.filter(l=>/^hsk3-4[1-9]$/.test(l.id));
+    if(fresh.length!==9||fresh.flatMap(l=>l.words).length!==98)fail('4B-lessons');
+    if(!T.SENSES.会?.some(x=>x[0]==='huì'&&x[5]==='hsk3-48'&&x[3]===3))fail('4B-sense','会');
+    // Ba mục cũ cũng dẫn thêm bài 4B. Chỉ đếm 33 mục còn thiếu tại c66fd27.
+    const added=new Set([2, 3, 6, 7, 8, 9, 12, 19, 21, 22, 26, 29, 30, 31, 36, 37, 38, 42, 45, 46, 53, 56, 58, 63, 65, 66, 71, 83, 84, 90, 92, 95, 96]);
+    const taught=grammar.filter(r=>r[0]==='3'&&added.has(+r[1])&&r[3]==='da-giang'&&/hsk3-4[1-9]\//.test(r[4]));
+    if(new Set(taught.map(r=>r[1])).size!==33||T.HSK3.hsk3[1]!==1000)fail('4B-coverage',taught.length);
+  }
   if(is4A){
     stage='4A';
     const fresh=T.LESSONS.filter(l=>/^hsk3-(3[1-9]|40)$/.test(l.id));
@@ -82,6 +92,6 @@ function stages(base,target,stage){
 }
 module.exports={stages,handwriting};
 if(require.main===module){
-  const r=stages(process.env.HSK_BASELINE,process.env.HSK_TARGET,(process.env.HSK_PHASE||process.env.HSK_STAGE)==='4A'?'4A':Number(process.env.HSK_STAGE||1));
+  const r=stages(process.env.HSK_BASELINE,process.env.HSK_TARGET,process.env.HSK_PHASE||(process.env.HSK_STAGE==='4A'?'4A':Number(process.env.HSK_STAGE||1)));
   console.log(JSON.stringify(r));if(r.issues.length)process.exitCode=1;
 }
